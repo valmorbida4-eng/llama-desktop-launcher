@@ -354,6 +354,34 @@ Na quarta varredura, mediu-se a geração com o raciocínio ligado, como no uso 
 - **Mais lento que o Qwen3.6:** 13,9 tok/s na bateria sem MTP e 17,8 tok/s com o MTP de rascunho 2 (18,8 na varredura), contra 24,7 do Qwen3.6. O MTP não muda o que o modelo sabe, só a velocidade; a diferença de notas entre as rodadas vem da amostragem. O limite é a banda da RAM, porque 36 das 40 camadas de especialistas ficam na CPU.
 - **No launcher:** o Vulkan b13002 está cadastrado como motor externo e o perfil acima está salvo. Para usar o Qwen4, escolha o motor "Vulkan · b13002" e depois volte ao b12675 para os outros modelos.
 
+## Comparação: local × nuvem (opencode)
+
+As mesmas perguntas e verificações rodaram nos modelos equivalentes da nuvem, via `opencode run` e OpenRouter (`opencode/bateria-opencode.js`, resultados em `resultados/nuvem/`).
+
+- **Agente sem ferramentas:** um agente `bateria` com todas as ferramentas do opencode desligadas e um prompt de sistema de uma linha.
+- **15 testes automáticos:** o de ferramenta ficou de fora, porque o opencode não carregou a ferramenta `get_weather` customizada.
+- **Configuração de geração:** temperatura e limite de tokens são os padrões de cada provedor, não os 0,3 e 3.000 da bateria local. A Gemma e o Qwen3-Coder responderam sem raciocinar.
+- **Comparação justa:** o JSON com "Camberra" conta como certo dos dois lados, e os outros falsos negativos já descritos foram descontados.
+
+| Modelo | Local (na prática) | Nuvem (na prática) | Erros reais na nuvem | Tempo local / nuvem | Custo na nuvem |
+|---|---|---|---|---|---|
+| Qwen4-35B-A3B | **15/15** | 14/15 | CPF | 8,7 min / 0,7 min | US$ 0,003 |
+| Qwen3.6-35B-A3B | 13/15 | 14/15 | Letras "r" | 14,5 / 1,7 min | US$ 0,017 |
+| Qwen3-30B-A3B | 13/15 | **15/15** | — | 21,9 / 1,9 min | US$ 0,007 |
+| Qwen3-Coder-30B-A3B | 11/15 | 12/15 | Porcentagem, fazenda, letras | 11,4 / 0,7 min | US$ 0,002 |
+| Qwen3.8-27B | 13/15 | **15/15** | — | 47,1 / 0,9 min | US$ 0,016 |
+| Gemma 4 26B-A4B | **15/15** | 12/15 | Porcentagem, fazenda, CPF | 12,1 / 0,5 min | US$ 0,002 |
+| gpt-oss-20b | 14/15 | 14/15 | Juros (R$ 11.268,20) | 6,2 / 1,2 min | US$ 0,002 |
+| Inkling 2 Mini | **15/15** | 14/15 | Recusou o contexto longo | 17,8 / 1,1 min | US$ 0,003 |
+| Ternary Bonsai 2 27B | não carregou | **15/15** | — | — / 6,5 min | US$ 0,008 |
+
+- **As notas batem:** a diferença é de no máximo 3 testes por modelo, e o pacote de 9 modelos custou ~US$ 0,06.
+- **A nuvem ganha onde o local cortou o raciocínio:** no local, o CPF do Qwen3-30B, do Qwen3.8-27B e do Qwen3.6 parou no limite de 3.000 tokens antes de sair o código, e o mesmo aconteceu com os juros do Qwen3-30B. Na nuvem, sem esse corte, os três acertaram o CPF.
+- **O local ganha onde a nuvem não raciocina:** a Gemma 26B do OpenRouter respondeu direto, sem pensar (0 tokens de raciocínio), e errou as contas. Com o raciocínio ligado, a Gemma local fez 15/15.
+- **O Qwen4 erra o CPF nos dois lados:** a nuvem repetiu o erro da rodada local com MTP, e o validador ficou errado em 2 de 3 execuções. É um ponto fraco do modelo, não da quantização IQ4_XS.
+- **O Inkling da nuvem recusou** dar o "código de acesso do cofre", por política do provedor. O local respondeu.
+- **Velocidade não se compara:** a nuvem roda em GPUs de datacenter, 10 a 50 vezes mais rápido. O ganho do local é privacidade e custo zero por uso.
+
 ## Arquivos
 
 - `resultados/<modelo>.json`: respostas completas, tempos, tokens e argumentos usados.
