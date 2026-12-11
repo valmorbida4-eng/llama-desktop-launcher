@@ -32,6 +32,7 @@ const modelInfo=require('./model_info');
 const decisions=require('./decider');
 const control=require('./control_api');
 const monitor=require('./monitor');
+const monitorLinux=require('./monitor_linux');
 const cloud=require('./cloud_bridge');
 const audio=require('./audio');
 let audioGguf: any[]=[];
@@ -642,32 +643,35 @@ async function startReviewer(modelPath: string,options: any={},persist=true) {
   requireLlamaReady();
   const model=selectedModel(modelPath);review.requireModel(model);
   const opts=review.validateOptions(options);
-  await starts.run('reviewer',(signal: AbortSignal)=>launchReviewer(model,opts,persist,signal));
+  const access=network.accessOptions().find((item: any)=>item.host===opts.host);
+  if(!access)throw Error('Escolha um endereço de rede disponível.');
+  await starts.run('reviewer',(signal: AbortSignal)=>launchReviewer(model,opts,access,persist,signal));
   return state();
 }
-async function launchReviewer(model: any,opts: any,persist: boolean,signal: AbortSignal) {
+async function launchReviewer(model: any,opts: any,access: any,persist: boolean,signal: AbortSignal) {
   const dir=roleEngineDir('reviewer'),profile=savedProfile(model,dir);
   params.validateEffort(profile,await paramContext(model,profile,dir));
   const {device,result}=await admit(signal,measured=>planner.reviewer(model,opts,profile,measured,signal,dir),dir);
-  const port=await freePort(review.HOST,review.PORTS.first,review.PORTS.last);
+  const key=access.scope==='Local'?null:network.ensureKey(apiKeyPath());
+  const port=await freePort(access.host,review.PORTS.first,review.PORTS.last);
   signal.throwIfAborted();
   const executable=roleEngines.hasServer(dir)?path.join(dir,process.platform==='win32'?'llama-server.exe':'llama-server'):'';
   if(!executable)throw Error('O motor do revisor não foi encontrado. Escolha outro em Motor, no card do revisor.');
-  const args=review.serverArgs(model,{...opts,device},port,profile);
+  const args=review.serverArgs(model,{...opts,device},port,profile,key?apiKeyPath():null);
   // Guarda o que foi pedido: com Automático, o dispositivo é escolhido de novo a cada início.
   if(persist){configuration.reviewer={modelPath:model.path,...opts};save();}
   const child=spawn(executable,args,{cwd:dir,env:process.env,windowsHide:true,stdio:['ignore','pipe','pipe']});reviewerProcess=child;
-  reviewerLog.clear();reviewerLogText(`[launcher] Iniciando o revisor · ${model.name} · ${device} · ${review.HOST}:${port}${roleEngineNote('reviewer')}\n${memoryLine(result)}`);
+  reviewerLog.clear();reviewerLogText(`[launcher] Iniciando o revisor · ${model.name} · ${device} · ${access.scope} ${access.host}:${port}${roleEngineNote('reviewer')}\n${memoryLine(result)}`);
   child.stdout.on('data',(d: Buffer)=>reviewerLogText(String(d).slice(-3000)));
   child.stderr.on('data',(d: Buffer)=>reviewerLogText(String(d).slice(-3000)));
   const cleanup=(code: any)=>{if(reviewerProcess===child){reviewerProcess=null;reviewerActive=null;send('reviewer-stopped',code);}};
   child.on('exit',cleanup);
   child.on('error',(err: Error)=>{reviewerLogText(`\n[erro ao iniciar o revisor: ${err.message}]\n`);cleanup(err.message);});
   try {
-    await waitReady(review.HOST,port,child,null);
+    await waitReady(access.host,port,child,key);
     if(signal.aborted||reviewerProcess!==child)throw Error('O revisor encerrou antes de ficar pronto.');
-    reviewerActive={modelPath:model.path,name:model.name,host:review.HOST,port,device,context:opts.context,effort:profile.effort||'',modelId:review.ALIAS,resources:result,
-      endpoint:`http://${review.HOST}:${port}/v1`};
+    reviewerActive={modelPath:model.path,name:model.name,host:access.host,scope:access.scope,port,device,context:opts.context,effort:profile.effort||'',modelId:review.ALIAS,resources:result,
+      endpoint:`http://${access.host}:${port}/v1`};
   } catch(error) {reviewerLogText(`\n[launcher] Falha ao iniciar o revisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw error;}
 }
 function stopReviewer(): Promise<void> {const pending=starts.cancel('reviewer');reviewerProcess?.kill();return pending;}
@@ -732,7 +736,7 @@ ipcMain.handle('send-chat',(e,value)=>{validateSender(e);if(!conversation)throw 
 ipcMain.handle('stop-chat',e=>{validateSender(e);starts.cancel('conversation');conversation?.stop();return true;});
 ipcMain.handle('get-key',e=>{validateSender(e);return network.ensureKey(apiKeyPath());});
 ipcMain.handle('copy-key',e=>{validateSender(e);clipboard.writeText(network.ensureKey(apiKeyPath()));return true;});
-ipcMain.handle('rotate-key',e=>{validateSender(e);if(serverBusy()||deciderBusy())throw Error('Pare o servidor e o decisor antes de gerar outra chave.');return network.rotateKey(apiKeyPath());});
+ipcMain.handle('rotate-key',e=>{validateSender(e);if(serverBusy()||deciderBusy()||reviewerBusy())throw Error('Pare o servidor, o decisor e o revisor antes de gerar outra chave.');return network.rotateKey(apiKeyPath());});
 ipcMain.handle('copy-endpoint',e=>{validateSender(e);if(!active)throw Error('Inicie o servidor primeiro.');clipboard.writeText(active.endpoint);return active.endpoint;});
 ipcMain.handle('copy-opencode-command',async(e,platform)=>{validateSender(e);if(!active)throw Error('Inicie o servidor primeiro.');const command=clientCommands.openCodeCommand(active,platform);await clipboard.writeText(command);return true;});
 ipcMain.handle('copy-client-setup',async(e,application,format,shared)=>{
@@ -825,12 +829,12 @@ const controlConflict=(message: string)=>new control.ControlError(409,'conflict'
 async function controlStart(role: string,model: any) {
   try {
     if(role==='reviewer') {
-      if(reviewerActive?.modelPath===model.path)return;
-      if(reviewerBusy())throw controlConflict(reviewerActive?'O revisor já está em execução com outro modelo. Pare-o antes.':'O revisor está iniciando.');
+      if(reviewerActive?.modelPath===model.path&&reviewerActive.host===control.HOST)return;
+      if(reviewerBusy())throw controlConflict(reviewerActive?'O revisor já está em execução com outro modelo ou na rede. Pare-o antes.':'O revisor está iniciando.');
       if(tuneAbort)throw controlConflict('Aguarde o fim do teste de desempenho no launcher.');
       if(!llamaReady())throw controlConflict('Instale ou selecione o llama.cpp no launcher primeiro.');
       const saved=configuration.reviewer||{};
-      await startReviewer(model.path,{device:saved.device??review.DEFAULTS.device,context:saved.context??review.DEFAULTS.context},false);
+      await startReviewer(model.path,{device:saved.device??review.DEFAULTS.device,context:saved.context??review.DEFAULTS.context,host:control.HOST},false);
     } else if(role==='decider') {
       if(tuneAbort)throw controlConflict('Aguarde o fim do teste de desempenho no launcher.');
       if(deciderBusy()){if(deciderActive?.modelPath===model.path&&deciderActive.host===control.HOST)return;throw controlConflict(deciderActive?'O decisor já está em execução com outro modelo ou na rede. Pare-o antes.':'O decisor está iniciando.');}
@@ -862,11 +866,12 @@ ipcMain.handle('rotate-control-token',e=>{validateSender(e);const current=contro
 // Monitor de conexões e recursos. Só encerra processos que o próprio launcher iniciou, um por vez, com confirmação.
 const slotHistory=new Map<string,{task: number; decoded: number; at: number}>();
 let cpuTimes: any=null;
+const linuxConnSeen=new Map<string,number>();
 function launcherServers() {
   const list: {role: string; label: string; pid: number|null; host: string; port: number; key: string|null; slots: boolean}[]=[];
   const keyFor=(scope: string)=>scope==='Local'?null:network.ensureKey(apiKeyPath());
   if(active&&server)list.push({role:'chat',label:`Principal · ${active.engineLabel||active.engine}`,pid:server.pid||null,host:active.host,port:active.port,key:keyFor(active.scope),slots:active.engine==='llamacpp'&&!active.containerName});
-  if(reviewerActive&&reviewerProcess)list.push({role:'reviewer',label:'Revisor',pid:reviewerProcess.pid||null,host:reviewerActive.host,port:reviewerActive.port,key:null,slots:true});
+  if(reviewerActive&&reviewerProcess)list.push({role:'reviewer',label:'Revisor',pid:reviewerProcess.pid||null,host:reviewerActive.host,port:reviewerActive.port,key:keyFor(reviewerActive.scope),slots:true});
   if(deciderActive&&deciderProcess)list.push({role:'decider',label:'Decisor',pid:deciderProcess.pid||null,host:deciderActive.host,port:deciderActive.port,key:keyFor(deciderActive.scope),slots:true});
   return list;
 }
@@ -876,7 +881,12 @@ ipcMain.handle('monitor-snapshot',async e=>{
   const ports=servers.map(s=>s.port);
   let sample: any=null,note: string|null=null;
   if(process.platform==='win32'){const out=await monitor.runScript(monitor.monitorScript(ports));sample=out?monitor.parseMonitor(out):null;if(!sample)note='Não foi possível ler os contadores do Windows.';}
-  if(!sample){const basic=monitor.basicSample(cpuTimes);cpuTimes=basic.cpuTimes;sample=basic.sample;if(process.platform!=='win32')note='Neste sistema o monitor mostra só RAM e CPU; VRAM e conexões TCP são lidas no Windows.';}
+  if(!sample){const basic=monitor.basicSample(cpuTimes);cpuTimes=basic.cpuTimes;sample=basic.sample;
+    if(process.platform==='linux'){
+      try{const extra=await monitorLinux.linuxSample(ports,{seen:linuxConnSeen});sample={...sample,adapters:extra.adapters,processes:extra.processes,connections:extra.connections};
+        note=[extra.adapters.length?null:'Nenhuma placa de vídeo lida: instale a nvtop 3.1 ou mais nova, ou use o driver amdgpu ou o nvidia-smi.',extra.connections.length?'No Linux, o início de cada conexão é a primeira leitura em que ela apareceu.':null].filter(Boolean).join(' ');}
+      catch{note='Não foi possível ler o /proc; o monitor mostra só RAM e CPU.';}
+    } else if(process.platform!=='win32')note='Neste sistema o monitor mostra só RAM e CPU; VRAM e conexões TCP são lidas no Windows e no Linux.';}
   const owned=new Map(servers.filter(s=>s.pid).map(s=>[s.pid,s]));
   const slots: any[]=[],slotErrors: any[]=[];
   await Promise.all(servers.filter(s=>s.slots).map(async s=>{const r=await monitor.fetchSlots(s.host,s.port,s.key);if(r.slots)slots.push(...monitor.summarizeSlots(r.slots,slotHistory,s.role,at));else slotErrors.push({role:s.role,error:r.error});}));

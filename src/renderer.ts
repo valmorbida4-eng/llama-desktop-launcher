@@ -421,7 +421,7 @@ let reviewerCheck: {key: string; result: {level: string; text: string} | null}={
 function plainError(e: any){return String(e?.message||e).replace(/^Error invoking remote method '[^']+': (?:Error: )?/,'');}
 function reviewerMessage(text: string,error=false){const box=$('reviewer-message');box.textContent=text;box.classList.toggle('error',error);}
 async function reviewerAction(fn: () => Promise<any>){try{await fn();}catch(e){reviewerMessage(plainError(e),true);}}
-function reviewerOptions(){return {device:$('reviewer-device').value,context:$('reviewer-context').value.trim()};}
+function reviewerOptions(){return {device:$('reviewer-device').value,context:$('reviewer-context').value.trim(),host:$('reviewer-host').value||'127.0.0.1'};}
 function deviceName(device: string,role: Role='reviewer'){const found=roleDevices[role].list?.find(x=>x.name===device);return device==='cpu'?'CPU':found?`${found.name} (${found.description})`:device||'automático';}
 function updateReviewerStart(){
   const s=snapshot;if(!s)return;
@@ -456,10 +456,15 @@ function fillReviewer(s: any){
   deviceSelect.replaceChildren(...deviceOptions('reviewer'));
   if(wanted&&![...deviceSelect.options].some(o=>o.value===wanted))deviceSelect.append(option(wanted,wanted));deviceSelect.value=wanted;
   if(!$('reviewer-context').value||r.active)$('reviewer-context').value=r.active?.context||cfg.context||'8192';
-  for(const id of ['reviewer-model','reviewer-device','reviewer-context'])$(id).disabled=running;
+  const hostSelect=$('reviewer-host'),host=r.active?.host||(hostSelect.dataset.ready?hostSelect.value:cfg.host)||'127.0.0.1';
+  hostSelect.dataset.ready='1';
+  hostSelect.replaceChildren(...s.accessOptions.map(item=>option(item.host,item.name)));
+  hostSelect.value=s.accessOptions.some(item=>item.host===host)?host:'127.0.0.1';
+  $('reviewer-network').hidden=hostSelect.value==='127.0.0.1';
+  for(const id of ['reviewer-model','reviewer-device','reviewer-context','reviewer-host'])$(id).disabled=running;
   fillReviewerEffort(s);
   $('start-reviewer').hidden=running;$('check-reviewer').hidden=running;$('stop-reviewer').hidden=!running;$('copy-reviewer-endpoint').hidden=!ready;
-  $('reviewer-badge').textContent=ready?'Ativo · Local':running?'Carregando…':'Parado';
+  $('reviewer-badge').textContent=ready?`Ativo · ${r.active.scope||'Local'}`:running?'Carregando…':'Parado';
   $('reviewer-endpoint').hidden=!ready;$('reviewer-endpoint').textContent=ready?`API: ${r.active.endpoint} · Modelo API: ${r.active.modelId} · ${r.active.name} · ${deviceName(r.active.device)} · contexto ${r.active.context}${r.active.effort?` · esforço ${effortText[r.active.effort]||r.active.effort}`:''}`:'';
   scheduleReviewerCheck();fillTrio(s);
 }
@@ -511,6 +516,8 @@ for(const role of ['reviewer','decider'] as Role[])$(`${role}-engine`).onchange=
 for(const id of ['reviewer-model','reviewer-device'])$(id).onchange=()=>{scheduleReviewerCheck();if(id==='reviewer-model'&&snapshot)fillReviewerEffort(snapshot);};
 $('reviewer-context').oninput=()=>scheduleReviewerCheck();
 $('check-reviewer').onclick=()=>{reviewerCheck.key='';scheduleReviewerCheck();};
+$('reviewer-host').onchange=()=>{$('reviewer-network').hidden=$('reviewer-host').value==='127.0.0.1';};
+$('copy-reviewer-key').onclick=()=>reviewerAction(async()=>{await window.llama.copyKey();reviewerMessage('Chave copiada.');});
 $('start-reviewer').onclick=()=>reviewerAction(async()=>{const path=$('reviewer-model').value;if(!path)throw Error('Escolha o modelo revisor.');
   $('start-reviewer').disabled=true;reviewerMessage('Conferindo a memória e carregando o revisor…');$('reviewer-log').textContent='';
   try{await window.llama.startReviewer(path,reviewerOptions());reviewerMessage('Revisor pronto. Use o link da API no seu cliente (no DepTriagem, campo Revisor local).');}
@@ -588,10 +595,10 @@ function renderMonitor(m){renderCloud({cloud:{...(snapshotCloud||{}),running:!!m
   const res=$('monitor-resources');res.replaceChildren();
   if(m.ram)res.appendChild(tile('RAM',`${mb(m.ram.used)} de ${mb(m.ram.total)}`,null,m.ram.used/m.ram.total));
   if(m.cpu!=null)res.appendChild(tile('CPU',`${Math.round(m.cpu)}%`,null,m.cpu/100));
-  for(const a of m.adapters){res.appendChild(tile(a.name,`${mb(a.dedicated)} dedicada`,`de ${mb(a.total)} · compartilhada em uso ${mb(a.shared)}`,a.total>0?a.dedicated/a.total:null));}
+  for(const a of m.adapters){const parts=[a.total>0?`de ${mb(a.total)}`:null,a.shared!=null?`compartilhada em uso ${mb(a.shared)}`:null,a.util!=null?`uso ${Math.round(a.util)}%`:null].filter(Boolean);res.appendChild(tile(a.name,a.dedicated!=null?`${mb(a.dedicated)} dedicada`:a.util!=null?`${Math.round(a.util)}% em uso`:'—',parts.join(' · ')||null,a.total>0&&a.dedicated!=null?a.dedicated/a.total:a.util!=null?a.util/100:null));}
   const pb=$('monitor-processes');pb.replaceChildren();
   for(const p of m.processes){const r=document.createElement('tr');cell(r,String(p.pid));cell(r,p.label);cell(r,mb(p.workingSet));cell(r,mb(p.gpu));cell(r,mb(p.gpuShared));cell(r,when(p.started));const td=cell(r,'');if(p.role)button(td,'Encerrar processo','danger',async()=>{if(await window.llama.monitorKill(p.pid)){message(`PID ${p.pid} encerrado.`);monitorTick(true);}});else td.textContent='não gerenciado';pb.appendChild(r);}
-  if(!m.processes.length)emptyRow(pb,7,m.platform==='win32'?'Nenhum llama-server em execução.':'Lista de processos disponível no Windows.');
+  if(!m.processes.length)emptyRow(pb,7,m.platform==='win32'||m.platform==='linux'?'Nenhum llama-server em execução.':'Lista de processos disponível no Windows e no Linux.');
   const sb=$('monitor-slots');sb.replaceChildren();
   const label=(role)=>m.servers.find(s=>s.role===role)?.label||role;
   for(const s of m.slots){const r=document.createElement('tr');cell(r,label(s.role));cell(r,String(s.id));cell(r,s.busy?'Ocupado':'Livre');cell(r,s.task==null?'—':String(s.task));cell(r,s.busy?String(s.decoded):'—');cell(r,s.speed==null?'—':String(s.speed).replace('.',','));cell(r,s.context?String(s.context):'—');const td=cell(r,'');button(td,'Limpar slot','ghost',async()=>{const x=await window.llama.monitorEraseSlot(s.role,s.id);message(x.ok?`Slot ${s.id} limpo.`:`O llama-server respondeu ${x.status}: ${x.text}`,!x.ok);});sb.appendChild(r);}
