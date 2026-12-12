@@ -20,7 +20,7 @@ interface RendererApi {
   onControlChanged(callback: () => void): void;
   assistantAsk(question: string, lang: 'pt-BR' | 'en'): Promise<{ running: boolean; via: 'main' | 'small' | null }>;
   assistantStop(): Promise<{ running: boolean; via: 'main' | 'small' | null }>;
-  assistantStatus(): Promise<{ modelInstalled: boolean; running: boolean; via: 'main' | 'small' | null; model: { id: string; bytes: number } | null }>;
+  assistantStatus(): Promise<{ modelInstalled: boolean; running: boolean; via: 'main' | 'small' | null; model: { id: string; repo: string; file: string; bytes: number } | null }>;
   assistantDownload(id: string): Promise<any>;
   onAssistantChunk(callback: (text: string) => void): void;
   onAssistantDone(callback: () => void): void;

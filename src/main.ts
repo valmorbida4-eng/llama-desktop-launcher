@@ -39,6 +39,7 @@ const {createAssistant}=require('./assistant');
 const assistantKnowledge=require('./assistant_knowledge');
 const assistantPrompt=require('./assistant_prompt');
 const assistantModel=require('./assistant_model');
+const {onboardingSteps}=require('./onboarding');
 let audioGguf: any[]=[];
 let cloudBridge: any=null,cloudActive: any=null;
 const sockets=monitor.createSocketTracker();
@@ -150,7 +151,7 @@ function deciderState() {return {running:deciderBusy(),active:deciderActive,conf
 function audioState() {const voz=audio.findVoz();return {models:[...audioGguf,...audio.scanHfAudio(audio.hfCacheDir())],voz:!!voz,platform:process.platform};}
 // Um modelo de voz salvo como modelo principal (versões antigas) é ignorado aqui, sem reescrever o settings.json.
 function stateConfig(models: any[]) {return models.some((m: any)=>m.path===configuration.selectedModelPath)||!configuration.selectedModelPath?configuration:{...configuration,selectedModelPath:''};}
-function state() {const models=allModels();return {appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),cloud:cloudState(),assistant:assistantState()};}
+function state() {const models=allModels();const s={appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),cloud:cloudState(),assistant:assistantState()};return {...s,onboarding:onboardingSteps(s)};}
 function freePort(host: string='127.0.0.1',first=0,last=0): Promise<number> {return new Promise<number>((resolve,reject)=>{let port=first;const tryNext=()=>{const s=net.createServer();s.once('error',e=>{if(e.code==='EADDRINUSE'&&port<last){port++;tryNext();}else reject(e);});s.listen(port,host,()=>{const found=s.address().port;s.close(()=>resolve(found));});};tryNext();});}
 // 8081–8089 são do revisor e 8090–8098 do decisor: com a 8080 ocupada, o principal vai para 8100–8180.
 async function mainPort(host: string) {
@@ -690,7 +691,7 @@ let assistantProcess: any=null,mainFailed=false,assistantDownload: AbortControll
 function assistantChosen() {return assistantModel.CANDIDATES.find((c: any)=>c.id===assistantModel.CHOSEN)||null;}
 function assistantModelFile() {return assistantModel.modelPath(app.getPath('userData'));}
 function assistantInstalled() {return !!assistantChosen()&&fs.existsSync(assistantModelFile());}
-function assistantState() {const chosen=assistantChosen();return {modelInstalled:assistantInstalled(),...assistant.status(),model:chosen?{id:chosen.id,bytes:chosen.bytes}:null};}
+function assistantState() {const chosen=assistantChosen();return {modelInstalled:assistantInstalled(),...assistant.status(),model:chosen?{id:chosen.id,repo:chosen.repo,file:chosen.file,bytes:chosen.bytes}:null};}
 async function spawnAssistant(): Promise<string> {
   if(!assistantInstalled())throw Error('ASSISTANT_NO_MODEL');
   const dir=configuration.engineDir;

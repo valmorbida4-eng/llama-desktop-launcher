@@ -6,14 +6,14 @@ let snapshot,activePath='',currentView=null,guidance=null,updateState=null;
 
 function showView(view){
   currentView=view;
-  for(const name of ['llama','models','monitor','settings'])$(`${name}-view`).hidden=name!==view;
+  for(const name of ['llama','models','monitor','settings','onboarding'])$(`${name}-view`).hidden=name!==view;
   $('nav-llama').classList.toggle('active',view==='llama');
   $('nav-models').classList.toggle('active',view==='models');
   $('nav-settings').classList.toggle('active',view==='settings');
   $('nav-monitor').classList.toggle('active',view==='monitor');
   monitorTick();
 }
-function message(text,error=false){const box=currentView==='settings'?$('settings-message'):currentView==='monitor'?$('monitor-message'):$('message');box.textContent=text;box.classList.toggle('error',error);}
+function message(text,error=false){const box=currentView==='onboarding'?$('onboarding-message'):currentView==='settings'?$('settings-message'):currentView==='monitor'?$('monitor-message'):$('message');box.textContent=text;box.classList.toggle('error',error);}
 async function action(fn){try{await fn();}catch(e){message(e.message||String(e),true);}}
 // Painel de parâmetros montado a partir do esquema do motor do modelo (params.ts no processo principal).
 // Valor '' = automático. Campos que não se aplicam ficam recolhidos, com o motivo, e vão vazios ao salvar.
@@ -218,7 +218,8 @@ function fillEngines(s){
 function showConnection(result){$('sharing-controls').hidden=!result?.sharingEndpoint;$('sharing-endpoint').textContent=result?.sharingEndpoint?'API compartilhada: '+result.sharingEndpoint:'';$('connection').hidden=!result;$('firewall-controls').hidden=snapshot?.platform!=='win32'||!result||result.scope==='Local';$('runtime-values').hidden=!result?.runtime||!Object.keys(result.runtime).length;if(result?.runtime){const r=result.runtime,parts=[r.context?`contexto ${r.context}`:'',r.gpuLayers?`camadas na GPU ${r.gpuLayers}`:'',r.slots?`sessões ${r.slots}`:'',r.ubatch?`microbatch ${r.ubatch}`:'',r.kvTokens?`cache KV ${r.kvTokens} tokens`:'',r.concurrency?`concorrência máxima ${r.concurrency}x`:''].filter(Boolean);$('runtime-values').textContent=parts.length?`Em uso: ${parts.join(' · ')}`:'';}
   if(result){$('endpoint').textContent=`API: ${result.endpoint} · Modelo API: ${result.modelId} · Interface: ${result.remoteUrl}`;if(result.scope!=='Local')$('firewall-range').value=result.scope==='Tailscale'?'100.64.0.0/10':result.host.split('.').slice(0,3).join('.')+'.0/24';}}
 async function refresh(preferred?: string){snapshot=await window.llama.state();const s=snapshot;renderAudio(s);$('app-version').textContent='· v'+s.appVersion;$('update-check').checked=s.config.updateCheck!==false;showUpdate(s.update);const old=preferred||s.config.selectedModelPath||$('model').value;
-  if(currentView===null)showView((!anyEngineReady(s)||!s.models.length||!s.config.selectedModelPath)?'settings':'llama');
+  renderOnboarding(s);
+  if(currentView===null)showView(s.config.firstRun?'onboarding':(!anyEngineReady(s)||!s.models.length||!s.config.selectedModelPath)?'settings':'llama');
   $('memory').textContent=bytes(s.hardware.memoryBytes);$('cpu').textContent=`${s.hardware.logicalCores} threads`;$('models-memory').textContent=bytes(s.hardware.memoryBytes);$('models-cpu').textContent=`${s.hardware.logicalCores} threads`;$('local-count').textContent=String(s.models.length);
   $('firewall-rules-card').hidden=s.platform!=='win32';$('platform').textContent=({win32:'Windows',linux:'Linux',darwin:'macOS'})[s.platform]||s.platform;$('engine-status').textContent=s.engineReady?'Pronto':'Pendente';$('settings-engine-status').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('engine-badge').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('settings-engine-badge').textContent=s.engineReady?'Pronto':'Pendente';$('engine-path').textContent=s.config.engineDir||'Nenhuma pasta selecionada';{const llama=s.engines?.find(e=>e.id==='llamacpp');$('engine-build').textContent=llama?.build?`Motor principal: ${llama.version}`:'';$('engine-build').hidden=!llama?.build;}fillBackends(s);fillInstalledEngines(s);$('folder-0').textContent=s.config.modelDirs[0]||'Não configurado';$('folder-1').textContent=s.config.modelDirs[1]||'Não configurado';
   fillModelSelectors(s.models.filter(m=>!m.decision),old,!preferred);$('setup-hint').hidden=anyEngineReady(s)&&s.models.length>0;updateModelDetail();fillEngines(s);
@@ -665,7 +666,92 @@ function makeCollapsible(cardId: string){
   if(badge)new MutationObserver(apply).observe(badge,{childList:true,characterData:true,subtree:true});
   apply();
 }
-for(const id of ['reviewer-card','decider-card','cloud-card'])makeCollapsible(id);
+// Primeiros passos e assistente. Textos em pt-BR ou en pelo idioma do sistema.
+const LANG: 'pt-BR'|'en'=/^pt/i.test(navigator.language||'')?'pt-BR':'en';
+const TEXTS={
+  'pt-BR':{openOnboarding:'Primeiros passos',onbEyebrow:'PRIMEIROS PASSOS',onbTitle:'Do zero ao primeiro modelo.',onbIntro:'Siga os passos na ordem. Cada botão leva à tela onde a ação é feita.',skip:'Pular',finish:'Concluir',
+    assistantEyebrow:'AJUDA · MANUAIS',assistantTitle:'Assistente',assistantIntro:'Pergunte sobre o launcher. O assistente só explica; ele não baixa, inicia nem altera nada.',assistantLabel:'Sua pergunta',ask:'Perguntar',stop:'Parar',viaMain:'Respondendo com o modelo principal',
+    dlgTitle:'Baixar o modelo do assistente?',dlgName:'Nome',dlgOrigin:'Origem',dlgSize:'Tamanho',cancel:'Cancelar',download:'Baixar',
+    count:(d,t)=>`${d} de ${t} concluídos`,done:'Concluído',pending:'Pendente',learnMore:'Saiba mais',
+    steps:{engine:['Instale o motor','Baixe o llama.cpp para o seu computador em Configurações.','Abrir motor'],folder:['Escolha a pasta de modelos','Indique onde ficam (ou ficarão) os arquivos GGUF.','Escolher pasta'],model:['Baixe um modelo','Veja sugestões que cabem no seu hardware e baixe um GGUF.','Ver modelos'],start:['Inicie o modelo','Na tela Llama, escolha o modelo e clique em iniciar.','Ir para Llama'],assistant:['Ative o assistente','Um modelo pequeno, na CPU, que responde dúvidas sobre o launcher.','Baixar assistente']},
+    unavailable:'O assistente ainda não está disponível nesta versão.',downloading:(d,t)=>`Baixando… ${gb(d)} de ${gb(t)}`,downloaded:'Modelo do assistente instalado.',
+    answering:'Respondendo…',idle:'—',running:'Ativo',stopped:'Interrompido.',
+    errors:{ASSISTANT_NO_MEMORY:'Memória insuficiente para o assistente agora. Pare outro modelo ou pergunte com o servidor principal ativo.',ASSISTANT_MAIN_GONE:'O servidor principal parou durante a resposta. Inicie-o de novo ou pergunte com ele parado.',ASSISTANT_STOPPED:'Resposta interrompida.',ASSISTANT_BUSY:'Já há uma pergunta em andamento. Aguarde ou clique em Parar.',ASSISTANT_NO_MODEL:'O assistente ainda não está disponível nesta versão.'},
+    yielded:'O assistente parou para liberar memória para outro modelo.',idleStop:'O assistente parou após 10 minutos sem uso.'},
+  en:{openOnboarding:'Getting started',onbEyebrow:'GETTING STARTED',onbTitle:'From zero to your first model.',onbIntro:'Follow the steps in order. Each button takes you to the screen where it is done.',skip:'Skip',finish:'Finish',
+    assistantEyebrow:'HELP · MANUALS',assistantTitle:'Assistant',assistantIntro:'Ask about the launcher. The assistant only explains; it never downloads, starts or changes anything.',assistantLabel:'Your question',ask:'Ask',stop:'Stop',viaMain:'Answering with the main model',
+    dlgTitle:'Download the assistant model?',dlgName:'Name',dlgOrigin:'Source',dlgSize:'Size',cancel:'Cancel',download:'Download',
+    count:(d,t)=>`${d} of ${t} done`,done:'Done',pending:'Pending',learnMore:'Learn more',
+    steps:{engine:['Install the engine','Download llama.cpp for your computer in Settings.','Open engine'],folder:['Choose the models folder','Tell where your GGUF files are (or will be).','Choose folder'],model:['Download a model','See suggestions that fit your hardware and download a GGUF.','See models'],start:['Start the model','On the Llama screen, pick the model and click start.','Go to Llama'],assistant:['Enable the assistant','A small CPU model that answers questions about the launcher.','Download assistant']},
+    unavailable:'The assistant is not available in this version yet.',downloading:(d,t)=>`Downloading… ${gb(d)} of ${gb(t)}`,downloaded:'Assistant model installed.',
+    answering:'Answering…',idle:'—',running:'Active',stopped:'Stopped.',
+    errors:{ASSISTANT_NO_MEMORY:'Not enough memory for the assistant right now. Stop another model or ask while the main server is running.',ASSISTANT_MAIN_GONE:'The main server stopped during the answer. Start it again or ask with it stopped.',ASSISTANT_STOPPED:'Answer stopped.',ASSISTANT_BUSY:'A question is already in progress. Wait or click Stop.',ASSISTANT_NO_MODEL:'The assistant is not available in this version yet.'},
+    yielded:'The assistant stopped to free memory for another model.',idleStop:'The assistant stopped after 10 minutes without use.'}
+}[LANG];
+function gb(n){return `${(Number(n||0)/1e9).toFixed(2)} GB`;}
+const STEP_DOC={engine:'MANUAL',folder:'MANUAL',model:'MANUAL',start:'MANUAL',assistant:'MANUAL'} as const;
+document.querySelectorAll<HTMLElement>('[data-t]').forEach(el=>{const v=TEXTS[el.dataset.t as string];if(typeof v==='string')el.textContent=v;});
+document.documentElement.lang=LANG;
+function assistantError(e){const raw=String(e?.message||e);const code=Object.keys(TEXTS.errors).find(k=>raw.includes(k));return code?TEXTS.errors[code]:raw.replace(/^Error invoking remote method '[^']+': (Error: )?/,'');}
+function goStep(id){
+  if(id==='engine'){showView('settings');$('engine-backend').scrollIntoView({behavior:'smooth',block:'center'});}
+  else if(id==='folder'){showView('settings');$('folders-card').scrollIntoView({behavior:'smooth'});}
+  else if(id==='model')showView('models');
+  else if(id==='start'){showView('llama');$('start-server').scrollIntoView({behavior:'smooth',block:'center'});}
+  else action(downloadAssistant);
+}
+function assistantAvailable(s){return !!s?.assistant?.model;}
+function renderOnboarding(s){
+  const steps=Array.isArray(s?.onboarding)?s.onboarding:[];const list=$('onboarding-steps');list.replaceChildren();
+  steps.forEach((step,i)=>{
+    const [title,text,button]=TEXTS.steps[step.id]||[step.id,'',''];
+    const li=document.createElement('li');li.className='onboarding-step'+(step.done?' done':'');
+    const mark=document.createElement('span');mark.className='mark';mark.textContent=step.done?'✓':String(i+1);mark.setAttribute('aria-hidden','true');
+    const body=document.createElement('div');const h=document.createElement('h2');h.textContent=title;
+    const state=document.createElement('span');state.className='visually-hidden';state.textContent=` (${step.done?TEXTS.done:TEXTS.pending})`;h.append(state);
+    const p=document.createElement('p');p.textContent=step.id==='assistant'&&!step.done&&!assistantAvailable(s)?`${text} ${TEXTS.unavailable}`:text;body.append(h,p);
+    const actions=document.createElement('div');actions.className='actions';
+    const status=document.createElement('span');status.className='badge';status.textContent=step.done?TEXTS.done:TEXTS.pending;
+    const go=document.createElement('button');go.type='button';go.className=step.done?'secondary small':'primary small';go.textContent=button;go.onclick=()=>goStep(step.id);
+    if(step.id==='assistant'&&(step.done||!assistantAvailable(s)))go.disabled=true;
+    const more=document.createElement('button');more.type='button';more.className='link-button';more.textContent=TEXTS.learnMore;more.onclick=()=>action(()=>window.llama.openManual(LANG,STEP_DOC[step.id]));
+    actions.append(status,go,more);li.append(mark,body,actions);list.append(li);
+  });
+  $('onboarding-count').textContent=TEXTS.count(steps.filter(x=>x.done).length,steps.length);
+}
+let assistantDownloading=false;
+async function downloadAssistant(){
+  if(assistantDownloading)return;
+  const st=await window.llama.state();const chosen=st?.assistant?.model;
+  if(!chosen){message(TEXTS.unavailable,true);return;}
+  const dialog=document.getElementById('assistant-dialog') as HTMLDialogElement;
+  $('assistant-dlg-name').textContent=chosen.file||chosen.id;$('assistant-dlg-origin').textContent=chosen.repo?`huggingface.co/${chosen.repo}`:'huggingface.co';$('assistant-dlg-size').textContent=gb(chosen.bytes);
+  dialog.returnValue='';const ok=await new Promise<boolean>(resolve=>{dialog.addEventListener('close',()=>{const v=dialog.returnValue==='ok';dialog.returnValue='';resolve(v);},{once:true});dialog.showModal();});
+  if(!ok)return;
+  assistantDownloading=true;$('assistant-progress-wrap').hidden=false;($('assistant-progress') as unknown as HTMLProgressElement).removeAttribute('value');
+  try{await window.llama.assistantDownload(chosen.id);message(TEXTS.downloaded);}
+  catch(e){message(assistantError(e),true);}
+  finally{assistantDownloading=false;$('assistant-progress-wrap').hidden=true;await refresh();}
+}
+window.llama.onAssistantDownloadProgress(({done,total})=>{const bar=$('assistant-progress') as unknown as HTMLProgressElement;if(total>0){bar.max=total;bar.value=done;}$('assistant-progress-text').textContent=TEXTS.downloading(done,total);});
+async function closeOnboarding(){await window.llama.completeSetup();await refresh();showView('llama');}
+$('onboarding-skip').onclick=()=>action(closeOnboarding);$('onboarding-finish').onclick=()=>action(closeOnboarding);
+$('open-onboarding').onclick=()=>action(async()=>{await refresh();showView('onboarding');});
+// Painel do assistente: resposta em streaming numa região aria-live="polite".
+let assistantBusy=false,assistantGotChunk=false;
+function setAssistantBusy(busy){assistantBusy=busy;$('assistant-stop').hidden=!busy;$('assistant-ask').disabled=busy;$('assistant-badge').textContent=busy?TEXTS.answering:TEXTS.idle;$('assistant-answer').setAttribute('aria-busy',String(busy));if(!busy)$('assistant-via').hidden=true;}
+function assistantNote(text,error=false){const box=$('assistant-message');box.textContent=text;box.classList.toggle('error',error);}
+window.llama.onAssistantChunk(text=>{if(!assistantBusy)return;$('assistant-answer').append(document.createTextNode(String(text)));
+  if(!assistantGotChunk){assistantGotChunk=true;window.llama.assistantStatus().then(st=>{if(assistantBusy)$('assistant-via').hidden=st.via!=='main';}).catch(()=>{});}});
+window.llama.onAssistantDone(()=>setAssistantBusy(false));
+window.llama.onAssistantStopped(info=>{if(info?.reason==='yield')assistantNote(TEXTS.yielded);else if(info?.reason==='idle')assistantNote(TEXTS.idleStop);});
+$('assistant-form').addEventListener('submit',ev=>{ev.preventDefault();
+  const question=String($('assistant-question').value||'').trim();if(!question||assistantBusy)return;
+  $('assistant-answer').replaceChildren();assistantNote('');assistantGotChunk=false;setAssistantBusy(true);
+  window.llama.assistantAsk(question,LANG).then(()=>setAssistantBusy(false)).catch(e=>{const busyErr=String(e?.message||e).includes('ASSISTANT_BUSY');if(!busyErr)setAssistantBusy(false);assistantNote(assistantError(e),!String(e?.message||e).includes('ASSISTANT_STOPPED'));});
+});
+$('assistant-stop').onclick=()=>window.llama.assistantStop().then(()=>{setAssistantBusy(false);assistantNote(TEXTS.stopped);}).catch(e=>assistantNote(assistantError(e),true));
+for(const id of ['reviewer-card','decider-card','cloud-card','assistant-card'])makeCollapsible(id);
 window.llama.state().then(renderAudio).catch(()=>{});
 const openAppLink=(kind,box)=>async()=>{try{await window.llama.openEngineLink(kind);}catch(e){const m=$(box);m.textContent=e.message||String(e);m.classList.add('error');}};
 $('audio-download').onclick=openAppLink('voz','audio-message');
