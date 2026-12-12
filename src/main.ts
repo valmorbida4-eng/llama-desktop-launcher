@@ -9,6 +9,7 @@ const net=require('node:net');
 const http=require('node:http');
 const crypto=require('node:crypto');
 const {spawn}=require('node:child_process');
+import {resolveVideoLocal} from './video_local';
 const core=require('./core');
 const engine=require('./engine');
 const engines=require('./engines');
@@ -148,7 +149,7 @@ function deciderBusy() {return !!deciderProcess||starts.has('decider');}
 function reviewerBusy() {return !!reviewerProcess||starts.has('reviewer');}
 function reviewerState() {return {running:reviewerBusy(),active:reviewerActive,config:{...review.DEFAULTS,...(configuration.reviewer||{})}};}
 function deciderState() {return {running:deciderBusy(),active:deciderActive,config:{...decisions.DEFAULTS,...(configuration.decider||{})},models:decisions.MODELS,cpuMaxBytes:decisions.CPU_MAX_BYTES};}
-function audioState() {const voz=audio.findVoz();return {models:[...audioGguf,...audio.scanHfAudio(audio.hfCacheDir())],voz:!!voz,platform:process.platform};}
+function audioState() {const voz=audio.findVoz();return {models:[...audioGguf,...audio.scanHfAudio(audio.hfCacheDir())],voz:!!voz,videoReady:!!resolveVideoLocal(configuration.hyperFramesDir),platform:process.platform};}
 // Um modelo de voz salvo como modelo principal (versões antigas) é ignorado aqui, sem reescrever o settings.json.
 function stateConfig(models: any[]) {return models.some((m: any)=>m.path===configuration.selectedModelPath)||!configuration.selectedModelPath?configuration:{...configuration,selectedModelPath:''};}
 function state() {const models=allModels();const s={appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),cloud:cloudState(),assistant:assistantState()};return {...s,onboarding:onboardingSteps(s)};}
@@ -328,6 +329,29 @@ app.whenReady().then(()=>{if(!singleInstance)return;load();createWindow();refres
 app.on('window-all-closed',()=>{if(process.platform!=='darwin') app.quit();});
 app.on('before-quit',()=>{assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});cloudBridge?.close();cloudBridge=null;starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();});
 
+ipcMain.handle('choose-video-local',async e=>{
+  validateSender(e);
+  if(process.platform!=='win32')return false;
+  const result=await dialog.showOpenDialog(win,{properties:['openDirectory']});
+  if(result.canceled)return false;
+  const video=resolveVideoLocal(result.filePaths[0]);
+  if(!video)throw Error('VIDEO_INVALID');
+  const previous=configuration.hyperFramesDir;
+  configuration.hyperFramesDir=video.root;
+  try{save();}catch(error){configuration.hyperFramesDir=previous;throw error;}
+  return true;
+});
+ipcMain.handle('abrir-video-local',async e=>{
+  validateSender(e);
+  const video=resolveVideoLocal(configuration.hyperFramesDir);
+  if(!video)throw Error('VIDEO_UNAVAILABLE');
+  const {root:pasta,exe,entry:entrada}=video;
+  await new Promise<void>((resolve,reject)=>{
+    const filho=spawn(exe,[entrada],{cwd:pasta,detached:true,stdio:'ignore',windowsHide:true});
+    filho.once('error',reject);
+    filho.once('spawn',()=>{filho.unref();resolve();});
+  });
+});
 ipcMain.handle('state',e=>{validateSender(e);return state();});
 ipcMain.handle('check-update',e=>{validateSender(e);return checkUpdates();});
 ipcMain.handle('install-update',e=>{validateSender(e);return installUpdate();});
