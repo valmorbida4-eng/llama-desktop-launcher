@@ -1,0 +1,79 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const http = require('node:http');
+const { downloadVerified, modelPath, CANDIDATES, CHOSEN } = require('../build/app/assistant_model');
+
+const DATA = Buffer.alloc(300000, 7);
+const HASH = crypto.createHash('sha256').update(DATA).digest('hex');
+
+function serve(slow) {
+  return new Promise((resolve) => {
+    const srv = http.createServer((req, res) => {
+      if (req.url === '/redir') { res.writeHead(302, { Location: '/f' }); return res.end(); }
+      res.writeHead(200, { 'Content-Length': DATA.length });
+      if (!slow) return res.end(DATA);
+      res.write(DATA.subarray(0, 1000));
+      const t = setInterval(() => res.write(Buffer.alloc(1000, 7)), 20);
+      res.on('close', () => clearInterval(t));
+    });
+    srv.listen(0, '127.0.0.1', () => resolve({ srv, base: `http://127.0.0.1:${srv.address().port}` }));
+  });
+}
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'am-'));
+
+test('hash certo (seguindo redirecionamento): arquivo existe, sem .part, progresso final', async () => {
+  const { srv, base } = await serve(false);
+  try {
+    const dest = path.join(tmp(), 'm.gguf');
+    const calls = [];
+    await downloadVerified(base + '/redir', dest, HASH, (d, t) => calls.push([d, t]), new AbortController().signal);
+    assert.equal(fs.readFileSync(dest).length, DATA.length);
+    assert.equal(fs.existsSync(dest + '.part'), false);
+    assert.deepEqual(calls[calls.length - 1], [DATA.length, DATA.length]);
+  } finally { srv.close(); }
+});
+
+test('hash errado rejeita e nada fica no disco', async () => {
+  const { srv, base } = await serve(false);
+  try {
+    const dest = path.join(tmp(), 'm.gguf');
+    await assert.rejects(downloadVerified(base + '/f', dest, 'a'.repeat(64), () => {}, new AbortController().signal));
+    assert.equal(fs.existsSync(dest), false);
+    assert.equal(fs.existsSync(dest + '.part'), false);
+  } finally { srv.close(); }
+});
+
+test('abort no meio rejeita e apaga o .part', async () => {
+  const { srv, base } = await serve(true);
+  try {
+    const dest = path.join(tmp(), 'm.gguf');
+    const ac = new AbortController();
+    await assert.rejects(downloadVerified(base + '/f', dest, HASH, (d) => { if (d > 0) ac.abort(); }, ac.signal));
+    assert.equal(fs.existsSync(dest), false);
+    assert.equal(fs.existsSync(dest + '.part'), false);
+  } finally { srv.closeAllConnections?.(); srv.close(); }
+});
+
+test('erro HTTP rejeita sem deixar arquivos', async () => {
+  const { srv, base } = await serve(false);
+  srv.removeAllListeners('request');
+  srv.on('request', (q, r) => { r.writeHead(404); r.end(); });
+  try {
+    const dest = path.join(tmp(), 'm.gguf');
+    await assert.rejects(downloadVerified(base + '/x', dest, HASH, () => {}, new AbortController().signal));
+    assert.equal(fs.existsSync(dest + '.part'), false);
+  } finally { srv.close(); }
+});
+
+test('modelPath e constantes', () => {
+  assert.ok(Array.isArray(CANDIDATES));
+  assert.equal(typeof CHOSEN, 'string');
+  const p = modelPath(path.join('x', 'ud'));
+  assert.equal(path.dirname(p), path.join('x', 'ud', 'assistant'));
+});
