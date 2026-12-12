@@ -18,6 +18,13 @@ interface RendererApi {
   copyControlToken(): Promise<'env' | 'file'>;
   rotateControlToken(): Promise<any>;
   onControlChanged(callback: () => void): void;
+  assistantAsk(question: string, lang: 'pt-BR' | 'en'): Promise<{ running: boolean; via: 'main' | 'small' | null }>;
+  assistantStop(): Promise<{ running: boolean; via: 'main' | 'small' | null }>;
+  assistantStatus(): Promise<{ modelInstalled: boolean; running: boolean; via: 'main' | 'small' | null; model: { id: string; bytes: number } | null }>;
+  assistantDownload(id: string): Promise<any>;
+  onAssistantChunk(callback: (text: string) => void): void;
+  onAssistantDone(callback: () => void): void;
+  onAssistantDownloadProgress(callback: (progress: { done: number; total: number }) => void): void;
   monitorSnapshot(): Promise<any>;
   monitorDropConnection(id: number): Promise<boolean>;
   monitorEraseSlot(role: string, id: number): Promise<{ ok: boolean; status: number; text: string }>;
