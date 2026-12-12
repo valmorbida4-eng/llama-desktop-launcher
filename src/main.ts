@@ -35,6 +35,11 @@ const monitor=require('./monitor');
 const monitorLinux=require('./monitor_linux');
 const cloud=require('./cloud_bridge');
 const audio=require('./audio');
+const {createAssistant}=require('./assistant');
+const assistantKnowledge=require('./assistant_knowledge');
+const assistantPrompt=require('./assistant_prompt');
+const assistantModel=require('./assistant_model');
+const {onboardingSteps}=require('./onboarding');
 let audioGguf: any[]=[];
 let cloudBridge: any=null,cloudActive: any=null;
 const sockets=monitor.createSocketTracker();
@@ -146,7 +151,7 @@ function deciderState() {return {running:deciderBusy(),active:deciderActive,conf
 function audioState() {const voz=audio.findVoz();return {models:[...audioGguf,...audio.scanHfAudio(audio.hfCacheDir())],voz:!!voz,platform:process.platform};}
 // Um modelo de voz salvo como modelo principal (versões antigas) é ignorado aqui, sem reescrever o settings.json.
 function stateConfig(models: any[]) {return models.some((m: any)=>m.path===configuration.selectedModelPath)||!configuration.selectedModelPath?configuration:{...configuration,selectedModelPath:''};}
-function state() {const models=allModels();return {appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),cloud:cloudState()};}
+function state() {const models=allModels();const s={appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),cloud:cloudState(),assistant:assistantState()};return {...s,onboarding:onboardingSteps(s)};}
 function freePort(host: string='127.0.0.1',first=0,last=0): Promise<number> {return new Promise<number>((resolve,reject)=>{let port=first;const tryNext=()=>{const s=net.createServer();s.once('error',e=>{if(e.code==='EADDRINUSE'&&port<last){port++;tryNext();}else reject(e);});s.listen(port,host,()=>{const found=s.address().port;s.close(()=>resolve(found));});};tryNext();});}
 // 8081–8089 são do revisor e 8090–8098 do decisor: com a 8080 ocupada, o principal vai para 8100–8180.
 async function mainPort(host: string) {
@@ -169,6 +174,7 @@ async function admit(signal: AbortSignal,check: (measured: any) => Promise<any>,
 }
 // Sozinho, o principal inicia como sempre (o -fit ajusta). A conta só entra com outro modelo do launcher carregado.
 async function admitMain(model: any,settings: any,signal: AbortSignal) {
+  await assistant.yieldFor('main');
   return modelsLoaded()?admit(signal,measured=>planner.main(model,settings,measured,signal)):{settings,result:null};
 }
 function memoryLine(result: any) {return result?`[launcher] Memória · ${result.text}\n`:'';}
@@ -320,7 +326,7 @@ if(!singleInstance)app.quit();
 else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();if(!win.isVisible())win.show();win.focus();}});
 app.whenReady().then(()=>{if(!singleInstance)return;load();createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin') app.quit();});
-app.on('before-quit',()=>{cloudBridge?.close();cloudBridge=null;starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();});
+app.on('before-quit',()=>{assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});cloudBridge?.close();cloudBridge=null;starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();});
 
 ipcMain.handle('state',e=>{validateSender(e);return state();});
 ipcMain.handle('check-update',e=>{validateSender(e);return checkUpdates();});
@@ -524,7 +530,7 @@ async function launchMain(model: any,requested: any,options: {host?: string; par
   const child=spawn(command.file,command.args,{cwd:command.cwd,env:{...process.env,...command.env},windowsHide:true,stdio:['ignore','pipe','pipe']});server=child;
   const containerName=command.containerName||null;serverContainer=containerName;
   // Cada início começa um registro novo: o relatório não mistura a saída de execuções anteriores.
-  engineLog.clear();
+  engineLog.clear();mainFailed=false;
   log(`
 [launcher] Iniciando ${info.label} · ${model.name} · ${access.scope} ${access.host}:${port} · sessões ${parallel}
 ${memoryLine(admitted.result)}`);
@@ -558,7 +564,7 @@ ${memoryLine(admitted.result)}`);
     active={modelPath,resources:admitted.result,engine:model.engine,engineLabel:info.label,containerName,sharingEndpoint:shareProxy?.endpoint||null,context,modelId,host:access.host,scope:access.scope,port,parallel:effectiveParallel,runtime,executable:containerName?null:command.file,firewallProgram:containerName?null:(command.firewallProgram===undefined?command.file:command.firewallProgram),browserUrl,endpoint:`http://${access.host}:${port}/v1`,remoteUrl:`http://${access.host}:${port}${info.browserPath}`};
   }catch(e){log(`
 [launcher] Falha ao iniciar ${info.label}: ${e.message}
-`);shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;cleanupServer(null);stopContainer(containerName);try{child.kill();}catch{}await waitExit(child);throw e;}
+`);mainFailed=true;shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;cleanupServer(null);stopContainer(containerName);try{child.kill();}catch{}await waitExit(child);throw e;}
 }
 function stopContainer(name: string | null=serverContainer) {
   if(!name)return;
@@ -595,6 +601,7 @@ async function startDecider(modelPath: string,options: any={},persist=true) {
 async function launchDecider(model: any,opts: any,access: any,persist: boolean,signal: AbortSignal) {
   const modelPath=model.path;
   const dir=roleEngineDir('decider');
+  await assistant.yieldFor('decider');
   const checked=modelsLoaded()?await admit(signal,async measured=>({result:await planner.decider(model,opts,measured,signal,dir)}),dir):{result:null};
   const key=access.scope==='Local'?null:network.ensureKey(apiKeyPath());
   const port=await freePort(access.host,decisions.PORTS.first,decisions.PORTS.last);
@@ -651,6 +658,7 @@ async function startReviewer(modelPath: string,options: any={},persist=true) {
 async function launchReviewer(model: any,opts: any,access: any,persist: boolean,signal: AbortSignal) {
   const dir=roleEngineDir('reviewer'),profile=savedProfile(model,dir);
   params.validateEffort(profile,await paramContext(model,profile,dir));
+  await assistant.yieldFor('reviewer');
   const {device,result}=await admit(signal,measured=>planner.reviewer(model,opts,profile,measured,signal,dir),dir);
   const key=access.scope==='Local'?null:network.ensureKey(apiKeyPath());
   const port=await freePort(access.host,review.PORTS.first,review.PORTS.last);
@@ -677,6 +685,90 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
 function stopReviewer(): Promise<void> {const pending=starts.cancel('reviewer');reviewerProcess?.kill();return pending;}
 ipcMain.handle('reviewer-start',(e,modelPath,options: any={})=>{validateSender(e);return startReviewer(modelPath,options);});
 ipcMain.handle('reviewer-stop',e=>{validateSender(e);stopReviewer();return true;});
+// Assistente: pergunta vai ao principal quando ativo; senão a um llama-server pequeno na CPU (-ngl 0), só em loopback.
+const ASSISTANT_PORTS=Object.freeze({first:8390,last:8399});
+let assistantProcess: any=null,mainFailed=false,assistantDownload: AbortController | null=null,manualIndex: any[] | null=null;
+function assistantChosen() {return assistantModel.CANDIDATES.find((c: any)=>c.id===assistantModel.CHOSEN)||null;}
+function assistantModelFile() {return assistantModel.modelPath(app.getPath('userData'));}
+function assistantInstalled() {return !!assistantChosen()&&fs.existsSync(assistantModelFile());}
+function assistantState() {const chosen=assistantChosen();return {modelInstalled:assistantInstalled(),...assistant.status(),model:chosen?{id:chosen.id,repo:chosen.repo,file:chosen.file,bytes:chosen.bytes}:null};}
+async function spawnAssistant(): Promise<string> {
+  if(!assistantInstalled())throw Error('ASSISTANT_NO_MODEL');
+  const dir=configuration.engineDir;
+  const executable=roleEngines.hasServer(dir)?path.join(dir,process.platform==='win32'?'llama-server.exe':'llama-server'):'';
+  if(!executable)throw Error('Instale ou selecione o llama.cpp primeiro.');
+  const port=await freePort('127.0.0.1',ASSISTANT_PORTS.first,ASSISTANT_PORTS.last);
+  const child=spawn(executable,['-m',assistantModelFile(),'-ngl','0','-c','8192','--host','127.0.0.1','--port',String(port)],{cwd:dir,env:process.env,windowsHide:true,stdio:['ignore','ignore','ignore']});
+  assistantProcess=child;
+  child.on('exit',()=>{if(assistantProcess===child)assistantProcess=null;});
+  child.on('error',()=>{});
+  try{await waitReady('127.0.0.1',port,child,null,180);}
+  catch(error){if(assistantProcess===child)assistantProcess=null;try{child.kill();}catch{}await waitExit(child);throw error;}
+  return `http://127.0.0.1:${port}/v1`;
+}
+async function stopAssistantProcess() {const child=assistantProcess;assistantProcess=null;if(child){try{child.kill();}catch{}await waitExit(child);}}
+// Mesma admissão dos outros papéis (medição do planner + llama-fit-params): só "não cabe" recusa.
+async function assistantFits() {
+  const chosen=assistantChosen();if(!chosen)return false;
+  const model={path:assistantModelFile(),size:chosen.bytes},signal=new AbortController().signal;
+  try{await admit(signal,async measured=>({result:await planner.assistant(model,measured,signal)}));return true;}
+  catch(error){if(error?.code==='insufficient_resources')return false;throw error;}
+}
+function assistantMainEndpoint() {
+  if(!active||!server)return null;
+  const host=active.host==='0.0.0.0'||active.host==='::'?'127.0.0.1':active.host;
+  return `http://${host.includes(':')?`[${host}]`:host}:${active.port}/v1`;
+}
+// SSE da API compatível OpenAI → pedaços de texto (choices[0].delta.content).
+async function* assistantPost(url: string,body: any,signal?: AbortSignal): AsyncIterable<string> {
+  const main=assistantMainEndpoint(),viaMain=!!main&&url.startsWith(main);
+  const key=viaMain&&active.scope!=='Local'?network.ensureKey(apiKeyPath()):null;
+  const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...(key?{Authorization:`Bearer ${key}`}:{})},
+    body:JSON.stringify({...body,...(viaMain&&active.modelId?{model:active.modelId}:{})}),signal});
+  if(!response.ok||!response.body)throw Error(`O servidor respondeu ${response.status}.`);
+  const reader=(response.body as any).getReader(),decoder=new TextDecoder();let buffer='';
+  try{for(;;){
+    const {value,done}=await reader.read();if(done)break;
+    buffer+=decoder.decode(value,{stream:true});
+    let index;while((index=buffer.indexOf('\n'))>=0){
+      const line=buffer.slice(0,index).trim();buffer=buffer.slice(index+1);
+      if(!line.startsWith('data:'))continue;const data=line.slice(5).trim();if(data==='[DONE]')return;
+      let text: any=null;try{text=JSON.parse(data)?.choices?.[0]?.delta?.content;}catch{}
+      if(text)yield String(text);
+    }
+  }}finally{reader.cancel().catch(()=>{});}
+}
+const assistant=createAssistant({spawnServer:spawnAssistant,stopServer:stopAssistantProcess,mainEndpoint:assistantMainEndpoint,admitMemory:assistantFits,post:assistantPost,smallExtra:()=>assistantModel.smallRequestExtra(),
+  onStopped:(info: any)=>send('assistant-stopped',info)});
+function manualSections() {if(!manualIndex){try{manualIndex=assistantKnowledge.loadIndex(path.join(__dirname,'manual-index.json'));}catch{manualIndex=[];}}return manualIndex;}
+// Resposta em pedaços pelo evento assistant-chunk; assistant-done ao fim (com ou sem erro).
+ipcMain.handle('assistant-ask',async(e,question,lang)=>{
+  validateSender(e);
+  const text=String(question||'').trim().slice(0,2000);if(!text)throw Error('Escreva uma pergunta.');
+  const language=lang==='en'?'en':'pt-BR';
+  const gpu=await gpuDetails();const base: any=state();
+  const pc=assistantPrompt.summarize({...base,lang:language,hardware:{...base.hardware,freeMemoryBytes:os.freemem(),gpuName:gpu?.name||'',gpuMemoryBytes:gpu?.memoryBytes||null}},os.homedir(),mainFailed?engineLog.text():null);
+  const messages=assistantPrompt.buildMessages(text,assistantKnowledge.search(manualSections(),text,language),pc);
+  // ASSISTANT_BUSY: outra pergunta está em andamento e é dela o assistant-done.
+  let busy=false;
+  try{for await(const chunk of assistant.ask(messages))send('assistant-chunk',chunk);}
+  catch(error){busy=error?.message==='ASSISTANT_BUSY';throw error;}
+  finally{if(!busy)send('assistant-done',null);}
+  return assistant.status();
+});
+ipcMain.handle('assistant-stop',async e=>{validateSender(e);await assistant.stop();return assistant.status();});
+ipcMain.handle('assistant-status',e=>{validateSender(e);return assistantState();});
+// O renderer mostra nome, origem e tamanho e pede confirmação antes de chamar.
+ipcMain.handle('assistant-download',async(e,id)=>{
+  validateSender(e);
+  const chosen=assistantChosen();
+  if(!chosen||chosen.id!==id)throw Error('ASSISTANT_NO_MODEL');
+  if(assistantDownload)throw Error('O download do assistente já está em andamento.');
+  assistantDownload=new AbortController();
+  try{await assistantModel.downloadVerified(chosen.url,assistantModelFile(),chosen.sha256,(done: number,total: number)=>send('assistant-download-progress',{done,total}),assistantDownload.signal);}
+  finally{assistantDownload=null;}
+  return assistantState();
+});
 // A conta do card: não inicia nada.
 ipcMain.handle('reviewer-check',async(e,modelPath,options: any={})=>{
   validateSender(e);requireLlamaReady();

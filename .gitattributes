@@ -49,3 +49,6 @@ graphify-out/** linguist-generated=true linguist-documentation=true linguist-ven
 .agents/** linguist-documentation=true linguist-vendored=true
 *.md linguist-documentation=true
 package-lock.json linguist-generated=true
+
+# Container de teste Linux
+Dockerfile text eol=lf

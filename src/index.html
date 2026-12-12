@@ -20,7 +20,7 @@
 </header>
 <main>
   <section id="llama-view" class="view" hidden>
-    <div class="view-heading"><div><span class="eyebrow">LLAMA · USO</span><h1>Converse com seu modelo.</h1><p>Selecione um modelo instalado, inicie a conversa ou abra uma interface de navegador.</p></div><div class="hardware-chips"><span><b id="memory">—</b> memória</span><span><b id="cpu">—</b> CPU</span><span>Motor <b id="engine-status">—</b></span></div></div>
+    <div class="view-heading"><div><span class="eyebrow">LLAMA · USO</span><h1>Converse com seu modelo.</h1><p>Selecione um modelo instalado, inicie a conversa ou abra uma interface de navegador.</p></div><div class="hardware-chips"><button id="open-onboarding" class="secondary small" type="button" data-t="openOnboarding">Primeiros passos</button><span><b id="memory">—</b> memória</span><span><b id="cpu">—</b> CPU</span><span>Motor <b id="engine-status">—</b></span></div></div>
     <section class="card use-card">
       <div class="section-head"><div><span class="eyebrow">MODELO LOCAL</span><h2>Escolha o modelo</h2></div><button id="refresh" class="secondary small">Atualizar lista</button></div>
       <div class="fields engine-pick"><label for="model">Modelo<select id="model"></select></label><label for="main-engine">Motor <span>um perfil por tipo</span><select id="main-engine"></select></label></div><small id="model-detail" class="pick-detail">Escolha um modelo nas pastas configuradas.</small>
@@ -36,6 +36,14 @@
       <div id="main-resources" class="resources" hidden></div>
       <div id="message" role="status" class="message"></div>
       <details class="log-accordion"><summary>Registro do motor</summary><pre id="log">Nenhum registro ainda. O registro do llama-server aparecerá aqui quando você clicar em "Abrir no navegador".</pre></details>
+    </section>
+    <section id="assistant-card" class="card model-card">
+      <div class="section-head"><div><span class="eyebrow" data-t="assistantEyebrow">AJUDA · MANUAIS</span><h2 data-t="assistantTitle">Assistente</h2></div><span id="assistant-badge" class="badge">—</span></div>
+      <p data-t="assistantIntro">Pergunte sobre o launcher. O assistente só explica; ele não baixa, inicia nem altera nada.</p>
+      <form id="assistant-form" class="assistant-form"><label for="assistant-question" data-t="assistantLabel">Sua pergunta</label><textarea id="assistant-question" rows="2" maxlength="2000"></textarea>
+        <div class="actions"><button id="assistant-ask" class="primary small" type="submit" data-t="ask">Perguntar</button><button id="assistant-stop" class="danger small" type="button" hidden data-t="stop">Parar</button><span id="assistant-via" class="badge" hidden data-t="viaMain">Respondendo com o modelo principal</span></div></form>
+      <div id="assistant-answer" class="assistant-answer" aria-live="polite"></div>
+      <div id="assistant-message" class="message" role="status"></div>
     </section>
     <section id="reviewer-card" class="card model-card">
       <div class="section-head"><div><span class="eyebrow">REVISOR · SEGUNDO MODELO</span><h2>Modelo revisor</h2></div><span id="reviewer-badge" class="badge">Parado</span></div>
@@ -100,6 +108,13 @@
     <section class="card"><div class="section-head"><div><span class="eyebrow">NUVEM</span><h2>Pedidos na ponte do opencode</h2></div><small id="monitor-cloud-info"></small></div><table class="monitor-table"><thead><tr><th>Pedido</th><th>Modelo</th><th>Cliente</th><th>Estado</th><th>PID</th><th>Desde</th><th></th></tr></thead><tbody id="monitor-cloud"></tbody></table></section>
     <div id="monitor-message" role="status" class="message"></div>
   </section>
+  <section id="onboarding-view" class="view" hidden>
+    <div class="view-heading"><div><span class="eyebrow" data-t="onbEyebrow">PRIMEIROS PASSOS</span><h1 data-t="onbTitle">Do zero ao primeiro modelo.</h1><p data-t="onbIntro">Siga os passos na ordem. Cada botão leva à tela onde a ação é feita.</p></div><span id="onboarding-count" class="badge"></span></div>
+    <ol id="onboarding-steps" class="onboarding-steps"></ol>
+    <div id="assistant-progress-wrap" class="progress-wrap" hidden><progress id="assistant-progress" max="1" value="0"></progress> <span id="assistant-progress-text"></span></div>
+    <div id="onboarding-message" class="message" role="status"></div>
+    <div class="setup-actions"><button id="onboarding-skip" class="ghost" type="button" data-t="skip">Pular</button><button id="onboarding-finish" class="primary" type="button" data-t="finish">Concluir</button></div>
+  </section>
   <section id="settings-view" class="view" hidden>
     <div class="view-heading"><div><span class="eyebrow">CONFIGURAÇÕES</span><h1>Prepare seu ambiente.</h1><p>Configure o motor, as pastas de modelos e os ajustes que serão salvos por modelo.</p></div><span id="settings-engine-status" class="badge">Motor pendente</span></div>
     <div class="columns">
@@ -115,7 +130,7 @@
         <div class="section-head"><div><h3>vLLM <span id="vllm-version"></span></h3><small id="vllm-hint"></small></div><span id="vllm-badge" class="badge">—</span></div><div id="vllm-detail" class="path">—</div><div class="actions"><button id="install-vllm" class="primary">Preparar vLLM</button><button id="select-vllm" class="secondary small">Usar ambiente existente</button><button id="refresh-engines" class="secondary small">Verificar de novo</button><button id="vllm-help" class="ghost small">Requisitos ↗</button></div>
         <div class="section-head"><div><h3>Strata / PolyStrata</h3><small id="strata-hint">Instale pelo instalador oficial (START-HERE.bat ou setup.sh) e depois escolha a pasta aqui.</small></div><span id="strata-badge" class="badge">—</span></div><div id="strata-detail" class="path">Nenhuma pasta selecionada</div><div class="actions"><button id="select-strata" class="secondary small">Escolher pasta instalada</button><button id="strata-link" class="ghost small">Strata ↗</button><button id="polystrata-link" class="ghost small">PolyStrata ↗</button><button id="engine-models-link" class="ghost small">Ver modelos</button></div>
         <div id="engine-progress" class="progress-wrap" hidden><div class="progress"><i id="engine-progress-bar"></i></div><small id="engine-progress-text">Preparando…</small></div></section>
-      <section class="card"><div class="section-head"><div><span class="eyebrow">02 · PASTAS</span><h2>Locais dos modelos</h2></div><span class="badge">Até 2 locais</span></div><p>Os arquivos GGUF ficam fora do aplicativo. Use outro disco ou altere os locais quando quiser.</p><div class="folder"><span class="folder-number">1</span><div class="folder-data"><strong>Local principal</strong><small id="folder-0"></small></div><button data-folder="0" class="secondary small">Alterar</button><button data-open-folder="0" class="ghost small">Abrir</button></div><div class="folder"><span class="folder-number">2</span><div class="folder-data"><strong>Local adicional</strong><small id="folder-1">Não configurado</small></div><button data-folder="1" class="secondary small">Alterar</button><button data-clear-folder="1" class="ghost small">Remover</button></div></section>
+      <section id="folders-card" class="card"><div class="section-head"><div><span class="eyebrow">02 · PASTAS</span><h2>Locais dos modelos</h2></div><span class="badge">Até 2 locais</span></div><p>Os arquivos GGUF ficam fora do aplicativo. Use outro disco ou altere os locais quando quiser.</p><div class="folder"><span class="folder-number">1</span><div class="folder-data"><strong>Local principal</strong><small id="folder-0"></small></div><button data-folder="0" class="secondary small">Alterar</button><button data-open-folder="0" class="ghost small">Abrir</button></div><div class="folder"><span class="folder-number">2</span><div class="folder-data"><strong>Local adicional</strong><small id="folder-1">Não configurado</small></div><button data-folder="1" class="secondary small">Alterar</button><button data-clear-folder="1" class="ghost small">Remover</button></div></section>
     </div>
     <section class="card model-card"><div class="section-head"><div><span class="eyebrow">03 · PERFIL DO MODELO</span><h2>Ajustes de execução</h2></div><button id="refresh-settings-models" class="secondary small">Atualizar modelos</button></div><p>Cada modelo guarda um perfil por tipo de motor (Vulkan, CUDA, CPU…). Sem perfil salvo para o motor escolhido, vale o ajuste padrão desse motor. A tela Llama usa o perfil do modelo e do motor escolhidos lá.</p><div class="fields engine-pick"><label for="settings-model">Modelo<select id="settings-model"></select></label><label for="settings-engine">Motor <span>um perfil por tipo</span><select id="settings-engine"></select></label></div><small id="settings-model-detail" class="pick-detail">Os ajustes são guardados separadamente para cada modelo e motor.</small><div id="tuning-settings-content"><div id="tuning-panel">
       <div class="tune-head"><div><h3>Parâmetros do modelo</h3><p>Só aparecem os parâmetros do motor deste modelo. Marque Auto para deixar o motor decidir; o valor automático aparece abaixo do campo quando dá para saber. Salve o perfil quando terminar.</p></div></div>
@@ -143,5 +158,6 @@
 </main>
 <script src="renderer.js"></script>
 <dialog id="confirm-dialog" class="confirm" closedby="any"><form method="dialog"><p id="confirm-text"></p><div class="confirm-actions"><button value="cancel" class="secondary">Cancelar</button><button id="confirm-ok" value="ok" class="primary">Confirmar</button></div></form></dialog>
+<dialog id="assistant-dialog" class="confirm" aria-labelledby="assistant-dialog-title"><h1 id="assistant-dialog-title" data-t="dlgTitle">Baixar o modelo do assistente?</h1><dl class="download-facts"><dt data-t="dlgName">Nome</dt><dd id="assistant-dlg-name"></dd><dt data-t="dlgOrigin">Origem</dt><dd id="assistant-dlg-origin"></dd><dt data-t="dlgSize">Tamanho</dt><dd id="assistant-dlg-size"></dd></dl><form method="dialog"><div class="confirm-actions"><button value="cancel" class="secondary" autofocus data-t="cancel">Cancelar</button><button value="ok" class="primary" data-t="download">Baixar</button></div></form></dialog>
 </body>
 </html>
