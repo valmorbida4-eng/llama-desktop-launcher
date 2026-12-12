@@ -61,6 +61,15 @@ npm run version:check
 npm start
 ```
 
+Para testar no Linux sem sair do Windows/macOS, há um ambiente em container (Docker) com Ubuntu 24.04 e Node 22. Ele copia o repositório para dentro do container, roda `npm ci` e `npm test` com as dependências do próprio Linux e abre o launcher sob `xvfb-run` (via `scripts/smoke-ui.js`, limite de 20 s):
+
+```sh
+docker build -t launcher-linux tests/linux
+docker run --rm -v "$PWD":/app launcher-linux
+```
+
+No Git Bash do Windows, prefixe o `run` com `MSYS_NO_PATHCONV=1` e use `-v "$(pwd -W):/app"`. O Electron roda como root com `--no-sandbox` (o container não tem user namespaces); isso vale só para o teste. O host não é alterado: `node_modules` e `build/` do host são ignorados.
+
 Para gerar instaladores, use `npm run dist:win` no Windows, `npm run dist:linux` no Linux ou `npm run dist:mac` no macOS. O workflow `.github/workflows/build.yml` prepara builds Windows x64, Linux x64/arm64 e macOS x64/arm64 em runners nativos. Uma tag `v*` gera os checksums `SHA256SUMS.txt` e publica os instaladores na GitHub Release correspondente. O despacho manual apenas valida os builds. Para verificações pontuais de macOS, o workflow `.github/workflows/build-macos-preview.yml` pode ser acionado manualmente.
 
 Os PDFs dos guias são gerados a partir dos Markdown com `python scripts/build_manual_pdfs.py` (requer as dependências de [`requirements.txt`](requirements.txt), hoje só o `reportlab`, e as fontes Arial do Windows). Rode o script sempre que mudar um guia.
