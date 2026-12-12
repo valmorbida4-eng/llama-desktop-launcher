@@ -8,7 +8,7 @@ export type AssistantDeps = {
   stopServer: () => Promise<void>;
   mainEndpoint: () => string | null;
   admitMemory: () => Promise<boolean> | boolean;
-  post: (url: string, body: any) => AsyncIterable<string>;
+  post: (url: string, body: any, signal?: AbortSignal) => AsyncIterable<string>;
   now?: () => number;
   idleMs?: number;
   schedule?: (fn: () => void, ms: number) => () => void;
@@ -35,10 +35,12 @@ function createAssistant(deps: AssistantDeps) {
   let lastUse = 0;
   let busy = false;
   let cancelTimer: (() => void) | null = null;
+  let controller: AbortController | null = null;
 
   // Cada stop invalida a subida em curso (nova geração) e só termina depois de o servidor parar.
   function stop(): Promise<void> {
     generation++;
+    controller?.abort();
     cancelTimer?.(); cancelTimer = null;
     const pending = starting, wasRunning = small !== null, previous = stopping;
     starting = null; small = null;
@@ -88,21 +90,29 @@ function createAssistant(deps: AssistantDeps) {
   async function* ask(messages: any[]): AsyncIterable<string> {
     if (busy) throw new Error('ASSISTANT_BUSY');
     busy = true;
+    const mine = new AbortController();
+    controller = mine;
+    const stopped = () => mine.signal.aborted;
     try {
       lastUse = now();
       const body = { messages, stream: true };
       const main = deps.mainEndpoint();
       if (main) {
         via = 'main';
-        try { for await (const chunk of deps.post(`${main}/chat/completions`, body)) yield chunk; }
-        catch { throw new Error('ASSISTANT_MAIN_GONE'); }
+        try { for await (const chunk of deps.post(`${main}/chat/completions`, body, mine.signal)) { if (stopped()) break; yield chunk; } }
+        catch { throw new Error(stopped() ? 'ASSISTANT_STOPPED' : 'ASSISTANT_MAIN_GONE'); }
+        if (stopped()) throw new Error('ASSISTANT_STOPPED');
         return;
       }
       const endpoint = await ensureSmall();
+      if (stopped()) throw new Error('ASSISTANT_STOPPED');
       via = 'small';
       const smallBody = { ...body, ...(deps.smallExtra ? deps.smallExtra() : {}) };
-      for await (const chunk of deps.post(`${endpoint}/chat/completions`, smallBody)) { lastUse = now(); yield chunk; }
+      try { for await (const chunk of deps.post(`${endpoint}/chat/completions`, smallBody, mine.signal)) { if (stopped()) break; lastUse = now(); yield chunk; } }
+      catch (e) { if (stopped()) throw new Error('ASSISTANT_STOPPED'); throw e; }
+      if (stopped()) throw new Error('ASSISTANT_STOPPED');
     } finally {
+      if (controller === mine) controller = null;
       lastUse = now();
       busy = false;
     }

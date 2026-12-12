@@ -21,6 +21,10 @@ function anonymize(text: string, home: string): string {
   out = out.replace(/\bhttps?:\/\/(?!(?:127\.0\.0\.1|localhost)(?![\w.-]))[^\s\/:?#'"<>]+/gi, m => m.slice(0, m.indexOf('//') + 2) + '[host removido]');
   out = out.replace(/\bBearer\s+[A-Za-z0-9._~+\/=-]+/gi, 'Bearer [removido]');
   out = out.replace(/\bsk-[A-Za-z0-9_-]+/g, '[chave removida]');
+  out = out.replace(/\b(?:hf_|ghp_|github_pat_)[A-Za-z0-9_]+/g, '[chave removida]');
+  out = out.replace(/\b(api_?key|token)(\s*[=:]\s*)[^\s&"',;]+/gi, '$1$2[removido]');
+  // IPv6: grupos hex com ao menos dois ':'; mantém ::1 (loopback).
+  out = out.replace(/(?<![\w:.])(?:[0-9a-f]{1,4}:){1,7}(?::|(?::?[0-9a-f]{1,4}){1,7})(?![\w:])|(?<![\w:])::(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4}(?![\w:])/gi, ip => (ip === '::1' ? ip : '[ip removido]'));
   out = out.replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, ip => (ip === '127.0.0.1' ? ip : '[ip removido]'));
   return out;
 }
@@ -37,7 +41,7 @@ function summarize(state: any, home: string, lastLog: string | null): PcSummary 
   // Campos ausentes em state.hardware (RAM livre, GPU, VRAM) ficam 0/''/null.
   const lastError = lastLog === null || lastLog === undefined
     ? null
-    : anonymize(String(lastLog).trimEnd().split(/\r?\n/).slice(-30).map(l => l.slice(0, 300)).join('\n'), home);
+    : String(lastLog).trimEnd().split(/\r?\n/).slice(-30).map(l => anonymize(l, home).slice(0, 300)).join('\n');
   return {
     lang: s.config?.language === 'en' || s.lang === 'en' ? 'en' : 'pt-BR',
     ramGb: round1((Number(hw.memoryBytes) || 0) / GB),

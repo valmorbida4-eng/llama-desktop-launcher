@@ -145,3 +145,38 @@ test('smallExtra vai só na chamada ao pequeno, nunca ao principal', async () =>
   assert.equal(main.calls.posts[0].body.max_tokens, undefined);
   assert.equal(main.calls.posts[0].body.chat_template_kwargs, undefined);
 });
+
+// Dublê de post que respeita o signal: fica parado até ser abortado e então falha como o fetch.
+function abortablePost(urls) {
+  return async function* (url, body, signal) {
+    urls.push(url);
+    yield 'a';
+    await new Promise((_, reject) => {
+      if (!signal) return; // sem signal fica preso para sempre (o bug)
+      signal.addEventListener('abort', () => reject(new Error('terminated')), { once: true });
+    });
+  };
+}
+
+test('Parar interrompe resposta do principal e libera nova pergunta', async () => {
+  const urls = [];
+  const { a } = setup({ mainEndpoint: () => 'http://127.0.0.1:8080/v1', post: abortablePost(urls) });
+  const first = collect(a.ask(MSGS));
+  await new Promise((r) => setImmediate(r));
+  await a.stop();
+  await assert.rejects(first, /ASSISTANT_STOPPED/);
+  const second = collect(a.ask(MSGS));
+  await new Promise((r) => setImmediate(r));
+  await a.stop();
+  await assert.rejects(second, /ASSISTANT_STOPPED/);
+  assert.equal(urls.length, 2);
+});
+
+test('Parar durante resposta do pequeno lança ASSISTANT_STOPPED, não o erro cru', async () => {
+  const urls = [];
+  const { a } = setup({ post: abortablePost(urls) });
+  const first = collect(a.ask(MSGS));
+  for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+  await a.stop();
+  await assert.rejects(first, /ASSISTANT_STOPPED/);
+});

@@ -78,3 +78,16 @@ test('anonymize troca host de URL externa e mantém 127.0.0.1/localhost', () => 
 test('anonymize: home C:\\Users\\Ana não casa C:\\Users\\Anabela', () => {
   assert.equal(anonymize('C:\\Users\\Anabela\\x e C:\\Users\\Ana\\y', 'C:\\Users\\Ana'), 'C:\\Users\\Anabela\\x e ~\\y');
 });
+
+test('anonymize mascara tokens hf_, ghp_, github_pat_, api_key=, token= e IPv6 externo', () => {
+  const out = anonymize('hf_AbCdEf123456 ghp_XyZ987654 github_pat_11AA_bb22 api_key=seg1 apikey: seg2 token=seg3 [2001:db8::1]:8080 fe80::1ff:fe23:4567:890a e ::1', HOME);
+  for (const s of ['hf_AbCdEf', 'ghp_XyZ', 'github_pat_11', 'seg1', 'seg2', 'seg3', '2001:db8', 'fe80::']) assert.ok(!out.includes(s), `${s} vazou: ${out}`);
+  assert.ok(out.includes('::1'));
+});
+
+test('summarize anonimiza antes de cortar a linha em 300', () => {
+  const line = 'x'.repeat(290) + ' C:\\Users\\Célio Silva\\Models\\segredo.gguf';
+  const pc = summarize({ hardware: {} }, HOME, line);
+  assert.ok(pc.lastError.includes('~\\Models'), pc.lastError);
+  assert.ok(!pc.lastError.includes('Célio'));
+});

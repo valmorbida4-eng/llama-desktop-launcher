@@ -720,14 +720,14 @@ function assistantMainEndpoint() {
   return `http://${host.includes(':')?`[${host}]`:host}:${active.port}/v1`;
 }
 // SSE da API compatível OpenAI → pedaços de texto (choices[0].delta.content).
-async function* assistantPost(url: string,body: any): AsyncIterable<string> {
+async function* assistantPost(url: string,body: any,signal?: AbortSignal): AsyncIterable<string> {
   const main=assistantMainEndpoint(),viaMain=!!main&&url.startsWith(main);
   const key=viaMain&&active.scope!=='Local'?network.ensureKey(apiKeyPath()):null;
   const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...(key?{Authorization:`Bearer ${key}`}:{})},
-    body:JSON.stringify({...body,...(viaMain&&active.modelId?{model:active.modelId}:{})})});
+    body:JSON.stringify({...body,...(viaMain&&active.modelId?{model:active.modelId}:{})}),signal});
   if(!response.ok||!response.body)throw Error(`O servidor respondeu ${response.status}.`);
   const reader=(response.body as any).getReader(),decoder=new TextDecoder();let buffer='';
-  for(;;){
+  try{for(;;){
     const {value,done}=await reader.read();if(done)break;
     buffer+=decoder.decode(value,{stream:true});
     let index;while((index=buffer.indexOf('\n'))>=0){
@@ -736,7 +736,7 @@ async function* assistantPost(url: string,body: any): AsyncIterable<string> {
       let text: any=null;try{text=JSON.parse(data)?.choices?.[0]?.delta?.content;}catch{}
       if(text)yield String(text);
     }
-  }
+  }}finally{reader.cancel().catch(()=>{});}
 }
 const assistant=createAssistant({spawnServer:spawnAssistant,stopServer:stopAssistantProcess,mainEndpoint:assistantMainEndpoint,admitMemory:assistantFits,post:assistantPost,smallExtra:()=>assistantModel.smallRequestExtra(),
   onStopped:(info: any)=>send('assistant-stopped',info)});
