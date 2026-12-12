@@ -4,10 +4,17 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as crypto from 'node:crypto';
 
-export type AssistantModel = { id: string; repo: string; file: string; url: string; bytes: number; sha256: string };
+export type AssistantModel = { id: string; name: string; repo: string; file: string; url: string; bytes: number; sha256: string };
 
-// Preenchidos na Tarefa 8 (modelo escolhido e hash real).
-export const CANDIDATES: AssistantModel[] = [];
+const hf = (repo: string, file: string) => `https://huggingface.co/${repo}/resolve/main/${file}`;
+
+// Candidatos avaliados (só CPU, -ngl 0, -t 2, -c 8192); SHA-256 conferidos com o Hugging Face.
+export const CANDIDATES: AssistantModel[] = [
+  { id: 'qwen3-0.6b', name: 'Qwen3 0.6B (Q4_K_M)', repo: 'unsloth/Qwen3-0.6B-GGUF', file: 'Qwen3-0.6B-Q4_K_M.gguf', url: hf('unsloth/Qwen3-0.6B-GGUF', 'Qwen3-0.6B-Q4_K_M.gguf'), bytes: 396705472, sha256: 'ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a' },
+  { id: 'gemma-3-1b', name: 'Gemma 3 1B it (Q4_K_M)', repo: 'ggml-org/gemma-3-1b-it-GGUF', file: 'gemma-3-1b-it-Q4_K_M.gguf', url: hf('ggml-org/gemma-3-1b-it-GGUF', 'gemma-3-1b-it-Q4_K_M.gguf'), bytes: 806058240, sha256: '8ccc5cd1f1b3602548715ae25a66ed73fd5dc68a210412eea643eb20eb75a135' },
+  { id: 'qwen3-1.7b', name: 'Qwen3 1.7B (Q4_K_M)', repo: 'unsloth/Qwen3-1.7B-GGUF', file: 'Qwen3-1.7B-Q4_K_M.gguf', url: hf('unsloth/Qwen3-1.7B-GGUF', 'Qwen3-1.7B-Q4_K_M.gguf'), bytes: 1107409472, sha256: 'b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897' },
+];
+// Vazio: nenhum candidato passou (>= 16/20 e <= 20 s) só na CPU com 2 threads; ver task-8-report.md.
 export const CHOSEN = '';
 
 export function modelPath(userData: string): string {
@@ -21,9 +28,11 @@ export async function downloadVerified(
   sha256: string,
   onProgress: (done: number, total: number) => void,
   signal: AbortSignal,
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  requireHttps = true
 ): Promise<void> {
   const part = dest + '.part';
+  if (requireHttps && !/^https:\/\//i.test(url)) throw new Error('URL de download precisa ser https');
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   const cleanup = () => { try { fs.rmSync(part, { force: true, maxRetries: 5, retryDelay: 50 }); } catch {} };
   let out: fs.WriteStream | null = null;

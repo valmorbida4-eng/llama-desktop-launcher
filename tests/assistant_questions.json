@@ -1,0 +1,22 @@
+[
+  { "q": "Acabei de instalar. Por onde eu começo?", "section": "4. Primeiro uso", "expect": ["motor", "Configurações"] },
+  { "q": "Como baixo o motor llama.cpp?", "section": "5. Motor llama.cpp", "expect": ["Baixar motor oficial", "01 · Motor", "Motor"] },
+  { "q": "Qual backend devo escolher para minha placa de vídeo?", "section": "5. Motor llama.cpp", "expect": ["Vulkan", "CUDA"] },
+  { "q": "Posso usar uma pasta que já tem o llama-server?", "section": "5. Motor llama.cpp", "expect": ["Escolher pasta existente", "pasta existente"] },
+  { "q": "Onde escolho a pasta dos modelos?", "section": "8. Pastas e modelos", "expect": ["02 · Pastas", "Pastas"] },
+  { "q": "Quantas pastas de modelos posso usar?", "section": "8. Pastas e modelos", "expect": ["duas", "2"] },
+  { "q": "Que tipo de arquivo o llama.cpp reconhece como modelo?", "section": "8. Pastas e modelos", "expect": [".gguf", "GGUF"] },
+  { "q": "Como encontro um modelo que cabe no meu computador?", "section": "8. Pastas e modelos", "expect": ["Modelos"] },
+  { "q": "Como baixo um modelo do Hugging Face?", "section": "4. Primeiro uso", "expect": ["Hugging Face", "navegador"] },
+  { "q": "Como inicio o servidor com o modelo?", "section": "9. Tela Llama", "expect": ["Iniciar servidor"] },
+  { "q": "Como converso com o modelo dentro da janela?", "section": "9. Tela Llama", "expect": ["Conversar aqui"] },
+  { "q": "Quantas sessões simultâneas posso escolher?", "section": "9. Tela Llama", "expect": ["8"] },
+  { "q": "Como abro a interface do modelo no navegador?", "section": "9. Tela Llama", "expect": ["Abrir no navegador"] },
+  { "q": "Onde ajusto os parâmetros de um modelo?", "section": "10. Perfis por modelo", "expect": ["Ajustes avançados", "Perfil do modelo", "perfil"] },
+  { "q": "Como salvo os ajustes de um modelo?", "section": "10. Perfis por modelo", "expect": ["Salvar ajustes"] },
+  { "q": "O que faz o botão Aplicar sugestão inicial?", "section": "Sugestão, valores automáticos e autotuning", "expect": ["RAM", "VRAM", "hardware"] },
+  { "q": "O que significa a caixa Auto nos campos do perfil?", "section": "Como o painel funciona", "expect": ["motor decide", "não passa", "automático"] },
+  { "q": "Quais sistemas operacionais o aplicativo suporta?", "section": "2. Requisitos", "expect": ["Windows", "Linux"] },
+  { "q": "Como atualizo o aplicativo?", "section": "Atualizar o aplicativo", "expect": ["05 · Atualizações", "Atualizações", "Baixar e instalar"] },
+  { "q": "Preciso de placa de vídeo para usar o llama.cpp?", "section": "2. Requisitos", "expect": ["CPU"] }
+]

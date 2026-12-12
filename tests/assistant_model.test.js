@@ -32,7 +32,7 @@ test('hash certo (seguindo redirecionamento): arquivo existe, sem .part, progres
   try {
     const dest = path.join(tmp(), 'm.gguf');
     const calls = [];
-    await downloadVerified(base + '/redir', dest, HASH, (d, t) => calls.push([d, t]), new AbortController().signal);
+    await downloadVerified(base + '/redir', dest, HASH, (d, t) => calls.push([d, t]), new AbortController().signal, fetch, false);
     assert.equal(fs.readFileSync(dest).length, DATA.length);
     assert.equal(fs.existsSync(dest + '.part'), false);
     assert.deepEqual(calls[calls.length - 1], [DATA.length, DATA.length]);
@@ -43,7 +43,7 @@ test('hash errado rejeita e nada fica no disco', async () => {
   const { srv, base } = await serve(false);
   try {
     const dest = path.join(tmp(), 'm.gguf');
-    await assert.rejects(downloadVerified(base + '/f', dest, 'a'.repeat(64), () => {}, new AbortController().signal));
+    await assert.rejects(downloadVerified(base + '/f', dest, 'a'.repeat(64), () => {}, new AbortController().signal, fetch, false));
     assert.equal(fs.existsSync(dest), false);
     assert.equal(fs.existsSync(dest + '.part'), false);
   } finally { srv.close(); }
@@ -54,7 +54,7 @@ test('abort no meio rejeita e apaga o .part', async () => {
   try {
     const dest = path.join(tmp(), 'm.gguf');
     const ac = new AbortController();
-    await assert.rejects(downloadVerified(base + '/f', dest, HASH, (d) => { if (d > 0) ac.abort(); }, ac.signal));
+    await assert.rejects(downloadVerified(base + '/f', dest, HASH, (d) => { if (d > 0) ac.abort(); }, ac.signal, fetch, false));
     assert.equal(fs.existsSync(dest), false);
     assert.equal(fs.existsSync(dest + '.part'), false);
   } finally { srv.closeAllConnections?.(); srv.close(); }
@@ -66,14 +66,31 @@ test('erro HTTP rejeita sem deixar arquivos', async () => {
   srv.on('request', (q, r) => { r.writeHead(404); r.end(); });
   try {
     const dest = path.join(tmp(), 'm.gguf');
-    await assert.rejects(downloadVerified(base + '/x', dest, HASH, () => {}, new AbortController().signal));
+    await assert.rejects(downloadVerified(base + '/x', dest, HASH, () => {}, new AbortController().signal, fetch, false));
     assert.equal(fs.existsSync(dest + '.part'), false);
   } finally { srv.close(); }
 });
 
+test('URL http é recusada por padrão, sem criar arquivos', async () => {
+  const dest = path.join(tmp(), 'm.gguf');
+  await assert.rejects(downloadVerified('http://127.0.0.1:9/x', dest, HASH, () => {}, new AbortController().signal), /https/);
+  assert.equal(fs.existsSync(dest + '.part'), false);
+});
+
+test('candidatos completos, https, e CHOSEN vazio ou um deles', () => {
+  assert.equal(CANDIDATES.length, 3);
+  for (const c of CANDIDATES) {
+    assert.match(c.url, /^https:\/\/huggingface\.co\//);
+    assert.equal(c.url, `https://huggingface.co/${c.repo}/resolve/main/${c.file}`);
+    assert.match(c.sha256, /^[0-9a-f]{64}$/);
+    assert.ok(c.bytes > 100e6 && c.name && c.id);
+  }
+  assert.ok(CHOSEN === '' || CANDIDATES.some((c) => c.id === CHOSEN));
+});
+
 test('modelPath e constantes', () => {
-  assert.ok(Array.isArray(CANDIDATES));
-  assert.equal(typeof CHOSEN, 'string');
+  const chosen = CANDIDATES.find((c) => c.id === CHOSEN);
   const p = modelPath(path.join('x', 'ud'));
   assert.equal(path.dirname(p), path.join('x', 'ud', 'assistant'));
+  assert.equal(path.basename(p), chosen ? chosen.file : 'assistant-model.gguf');
 });
