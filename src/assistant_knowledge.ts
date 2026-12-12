@@ -2,7 +2,7 @@
 
 const fs = require('node:fs');
 
-type Section = { id: string; doc: 'MANUAL' | 'INTEGRATION' | 'DIAGNOSTICS'; lang: 'pt-BR' | 'en'; title: string; text: string };
+export type Section = { id: string; doc: 'MANUAL' | 'INTEGRATION' | 'DIAGNOSTICS'; lang: 'pt-BR' | 'en'; title: string; text: string };
 
 const MAX_SECTION = 1500;
 
