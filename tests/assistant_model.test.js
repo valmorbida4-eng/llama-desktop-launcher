@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
-const { downloadVerified, modelPath, CANDIDATES, CHOSEN } = require('../build/app/assistant_model');
+const { downloadVerified, modelPath, smallRequestExtra, CANDIDATES, CHOSEN } = require('../build/app/assistant_model');
 
 const DATA = Buffer.alloc(300000, 7);
 const HASH = crypto.createHash('sha256').update(DATA).digest('hex');
@@ -93,4 +93,10 @@ test('modelPath e constantes', () => {
   const p = modelPath(path.join('x', 'ud'));
   assert.equal(path.dirname(p), path.join('x', 'ud', 'assistant'));
   assert.equal(path.basename(p), chosen ? chosen.file : 'assistant-model.gguf');
+});
+
+test('CHOSEN é o Qwen3 1.7B e o corpo extra desliga o raciocínio só no Qwen3', () => {
+  assert.equal(CHOSEN, 'qwen3-1.7b');
+  assert.deepEqual(smallRequestExtra(), { max_tokens: 300, chat_template_kwargs: { enable_thinking: false } });
+  assert.deepEqual(smallRequestExtra('gemma-3-1b'), { max_tokens: 300 });
 });

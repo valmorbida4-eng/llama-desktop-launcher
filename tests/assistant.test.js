@@ -132,3 +132,16 @@ test('avisa quando cede memória ou para por ociosidade', async () => {
   await a.stop();
   assert.deepEqual(events, [{ reason: 'yield', role: 'reviewer' }, { reason: 'idle', role: null }]);
 });
+
+test('smallExtra vai só na chamada ao pequeno, nunca ao principal', async () => {
+  const extra = () => ({ max_tokens: 300, chat_template_kwargs: { enable_thinking: false } });
+  const small = setup({ smallExtra: extra });
+  await collect(small.a.ask(MSGS));
+  assert.equal(small.calls.posts[0].body.max_tokens, 300);
+  assert.deepEqual(small.calls.posts[0].body.chat_template_kwargs, { enable_thinking: false });
+  assert.equal(small.calls.posts[0].body.stream, true);
+  const main = setup({ smallExtra: extra, mainEndpoint: () => 'http://127.0.0.1:8080/v1' });
+  await collect(main.a.ask(MSGS));
+  assert.equal(main.calls.posts[0].body.max_tokens, undefined);
+  assert.equal(main.calls.posts[0].body.chat_template_kwargs, undefined);
+});

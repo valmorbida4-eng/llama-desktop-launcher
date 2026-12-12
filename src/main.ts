@@ -738,7 +738,7 @@ async function* assistantPost(url: string,body: any): AsyncIterable<string> {
     }
   }
 }
-const assistant=createAssistant({spawnServer:spawnAssistant,stopServer:stopAssistantProcess,mainEndpoint:assistantMainEndpoint,admitMemory:assistantFits,post:assistantPost,
+const assistant=createAssistant({spawnServer:spawnAssistant,stopServer:stopAssistantProcess,mainEndpoint:assistantMainEndpoint,admitMemory:assistantFits,post:assistantPost,smallExtra:()=>assistantModel.smallRequestExtra(),
   onStopped:(info: any)=>send('assistant-stopped',info)});
 function manualSections() {if(!manualIndex){try{manualIndex=assistantKnowledge.loadIndex(path.join(__dirname,'manual-index.json'));}catch{manualIndex=[];}}return manualIndex;}
 // Resposta em pedaços pelo evento assistant-chunk; assistant-done ao fim (com ou sem erro).

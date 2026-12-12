@@ -131,6 +131,14 @@ O roteiro não baixa nada sozinho.
 
 ## Decisões complementares (chamadas do Claude, após a revisão)
 
+- **Modelo pequeno escolhido (Tarefa 8):** nenhum candidato atingiu o critério
+  (≥ 16/20 e ≤ 20 s; depois ajustado para 1º token ≤ 5 s e resposta ≤ 30 s). Na
+  VM-PROD (4 CPUs, 8 GB, `-t 4`): Qwen3 1,7B 14/20, 1º token máx. 28,6 s, total
+  máx. 35,2 s, média 20,3 s; Gemma 3 1B 10/20; Qwen3 0,6B 1/20. O usuário aceitou
+  o Qwen3 1,7B (`unsloth/Qwen3-1.7B-GGUF`, Q4_K_M) mesmo assim. Só nas chamadas
+  ao modelo pequeno vão `max_tokens: 300` e, por ser Qwen3,
+  `chat_template_kwargs: { enable_thinking: false }`; o principal não recebe
+  esses campos. Download só por `https`.
 - **Primeira execução:** o roteiro substitui a tela de Configurações como
   entrada do `firstRun`. `firstRun` vira falso ao concluir o roteiro ou ao
   clicar "Pular". Configurações continuam acessíveis, mas não são passo

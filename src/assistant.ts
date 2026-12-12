@@ -13,6 +13,8 @@ export type AssistantDeps = {
   idleMs?: number;
   schedule?: (fn: () => void, ms: number) => () => void;
   onStopped?: (info: AssistantStopped) => void;
+  // Campos extras só na chamada ao modelo pequeno (ex.: max_tokens, desligar raciocínio do Qwen3).
+  smallExtra?: () => Record<string, unknown>;
 };
 
 function defaultSchedule(fn: () => void, ms: number) {
@@ -98,7 +100,8 @@ function createAssistant(deps: AssistantDeps) {
       }
       const endpoint = await ensureSmall();
       via = 'small';
-      for await (const chunk of deps.post(`${endpoint}/chat/completions`, body)) { lastUse = now(); yield chunk; }
+      const smallBody = { ...body, ...(deps.smallExtra ? deps.smallExtra() : {}) };
+      for await (const chunk of deps.post(`${endpoint}/chat/completions`, smallBody)) { lastUse = now(); yield chunk; }
     } finally {
       lastUse = now();
       busy = false;

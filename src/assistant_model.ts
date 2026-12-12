@@ -14,8 +14,13 @@ export const CANDIDATES: AssistantModel[] = [
   { id: 'gemma-3-1b', name: 'Gemma 3 1B it (Q4_K_M)', repo: 'ggml-org/gemma-3-1b-it-GGUF', file: 'gemma-3-1b-it-Q4_K_M.gguf', url: hf('ggml-org/gemma-3-1b-it-GGUF', 'gemma-3-1b-it-Q4_K_M.gguf'), bytes: 806058240, sha256: '8ccc5cd1f1b3602548715ae25a66ed73fd5dc68a210412eea643eb20eb75a135' },
   { id: 'qwen3-1.7b', name: 'Qwen3 1.7B (Q4_K_M)', repo: 'unsloth/Qwen3-1.7B-GGUF', file: 'Qwen3-1.7B-Q4_K_M.gguf', url: hf('unsloth/Qwen3-1.7B-GGUF', 'Qwen3-1.7B-Q4_K_M.gguf'), bytes: 1107409472, sha256: 'b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897' },
 ];
-// Vazio: nenhum candidato passou (>= 16/20 e <= 20 s) só na CPU com 2 threads; ver task-8-report.md.
-export const CHOSEN = '';
+// Aceito pelo usuário abaixo do critério (VM-PROD, 4 CPUs: 14/20, 1º token máx. 28,6 s); ver spec.
+export const CHOSEN = 'qwen3-1.7b';
+
+// Corpo extra da chamada ao modelo pequeno: limita a resposta e, no Qwen3, desliga o raciocínio.
+export function smallRequestExtra(id: string = CHOSEN): Record<string, unknown> {
+  return { max_tokens: 300, ...(/^qwen3/i.test(id) ? { chat_template_kwargs: { enable_thinking: false } } : {}) };
+}
 
 export function modelPath(userData: string): string {
   const chosen = CANDIDATES.find((c) => c.id === CHOSEN);
