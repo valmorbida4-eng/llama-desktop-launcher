@@ -15,6 +15,15 @@ if(withModel){
   fs.writeFileSync(path.join(engineDir,process.platform==='win32'?'llama-server.exe':'llama-server'),'');
   fs.writeFileSync(path.join(temporary,'settings.json'),JSON.stringify({modelDirs:[modelDir,''],engineDir,profiles:{},selectedModelPath:modelPath,firstRun:false,accessHost:'127.0.0.1',parallel:1}));
 }
+// Falhas do renderer (console error, falha de carga, processo morto) reprovam o smoke.
+const rendererErrors=[];
+app.on('web-contents-created',(_event,contents)=>{
+  contents.on('console-message',event=>{
+    if(event.level==='error')rendererErrors.push(`console.error: ${event.message}`);
+  });
+  contents.on('did-fail-load',(_e,code,description,url,isMainFrame)=>{if(code!==-3&&isMainFrame!==false)rendererErrors.push(`did-fail-load ${code} ${description} ${url}`);});
+  contents.on('render-process-gone',(_e,details)=>rendererErrors.push(`render-process-gone: ${details&&details.reason}`));
+});
 require('../build/app/main');
 
 async function main(){
@@ -57,6 +66,8 @@ async function main(){
   })()`);
   const expected=withModel?{firstRun:false,settingsVisible:false,llamaInitiallyVisible:true,selectedModel:true}:{firstRun:true,settingsVisible:false,llamaInitiallyVisible:false,selectedModel:true};
   if(Object.entries(result).some(([key,value])=>value!==(key in expected?expected[key]:true)))throw Error(`Estado da interface inesperado: ${JSON.stringify(result)}`);
+  await new Promise(resolve=>setTimeout(resolve,500));
+  if(rendererErrors.length)throw Error(`Erros no renderer: ${rendererErrors.join(' | ')}`);
   process.stdout.write(`OK interface Electron: ${JSON.stringify(result)}\n`);
 }
-main().catch(error=>{process.stderr.write(`${error.stack||error.message}\n`);process.exitCode=1;}).finally(()=>{app.quit();setTimeout(()=>fs.rmSync(temporary,{recursive:true,force:true}),1000).unref();});
+main().catch(error=>{process.stderr.write(`${error.stack||error.message}\n`);process.exitCode=1;}).finally(()=>{if(process.exitCode)app.exit(process.exitCode);app.quit();setTimeout(()=>fs.rmSync(temporary,{recursive:true,force:true}),1000).unref();});

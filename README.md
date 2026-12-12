@@ -65,10 +65,10 @@ Para testar no Linux sem sair do Windows/macOS, há um ambiente em container (Do
 
 ```sh
 docker build -t launcher-linux tests/linux
-docker run --rm -v "$PWD":/app launcher-linux
+docker run --rm -v "$PWD":/app:ro launcher-linux
 ```
 
-No Git Bash do Windows, prefixe o `run` com `MSYS_NO_PATHCONV=1` e use `-v "$(pwd -W):/app"`. O Electron roda como root com `--no-sandbox` (o container não tem user namespaces); isso vale só para o teste. O host não é alterado: `node_modules` e `build/` do host são ignorados.
+No Git Bash do Windows, prefixe o `run` com `MSYS_NO_PATHCONV=1` e use `-v "$(pwd -W):/app:ro"`. O Electron roda como root com `--no-sandbox` (o container não tem user namespaces); isso vale só para o teste. O host não é alterado: `node_modules` e `build/` do host são ignorados.
 
 Para gerar instaladores, use `npm run dist:win` no Windows, `npm run dist:linux` no Linux ou `npm run dist:mac` no macOS. O workflow `.github/workflows/build.yml` prepara builds Windows x64, Linux x64/arm64 e macOS x64/arm64 em runners nativos. Uma tag `v*` gera os checksums `SHA256SUMS.txt` e publica os instaladores na GitHub Release correspondente. O despacho manual apenas valida os builds. Para verificações pontuais de macOS, o workflow `.github/workflows/build-macos-preview.yml` pode ser acionado manualmente.
 
