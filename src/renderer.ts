@@ -635,6 +635,10 @@ window.llama.state().then(renderCloud).catch(()=>{});
 // Cartão Áudio (tela Modelos): modelos de voz abrem no app Voz com o motor certo.
 function renderAudio(st){
   const a=st?.audio;if(!a)return;
+  $('video-settings').hidden=a.platform!=='win32';
+  const folder=st.config.hyperFramesDir;
+  $('video-folder').textContent=folder ? (a.videoReady ? folder : videoText.invalid+' '+folder) : videoText.empty;
+  abrirVideo.hidden=$('video-info').hidden=a.platform!=='win32'||!a.videoReady;
   const list=$('audio-list');list.replaceChildren();
   $('audio-badge').textContent=a.voz?'Voz instalado':'Voz não encontrado';
   for(const m of a.models){
@@ -755,5 +759,50 @@ for(const id of ['reviewer-card','decider-card','cloud-card','assistant-card'])m
 window.llama.state().then(renderAudio).catch(()=>{});
 const openAppLink=(kind,box)=>async()=>{try{await window.llama.openEngineLink(kind);}catch(e){const m=$(box);m.textContent=e.message||String(e);m.classList.add('error');}};
 $('audio-download').onclick=openAppLink('voz','audio-message');
+const videoText=navigator.language.toLowerCase().startsWith('en') ? {
+  choose:'Choose folder',empty:'Select the HyperFrames Local installation folder.',
+  invalid:'Invalid installation. Check main.cjs and runtime/electron/electron.exe.',
+  failed:'Could not save the folder.',open:'Open HyperFrames Local',
+  info:'HyperFrames Local is a video editor for combining narration and subtitles on this computer.',
+  opening:'Opening the local editor…',error:'Could not open HyperFrames Local. Check the folder in Settings.'
+} : {
+  choose:'Escolher pasta',empty:'Selecione a pasta de instalação do HyperFrames Local.',
+  invalid:'Instalação inválida. Verifique main.cjs e runtime/electron/electron.exe.',
+  failed:'Não foi possível salvar a pasta.',open:'Abrir HyperFrames Local',
+  info:'HyperFrames Local é um editor de vídeo para combinar narração e legendas neste computador.',
+  opening:'Abrindo o editor local…',error:'Não foi possível abrir o HyperFrames Local. Confira a pasta em Configurações.'
+};
+$('video-info').textContent=videoText.info;
+const chooseVideo=$('video-choose');
+chooseVideo.textContent=videoText.choose;
+chooseVideo.onclick=async()=>{
+  const status=$('video-status');
+  status.textContent='';
+  chooseVideo.disabled=true;
+  try{
+    if(await window.llama.escolherVideoLocal())renderAudio(snapshot=await window.llama.state());
+  }catch(error){
+    status.textContent=String(error).includes('VIDEO_INVALID')?videoText.invalid:videoText.failed;
+  }finally{chooseVideo.disabled=false;}
+};
+const abrirVideo=document.createElement('button');
+abrirVideo.hidden=true;
+abrirVideo.className='secondary small';
+abrirVideo.type='button';
+abrirVideo.textContent=videoText.open;
+abrirVideo.onclick=async()=>{
+  const mensagem=$('audio-message');
+  abrirVideo.disabled=true;
+  try{
+    await window.llama.abrirVideoLocal();
+    mensagem.classList.remove('error');
+    mensagem.textContent=videoText.opening;
+  }catch(erro){
+    if(String(erro).includes('VIDEO_UNAVAILABLE'))abrirVideo.hidden=$('video-info').hidden=true;
+    mensagem.classList.add('error');
+    mensagem.textContent=videoText.error;
+  }finally{abrirVideo.disabled=false;}
+};
+$('audio-download').after(abrirVideo);
 $('download-deptriagem').onclick=openAppLink('deptriagem','control-api-message');
 })();

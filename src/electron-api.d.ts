@@ -13,6 +13,8 @@ interface MemoryVerdict { level: 'ok' | 'tight' | 'unknown' | 'no'; label: strin
 interface TrioSuggestion { main: { path: string; name: string }; reviewer: { path: string; name: string; device: string; context: string }; decider: { path: string; name: string; device: string; context: string; small: boolean } | null;
   cpuDecider: { path: string; name: string; device: string; context: string; small: boolean; result: any } | null; result: MemoryVerdict; running: boolean }
 interface RendererApi {
+  escolherVideoLocal(): Promise<boolean>;
+  abrirVideoLocal(): Promise<void>;
   state(): Promise<any>;
   setControlApi(enabled: boolean): Promise<any>;
   copyControlToken(): Promise<'env' | 'file'>;
