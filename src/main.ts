@@ -325,7 +325,7 @@ if(!singleInstance)app.quit();
 else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();if(!win.isVisible())win.show();win.focus();}});
 app.whenReady().then(()=>{if(!singleInstance)return;load();createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin') app.quit();});
-app.on('before-quit',()=>{assistantDownload?.abort();assistant.stop().catch(()=>{});cloudBridge?.close();cloudBridge=null;starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();});
+app.on('before-quit',()=>{assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});cloudBridge?.close();cloudBridge=null;starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();});
 
 ipcMain.handle('state',e=>{validateSender(e);return state();});
 ipcMain.handle('check-update',e=>{validateSender(e);return checkUpdates();});
@@ -706,8 +706,13 @@ async function spawnAssistant(): Promise<string> {
   return `http://127.0.0.1:${port}/v1`;
 }
 async function stopAssistantProcess() {const child=assistantProcess;assistantProcess=null;if(child){try{child.kill();}catch{}await waitExit(child);}}
-// Memória: modelo + ~1,5 GB para o contexto de 8192 e folga, contra a RAM livre agora.
-function assistantFits() {const chosen=assistantChosen();return !!chosen&&os.freemem()>=chosen.bytes+1.5*1024**3;}
+// Mesma admissão dos outros papéis (medição do planner + llama-fit-params): só "não cabe" recusa.
+async function assistantFits() {
+  const chosen=assistantChosen();if(!chosen)return false;
+  const model={path:assistantModelFile(),size:chosen.bytes},signal=new AbortController().signal;
+  try{await admit(signal,async measured=>({result:await planner.assistant(model,measured,signal)}));return true;}
+  catch(error){if(error?.code==='insufficient_resources')return false;throw error;}
+}
 function assistantMainEndpoint() {
   if(!active||!server)return null;
   const host=active.host==='0.0.0.0'||active.host==='::'?'127.0.0.1':active.host;
@@ -732,7 +737,8 @@ async function* assistantPost(url: string,body: any): AsyncIterable<string> {
     }
   }
 }
-const assistant=createAssistant({spawnServer:spawnAssistant,stopServer:stopAssistantProcess,mainEndpoint:assistantMainEndpoint,admitMemory:assistantFits,post:assistantPost});
+const assistant=createAssistant({spawnServer:spawnAssistant,stopServer:stopAssistantProcess,mainEndpoint:assistantMainEndpoint,admitMemory:assistantFits,post:assistantPost,
+  onStopped:(info: any)=>send('assistant-stopped',info)});
 function manualSections() {if(!manualIndex){try{manualIndex=assistantKnowledge.loadIndex(path.join(__dirname,'manual-index.json'));}catch{manualIndex=[];}}return manualIndex;}
 // Resposta em pedaços pelo evento assistant-chunk; assistant-done ao fim (com ou sem erro).
 ipcMain.handle('assistant-ask',async(e,question,lang)=>{
@@ -742,8 +748,11 @@ ipcMain.handle('assistant-ask',async(e,question,lang)=>{
   const gpu=await gpuDetails();const base: any=state();
   const pc=assistantPrompt.summarize({...base,lang:language,hardware:{...base.hardware,freeMemoryBytes:os.freemem(),gpuName:gpu?.name||'',gpuMemoryBytes:gpu?.memoryBytes||null}},os.homedir(),mainFailed?engineLog.text():null);
   const messages=assistantPrompt.buildMessages(text,assistantKnowledge.search(manualSections(),text,language),pc);
+  // ASSISTANT_BUSY: outra pergunta está em andamento e é dela o assistant-done.
+  let busy=false;
   try{for await(const chunk of assistant.ask(messages))send('assistant-chunk',chunk);}
-  finally{send('assistant-done',null);}
+  catch(error){busy=error?.message==='ASSISTANT_BUSY';throw error;}
+  finally{if(!busy)send('assistant-done',null);}
   return assistant.status();
 });
 ipcMain.handle('assistant-stop',async e=>{validateSender(e);await assistant.stop();return assistant.status();});

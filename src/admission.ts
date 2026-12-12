@@ -136,7 +136,11 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
       result:best.result,running:pids.length>0};
   }
 
-  return {snapshot,main,decider,reviewer,trio};
+  // Assistente: modelo pequeno sempre na CPU, contexto 8192.
+  async function assistant(model: any,measured: any,signal?: AbortSignal) {
+    return resources.assess([await need(model,['-c','8192','-ngl','0','-fit','off'],measured,{signal})],measured);
+  }
+  return {snapshot,main,decider,reviewer,trio,assistant};
 }
 
 module.exports={createPlanner,NO_PROFILE};

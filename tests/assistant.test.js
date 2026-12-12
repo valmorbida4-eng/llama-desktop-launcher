@@ -77,3 +77,58 @@ test('principal cai no meio: ASSISTANT_MAIN_GONE, sem spawn', async () => {
   await assert.rejects(collect(a.ask(MSGS)), /ASSISTANT_MAIN_GONE/);
   assert.equal(calls.spawn, 0);
 });
+
+function deferred() { let resolve; const p = new Promise((r) => { resolve = r; }); return { p, resolve }; }
+
+test('stop durante a subida: a pergunta em espera recebe ASSISTANT_STOPPED e não posta', async () => {
+  const gate = deferred();
+  const { a, calls } = setup({ spawnServer: async () => { calls.spawn++; await gate.p; return 'http://127.0.0.1:8390/v1'; } });
+  const asking = collect(a.ask(MSGS));
+  await new Promise((r) => setImmediate(r));
+  const stopping = a.stop();
+  gate.resolve();
+  await assert.rejects(asking, /ASSISTANT_STOPPED/);
+  await stopping;
+  assert.equal(calls.posts.length, 0);
+  assert.ok(calls.stop >= 1);
+  assert.equal(a.status().running, false);
+});
+
+test('pergunta nova durante o stop espera o stop e sobe outro servidor', async () => {
+  const gate = deferred();
+  const { a, calls } = setup({ stopServer: async () => { calls.stop++; await gate.p; } });
+  await collect(a.ask(MSGS));
+  const stopping = a.stop();
+  const asking = collect(a.ask(MSGS));
+  await new Promise((r) => setImmediate(r));
+  assert.equal(calls.spawn, 1);
+  gate.resolve();
+  await stopping;
+  assert.equal(await asking, 'olá!');
+  assert.equal(calls.spawn, 2);
+  assert.equal(calls.stop, 1);
+  assert.equal(a.status().running, true);
+});
+
+test('duas perguntas ao mesmo tempo: a segunda recebe ASSISTANT_BUSY', async () => {
+  const gate = deferred();
+  const { a } = setup({ post: async function* () { await gate.p; yield 'x'; } });
+  const first = collect(a.ask(MSGS));
+  await new Promise((r) => setImmediate(r));
+  await assert.rejects(collect(a.ask(MSGS)), /ASSISTANT_BUSY/);
+  gate.resolve();
+  assert.equal(await first, 'x');
+  assert.equal(await collect(a.ask(MSGS)), 'x');
+});
+
+test('avisa quando cede memória ou para por ociosidade', async () => {
+  const events = [];
+  const { a, advance } = setup({ onStopped: (info) => events.push(info) });
+  await collect(a.ask(MSGS));
+  await a.yieldFor('reviewer');
+  await collect(a.ask(MSGS));
+  advance(600000); await a.checkIdle();
+  await collect(a.ask(MSGS));
+  await a.stop();
+  assert.deepEqual(events, [{ reason: 'yield', role: 'reviewer' }, { reason: 'idle', role: null }]);
+});

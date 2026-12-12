@@ -24,6 +24,7 @@ interface RendererApi {
   assistantDownload(id: string): Promise<any>;
   onAssistantChunk(callback: (text: string) => void): void;
   onAssistantDone(callback: () => void): void;
+  onAssistantStopped(callback: (info: { reason: 'yield' | 'idle'; role: string | null }) => void): void;
   onAssistantDownloadProgress(callback: (progress: { done: number; total: number }) => void): void;
   monitorSnapshot(): Promise<any>;
   monitorDropConnection(id: number): Promise<boolean>;
