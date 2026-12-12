@@ -60,3 +60,21 @@ test('buildMessages em inglês usa regras em inglês', () => {
   const msgs = buildMessages('hi', [], { ...summarize({}, HOME, null), lang: 'en' });
   assert.ok(msgs[0].content.includes('no manual excerpt found'));
 });
+
+test('summarize: log com \\n final continua com 30 linhas e linhas cortadas em 300', () => {
+  const log = Array.from({ length: 100 }, (_, i) => `linha ${i + 1}`).join('\n') + '\n';
+  assert.equal(summarize({}, HOME, log).lastError.split('\n').length, 30);
+  const longo = summarize({}, HOME, 'x'.repeat(1000)).lastError;
+  assert.equal(longo.length, 300);
+});
+
+test('anonymize troca host de URL externa e mantém 127.0.0.1/localhost', () => {
+  const out = anonymize('baixou https://huggingface.co/org/m.gguf e http://127.0.0.1:8080/v1 e http://localhost:1/x', HOME);
+  assert.ok(!out.includes('huggingface.co'));
+  assert.ok(out.includes('[host removido]/org/m.gguf'));
+  assert.ok(out.includes('http://127.0.0.1:8080/v1') && out.includes('http://localhost:1/x'));
+});
+
+test('anonymize: home C:\\Users\\Ana não casa C:\\Users\\Anabela', () => {
+  assert.equal(anonymize('C:\\Users\\Anabela\\x e C:\\Users\\Ana\\y', 'C:\\Users\\Ana'), 'C:\\Users\\Anabela\\x e ~\\y');
+});

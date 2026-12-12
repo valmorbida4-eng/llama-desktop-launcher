@@ -3,8 +3,8 @@
 import type { Section } from './assistant_knowledge';
 
 type PromptLang = 'pt-BR' | 'en';
-type PcSummary = { lang: PromptLang; ramGb: number; freeRamGb: number; gpu: string; vramGb: number | null; engine: string | null; models: string[]; mainRunning: boolean; lastError: string | null };
-type PromptMessage = { role: 'system' | 'user'; content: string };
+export type PcSummary = { lang: PromptLang; ramGb: number; freeRamGb: number; gpu: string; vramGb: number | null; engine: string | null; models: string[]; mainRunning: boolean; lastError: string | null };
+export type PromptMessage = { role: 'system' | 'user'; content: string };
 
 const GB = 1024 ** 3;
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -16,8 +16,9 @@ function anonymize(text: string, home: string): string {
   const base = String(home || '').replace(/[\\/]+$/, '');
   if (base) {
     const pattern = base.split(/[\\/]+/).map(escapeRe).join('[\\\\/]+');
-    out = out.replace(new RegExp(pattern, 'gi'), '~');
+    out = out.replace(new RegExp(pattern + '(?![\\p{L}\\p{N}_-])', 'giu'), '~');
   }
+  out = out.replace(/\bhttps?:\/\/(?!(?:127\.0\.0\.1|localhost)(?![\w.-]))[^\s\/:?#'"<>]+/gi, m => m.slice(0, m.indexOf('//') + 2) + '[host removido]');
   out = out.replace(/\bBearer\s+[A-Za-z0-9._~+\/=-]+/gi, 'Bearer [removido]');
   out = out.replace(/\bsk-[A-Za-z0-9_-]+/g, '[chave removida]');
   out = out.replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, ip => (ip === '127.0.0.1' ? ip : '[ip removido]'));
@@ -36,7 +37,7 @@ function summarize(state: any, home: string, lastLog: string | null): PcSummary 
   // Campos ausentes em state.hardware (RAM livre, GPU, VRAM) ficam 0/''/null.
   const lastError = lastLog === null || lastLog === undefined
     ? null
-    : anonymize(String(lastLog).split(/\r?\n/).slice(-30).join('\n'), home);
+    : anonymize(String(lastLog).trimEnd().split(/\r?\n/).slice(-30).map(l => l.slice(0, 300)).join('\n'), home);
   return {
     lang: s.config?.language === 'en' || s.lang === 'en' ? 'en' : 'pt-BR',
     ramGb: round1((Number(hw.memoryBytes) || 0) / GB),
