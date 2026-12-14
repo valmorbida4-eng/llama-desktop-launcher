@@ -259,6 +259,7 @@ O launcher descobre o que o modelo suporta sem carregar os pesos: lê o cabeçal
 | | Cache KV fora da GPU | `-nkvo` | Há GPU. |
 | | Modo de carga | `-lm` | Sempre: `auto`, `none`, `mmap`, `mlock`, `mmap+mlock`, `dio`. |
 | Especialistas MoE | Camadas de especialistas na CPU | `-ncmoe` | Modelo MoE. |
+| Especialistas MoE | Todos os especialistas na CPU | `-cmoe` | Modelo MoE. Desliga o `-fit`. |
 | | Cache de especialistas na GPU (MiB) | `--moe-cache-mib` | Modelo MoE com GPU. |
 | | Fração das faltas do cache feita na CPU | `--moe-cache-cpu-share` | Cache de especialistas maior que 0. Auto: 0,95 com os especialistas em mmap (modo de carga padrão), 0 quando fixados (`-lm none`, `mlock`, `dio`). |
 | Modelo denso | Camadas com FFN na CPU | `-ncffn` | Modelo sem especialistas, com GPU. |

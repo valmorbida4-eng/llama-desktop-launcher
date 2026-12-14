@@ -54,7 +54,7 @@ interface RendererApi {
   onEnginesChanged(callback: () => void): void;
   saveProfile(modelPath: string, settings: ModelSettings, engineDir?: string): Promise<any>;
   importLegacyProfiles(): Promise<ImportedProfiles | null>;
-  recommend(modelPath: string): Promise<ModelSettings>;
+  recommend(modelPath: string,current?: ModelSettings): Promise<ModelSettings>;
   modelGuidance(): Promise<any>;
   copyGuidancePrompt(): Promise<string>;
   analyzeWithModel(modelPath: string, settings: ModelSettings | null): Promise<{ prompt: string }>;

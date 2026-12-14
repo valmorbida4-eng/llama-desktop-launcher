@@ -149,7 +149,7 @@ function deciderBusy() {return !!deciderProcess||starts.has('decider');}
 function reviewerBusy() {return !!reviewerProcess||starts.has('reviewer');}
 function reviewerState() {return {running:reviewerBusy(),active:reviewerActive,config:{...review.DEFAULTS,...(configuration.reviewer||{})}};}
 function deciderState() {return {running:deciderBusy(),active:deciderActive,config:{...decisions.DEFAULTS,...(configuration.decider||{})},models:decisions.MODELS,cpuMaxBytes:decisions.CPU_MAX_BYTES};}
-function audioState() {const voz=audio.findVoz();return {models:[...audioGguf,...audio.scanHfAudio(audio.hfCacheDir())],voz:!!voz,videoReady:!!resolveVideoLocal(configuration.hyperFramesDir),platform:process.platform};}
+function audioState() {const voz=audio.findVoz();return {models:[...audioGguf,...audio.scanHfAudio(audio.hfCacheDir())],voz:!!voz,vozMissing:voz?'':audio.vozNotFoundMessage(),videoReady:!!resolveVideoLocal(configuration.hyperFramesDir),platform:process.platform};}
 // Um modelo de voz salvo como modelo principal (versões antigas) é ignorado aqui, sem reescrever o settings.json.
 function stateConfig(models: any[]) {return models.some((m: any)=>m.path===configuration.selectedModelPath)||!configuration.selectedModelPath?configuration:{...configuration,selectedModelPath:''};}
 function state() {const models=allModels();const s={appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),cloud:cloudState(),assistant:assistantState()};return {...s,onboarding:onboardingSteps(s)};}
@@ -174,9 +174,9 @@ async function admit(signal: AbortSignal,check: (measured: any) => Promise<any>,
   return admitted;
 }
 // Sozinho, o principal inicia como sempre (o -fit ajusta). A conta só entra com outro modelo do launcher carregado.
-async function admitMain(model: any,settings: any,signal: AbortSignal) {
+async function admitMain(model: any,settings: any,signal: AbortSignal,mode='server') {
   await assistant.yieldFor('main');
-  return modelsLoaded()?admit(signal,measured=>planner.main(model,settings,measured,signal)):{settings,result:null};
+  return modelsLoaded()?admit(signal,measured=>planner.main(model,settings,measured,signal,mode)):{settings,result:null};
 }
 function memoryLine(result: any) {return result?`[launcher] Memória · ${result.text}\n`:'';}
 function apiKeyPath(){return path.join(app.getPath('userData'),'server-api-key.txt');}
@@ -325,6 +325,7 @@ const singleInstance=app.requestSingleInstanceLock();
 if(!singleInstance)app.quit();
 // Quem inicia o launcher oculto (ex.: windowsHide de outro app) deixa a janela invisível: abrir de novo precisa mostrá-la.
 else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();if(!win.isVisible())win.show();win.focus();}});
+{const libs=core.nvidiaLibraryPath();if(libs)process.env.LD_LIBRARY_PATH=libs;}
 app.whenReady().then(()=>{if(!singleInstance)return;load();createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin') app.quit();});
 app.on('before-quit',()=>{assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});cloudBridge?.close();cloudBridge=null;starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();});
@@ -443,10 +444,10 @@ ipcMain.handle('open-engine-link',async(e,kind)=>{validateSender(e);const url=Ob
 // dir: motor do perfil editado em Configurações (vazio = o do principal). Salvar no mesmo tipo substitui o perfil desse tipo.
 ipcMain.handle('save-profile',async(e,modelPath,settings,dir)=>{validateSender(e);const model=selectedModel(modelPath);const target=engineDirFor(dir);await checkSettings(model,settings,target);storeProfile(model,settings,target);save();return state();});
 ipcMain.handle('parameter-schema',async(e,modelPath,settings,dir)=>{validateSender(e);const model=selectedModel(modelPath);const target=engineDirFor(dir);const ctx=await paramContext(model,settings||{},target);
-  const fit=ctx.engine==='llamacpp'?fitCache.get(fitKey(model,settings||{},target))||null:null;return params.schemaFor(ctx,fit);});
+  const fit=ctx.engine==='llamacpp'&&!params.manualPlacement(settings||{})?fitCache.get(fitKey(model,settings||{},target))||null:null;return params.schemaFor(ctx,fit);});
 ipcMain.handle('fit-values',async(e,modelPath,settings,dir)=>{validateSender(e);const model=selectedModel(modelPath);requireLlama(model,'O cálculo dos valores automáticos');
   if(tuneAbort)throw Error('Aguarde o fim do teste de desempenho.');const target=engineDirFor(dir);if(!roleEngines.hasServer(target))throw Error('Instale o llama.cpp primeiro.');
-  const ctx=await checkSettings(model,settings,target);const fit=await benchmark.fitParams(target,model,settings,{info:ctx.info});
+  const ctx=await checkSettings(model,settings,target);if(params.manualPlacement(settings))throw Error('Com camadas na GPU, -cmoe ou --lazy-mode definidos, o ajuste automático (-fit) fica desligado e não há valores a calcular.');const fit=await benchmark.fitParams(target,model,settings,{info:ctx.info});
   fitCache.set(fitKey(model,settings,target),fit);if(fitCache.size>50)fitCache.delete(fitCache.keys().next().value);return params.schemaFor(ctx,fit);});
 ipcMain.handle('cancel-tune',e=>{validateSender(e);tuneAbort?.abort();return true;});
 ipcMain.handle('import-legacy-profiles',async(e)=>{
@@ -464,10 +465,12 @@ ipcMain.handle('import-legacy-profiles',async(e)=>{
   for(const profile of parsed.profiles){const current=byPath.get(normalize(profile.path));if(!current){missing++;continue;}if(profileStore.get(configuration.engineProfiles,current,mainKey())){existing++;continue;}storeProfile({path:current,engine:'llamacpp'},params.migrateProfile(profile.settings));imported++;}
   if(imported)save();return {imported,missing,existing,invalid:parsed.ignored.length};
 });
-ipcMain.handle('recommend',async(e,modelPath)=>{validateSender(e);const model=selectedModel(modelPath);
+ipcMain.handle('recommend',async(e,modelPath,current)=>{validateSender(e);const model=selectedModel(modelPath);
   const info=modelInfo.modelInfo(model,{strataDir:configuration.strataDir});
   if(model.engine==='vllm')return core.recommendVllm(model,info,await nvidiaGpus());
-  requireLlama(model,'A sugestão de ajustes');const gpu=await gpuDetails();return core.recommend(model,{...core.detectHardware(),gpuMemoryBytes:gpu.memoryBytes},info);});
+  requireLlama(model,'A sugestão de ajustes');const gpu=await gpuDetails();const suggested=core.recommend(model,{...core.detectHardware(),gpuMemoryBytes:gpu.memoryBytes},info);
+  // Contexto automático só funciona com o -fit ligado: com distribuição manual mantida, fica o contexto atual (ou 8192).
+  return core.keepContextIfManual(suggested,current);});
 ipcMain.handle('model-guidance',e=>{validateSender(e);return modelGuidance();});
 ipcMain.handle('copy-guidance-prompt',async(e)=>{validateSender(e);const result=await modelGuidance();clipboard.writeText(result.prompt);return result.prompt;});
 ipcMain.handle('analyze-with-model',async(e,modelPath,settings)=>{
@@ -477,7 +480,7 @@ ipcMain.handle('analyze-with-model',async(e,modelPath,settings)=>{
   settings=settings||savedProfile(model);
   const {prompt,session}=await starts.run('conversation',async(signal: AbortSignal)=>{
     await checkSettings(model,settings);
-    const guide=await modelGuidance(model,settings),admitted=await admitMain(model,settings,signal);
+    const guide=await modelGuidance(model,settings),admitted=await admitMain(model,settings,signal,'cli');
     signal.throwIfAborted();
     return {prompt:guide.prompt,session:openConversation(model,admitted)};
   });
@@ -524,8 +527,11 @@ async function startServer(modelPath: string,settings: any,options: {host?: stri
   }
   const started=active;
   if(!started)throw Error('O servidor parou logo depois de iniciar.');
-  if(options.openBrowser!==false)await shell.openExternal(started.browserUrl);
-  return started;
+  // Sem navegador (VPS, Colab, VM sem interface) devolve a URL, o túnel SSH e onde fica a chave para abrir de outro computador.
+  let browserOpened=false;
+  if(options.openBrowser!==false&&network.hasBrowser()){try{await shell.openExternal(started.browserUrl);browserOpened=true;}catch{}}
+  const remote=options.openBrowser!==false&&!browserOpened?network.remoteBrowserHelp(started.browserUrl,started.scope==='Local'?null:apiKeyPath()):null;
+  return {...started,browserOpened,remote};
 }
 async function launchMain(model: any,requested: any,options: {host?: string; parallel?: number; persist?: boolean},signal: AbortSignal) {
   const modelPath=model.path,settings=requested||savedProfile(model);
@@ -702,7 +708,7 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
   try {
     await waitReady(access.host,port,child,key);
     if(signal.aborted||reviewerProcess!==child)throw Error('O revisor encerrou antes de ficar pronto.');
-    reviewerActive={modelPath:model.path,name:model.name,host:access.host,scope:access.scope,port,device,context:opts.context,effort:profile.effort||'',modelId:review.ALIAS,resources:result,
+    reviewerActive={modelPath:model.path,name:model.name,host:access.host,scope:access.scope,port,device,context:opts.context,fit:opts.fit||'off',cpuMoe:opts.cpuMoe||'',moeCacheMib:opts.moeCacheMib||'',effort:profile.effort||'',modelId:review.ALIAS,resources:result,
       endpoint:`http://${access.host}:${port}/v1`};
   } catch(error) {reviewerLogText(`\n[launcher] Falha ao iniciar o revisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw error;}
 }
@@ -828,7 +834,7 @@ ipcMain.handle('start-chat',async(e,modelPath,settings)=>{
   settings=settings||savedProfile(model);
   await starts.run('conversation',async(signal: AbortSignal)=>{
     await checkSettings(model,settings);
-    const admitted=await admitMain(model,settings,signal);
+    const admitted=await admitMain(model,settings,signal,'cli');
     signal.throwIfAborted();
     openConversation(model,admitted);
   });
@@ -841,7 +847,7 @@ ipcMain.handle('open-cli-terminal',async(e,modelPath,settings)=>{
   settings=settings||savedProfile(model);
   await starts.run('conversation',async(signal: AbortSignal)=>{
     await checkSettings(model,settings);
-    const admitted=await admitMain(model,settings,signal);
+    const admitted=await admitMain(model,settings,signal,'cli');
     signal.throwIfAborted();
     await terminalCli.openExternalCli({engineDir:configuration.engineDir,model,settings:admitted.settings});
   });
@@ -950,7 +956,7 @@ async function controlStart(role: string,model: any) {
       if(tuneAbort)throw controlConflict('Aguarde o fim do teste de desempenho no launcher.');
       if(!llamaReady())throw controlConflict('Instale ou selecione o llama.cpp no launcher primeiro.');
       const saved=configuration.reviewer||{};
-      await startReviewer(model.path,{device:saved.device??review.DEFAULTS.device,context:saved.context??review.DEFAULTS.context,host:control.HOST},false);
+      await startReviewer(model.path,{device:saved.device??review.DEFAULTS.device,context:saved.context??review.DEFAULTS.context,fit:saved.fit??review.DEFAULTS.fit,cpuMoe:saved.cpuMoe??review.DEFAULTS.cpuMoe,moeCacheMib:saved.moeCacheMib??review.DEFAULTS.moeCacheMib,host:control.HOST},false);
     } else if(role==='decider') {
       if(tuneAbort)throw controlConflict('Aguarde o fim do teste de desempenho no launcher.');
       if(deciderBusy()){if(deciderActive?.modelPath===model.path&&deciderActive.host===control.HOST)return;throw controlConflict(deciderActive?'O decisor já está em execução com outro modelo ou na rede. Pare-o antes.':'O decisor está iniciando.');}
@@ -1056,10 +1062,10 @@ ipcMain.handle('monitor-cancel-cloud',(e,id)=>{validateSender(e);if(!cloudBridge
 ipcMain.handle('open-in-voz',async(e,key)=>{
   validateSender(e);
   const voz=audio.findVoz();
-  if(!voz)throw Error('App Voz não encontrado em %LOCALAPPDATA%\\Programs\\Voz. Baixe-o pelo botão "Baixar o Voz no GitHub".');
+  if(!voz)throw Error(audio.vozNotFoundMessage());
   const model=audioState().models.find((m: any)=>m.key===key);
   if(!model)throw Error('Modelo de voz não encontrado. Atualize a lista.');
-  const args=audio.vozArgs(model);
+  const args=audio.vozLaunchArgs(model);
   await new Promise<void>((resolve,reject)=>{const child=spawn(voz,args,{detached:true,stdio:'ignore',windowsHide:false});child.once('error',reject);child.once('spawn',()=>{child.unref();resolve();});});
   return {engine:model.engine,label:model.label};
 });

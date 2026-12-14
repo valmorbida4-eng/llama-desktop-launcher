@@ -259,6 +259,7 @@ The launcher finds out what the model supports without loading the weights: it r
 | | KV cache off the GPU | `-nkvo` | There is a GPU. |
 | | Load mode | `-lm` | Always: `auto`, `none`, `mmap`, `mlock`, `mmap+mlock`, `dio`. |
 | MoE experts | Expert layers on CPU | `-ncmoe` | MoE model. |
+| MoE experts | All experts on CPU | `-cmoe` | MoE model. Turns `-fit` off. |
 | | Expert cache on GPU (MiB) | `--moe-cache-mib` | MoE model with a GPU. |
 | | Share of cache misses computed on CPU | `--moe-cache-cpu-share` | Expert cache above 0. Auto: 0.95 with experts in mmap (default load mode), 0 when pinned (`-lm none`, `mlock`, `dio`). |
 | Dense model | Layers with FFN on CPU | `-ncffn` | Model without experts, with a GPU. |

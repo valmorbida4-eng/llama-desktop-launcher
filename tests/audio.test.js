@@ -50,9 +50,33 @@ test('argumentos do Voz: --model só no higgs e como um argumento só', () => {
 
 test('acha o Voz instalado em LOCALAPPDATA', () => {
   const want = path.join('L:/local', 'Programs', 'Voz', 'Voz.exe');
-  assert.equal(audio.findVoz({ LOCALAPPDATA: 'L:/local' }, f => f === want), want);
-  assert.equal(audio.findVoz({ LOCALAPPDATA: 'L:/local' }, () => false), null);
-  assert.equal(audio.findVoz({}, () => true), null);
+  assert.equal(audio.findVoz({ LOCALAPPDATA: 'L:/local' }, f => f === want, 'win32'), want);
+  assert.equal(audio.findVoz({ LOCALAPPDATA: 'L:/local' }, () => false, 'win32'), null);
+  assert.equal(audio.findVoz({}, () => false, 'win32'), null);
+});
+
+test('acha o Voz no Linux pelo pacote, pelo PATH e por VOZ_PATH', () => {
+  assert.equal(audio.findVoz({}, f => f === '/usr/bin/voz', 'linux'), '/usr/bin/voz');
+  assert.equal(audio.findVoz({}, f => f === '/opt/Voz/voz', 'linux'), '/opt/Voz/voz');
+  const inPath = path.join('/home/u/bin', 'voz');
+  assert.equal(audio.findVoz({ PATH: '/x:/home/u/bin' }, f => f === inPath, 'linux'), inPath);
+  assert.equal(audio.findVoz({ VOZ_PATH: '/content/Voz.AppImage' }, f => f === '/content/Voz.AppImage', 'linux'), '/content/Voz.AppImage');
+  // VOZ_PATH inválido não cai em outro executável: o usuário quis aquele.
+  assert.equal(audio.findVoz({ VOZ_PATH: '/nao/existe' }, f => f === '/usr/bin/voz', 'linux'), null);
+  assert.equal(audio.findVoz({}, () => false, 'linux'), null);
+  assert.equal(audio.findVoz({ VOZ_PATH: 'voz' }, () => true, 'linux'), null, 'VOZ_PATH relativo é recusado');
+});
+
+test('mensagem de Voz ausente cita os locais da plataforma e VOZ_PATH', () => {
+  assert.match(audio.vozNotFoundMessage('linux'), /\/usr\/bin\/voz.*PATH.*VOZ_PATH/);
+  assert.match(audio.vozNotFoundMessage('win32'), /LOCALAPPDATA/);
+});
+
+test('como root no Linux o Voz abre com --no-sandbox', () => {
+  const m = { engine: 'kokoro', source: 'hf' };
+  assert.deepEqual(audio.vozLaunchArgs(m, 'linux', 0), ['--no-sandbox', '--engine=kokoro']);
+  assert.deepEqual(audio.vozLaunchArgs(m, 'linux', 1000), ['--engine=kokoro']);
+  assert.deepEqual(audio.vozLaunchArgs(m, 'win32', null), ['--engine=kokoro']);
 });
 
 test('links de download apontam para a última versão no GitHub do projeto', () => {

@@ -83,3 +83,16 @@ test('proxy returns WebSocket 400 for an authenticated malformed request target'
   assert.match(response, /^HTTP\/1\.1 400 Bad Request\r\n/);
   assert.doesNotMatch(response, /local-secret|remote-key/);
 });
+
+test('sem navegador mostra URL, túnel SSH e chave', () => {
+  const network = require('../build/app/network');
+  const help = network.remoteBrowserHelp('http://127.0.0.1:8100/?token=abc', '/home/u/.config/k.txt');
+  assert.equal(help.port, '8100');
+  assert.equal(help.tunnel, 'ssh -N -L 8100:127.0.0.1:8100 usuario@servidor');
+  assert.equal(help.keyPath, '/home/u/.config/k.txt');
+  assert.equal(network.hasBrowser({}, 'linux', () => true), false);
+  assert.equal(network.hasBrowser({ DISPLAY: ':0', PATH: '/usr/bin' }, 'linux', () => false), false);
+  assert.equal(network.hasBrowser({ DISPLAY: ':0', PATH: '/usr/bin' }, 'linux', () => true), true);
+  assert.equal(network.hasBrowser({ BROWSER: 'w3m' }, 'linux', () => false), true);
+  assert.equal(network.hasBrowser({}, 'win32', () => false), true);
+});

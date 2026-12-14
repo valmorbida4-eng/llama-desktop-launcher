@@ -34,7 +34,21 @@ test('o revisor recusa modelos de decisão, outros motores e opções inválidas
   assert.throws(() => reviewer.serverArgs({ ...model, engine: 'vllm' }, {}, 8081), /GGUF/);
   assert.throws(() => reviewer.validateOptions({ context: 512 }), /Contexto/);
   assert.throws(() => reviewer.validateOptions({ device: 'cpu --host x' }), /Dispositivo/);
-  assert.deepEqual(reviewer.validateOptions({}), { device: '', context: '8192', host: '127.0.0.1' });
+  assert.deepEqual(reviewer.validateOptions({}), { device: '', context: '8192', host: '127.0.0.1', fit: 'off', cpuMoe: '', moeCacheMib: '' });
+  assert.throws(() => reviewer.validateOptions({ fit: 'talvez' }), /Ajuste/);
+  assert.throws(() => reviewer.validateOptions({ cpuMoe: '-1' }), /especialistas/);
+  assert.throws(() => reviewer.validateOptions({ device: 'cpu', cpuMoe: '10' }), /GPU/);
+});
+
+test('com -fit ligado o revisor deixa o llama.cpp dividir e aceita opções MoE', () => {
+  const off = reviewer.memoryArgs({});
+  assert.deepEqual(off.slice(0, 4), ['-c', '8192', '-fit', 'off']);
+  assert.ok(off.includes('-ngl'));
+  const on = reviewer.memoryArgs({ fit: 'on', cpuMoe: '20', moeCacheMib: '6800' });
+  assert.deepEqual(on.slice(0, 4), ['-c', '8192', '-fit', 'on']);
+  assert.ok(!on.includes('-ngl'));
+  assert.equal(on[on.indexOf('-ncmoe') + 1], '20');
+  assert.equal(on[on.indexOf('--moe-cache-mib') + 1], '6800');
 });
 
 test('o revisor de rede exige arquivo de chave e usa o IP escolhido', () => {
@@ -59,4 +73,9 @@ test('a estimativa do decisor usa a memória dos argumentos do servidor', () => 
     assert.ok(server.includes(memory.slice(0, 6).join(' ')));
     assert.ok(server.endsWith(memory.slice(6).join(' ')));
   }
+});
+
+test('zero em especialistas e cache MoE do revisor vale como desligado', () => {
+  const o = reviewer.validateOptions({ device: 'cpu', cpuMoe: '0', moeCacheMib: '0' });
+  assert.equal(o.cpuMoe, '');assert.equal(o.moeCacheMib, '');
 });

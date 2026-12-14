@@ -181,7 +181,10 @@ test('vLLM e Strata recebem as opções do perfil; contexto vazio fica com o mot
 test('sugestões iniciais usam os metadados do modelo',()=>{
   const hw={memoryBytes:32*1024**3,logicalCores:16,physicalCores:8,gpuMemoryBytes:12*1024**3};
   const mtp=core.recommend({path:'qwen.gguf',size:16*1024**3},hw,{expertCount:0,nextnLayers:1,contextLength:2048});
-  assert.equal(mtp.specType,'draft-mtp');assert.equal(mtp.context,2048);
+  assert.equal(mtp.specType,undefined,'draft-mtp não vem ligado por padrão');
+  assert.equal(mtp.context,'','com GPU o -fit escolhe o contexto');assert.equal(mtp.flash,'on');assert.equal(mtp.cacheV,'q8_0');
+  const cpuOnly=core.recommend({path:'qwen.gguf',size:16*1024**3},{...hw,gpuMemoryBytes:0},{expertCount:0,nextnLayers:1,contextLength:2048});
+  assert.equal(cpuOnly.context,2048);
   const moe=core.recommend({path:'nome-sem-pista.gguf',size:12*1024**3},{...hw,gpuMemoryBytes:8*1024**3},{expertCount:64});
   assert.equal(moe.cpuMoe,20,'MoE detectado pelo GGUF, não pelo nome');
   const big=core.recommendVllm({size:40*1024**3},{attentionHeads:32,expertCount:128,nextnLayers:1,contextLength:131072},[{memoryBytes:24*1024**3},{memoryBytes:24*1024**3}]);
@@ -313,4 +316,14 @@ test('autotuning: divisão row só é testada em GPUs que suportam buffers divid
     return r.results.map(row=>row.label);};
   assert.ok(!(await labels([{name:'Vulkan0'},{name:'Vulkan1'}])).some(l=>/Divisão entre GPUs/.test(l)));
   assert.ok((await labels([{name:'CUDA0'},{name:'CUDA1'}])).includes('Divisão entre GPUs: row'));
+});
+
+test('autotuning com contexto automático mede com o contexto do fit e devolve o automático',async()=>{
+  const benchmark=require('../build/app/benchmark');
+  const seen=[];
+  const bench=async s=>{seen.push(s.context);return {promptTps:100,generationTps:10};};
+  const r=await benchmark.tune('/x',{path:'m.gguf'},{context:''},()=>{},undefined,{budgetMinutes:1,info:{expertCount:0,blockCount:24},devices:[{name:'CUDA0'}],hw:{physicalCores:4,logicalCores:8},
+    deps:{fit:async()=>({ngl:'25',ctx:32768}),bench,server:null}});
+  assert.ok(seen.length&&seen.every(c=>c==='32768'),'mede com o contexto calculado pelo fit');
+  assert.equal(r.settings.context,'');
 });

@@ -17,12 +17,18 @@ test('reconhece modelos de decisão pelos metadados <arquitetura>.decision.*', (
 test('monta o llama-server do decisor com GPU escolhida, CPU ou automático', () => {
   const model = { path: 'C:\\models\\d1.gguf', projector: null };
   const gpu = decider.serverArgs(model, { device: 'Vulkan1', context: '4096', host: '127.0.0.1' }, 8090);
-  assert.deepEqual(gpu, ['-m', 'C:\\models\\d1.gguf', '-c', '4096', '-b', '4096', '-ub', '4096', '--alias', 'decisor', '--host', '127.0.0.1', '--port', '8090', '-dev', 'Vulkan1', '-ngl', '99']);
+  assert.deepEqual(gpu, ['-m', 'C:\\models\\d1.gguf', '-c', '4096', '-b', '4096', '-ub', '512', '--alias', 'decisor', '--host', '127.0.0.1', '--port', '8090', '-dev', 'Vulkan1', '-ngl', '99']);
   const cpu = decider.serverArgs(model, { device: 'cpu', context: 2048 }, 8091);
   assert.ok(cpu.join(' ').includes('-dev none -ngl 0'));
   const auto = decider.serverArgs({ ...model, projector: 'C:\\models\\mmproj.gguf' }, {}, 8092);
   assert.ok(!auto.includes('-dev'));
   assert.ok(auto.join(' ').includes('--mmproj C:\\models\\mmproj.gguf'));
+});
+
+test('o microbatch do decisor fica em até 512 para caber em GPU pequena', () => {
+  const args = decider.memoryArgs({ context: '2048' });
+  assert.deepEqual(args.slice(0, 6), ['-c', '2048', '-b', '2048', '-ub', '512']);
+  assert.deepEqual(decider.memoryArgs({ context: '512' }).slice(0, 6), ['-c', '512', '-b', '512', '-ub', '512']);
 });
 
 test('na rede o decisor exige a chave de API', () => {

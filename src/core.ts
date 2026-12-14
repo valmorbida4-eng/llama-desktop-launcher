@@ -14,7 +14,7 @@ function validateSettings(s: any, engine='llamacpp', ctx: any={}) {
 }
 function argsForModel(model: any, settings: any, mode: string, port=0, serverOptions: {host?: string; parallel?: number; keyPath?: string}={}) {
   validateSettings(settings);
-  const a = ['-m',model.path,'-fit','on',...params.llamaArgs(settings,mode)];
+  const a = ['-m',model.path,'-fit',params.manualPlacement(settings,mode)?'off':'on',...params.llamaArgs(settings,mode)];
   if (model.projector) a.push('--mmproj',model.projector);
   if (mode === 'server') {
     a.push('--alias',apiModelId);
@@ -40,8 +40,19 @@ function recommend(model: any, hw: any, info: any=null) {
   if (moe && large) result.cpuMoe=hw.gpuMemoryBytes && hw.gpuMemoryBytes < model.size ? 20 : '';
   if (name.includes('qwen3-coder-30b-a3b') || name.includes('qwen3-30b-a3b')) Object.assign(result,{context:4096,cpuMoe:hw.gpuMemoryBytes && hw.gpuMemoryBytes <= 10*1024**3 ? 34 : '',ubatch:256});
   if (memoryGiB >= 24) Object.assign(result,{cacheK:'q8_0',cacheV:'q8_0',flash:'on'});
-  if (known && info.nextnLayers>0) Object.assign(result,{specType:'draft-mtp',draftMax:3});
+  // Com GPU: Flash Attention e cache KV q8_0 dobram o contexto que cabe na VRAM, e o contexto fica no automático
+  // para o -fit escolher o maior que cabe (numa L4 de 22,5 GB: 128k a ~40 tok/s com um MoE de 35B).
+  if (hw.gpuMemoryBytes > 0) Object.assign(result,{cacheK:'q8_0',cacheV:'q8_0',flash:'on',context:''});
+  // draft-mtp não vem ligado: ajudou numa T4 e piorou numa L4 (43 para 35 tok/s). O autotuning mede caso a caso.
   return result;
+}
+// Contexto automático só funciona com o -fit ligado. Se a distribuição manual do perfil atual continua valendo
+// depois da sugestão (camadas fixas, -cmoe, --lazy-mode, inclusive nos extras), fica o contexto atual ou 8192.
+function keepContextIfManual(suggested: any,current: any) {
+  const base=current&&typeof current==='object'?current:{};
+  if(suggested.context!==''||!params.manualPlacement({...base,...suggested}))return suggested;
+  const kept=Number(base.context);
+  return {...suggested,context:Number.isInteger(kept)&&kept>0?kept:8192};
 }
 // Sugestão inicial do vLLM a partir do config.json e das GPUs (gpus = [{memoryBytes}] do nvidia-smi).
 function recommendVllm(model: any, info: any, gpus: any[]=[]) {
@@ -58,6 +69,18 @@ function recommendVllm(model: any, info: any, gpus: any[]=[]) {
   if (tp>1 && known.expertCount>0) result.expertParallel='on';
   if (known.nextnLayers>0) Object.assign(result,{vllmSpec:'mtp',vllmSpecTokens:String(Math.max(1,known.nextnLayers))});
   return result;
+}
+// No Colab e em algumas imagens de nuvem, o driver da NVIDIA fica em /usr/lib64-nvidia, fora do caminho padrão:
+// sem isso o llama-fit-params e o llama-server CUDA falham com "libcuda.so.1: cannot open shared object file".
+const NVIDIA_LIB_DIRS=['/usr/lib64-nvidia'];
+function nvidiaLibraryPath(env: Record<string,string|undefined>=process.env,platform: string=process.platform,exists: (f: string)=>boolean=f=>fs.existsSync(f)): string|null {
+  if(platform!=='linux')return null;
+  const current=String(env.LD_LIBRARY_PATH||'').split(':').filter(Boolean);
+  const missing=NVIDIA_LIB_DIRS.filter(d=>!current.includes(d)&&exists(path.join(d,'libcuda.so.1')));
+  return missing.length?[...missing,...current].join(':'):null;
+}
+function libcudaHint(text: string) {
+  return /libcuda\.so\.1/.test(String(text||''))?' O driver da NVIDIA (libcuda.so.1) não foi encontrado: inclua a pasta dele, como /usr/lib64-nvidia, em LD_LIBRARY_PATH antes de abrir o launcher.':'';
 }
 function detectHardware() { return {platform:process.platform,arch:process.arch,memoryBytes:os.totalmem(),logicalCores:os.cpus().length,physicalCores:Math.max(1,Math.floor(os.cpus().length/2)),cpu:os.cpus()[0]?.model || ''}; }
 function isWithin(parent: string,candidate: string) {
@@ -119,4 +142,4 @@ function walkModels(roots: string[], {hf=false}: {hf?: boolean}={}) {
   return {gguf:gguf.sort((a,b)=>a.name.localeCompare(b.name)),hf:hfModels.sort((a,b)=>a.name.localeCompare(b.name))};
 }
 function scanModels(roots: string[]) { return walkModels(roots).gguf; }
-module.exports={apiModelId,defaults,validateSettings,argsForModel,recommend,recommendVllm,detectHardware,isWithin,scanModels,walkModels,hfDisplayName};
+module.exports={keepContextIfManual,nvidiaLibraryPath,libcudaHint,apiModelId,defaults,validateSettings,argsForModel,recommend,recommendVllm,detectHardware,isWithin,scanModels,walkModels,hfDisplayName};

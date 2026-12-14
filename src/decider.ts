@@ -36,12 +36,16 @@ function validateOptions(options: any={}) {
 
 function deviceArgs(device: string) {return device==='cpu'?['-dev','none','-ngl','0']:[...(device?['-dev',device]:[]),'-ngl','99'];}
 // O que define o consumo de memória; a checagem de recursos usa os mesmos argumentos.
-function memoryArgs(options: any) {const o=validateOptions(options);return ['-c',o.context,'-b',o.context,'-ub',o.context,...deviceArgs(o.device)];}
-// A pergunta e as opções precisam caber num único lote: batch e microbatch acompanham o contexto.
+// A pergunta e as opções precisam caber num único lote: o batch acompanha o contexto. O microbatch fica em
+// até 512: igual ao contexto, o buffer de cálculo não cabia em GPUs pequenas (T4 com 2048 pedia mais que a placa;
+// -ub 512 usou 3,8 GB e funcionou).
+const UBATCH_MAX=512;
+function batchArgs(context: string) {return ['-b',context,'-ub',String(Math.min(Number(context),UBATCH_MAX))];}
+function memoryArgs(options: any) {const o=validateOptions(options);return ['-c',o.context,...batchArgs(o.context),...deviceArgs(o.device)];}
 function serverArgs(model: any, options: any, port: number, keyPath: string | null=null) {
   const o=validateOptions(options);
   if(!Number.isInteger(port)||port<1||port>65535) throw Error('Porta do decisor inválida.');
-  const a=['-m',model.path,'-c',o.context,'-b',o.context,'-ub',o.context,'--alias',ALIAS,'--host',o.host,'--port',String(port)];
+  const a=['-m',model.path,'-c',o.context,...batchArgs(o.context),'--alias',ALIAS,'--host',o.host,'--port',String(port)];
   a.push(...deviceArgs(o.device));
   if(model.projector) a.push('--mmproj',model.projector);
   if(o.host!=='127.0.0.1') {if(!keyPath) throw Error('Chave de API obrigatória na rede.');a.push('--api-key-file',keyPath);}
@@ -90,4 +94,4 @@ const links=Object.freeze({
   deciderAll:'https://huggingface.co/blog/ggml-org/decision-models-in-llamacpp',
 });
 
-module.exports={ALIAS,PORTS,DEFAULTS,CPU_MAX_BYTES,runsWellOnCpu,decisionType,validateOptions,memoryArgs,serverArgs,testRequest,describeAnswer,MODELS,links};
+module.exports={UBATCH_MAX,ALIAS,PORTS,DEFAULTS,CPU_MAX_BYTES,runsWellOnCpu,decisionType,validateOptions,memoryArgs,serverArgs,testRequest,describeAnswer,MODELS,links};
