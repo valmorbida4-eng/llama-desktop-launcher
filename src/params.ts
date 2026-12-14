@@ -58,6 +58,9 @@ const FIELDS: Field[]=[
   // llama.cpp · MoE
   {key:'cpuMoe',engine:'llamacpp',group:'Especialistas MoE',label:'Camadas de especialistas na CPU',flag:'-ncmoe',kind:'int',min:0,max:4096,
     when:c=>isMoe(c)===false?'Modelo denso: não tem especialistas MoE.':null},
+  {key:'cpuMoeAll',engine:'llamacpp',group:'Especialistas MoE',label:'Todos os especialistas na CPU',flag:'-cmoe',kind:'toggle',
+    hint:'Liga -cmoe: os especialistas ficam na RAM e o resto na GPU. Desliga o ajuste automático (-fit); combine com o cache de especialistas.',
+    when:c=>isMoe(c)===false?'Modelo denso: não tem especialistas MoE.':null},
   {key:'moeCacheMib',engine:'llamacpp',group:'Especialistas MoE',label:'Cache de especialistas na GPU (MiB)',flag:'--moe-cache-mib',kind:'int',min:0,max:1048576,
     hint:'Só ajuda com especialistas na CPU. Um cache pequeno com fração de CPU 0 pode ficar mais lento que sem cache: prefira o autotuning. Deixe VRAM livre para o projetor de visão (mmproj).',
     when:c=>isMoe(c)===false?'Modelo denso: não tem especialistas MoE.':!hasGpu(c)?noGpu:null},
@@ -99,6 +102,8 @@ const FIELDS: Field[]=[
   // llama.cpp · avançado: opções e variáveis de forks (Avalon, tandem.cpp) ou de builds mais novos.
   {key:'extraArgs',engine:'llamacpp',group:'Avançado',label:'Argumentos extras do llama-server',flag:'(extra)',kind:'text',modes:['server'],
     hint:'Separados por espaço; aspas para valores com espaço. Ex.: --moe-cache-cpu-overlap 2 -ubd 256. Rede, porta, chave, modelo e sessões ficam com o launcher.'},
+  {key:'lazyMode',engine:'llamacpp',group:'Avançado',label:'Carga preguiçosa (--lazy-mode)',flag:'--lazy-mode',kind:'toggle',modes:['server'],
+    hint:'Opção de forks como o Avalon; o llama.cpp oficial recusa. Desliga o ajuste automático (-fit).'},
   {key:'extraEnv',engine:'llamacpp',group:'Avançado',label:'Variáveis de ambiente',flag:'(env)',kind:'text',
     hint:'NOME=valor separados por ";". Só variáveis GGML_, LLAMA_, AVALON_, TANDEM_, CUDA_, HIP_, HSA_ ou ROCR_. Ex.: GGML_CUDA_MOE_TAIL_SKIP=0'},
   // vLLM
@@ -223,6 +228,28 @@ function validateParams(settings: any,c: Ctx) {
   return true;
 }
 
+// Distribuição manual na GPU: camadas fixas, -cmoe ou --lazy-mode (nos campos ou nos argumentos extras).
+// Nesse caso o launcher não passa -fit on nem roda o llama-fit-params, que reorganizaria o que o usuário fixou.
+const MANUAL_FLAGS=new Set(['-ngl','--gpu-layers','--n-gpu-layers','-cmoe','--cpu-moe','--lazy-mode']);
+// lazyMode e os argumentos extras só valem no servidor: na CLI não desligam o -fit.
+function manualPlacement(settings: any,mode='server') {
+  const layers=String(settings?.gpuLayers??'').trim();
+  if(layers&&layers!=='auto')return true;
+  if(String(settings?.cpuMoeAll||'')==='on')return true;
+  if(mode!=='server')return false;
+  if(String(settings?.lazyMode||'')==='on')return true;
+  try{return splitExtraArgs(String(settings?.extraArgs||'')).some(t=>MANUAL_FLAGS.has(t.split('=')[0]));}catch{return false;}
+}
+// -ngl e -cmoe digitados nos argumentos extras, para a estimativa de memória repetir o que o servidor recebe.
+function typedPlacement(settings: any): {ngl?: string; cmoe: boolean; lazy: boolean} {
+  let tokens: string[]=[];try{tokens=splitExtraArgs(String(settings?.extraArgs||''));}catch{}
+  const out: {ngl?: string; cmoe: boolean; lazy: boolean}={cmoe:false,lazy:false};
+  tokens.forEach((t,i)=>{const [flag,inline]=t.split('=');
+    if(['-ngl','--gpu-layers','--n-gpu-layers'].includes(flag)){const v=inline??tokens[i+1];if(v&&/^(all|auto|\d{1,4})$/.test(v))out.ngl=v==='all'||v==='auto'?'999':v;}
+    if(flag==='-cmoe'||flag==='--cpu-moe')out.cmoe=true;
+    if(flag==='--lazy-mode')out.lazy=true;});
+  return out;
+}
 // Argumentos do llama.cpp. mode: 'server' | 'cli' | 'fit' (llama-fit-params aceita só as opções comuns).
 function llamaArgs(settings: any,mode='server') {
   const a: string[]=[];let extra: string[]=[];
@@ -230,7 +257,7 @@ function llamaArgs(settings: any,mode='server') {
     const value=settings?.[field.key];
     if(isAuto(field,value)) continue;
     if(field.modes&&!field.modes.includes(mode)) continue;
-    if(mode==='fit'&&['threads','threadsBatch','specType','draftModel','draftMax','loadMode'].includes(field.key)) continue;
+    if(mode==='fit'&&['threads','threadsBatch','specType','draftModel','draftMax','loadMode','lazyMode'].includes(field.key)) continue;
     const text=String(value).trim();
     if(field.kind==='toggle') {
       if(field.key==='kvUnified') a.push(text==='on'?'-kvu':'-no-kvu');
@@ -404,5 +431,5 @@ function parseRuntimeLog(engine: string,text: string) {
   }
   return out;
 }
-module.exports={effortArgs,validateEffort,splitExtraArgs,parseExtraEnv,llamaEnv,MANAGED_ARGS,autoMoeCpuShare,PINNED_LOAD_MODES,parseRuntimeLog,PROFILE_VERSION,CACHE_TYPES,QUANTIZED_CACHE,SPEC_TYPES,VLLM_KV_DTYPES,FIELDS,fieldsFor,isAuto,migrateProfile,validateParams,llamaArgs,vllmArgs,strataArgs,
+module.exports={manualPlacement,typedPlacement,effortArgs,validateEffort,splitExtraArgs,parseExtraEnv,llamaEnv,MANAGED_ARGS,autoMoeCpuShare,PINNED_LOAD_MODES,parseRuntimeLog,PROFILE_VERSION,CACHE_TYPES,QUANTIZED_CACHE,SPEC_TYPES,VLLM_KV_DTYPES,FIELDS,fieldsFor,isAuto,migrateProfile,validateParams,llamaArgs,vllmArgs,strataArgs,
   autoValues,schemaFor,parseFitOutput,parseDevices};

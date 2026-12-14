@@ -110,4 +110,24 @@ function createProxy(targetHost,targetPort,key,localPort,sessionToken=null) {
   proxy.on('clientError',(_e,socket)=>socket.destroy());
   return new Promise((resolve,reject)=>{proxy.once('error',reject);proxy.listen(localPort,'127.0.0.1',()=>resolve(proxy));});
 }
-module.exports={scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy};
+// Sem navegador na máquina (VPS, Colab, VM sem interface): o que mostrar para abrir a interface de outro computador.
+// A interface sempre escuta em 127.0.0.1 (com a chave, por um proxy local com token na URL), então o túnel
+// encaminha a mesma porta do computador do usuário para a máquina remota.
+function remoteBrowserHelp(browserUrl: string,keyPath: string|null=null) {
+  const url=new URL(browserUrl);
+  const port=url.port||'80';
+  const tunnel=`ssh -N -L ${port}:127.0.0.1:${port} usuario@servidor`;
+  return {url:browserUrl,port,tunnel,keyPath};
+}
+// Linux sem DISPLAY/WAYLAND_DISPLAY ou sem xdg-open e sem navegador conhecido no PATH: não adianta pedir ao sistema.
+const BROWSERS=['xdg-open','firefox','chromium','chromium-browser','google-chrome','google-chrome-stable','microsoft-edge','brave-browser'];
+function hasBrowser(env: Record<string,string|undefined>=process.env,platform: string=process.platform,exists: (f: string)=>boolean=f=>require('node:fs').existsSync(f)) {
+  if(platform!=='linux')return true;
+  if(env.BROWSER)return true;
+  if(!env.DISPLAY&&!env.WAYLAND_DISPLAY)return false;
+  // Com xdg-open, o sistema escolhe o navegador padrão (inclusive Flatpak); se falhar, o launcher mostra a URL.
+  const dirs=String(env.PATH||'').split(':').filter(Boolean);
+  const found=(name: string)=>dirs.some(d=>exists(require('node:path').join(d,name)));
+  return BROWSERS.some(found);
+}
+module.exports={remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy};

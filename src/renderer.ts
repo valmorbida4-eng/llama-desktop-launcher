@@ -274,7 +274,7 @@ async function firewallRulesAction(fn){const box=$('firewall-rules-message');box
 $('list-firewall-rules').onclick=()=>firewallRulesAction(async()=>{const rules=await window.llama.listFirewallRules();return rules.length?`${rules.length} regra(s) do launcher no Windows: ${rules.map(r=>r.displayName||r.name).join(', ')}.`:'Nenhuma regra do launcher no Windows Firewall.';});
 $('remove-firewall-rules').onclick=()=>firewallRulesAction(async()=>{$('firewall-rules-message').textContent='Procurando regras do launcher…';const result=await window.llama.removeFirewallRules();if(!result.removed&&!result.remaining)return 'Nenhuma regra do launcher para remover.';return result.remaining?`${result.removed} regra(s) removida(s); ${result.remaining} continuam no Windows. Tente de novo ou remova pelo wf.msc.`:`${result.removed} regra(s) do launcher removida(s).${snapshot?.active&&snapshot.active.scope!=='Local'?' Clientes de outros computadores deixam de conectar até você criar a regra de novo.':''}`;});
 $('copy-diagnostics').onclick=()=>action(async()=>{const box=$('diagnostics-message');box.classList.remove('error');$('copy-diagnostics').disabled=true;try{const report=await window.llama.copyDiagnosticReport();$('diagnostics-preview').textContent=report;$('diagnostics-preview').hidden=false;box.textContent='Relatório copiado. Confira o texto abaixo antes de colar em uma issue ou mensagem.';}catch(e){box.textContent=e.message||String(e);box.classList.add('error');}finally{$('copy-diagnostics').disabled=false;}});
-$('recommend').onclick=()=>action(async()=>{const m=selectedSettingsModel();if(!m)throw Error('Selecione um modelo para calcular os ajustes.');applySettings(await window.llama.recommend(m.path));await loadSchema(false);
+$('recommend').onclick=()=>action(async()=>{const m=selectedSettingsModel();if(!m)throw Error('Selecione um modelo para calcular os ajustes.');applySettings(await window.llama.recommend(m.path,values));await loadSchema(false);
   if((m.engine||'llamacpp')==='vllm'){$('tuning-message').textContent='Sugestão do vLLM aplicada aos campos (config.json e VRAM).';void askConfirm('Sugestão aplicada. Quer rodar o autotuning do vLLM agora? Ele sobe o servidor várias vezes, recarregando o modelo a cada tentativa, e leva alguns minutos.','Rodar autotuning').then(ok=>{if(ok)$('tune').click();});return;}
   $('tuning-message').textContent='Sugestão aplicada aos campos. Confira os valores e salve o perfil deste modelo.';});
 $('fit-values').onclick=()=>action(()=>computeFit(true));
@@ -315,8 +315,11 @@ async function launchServer(openBrowser: boolean){
     message(wasRunning?'Abrindo interface…':'Carregando modelo…');
     if(!wasRunning)$('log').textContent=`[launcher] Carregando modelo ${m.name} no servidor...\n`;
     try {
-      await window.llama.launch(m?.path||'',null,{host:$('access-host').value,parallel:Number($('parallel').value),openBrowser});
-      message(openBrowser?'Interface aberta. O servidor permanece ativo.':'Servidor iniciado. Use o link da API para conectar seu cliente.');
+      const started=await window.llama.launch(m?.path||'',null,{host:$('access-host').value,parallel:Number($('parallel').value),openBrowser});
+      if(started?.remote){
+        const r=started.remote;
+        message(`Não há navegador nesta máquina. Abra ${r.url} no seu computador depois de criar o túnel: ${r.tunnel} (troque usuario@servidor pelo seu acesso SSH).${r.keyPath?` A chave de API para clientes fica em ${r.keyPath}.`:''}`);
+      } else message(openBrowser?'Interface aberta. O servidor permanece ativo.':'Servidor iniciado. Use o link da API para conectar seu cliente.');
     } finally {await refresh();}
   });
 }
@@ -404,9 +407,11 @@ function fillDecider(s: any){
   renderDeciderModels($('decider-models'),s);renderDeciderModels($('models-decider-list'),s);
 }
 for(const id of ['decider-model','decider-device'])$(id).addEventListener('change',()=>{if(snapshot)fillDecider(snapshot);});
+// Na mesma GPU, a ordem que funcionou nos testes (T4 e L4) é Principal, Decisor, Revisor.
+function roleOrderHint(){return snapshot?.active?'':' Dica: com tudo na mesma GPU, suba na ordem Principal, Decisor, Revisor; o principal ainda não está rodando.';}
 $('start-decider').onclick=()=>deciderAction(async()=>{const path=$('decider-model').value;if(!path)throw Error('Escolha um modelo de decisão.');
   $('start-decider').disabled=true;deciderMessage('Carregando o modelo de decisão…');$('decider-log').textContent='';
-  try{await window.llama.startDecider(path,{device:$('decider-device').value,context:$('decider-context').value.trim(),host:$('decider-host').value});deciderMessage('Decisor pronto. Use o link da API ou teste uma decisão abaixo.');$('decider-test-box').open=true;}
+  try{await window.llama.startDecider(path,{device:$('decider-device').value,context:$('decider-context').value.trim(),host:$('decider-host').value});deciderMessage('Decisor pronto. Use o link da API ou teste uma decisão abaixo.'+roleOrderHint());$('decider-test-box').open=true;}
   finally{await refresh();}});
 $('stop-decider').onclick=()=>deciderAction(async()=>{await window.llama.stopDecider();deciderMessage('Encerrando o decisor…');});
 $('copy-decider-endpoint').onclick=()=>deciderAction(async()=>{await window.llama.copyDeciderEndpoint();deciderMessage(snapshot?.decider?.active?.scope==='Local'?'Link da API copiado.':'Link da API copiado. Na rede, envie também a chave de API (a mesma do servidor principal).');});
@@ -422,7 +427,7 @@ let reviewerCheck: {key: string; result: {level: string; text: string} | null}={
 function plainError(e: any){return String(e?.message||e).replace(/^Error invoking remote method '[^']+': (?:Error: )?/,'');}
 function reviewerMessage(text: string,error=false){const box=$('reviewer-message');box.textContent=text;box.classList.toggle('error',error);}
 async function reviewerAction(fn: () => Promise<any>){try{await fn();}catch(e){reviewerMessage(plainError(e),true);}}
-function reviewerOptions(){return {device:$('reviewer-device').value,context:$('reviewer-context').value.trim(),host:$('reviewer-host').value||'127.0.0.1'};}
+function reviewerOptions(){return {device:$('reviewer-device').value,context:$('reviewer-context').value.trim(),host:$('reviewer-host').value||'127.0.0.1',fit:$('reviewer-fit').value||'off',cpuMoe:$('reviewer-cpumoe').value.trim(),moeCacheMib:$('reviewer-moecache').value.trim()};}
 function deviceName(device: string,role: Role='reviewer'){const found=roleDevices[role].list?.find(x=>x.name===device);return device==='cpu'?'CPU':found?`${found.name} (${found.description})`:device||'automático';}
 function updateReviewerStart(){
   const s=snapshot;if(!s)return;
@@ -457,12 +462,13 @@ function fillReviewer(s: any){
   deviceSelect.replaceChildren(...deviceOptions('reviewer'));
   if(wanted&&![...deviceSelect.options].some(o=>o.value===wanted))deviceSelect.append(option(wanted,wanted));deviceSelect.value=wanted;
   if(!$('reviewer-context').value||r.active)$('reviewer-context').value=r.active?.context||cfg.context||'8192';
+  if(!$('reviewer-fit').dataset.ready||r.active){const src=r.active||cfg;$('reviewer-fit').value=src.fit||'off';$('reviewer-cpumoe').value=src.cpuMoe||'';$('reviewer-moecache').value=src.moeCacheMib||'';$('reviewer-fit').dataset.ready='1';}
   const hostSelect=$('reviewer-host'),host=r.active?.host||(hostSelect.dataset.ready?hostSelect.value:cfg.host)||'127.0.0.1';
   hostSelect.dataset.ready='1';
   hostSelect.replaceChildren(...s.accessOptions.map(item=>option(item.host,item.name)));
   hostSelect.value=s.accessOptions.some(item=>item.host===host)?host:'127.0.0.1';
   $('reviewer-network').hidden=hostSelect.value==='127.0.0.1';
-  for(const id of ['reviewer-model','reviewer-device','reviewer-context','reviewer-host'])$(id).disabled=running;
+  for(const id of ['reviewer-model','reviewer-device','reviewer-context','reviewer-host','reviewer-fit','reviewer-cpumoe','reviewer-moecache'])$(id).disabled=running;
   fillReviewerEffort(s);
   $('start-reviewer').hidden=running;$('check-reviewer').hidden=running;$('stop-reviewer').hidden=!running;$('copy-reviewer-endpoint').hidden=!ready;
   $('reviewer-badge').textContent=ready?`Ativo · ${r.active.scope||'Local'}`:running?'Carregando…':'Parado';
@@ -516,12 +522,13 @@ for(const role of ['reviewer','decider'] as Role[])$(`${role}-engine`).onchange=
 });
 for(const id of ['reviewer-model','reviewer-device'])$(id).onchange=()=>{scheduleReviewerCheck();if(id==='reviewer-model'&&snapshot)fillReviewerEffort(snapshot);};
 $('reviewer-context').oninput=()=>scheduleReviewerCheck();
+for(const id of ['reviewer-fit','reviewer-cpumoe','reviewer-moecache'])$(id).oninput=()=>scheduleReviewerCheck();
 $('check-reviewer').onclick=()=>{reviewerCheck.key='';scheduleReviewerCheck();};
 $('reviewer-host').onchange=()=>{$('reviewer-network').hidden=$('reviewer-host').value==='127.0.0.1';};
 $('copy-reviewer-key').onclick=()=>reviewerAction(async()=>{await window.llama.copyKey();reviewerMessage('Chave copiada.');});
 $('start-reviewer').onclick=()=>reviewerAction(async()=>{const path=$('reviewer-model').value;if(!path)throw Error('Escolha o modelo revisor.');
   $('start-reviewer').disabled=true;reviewerMessage('Conferindo a memória e carregando o revisor…');$('reviewer-log').textContent='';
-  try{await window.llama.startReviewer(path,reviewerOptions());reviewerMessage('Revisor pronto. Use o link da API no seu cliente (no DepTriagem, campo Revisor local).');}
+  try{await window.llama.startReviewer(path,reviewerOptions());reviewerMessage('Revisor pronto. Use o link da API no seu cliente (no DepTriagem, campo Revisor local).'+roleOrderHint());}
   finally{reviewerCheck.key='';await refresh();}});
 $('stop-reviewer').onclick=()=>reviewerAction(async()=>{await window.llama.stopReviewer();reviewerMessage('Encerrando o revisor…');});
 $('copy-reviewer-endpoint').onclick=()=>reviewerAction(async()=>{await window.llama.copyReviewerEndpoint();reviewerMessage('Link da API copiado. O nome do modelo na API é modelo-revisor.');});
@@ -536,6 +543,8 @@ const applyTrio=(cpu: boolean)=>reviewerAction(async()=>{
   snapshot.config.selectedModelPath=t.main.path;
   const pick=(id: string,value: string)=>{const select=$(id);if(![...select.options].some(o=>o.value===value))select.append(option(value,value));select.value=value;};
   pick('reviewer-model',t.reviewer.path);pick('reviewer-device',t.reviewer.device);$('reviewer-context').value=t.reviewer.context;
+  // A sugestão foi estimada com o revisor inteiro no dispositivo, sem -fit nem opções MoE.
+  $('reviewer-fit').value='off';$('reviewer-cpumoe').value='';$('reviewer-moecache').value='';
   if(t.decider){pick('decider-model',t.decider.path);pick('decider-device',t.decider.device);$('decider-context').value=t.decider.context;}
   fillDecider(snapshot);fillReviewerEffort(snapshot);
   scheduleReviewerCheck();reviewerMessage('Campos preenchidos. Inicie o principal, o revisor e o decisor.');});
@@ -651,7 +660,7 @@ function renderAudio(st){
   }
   if(!a.models.length){const p=document.createElement('p');p.textContent='Nenhum modelo de voz encontrado nas pastas de modelos nem no cache do Hugging Face.';list.appendChild(p);}
   $('audio-download').hidden=a.voz;
-  if(!a.voz){$('audio-message').textContent='App Voz não encontrado em %LOCALAPPDATA%\\Programs\\Voz: baixe e instale pelo botão abaixo para abrir os modelos.';}
+  if(!a.voz){$('audio-message').textContent=a.vozMissing||'App Voz não encontrado.';}
 }
 // Cartões Revisor, Decisor e Nuvem: recolhidos quando parados; abertos enquanto rodam.
 // A escolha de cada um fica no localStorage; padrão: recolhido.

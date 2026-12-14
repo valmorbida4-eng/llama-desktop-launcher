@@ -21,7 +21,8 @@ test('instala motor ao lado do destino sem mover entre sistemas de arquivos',asy
  await fsp.mkdir(payload);const executable='llama-server'+(process.platform==='win32'?'.exe':'');
  await fsp.writeFile(path.join(payload,executable),'engine',{mode:0o755});await fsp.writeFile(path.join(payload,'runtime.so'),'library');
  if(process.platform!=='win32')await fsp.symlink('runtime.so',path.join(payload,'runtime.so.1'));
- const archive=path.join(root,'fixture.tar.gz');execFileSync('tar',['-czf',archive,'-C',payload,'.']);const data=await fsp.readFile(archive);
+ const archive=path.join(root,'fixture.tar.gz');// Caminhos relativos: o tar GNU do Git Bash lê "C:\\..." como host remoto; o bsdtar do Windows aceita os dois.
+ execFileSync('tar',['-czf','fixture.tar.gz','-C','payload','.'],{cwd:root});const data=await fsp.readFile(archive);
  const assetName=`llama-${engine.ENGINE_TAG}-bin-`+engine.backendOptions().find(x=>x.id==='cpu'||x.id==='metal').asset;
  const release={tag_name:engine.ENGINE_TAG,assets:[{name:assetName,size:data.length,browser_download_url:'https://fixture.test/engine',digest:'sha256:'+crypto.createHash('sha256').update(data).digest('hex')}]};
  t.mock.method(https,'get',(url,_options,callback)=>{const req=new EventEmitter();process.nextTick(()=>{const response=Readable.from([new URL(url).hostname==='api.github.com'?Buffer.from(JSON.stringify(release)):data]);response.statusCode=200;callback(response);});return req;});
@@ -38,4 +39,10 @@ test('instala motor ao lado do destino sem mover entre sistemas de arquivos',asy
  release.assets[0].digest='sha256:'+'0'.repeat(64);
  await assert.rejects(engine.installEngine(path.join(parent,'failed'),backend),/Checksum/);
  assert.deepEqual(await fsp.readdir(parent),['123']);
+});
+
+test('no Windows o motor é extraído com o tar do sistema', () => {
+  assert.equal(engine.tarExecutable('win32', { SystemRoot: 'C:\\Windows' }, () => true), path.join('C:\\Windows', 'System32', 'tar.exe'));
+  assert.equal(engine.tarExecutable('win32', {}, () => false), 'tar');
+  assert.equal(engine.tarExecutable('linux'), 'tar');
 });

@@ -25,7 +25,7 @@ function execute(file: string,args: string[],{timeoutMs=600000,signal,cwd,env}: 
     p.stdout.on('data',d=>{if(stdout.length<4e6)stdout+=d.toString();});
     p.stderr.on('data',d=>{stderr=(stderr+d.toString()).slice(-8000);});
     p.once('error',e=>finish(e));
-    p.once('exit',code=>finish(code===0?null:Error(`${path.basename(file)} falhou: ${stderr.slice(-700)}`)));
+    p.once('exit',code=>finish(code===0?null:Error(`${path.basename(file)} falhou: ${stderr.slice(-700)}${core.libcudaHint(stderr)}`)));
   });
 }
 
@@ -217,6 +217,10 @@ const uniq=(values: string[])=>[...new Set(values.filter(v=>v!==undefined&&v!==n
 // Autotuning do llama.cpp. Retorna os ajustes sugeridos (não salva), as medições e o motivo da parada.
 async function tune(engineDir: string,model: any,settings: any,onProgress?: (text: string) => void,signal?: AbortSignal,options: any={}) {
   core.validateSettings(settings);
+  // O llama-bench não reproduz -cmoe, --lazy-mode nem a distribuição digitada nos argumentos extras: mediria outra coisa.
+  {const typed=params.typedPlacement(settings);
+    if(settings?.cpuMoeAll==='on'||settings?.lazyMode==='on'||typed.cmoe||typed.lazy||typed.ngl!==undefined)
+      throw Error('O autotuning não reproduz -cmoe, --lazy-mode nem -ngl nos argumentos extras. Desligue essas opções para medir ou ajuste à mão.');}
   const {budgetMinutes=10,priority='generation',info=null,devices=null,hw=core.detectHardware(),deps={}}=options;
   if(!PRIORITIES.includes(priority)) throw Error('Prioridade inválida.');
   if(!(Number(budgetMinutes)>=1&&Number(budgetMinutes)<=120)) throw Error('Orçamento de tempo inválido.');
@@ -237,11 +241,14 @@ async function tune(engineDir: string,model: any,settings: any,onProgress?: (tex
   // 0. Teto de memória pelo -fit.
   onProgress?.('Calculando o teto de memória com llama-fit-params…');
   let fit=null;
-  try{fit=await fitRun(settings);}catch(error){if(signal?.aborted)throw Error('Teste cancelado.');search.results.push({label:'Ajuste automático (fit)',method:'llama-fit-params',error:error.message});}
+  if(!params.manualPlacement(settings))try{fit=await fitRun(settings);}catch(error){if(signal?.aborted)throw Error('Teste cancelado.');search.results.push({label:'Ajuste automático (fit)',method:'llama-fit-params',error:error.message});}
   const auto=(key: string)=>params.isAuto(params.FIELDS.find(f=>f.engine==='llamacpp'&&f.key===key),settings[key]);
   let base={...settings};
   if(gpu&&fit&&auto('gpuLayers')) base.gpuLayers=fit.ngl;
   if(moe&&gpu&&fit&&auto('cpuMoe')) base.cpuMoe=String(fit.cpuMoe||0);
+  // Com as camadas fixadas pelo fit, o servidor de medição roda sem -fit: precisa também do contexto que o fit calculou,
+  // senão tentaria o contexto de treino inteiro. O resultado volta ao contexto automático.
+  if(gpu&&fit&&auto('gpuLayers')&&auto('context')&&fit.ctx) base.context=String(fit.ctx);
   const tuned=new Set<string>();
 
   // 1. llama-bench.
@@ -337,6 +344,7 @@ async function tune(engineDir: string,model: any,settings: any,onProgress?: (tex
   const result={...settings};
   for(const key of tuned) result[key]=base[key]??'';
   if(auto('gpuLayers')) result.gpuLayers=settings.gpuLayers;
+  if(auto('context')) result.context=settings.context;
   const best=valid.reduce((a,b)=>b.score>a.score?b:a);
   return {settings:result,results:search.results,best,fit,priority,stopped:search.stopped||'done'};
 }

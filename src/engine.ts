@@ -12,6 +12,12 @@ const {pipeline}=require('node:stream/promises');
 // Versão do llama.cpp testada com o launcher; atualizar exige repetir a validação manual do motor.
 const ENGINE_TAG='b12359';
 
+// No Windows usa o tar do sistema (bsdtar): o tar GNU do Git, se vier antes no PATH, lê "C:\\..." como host remoto.
+function tarExecutable(platform: string=process.platform,env: Record<string,string|undefined>=process.env,exists: (f: string)=>boolean=f=>fs.existsSync(f)) {
+  if(platform!=='win32')return 'tar';
+  const system=path.join(env.SystemRoot||env.windir||'C:\\Windows','System32','tar.exe');
+  return exists(system)?system:'tar';
+}
 function request(url, redirects=0) {
   if (redirects>5 || !url.startsWith('https://')) return Promise.reject(Error('Redirecionamento inválido.'));
   return new Promise((resolve,reject)=>https.get(url,{headers:{'User-Agent':'Llama-Desktop-Launcher','Accept':'application/vnd.github+json'}},r=>{
@@ -130,7 +136,7 @@ async function installEngine(destination,backend,onProgress) {
   try {
     await fsp.mkdir(unpack);
     await download(main,archive,p=>onProgress?.(Math.round(p*main.size/total),'Baixando llama.cpp'));
-    await run('tar',['-xf',archive,'-C',unpack],temp);
+    await run(tarExecutable(),['-xf',archive,'-C',unpack],temp);
     const server=await findExecutable(unpack);
     if(!server) throw Error('Pacote baixado sem llama-server.');
     const candidate=path.dirname(server);
@@ -138,7 +144,7 @@ async function installEngine(destination,backend,onProgress) {
       const runtimeArchive=path.join(temp,runtime.name),runtimeUnpack=path.join(temp,'runtime');
       await fsp.mkdir(runtimeUnpack);
       await download(runtime,runtimeArchive,p=>onProgress?.(Math.round((main.size+p*runtime.size/100)/total*100),'Baixando bibliotecas CUDA'));
-      await run('tar',['-xf',runtimeArchive,'-C',runtimeUnpack],temp);
+      await run(tarExecutable(),['-xf',runtimeArchive,'-C',runtimeUnpack],temp);
       await copyRuntimeLibraries(runtimeUnpack,candidate,process.platform);
     }
     await fsp.mkdir(path.dirname(destination),{recursive:true});
@@ -148,4 +154,4 @@ async function installEngine(destination,backend,onProgress) {
     return {path:destination,release:release.tag_name,asset:main.name,backend};
   } finally {await fsp.rm(temp,{recursive:true,force:true}).catch(()=>{});}
 }
-module.exports={ENGINE_TAG,request,assetFor,assetsFor,backendOptions,installEngine,findExecutable,saveDownload};
+module.exports={tarExecutable,ENGINE_TAG,request,assetFor,assetsFor,backendOptions,installEngine,findExecutable,saveDownload};

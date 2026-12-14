@@ -1,6 +1,7 @@
 'use strict';
 // Revisor: um segundo llama-server generativo, local por padrão, para revisar o que o principal escreveu.
-// Roda inteiro no dispositivo escolhido (sem -fit): ou cabe, ou o launcher não inicia.
+// Por padrão roda inteiro no dispositivo escolhido (sem -fit): ou cabe, ou o launcher não inicia. Com fit 'on'
+// o llama.cpp divide o modelo entre GPU e CPU; -ncmoe e o cache de especialistas servem a modelos MoE grandes.
 const params=require('./params');
 const network=require('./network');
 
@@ -8,7 +9,7 @@ const ALIAS='modelo-revisor';
 // 8081 é o padrão do campo "Revisor local" do DepTriagem.
 const PORTS=Object.freeze({first:8081,last:8089});
 const HOST='127.0.0.1';
-const DEFAULTS=Object.freeze({device:'',context:'8192',host:HOST});
+const DEFAULTS=Object.freeze({device:'',context:'8192',host:HOST,fit:'off',cpuMoe:'',moeCacheMib:''});
 // O driver da AMD reinicia quando um lote passa de 2 s na placa. Com o modelo inteiro no Vulkan, 128 passou
 // nos testes da RX 6600 e da integrada; 512 derruba modelos densos.
 const VULKAN_UBATCH=128;
@@ -23,7 +24,12 @@ function validateOptions(options: any={}) {
   if(!Number.isInteger(context)||context<1024||context>131072)throw Error('Contexto do revisor deve ficar entre 1024 e 131072 tokens.');
   const host=String(options.host??DEFAULTS.host);
   if(network.scopeOf(host)===null)throw Error('Endereço de rede do revisor inválido.');
-  return {device,context:String(context),host};
+  const fit=String(options.fit??DEFAULTS.fit);
+  if(fit!=='on'&&fit!=='off')throw Error('Ajuste automático do revisor inválido.');
+  const count=(value: unknown,label: string,max: number)=>{const text=String(value??'').trim();if(text==='')return '';const n=Number(text);if(!Number.isInteger(n)||n<0||n>max)throw Error(`${label} do revisor inválido.`);return n===0?'':String(n);};
+  const cpuMoe=count(options.cpuMoe,'Camadas de especialistas na CPU',4096),moeCacheMib=count(options.moeCacheMib,'Cache de especialistas',1048576);
+  if((cpuMoe||moeCacheMib)&&device==='cpu')throw Error('Especialistas na CPU e cache MoE só fazem sentido com o revisor numa GPU.');
+  return {device,context:String(context),host,fit,cpuMoe,moeCacheMib};
 }
 function requireModel(model: any) {
   if(model?.decision||(model?.engine||'llamacpp')!=='llamacpp')throw Error('Escolha um modelo GGUF que gere texto para o revisor.');
@@ -31,9 +37,11 @@ function requireModel(model: any) {
 // Argumentos comuns ao servidor e à estimativa de memória.
 function memoryArgs(options: any,profile: any={}) {
   const o=validateOptions(options);
-  const a=['-c',o.context,'-fit','off'];
+  const a=['-c',o.context,'-fit',o.fit];
   if(o.device==='cpu')a.push('-dev','none','-ngl','0');
-  else {if(o.device)a.push('-dev',o.device);a.push('-ngl','999');}
+  else {if(o.device)a.push('-dev',o.device);if(o.fit==='off')a.push('-ngl','999');}
+  if(o.cpuMoe)a.push('-ncmoe',o.cpuMoe);
+  if(o.moeCacheMib)a.push('--moe-cache-mib',o.moeCacheMib);
   for(const [key,flag] of Object.entries(PROFILE_FLAGS)) {
     let value=String(profile?.[key]??'').trim();
     if(key==='ubatch'&&/^vulkan/i.test(o.device))value=String(Math.min(Number(value)||VULKAN_UBATCH,VULKAN_UBATCH));

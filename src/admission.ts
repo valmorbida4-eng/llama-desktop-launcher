@@ -48,13 +48,14 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
   const fixedArgs=(settings: any)=>params.llamaArgs({...settings,context:'',fitCtx:'',fitTarget:'',gpuLayers:'',tensorSplit:''},'fit');
 
   // Principal, conversa e CLI com outro modelo do launcher já carregado.
-  async function main(model: any,settings: any,measured: any,signal?: AbortSignal) {
+  async function main(model: any,settings: any,measured: any,signal?: AbortSignal,mode='server') {
     if((model.engine||'llamacpp')!=='llamacpp')return {settings,result:resources.assess([resources.unknownNeed('a estimativa existe só para o llama.cpp')],measured)};
     const target=resources.adjustedTarget(settings,measured,sizeMiB(model.projector));
     const effective=target===null?settings:{...settings,fitTarget:String(target)};
     let plan: string[]|null=null;
     const layers=String(settings.gpuLayers||'');
-    if(layers&&layers!=='auto')plan=['-c',String(settings.context||0),'-ngl',layers==='all'?'999':layers,...(settings.tensorSplit?['-ts',String(settings.tensorSplit)]:[])];
+    if(params.manualPlacement(settings,mode)){const typed=mode==='server'?params.typedPlacement(settings):{cmoe:false,lazy:false} as any;const ngl=typed.ngl??(!layers||layers==='auto'||layers==='all'?'999':layers);
+      plan=['-c',String(settings.context||0),'-ngl',ngl,...(settings.tensorSplit?['-ts',String(settings.tensorSplit)]:[]),...(typed.cmoe&&settings.cpuMoeAll!=='on'?['-cmoe']:[])];}
     else try{
       const fit=await benchmark.fitParams(engineDir(),model,effective,{run,signal});
       plan=['-c',String(fit.ctx),'-ngl',fit.ngl==='all'?'999':fit.ngl,...(fit.ts?['-ts',fit.ts]:[]),...(fit.ot?['-ot',fit.ot]:[])];
@@ -71,7 +72,8 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
 
   async function reviewerOptions(model: any,options: any,profile: any,measured: any,signal?: AbortSignal,dir?: string) {
     const wanted=review.validateOptions(options);
-    const choices=wanted.device?[wanted.device]:[...measured.devices.map((d: any)=>d.name),'cpu'];
+    const moeOnGpu=!!(wanted.cpuMoe||wanted.moeCacheMib);
+    const choices=wanted.device?[wanted.device]:[...measured.devices.map((d: any)=>d.name),...(moeOnGpu?[]:['cpu'])];
     const out: any[]=[];
     for(const device of choices) {
       const kind=device==='cpu'?'cpu':measured.devices.find((d: any)=>d.name===device)?.kind;
@@ -82,6 +84,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
   }
   async function reviewer(model: any,options: any,profile: any,measured: any,signal?: AbortSignal,dir?: string) {
     const candidates=(await reviewerOptions(model,options,profile,measured,signal,dir)).map((c: any)=>({...c,result:resources.assess([c.need],measured)}));
+    if(!candidates.length)throw Error('Especialistas na CPU e cache MoE exigem uma GPU para o revisor, e nenhuma foi encontrada. Limpe esses campos para usar a CPU.');
     const chosen=resources.chooseDevice(candidates);
     return {device:chosen.device,result:chosen.result};
   }
@@ -94,8 +97,11 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
     for(const model of models.filter((m: any)=>(m.engine||'llamacpp')==='llamacpp'&&!m.decision)) {
       const profile=profiles[model.path]||NO_PROFILE,base={path:model.path,name:model.name,size:model.size||0,architecture:architecture(model)};
       const layers=String(profile.gpuLayers||'');
-      if(!layers||layers==='auto'||layers==='all') {
-        const args=[...fixedArgs(profile),'-c',String(profile.context||NO_PROFILE.context),'-ngl','999','-fit','off'];
+      // Distribuição manual desliga o -fit: com contexto automático o servidor usaria o contexto de treino inteiro.
+      const manualAuto=params.manualPlacement(profile)&&!profile.context;
+      if(!manualAuto&&(!layers||layers==='auto'||layers==='all')) {
+        const typed=params.typedPlacement(profile);
+        const args=[...fixedArgs(profile),'-c',String(profile.context||NO_PROFILE.context),'-ngl',typed.ngl??'999',...(typed.cmoe&&profile.cpuMoeAll!=='on'?['-cmoe']:[]),'-fit','off'];
         const needed=await need(model,args,measured,{env:params.llamaEnv(profile)});
         const margin=profile.fitTarget?Number(profile.fitTarget):resources.DEFAULT_FIT_TARGET;
         const whole=!needed.unknown&&Object.entries(needed.vram).every(([name,value])=>(value as number)<=measured.devices.find((d: any)=>d.name===name).budget-margin);
@@ -107,7 +113,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
           mains.push({...base,need:needed});
         }
       }
-      for(const option of await reviewerOptions(model,{device:'',context},profile,measured))if(!option.need.unknown)reviewers.push({...base,...option});
+      for(const option of await reviewerOptions(model,{device:'',context,fit:'off',cpuMoe:'',moeCacheMib:''},profile,measured))if(!option.need.unknown)reviewers.push({...base,...option});
     }
     const decisionModels=models.filter((m: any)=>m.decision).sort((a: any,b: any)=>{
       const rank=(m: any)=>{const at=deciderOrder.indexOf(m.path);return at<0?deciderOrder.length:at;};

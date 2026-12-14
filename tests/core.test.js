@@ -17,6 +17,17 @@ test('argumentos densos e MoE preservam cada ajuste',()=>{
   assert.ok(a.includes('--mmproj'));assert.ok(a.includes('Vulkan0'));
   assert.deepEqual(a.slice(-6),['--host','127.0.0.1','--port','8123','--parallel','1']);
 });
+test('camadas fixas, -cmoe ou --lazy-mode desligam o -fit',()=>{
+  const m={path:'/models/a.gguf'};
+  const fit=a=>a[a.indexOf('-fit')+1];
+  assert.equal(fit(argsForModel(m,{...defaults,gpuLayers:'999'},'server',8123)),'off');
+  const cmoe=argsForModel(m,{...defaults,cpuMoeAll:'on',moeCacheMib:'6800'},'server',8123);
+  assert.equal(fit(cmoe),'off');assert.ok(cmoe.includes('-cmoe'));
+  const lazy=argsForModel(m,{...defaults,lazyMode:'on'},'server',8123);
+  assert.equal(fit(lazy),'off');assert.ok(lazy.includes('--lazy-mode'));
+  assert.equal(fit(argsForModel(m,{...defaults,extraArgs:'-cmoe --moe-cache-mib 6800'},'server',8123)),'off');
+  assert.equal(fit(argsForModel(m,defaults,'server',8123)),'on');
+});
 test('parâmetros inválidos não chegam ao processo',()=>{
   assert.throws(()=>validateSettings({...defaults,ubatch:1024,batch:512}),/Microbatch/);
   assert.throws(()=>validateSettings({...defaults,device:'Vulkan0 --host 0.0.0.0'}),/Dispositivo/);
@@ -100,4 +111,37 @@ test('alias API permanece estável ao trocar GGUF e não altera a CLI',()=>{
     assert.equal(args[args.indexOf('-m')+1],modelPath);
     assert.equal(cli.argsForConversation(model,defaults).includes('--alias'),false);
   }
+});
+test('no Linux inclui /usr/lib64-nvidia quando tem libcuda.so.1',()=>{
+  const {nvidiaLibraryPath,libcudaHint}=require('../build/app/core');
+  const has=f=>f.replace(/\\/g,'/')==='/usr/lib64-nvidia/libcuda.so.1';
+  assert.equal(nvidiaLibraryPath({},'linux',has),'/usr/lib64-nvidia');
+  assert.equal(nvidiaLibraryPath({LD_LIBRARY_PATH:'/opt/x'},'linux',has),'/usr/lib64-nvidia:/opt/x');
+  assert.equal(nvidiaLibraryPath({LD_LIBRARY_PATH:'/usr/lib64-nvidia'},'linux',has),null);
+  assert.equal(nvidiaLibraryPath({},'linux',()=>false),null);
+  assert.equal(nvidiaLibraryPath({},'win32',has),null);
+  assert.match(libcudaHint('error while loading shared libraries: libcuda.so.1'),/LD_LIBRARY_PATH/);
+  assert.equal(libcudaHint('outro erro'),'');
+});
+test('na CLI, lazy-mode e argumentos extras não desligam o -fit; -ngl dos extras vai para a estimativa',()=>{
+  const params=require('../build/app/params');
+  assert.equal(params.manualPlacement({lazyMode:'on'},'cli'),false);
+  assert.equal(params.manualPlacement({extraArgs:'-cmoe'},'cli'),false);
+  assert.equal(params.manualPlacement({cpuMoeAll:'on'},'cli'),true);
+  assert.deepEqual(params.typedPlacement({extraArgs:'-ngl 2 --cpu-moe'}),{ngl:'2',cmoe:true,lazy:false});
+  assert.deepEqual(params.typedPlacement({extraArgs:'--n-gpu-layers=all --lazy-mode'}),{ngl:'999',cmoe:false,lazy:true});
+  assert.deepEqual(params.typedPlacement({}),{cmoe:false,lazy:false});
+});
+test('autotuning recusa -cmoe, --lazy-mode e -ngl nos extras, que o llama-bench não reproduz',async()=>{
+  const benchmark=require('../build/app/benchmark');
+  for(const s of [{cpuMoeAll:'on'},{lazyMode:'on'},{extraArgs:'-ngl 2'},{extraArgs:'--lazy-mode'}])
+    await assert.rejects(benchmark.tune('/x',{path:'/m.gguf'},{...defaults,...s},null,null,{deps:{bench:async()=>({}),fit:async()=>null}}),/autotuning não reproduz/);
+});
+test('sugestão com distribuição manual mantém o contexto, inclusive com a flag entre aspas',()=>{
+  const {keepContextIfManual}=require('../build/app/core');
+  const s={context:'',flash:'on'};
+  assert.equal(keepContextIfManual(s,{context:4096,extraArgs:'"-ngl" 2'}).context,4096);
+  assert.equal(keepContextIfManual(s,{cpuMoeAll:'on'}).context,8192);
+  assert.equal(keepContextIfManual(s,{context:4096}).context,'');
+  assert.equal(keepContextIfManual({context:2048},{cpuMoeAll:'on'}).context,2048);
 });
