@@ -21,12 +21,24 @@ test('installed node-gyp extracts headers, validates the full checksum, and roll
   await req('tar').create({ cwd: dir, file: archive, gzip: true }, ['headers']);
   const bytes = Buffer.concat([fs.readFileSync(archive), Buffer.alloc(1024 * 1024)]);
   const digest = createHash('sha256').update(bytes).digest('hex');
+  const importLibrary = Buffer.from('fixture for the Windows import library');
+  const importLibraryDigest = createHash('sha256').update(importLibrary).digest('hex');
+  const importLibraryPath = 'win-' + process.arch + '/node.lib';
   let mode, filename, rollbacks = 0;
   const download = req('./lib/download');
   const original = download.download;
   t.after(() => { download.download = original; });
   download.download = async (_, url) => {
-    if (url.endsWith('SHASUMS256.txt')) return { status: 200, text: async () => (mode === 'bad' ? '0'.repeat(64) : digest) + '  ' + filename };
+    if (url.endsWith('SHASUMS256.txt')) {
+      const headerDigest = mode === 'bad' ? '0'.repeat(64) : digest;
+      return {
+        status: 200,
+        text: async () => [headerDigest + '  ' + filename, importLibraryDigest + '  ' + importLibraryPath].join('\n')
+      };
+    }
+    if (url.endsWith('/' + importLibraryPath)) {
+      return { status: 200, body: Readable.from([importLibrary]) };
+    }
     filename = path.basename(url);
     async function* response() {
       for (let i = 0; i < bytes.length; i += 16384) yield bytes.subarray(i, i + 16384);
