@@ -21,8 +21,17 @@
 <main>
   <section id="llama-view" class="view" hidden>
     <div class="view-heading"><div><span class="eyebrow">LLAMA · USO</span><h1>Converse com seu modelo.</h1><p>Selecione um modelo instalado, inicie a conversa ou abra uma interface de navegador.</p></div><div class="hardware-chips"><button id="open-onboarding" class="secondary small" type="button" data-t="openOnboarding">Primeiros passos</button><span><b id="memory">—</b> memória</span><span><b id="cpu">—</b> CPU</span><span>Motor <b id="engine-status">—</b></span></div></div>
-    <section class="card use-card">
-      <div class="section-head"><div><span class="eyebrow">MODELO LOCAL</span><h2>Escolha o modelo</h2></div><button id="refresh" class="secondary small">Atualizar lista</button></div>
+    <section id="combos" class="card combos-card" aria-labelledby="combos-title">
+      <div class="section-head"><div><span class="eyebrow">COMBINAÇÕES</span><h2 id="combos-title">Principal, Decisor e Revisor de uma vez</h2></div></div>
+      <p id="combo-empty" class="combo-empty" hidden>Ajuste o Principal e, se quiser, o Decisor e o Revisor. Depois salve aqui para voltar a essa configuração com um clique, nesta ou em outra máquina.</p>
+      <div id="combo-pick" class="combo-row"><label for="combo-select">Combinação<select id="combo-select"></select></label>
+        <div class="actions"><button id="combo-apply" class="secondary">Aplicar</button><button id="combo-start" class="primary">Iniciar tudo</button></div></div>
+      <div id="combo-info" class="combo-info" hidden><p id="combo-note"></p><p id="combo-roles"></p><p id="combo-machine"></p><p id="combo-measures"></p><p id="combo-usage"></p></div>
+      <div class="actions combo-tools"><button id="combo-save" class="secondary small">Salvar atual…</button><button id="combo-measure" class="ghost small">Anotar medição…</button><button id="combo-export" class="ghost small">Exportar…</button><button id="combo-import" class="ghost small">Importar…</button><button id="combo-delete" class="ghost small danger-text">Excluir</button></div>
+      <div id="combo-status" role="status" aria-live="polite" class="message"></div>
+    </section>
+    <section id="main-card" class="card use-card">
+      <div class="section-head"><div><span class="eyebrow">MODELO LOCAL</span><h2>Escolha o modelo</h2></div><div class="head-actions"><span id="main-badge" class="badge off">Parado</span><button id="refresh" class="secondary small">Atualizar lista</button></div></div>
       <div class="fields engine-pick"><label for="model">Modelo<select id="model"></select></label><label for="main-engine">Motor <span>um perfil por tipo</span><select id="main-engine"></select></label></div><small id="model-detail" class="pick-detail">Escolha um modelo nas pastas configuradas.</small>
       <div id="main-profile" class="profile-note" hidden><span id="main-profile-text"></span><button id="edit-profile" class="ghost small" type="button">Ajustar perfil</button></div>
       <div id="setup-hint" class="hint" hidden>Para executar, configure um motor e uma pasta de modelos. <button id="open-settings" class="secondary small">Abrir configurações</button><button id="open-models" class="ghost small">Ver sugestões de modelos</button></div>
@@ -162,6 +171,7 @@
   <footer><span>Projeto independente · baseado no launcher criado para Célio</span><div><span class="docs-links">PT-BR: <button id="manual-pt" class="link-button" data-doc="MANUAL" data-lang="pt-BR">Uso</button> · <button class="link-button" data-doc="INTEGRATION" data-lang="pt-BR">Integração</button> · <button class="link-button" data-doc="DIAGNOSTICS" data-lang="pt-BR">Diagnóstico</button></span><span class="docs-links">EN: <button id="manual-en" class="link-button" data-doc="MANUAL" data-lang="en">Usage</button> · <button class="link-button" data-doc="INTEGRATION" data-lang="en">Integration</button> · <button class="link-button" data-doc="DIAGNOSTICS" data-lang="en">Diagnostics</button></span><a href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener noreferrer">llama.cpp e seus criadores ↗</a></div></footer>
 </main>
 <script src="renderer.js"></script>
+<dialog id="combo-dialog" class="confirm" aria-labelledby="combo-dialog-title"><form method="dialog"><h1 id="combo-dialog-title"></h1><div id="combo-dialog-body" class="combo-dialog-body"></div><div class="confirm-actions"><button value="cancel" class="secondary" formnovalidate>Cancelar</button><button id="combo-dialog-ok" value="ok" class="primary">Confirmar</button></div></form></dialog>
 <dialog id="confirm-dialog" class="confirm" closedby="any"><form method="dialog"><p id="confirm-text"></p><div class="confirm-actions"><button value="cancel" class="secondary">Cancelar</button><button id="confirm-ok" value="ok" class="primary">Confirmar</button></div></form></dialog>
 <dialog id="assistant-dialog" class="confirm" aria-labelledby="assistant-dialog-title"><h1 id="assistant-dialog-title" data-t="dlgTitle">Baixar o modelo do assistente?</h1><dl class="download-facts"><dt data-t="dlgName">Nome</dt><dd id="assistant-dlg-name"></dd><dt data-t="dlgOrigin">Origem</dt><dd id="assistant-dlg-origin"></dd><dt data-t="dlgSize">Tamanho</dt><dd id="assistant-dlg-size"></dd></dl><form method="dialog"><div class="confirm-actions"><button value="cancel" class="secondary" autofocus data-t="cancel">Cancelar</button><button value="ok" class="primary" data-t="download">Baixar</button></div></form></dialog>
 </body>

@@ -1,0 +1,200 @@
+'use strict';
+// Combinações: 1 a 3 modelos (Principal, Decisor, Revisor) com motor, ajustes, máquina de origem, medições e uso.
+// Tudo aqui é puro (sem Electron) para ser testado; o main.ts lê e grava configuration.combinations.
+// Identidade do modelo é o nome do arquivo, nunca o caminho: a combinação viaja entre máquinas.
+const path=require('node:path');
+const {validateSettings}=require('./core');
+const reviewer=require('./reviewer');
+const decider=require('./decider');
+
+type ModelRef={file: string; sizeBytes?: number; source?: string; engine: string};
+type Measurement={at: string; source: string; promptTps?: number; generationTps?: number; context?: number; draftAcceptance?: number; note?: string};
+type Combination={name: string; note: string; createdAt: string; machine?: any; measurements: Measurement[]; usage?: {applied: number; started: number; lastUsedAt?: string};
+  main: {model: ModelRef; family?: string; build?: string; settings: any}; decider?: {model: ModelRef; family?: string; options: any}; reviewer?: {model: ModelRef; family?: string; options: any}};
+
+const FORMAT='llama-launcher-combinacoes',VERSION=1,MAX_MEASUREMENTS=50;
+const ENGINES=['llamacpp','vllm','strata'],SOURCES=['autotuning','teste','manual'];
+const SECRET_FLAGS=['--api-key','--api-key-file','--hf-token'];
+const ABSOLUTE=/^(?:[A-Za-z]:[\\/]|\\\\|\/)/;
+const MACHINE_KEYS=['platform','arch','cpu','physicalCores','logicalCores','ramBytes','gpu','vramBytes','family','build'];
+
+const isObject=(v: any)=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const positive=(v: any)=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+const gb=(bytes: number)=>(bytes/2**30).toFixed(1).replace('.',',');
+const baseName=(p: string)=>String(p).split(/[\\/]/).filter(Boolean).pop()||'';
+
+function modelRef(model: {path: string; engine?: string; sizeBytes?: number; source?: string}): ModelRef {
+  const ref: ModelRef={file:baseName(model.path),engine:model.engine||'llamacpp'};
+  if(positive(model.sizeBytes))ref.sizeBytes=model.sizeBytes;
+  if(typeof model.source==='string'&&/^https:\/\//.test(model.source))ref.source=model.source;
+  return {file:ref.file,...(ref.sizeBytes?{sizeBytes:ref.sizeBytes}:{}),...(ref.source?{source:ref.source}:{}),engine:ref.engine};
+}
+
+// Tira chaves e tokens dos argumentos extras (forma "--flag valor" e "--flag=valor").
+function scrubArgs(extraArgs: string): string {
+  // Tokenizador próprio: o de params recusa --api-key (que o launcher controla) e aqui só queremos removê-lo.
+  const tokens: string[]=(String(extraArgs||'').match(/"[^"]*"|'[^']*'|\S+/g)||[]).map(t=>t.replace(/^(["'])(.*)\1$/,'$2'));
+  const out: string[]=[];
+  for(let i=0;i<tokens.length;i++){
+    const [flag]=tokens[i].split('=');
+    if(SECRET_FLAGS.includes(flag)){if(!tokens[i].includes('='))i++;continue;}
+    // Caminho absoluto (arquivo de gramática, LoRA…) é desta máquina: sai junto com a opção que o introduz.
+    const value=tokens[i].includes('=')?tokens[i].slice(tokens[i].indexOf('=')+1):tokens[i];
+    if(ABSOLUTE.test(value)){if(!tokens[i].includes('=')&&out.length&&out[out.length-1].startsWith('-'))out.pop();continue;}
+    out.push(/\s/.test(tokens[i])?`"${tokens[i]}"`:tokens[i]);
+  }
+  return out.join(' ');
+}
+
+function normalizeRef(raw: any,role: string): ModelRef {
+  if(!isObject(raw)||typeof raw.file!=='string'||!raw.file.trim()||/[\\/]/.test(raw.file))throw Error(`Modelo do ${role} ausente ou inválido.`);
+  const engine=ENGINES.includes(raw.engine)?raw.engine:'llamacpp';
+  return modelRef({path:raw.file.trim(),engine,sizeBytes:raw.sizeBytes,source:raw.source});
+}
+// Opções de papel sem caminhos locais (pastas de motor etc. não viajam).
+function portableOptions(options: any) {
+  return Object.fromEntries(Object.entries(isObject(options)?options:{}).filter(([k])=>!/(dir|path)$/i.test(k)));
+}
+function normalizeMeasurement(m: any): Measurement {
+  if(!isObject(m)||!SOURCES.includes(m.source))throw Error('Origem da medição inválida.');
+  for(const k of ['promptTps','generationTps'])if(m[k]!==undefined&&!positive(m[k]))throw Error('Medição com tok/s inválido.');
+  if(m.promptTps===undefined&&m.generationTps===undefined)throw Error('Informe ao menos um valor de tok/s.');
+  const out: Measurement={at:typeof m.at==='string'&&m.at?m.at:new Date().toISOString(),source:m.source};
+  for(const k of ['promptTps','generationTps','context','draftAcceptance'])if(positive(m[k]))(out as any)[k]=m[k];
+  if(typeof m.note==='string'&&m.note.trim())out.note=m.note.trim().slice(0,200);
+  return out;
+}
+
+function normalize(raw: any): Combination {
+  if(!isObject(raw))throw Error('Combinação inválida.');
+  const name=typeof raw.name==='string'?raw.name.trim():'';
+  if(!name)throw Error('Dê um nome à combinação.');
+  if(!isObject(raw.main))throw Error('A combinação precisa do modelo Principal.');
+  const mainModel=normalizeRef(raw.main.model,'Principal');
+  const settings=isObject(raw.main.settings)?{...raw.main.settings}:{};
+  validateSettings(settings,mainModel.engine);
+  const combo: Combination={name:name.slice(0,120),note:typeof raw.note==='string'?raw.note.slice(0,500):'',createdAt:typeof raw.createdAt==='string'?raw.createdAt:new Date().toISOString(),
+    measurements:[],main:{model:mainModel,settings}};
+  if(typeof raw.main.family==='string'&&raw.main.family)combo.main.family=raw.main.family;
+  if(typeof raw.main.build==='string'&&raw.main.build)combo.main.build=raw.main.build;
+  if(isObject(raw.machine)){const m=Object.fromEntries(MACHINE_KEYS.filter(k=>raw.machine[k]!==undefined&&raw.machine[k]!==null&&raw.machine[k]!=='').map(k=>[k,raw.machine[k]]));if(Object.keys(m).length)combo.machine=m;}
+  if(raw.decider){const options=portableOptions(raw.decider.options);decider.validateOptions(options);combo.decider={model:normalizeRef(raw.decider.model,'Decisor'),options,...(typeof raw.decider.family==='string'&&raw.decider.family?{family:raw.decider.family}:{})};}
+  if(raw.reviewer){const options=portableOptions(raw.reviewer.options);reviewer.validateOptions(options);combo.reviewer={model:normalizeRef(raw.reviewer.model,'Revisor'),options,...(typeof raw.reviewer.family==='string'&&raw.reviewer.family?{family:raw.reviewer.family}:{})};}
+  if(Array.isArray(raw.measurements))combo.measurements=raw.measurements.map(normalizeMeasurement).slice(-MAX_MEASUREMENTS);
+  if(isObject(raw.usage))combo.usage={applied:Math.max(0,Number(raw.usage.applied)||0),started:Math.max(0,Number(raw.usage.started)||0),...(typeof raw.usage.lastUsedAt==='string'?{lastUsedAt:raw.usage.lastUsedAt}:{})};
+  return combo;
+}
+
+function findModel(ref: ModelRef,models: {path: string; engine?: string; sizeBytes?: number}[]): {match?: string; candidates: string[]} {
+  const name=ref.file.toLowerCase();
+  let found=models.filter(m=>(m.engine||'llamacpp')===ref.engine&&baseName(m.path).toLowerCase()===name);
+  if(found.length>1&&ref.sizeBytes){const same=found.filter(m=>m.sizeBytes===ref.sizeBytes);if(same.length)found=same;}
+  const candidates=found.map(m=>m.path);
+  return candidates.length===1?{match:candidates[0],candidates}:{candidates};
+}
+
+function sameSettings(a: any,b: any) {
+  const keys=new Set([...Object.keys(a||{}),...Object.keys(b||{})]);
+  return [...keys].every(k=>String(a?.[k]??'')===String(b?.[k]??''));
+}
+
+function planApply(combo: Combination,ctx: {models: any[]; families: string[]; currentFamily: string; vramBytes?: number; ramBytes?: number;
+  existingProfile: (modelPath: string,familyKey: string)=>any; choices?: Record<string, string>}) {
+  const missing: string[]=[],warnings: string[]=[],conflicts: string[]=[],ambiguous: {role: string; candidates: string[]}[]=[],steps: any[]=[];
+  const resolve=(role: string,ref: ModelRef)=>{
+    const r=findModel(ref,ctx.models);const chosen=ctx.choices?.[role];
+    if(chosen&&r.candidates.includes(chosen))return chosen;
+    if(r.match)return r.match;
+    if(r.candidates.length)ambiguous.push({role,candidates:r.candidates});else missing.push(ref.file);
+    return '';
+  };
+  const mainPath=resolve('main',combo.main.model);
+  if(mainPath){
+    let familyKey: string|undefined,settings={...combo.main.settings};
+    if(combo.main.model.engine==='llamacpp'){
+      familyKey=combo.main.family&&ctx.families.includes(combo.main.family)?combo.main.family:ctx.currentFamily;
+      if(combo.main.family&&familyKey!==combo.main.family){delete settings.device;warnings.push(`Combinação feita em ${combo.main.family}, aplicada em ${familyKey}: confira o dispositivo.`);}
+      if(familyKey!==ctx.currentFamily)warnings.push(`O motor do principal passa para ${familyKey}.`);
+      // Modelo rascunho: no arquivo vem só o nome; aqui vira o caminho desta máquina.
+      if(settings.draftModel){
+        const draft=findModel({file:baseName(settings.draftModel),engine:'llamacpp'},ctx.models);
+        const local=ctx.models.some(m=>m.path===settings.draftModel);
+        if(!local){if(draft.match)settings.draftModel=draft.match;else missing.push(baseName(settings.draftModel));}
+      }
+    } else familyKey=combo.main.model.engine;
+    const existing=ctx.existingProfile(mainPath,familyKey||'');
+    if(existing&&!sameSettings(existing,settings))conflicts.push(combo.main.model.file);
+    steps.push({role:'main',modelPath:mainPath,familyKey,settings});
+  }
+  for(const role of ['decider','reviewer'] as const){
+    const part=combo[role];if(!part)continue;
+    const modelPath=resolve(role,part.model);
+    let family=part.family;
+    if(family&&!ctx.families.includes(family)){warnings.push(`O ${role==='decider'?'decisor':'revisor'} foi salvo em ${family}, que não está instalado aqui: usa o motor do principal.`);family=undefined;}
+    if(modelPath)steps.push({role,modelPath,family,options:{...part.options}});
+  }
+  const m=combo.machine||{};
+  if(positive(m.vramBytes)&&positive(ctx.vramBytes)&&ctx.vramBytes!<m.vramBytes)warnings.push(`Feita para ${gb(m.vramBytes)} GB de VRAM, esta tem ${gb(ctx.vramBytes!)} GB.`);
+  if(positive(m.ramBytes)&&positive(ctx.ramBytes)&&ctx.ramBytes!<m.ramBytes)warnings.push(`Feita para ${gb(m.ramBytes)} GB de RAM, esta tem ${gb(ctx.ramBytes!)} GB.`);
+  return {ok:!missing.length&&!ambiguous.length,missing,ambiguous,warnings,conflicts,steps};
+}
+
+function exportable(combo: Combination) {
+  const {usage,...rest}=combo;
+  const settings={...rest.main.settings};
+  if(settings.extraArgs)settings.extraArgs=scrubArgs(settings.extraArgs);
+  if(settings.draftModel)settings.draftModel=baseName(settings.draftModel);
+  delete settings.extraEnv;
+  return {...rest,main:{...rest.main,settings}};
+}
+function toFile(list: Combination[]): string {
+  return JSON.stringify({formato:FORMAT,versao:VERSION,combinacoes:list.map(exportable)},null,2);
+}
+function fromFile(text: string): {combos: Combination[]; errors: string[]} {
+  let data: any;
+  try{data=JSON.parse(String(text).replace(/^﻿/,''));}catch{throw Error('O arquivo não é um JSON válido.');}
+  if(!isObject(data)||data.formato!==FORMAT)throw Error('Este arquivo não é de combinações do Llama Desktop Launcher (formato desconhecido).');
+  if(!Number.isInteger(data.versao)||data.versao>VERSION)throw Error(`Arquivo de uma versão mais nova (${data.versao}). Atualize o launcher.`);
+  if(!Array.isArray(data.combinacoes))throw Error('O arquivo não tem a lista de combinações.');
+  const combos: Combination[]=[],errors: string[]=[];
+  for(const raw of data.combinacoes){
+    try{const c=normalize(raw);delete c.usage;combos.push(c);}
+    catch(err: any){errors.push(`${isObject(raw)&&typeof raw.name==='string'&&raw.name?raw.name:'(sem nome)'}: ${err.message}`);}
+  }
+  return {combos,errors};
+}
+
+function addMeasurement(combo: Combination,m: any): Combination {
+  return {...combo,measurements:[...combo.measurements,normalizeMeasurement(m)].slice(-MAX_MEASUREMENTS)};
+}
+function touch(combo: Combination,kind: 'applied'|'started',now: string): Combination {
+  const usage={applied:0,started:0,...(combo.usage||{})};
+  usage[kind]++;usage.lastUsedAt=now;
+  return {...combo,usage};
+}
+function merge(existing: Combination[],incoming: Combination[],decide: (name: string)=>'replace'|'copy'): Combination[] {
+  const out=[...existing];
+  for(const combo of incoming){
+    const at=out.findIndex(c=>c.name===combo.name);
+    if(at<0){out.push(combo);continue;}
+    if(decide(combo.name)==='replace'){out[at]={...combo,usage:out[at].usage};continue;}
+    let n=2;while(out.some(c=>c.name===`${combo.name} (${n})`))n++;
+    out.push({...combo,name:`${combo.name} (${n})`});
+  }
+  return out;
+}
+
+function capture(current: {mainPath: string; settings: any; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},
+  models: any[],hw: any,gpu: any,family: string,build: string,name: string,note: string,lastTune?: {promptTps?: number; generationTps?: number; draftAcceptance?: number},roleFamilies: {decider?: string; reviewer?: string}={}): Combination {
+  const ref=(p: string)=>{const m=models.find(x=>x.path===p);if(!m)throw Error('Modelo não encontrado nas pastas configuradas.');return modelRef(m);};
+  const machine={platform:hw?.platform,arch:hw?.arch,cpu:hw?.cpu,physicalCores:hw?.physicalCores,logicalCores:hw?.logicalCores,ramBytes:hw?.memoryBytes,
+    gpu:gpu?.name||undefined,vramBytes:gpu?.memoryBytes||undefined,family:family||undefined,build:build||undefined};
+  const raw: any={name,note,createdAt:new Date().toISOString(),machine,main:{model:ref(current.mainPath),family,build,settings:current.settings},measurements:[]};
+  if(current.decider?.modelPath)raw.decider={model:ref(current.decider.modelPath),family:roleFamilies.decider,options:current.decider.options};
+  if(current.reviewer?.modelPath)raw.reviewer={model:ref(current.reviewer.modelPath),family:roleFamilies.reviewer,options:current.reviewer.options};
+  if(lastTune&&(positive(lastTune.promptTps)||positive(lastTune.generationTps)))
+    raw.measurements.push({source:'autotuning',promptTps:lastTune.promptTps,generationTps:lastTune.generationTps,draftAcceptance:lastTune.draftAcceptance,context:Number(current.settings?.context)||undefined});
+  return normalize(raw);
+}
+
+module.exports={FORMAT,VERSION,modelRef,scrubArgs,normalize,findModel,planApply,toFile,fromFile,addMeasurement,touch,merge,capture};

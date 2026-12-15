@@ -46,6 +46,7 @@ let cloudBridge: any=null,cloudActive: any=null;
 const sockets=monitor.createSocketTracker();
 const review=require('./reviewer');
 const roleEngines=require('./role_engines');
+const combos=require('./combinations');
 const {createPlanner}=require('./admission');
 const {createStarts,untilAborted}=require('./starts');
 // API local de controle (DepTriagem): desligada por padrão; liga só pelas Configurações.
@@ -510,10 +511,12 @@ ipcMain.handle('tune',async(e,modelPath,settings,options: {budgetMinutes?: numbe
           containerName:engines.VLLM_CONTAINER_PREFIX+crypto.randomBytes(6).toString('hex')});
         return benchmark.probeServer({command,port,timeoutMs,signal:controller.signal,measure:(p: number)=>benchmark.measureOpenAi(p,controller.signal),stop:()=>stopContainer(command.containerName||null)});
       };
-      return await benchmark.tuneVllm(model,settings,{probe,info:ctx.info,gpuCount:ctx.gpuCount,budgetMinutes,priority,onProgress:progress,signal:controller.signal});
+      const tuned=await benchmark.tuneVllm(model,settings,{probe,info:ctx.info,gpuCount:ctx.gpuCount,budgetMinutes,priority,onProgress:progress,signal:controller.signal});
+      if(tuned?.best)lastTune.set(model.path,tuned.best);return tuned;
     }
     if(!roleEngines.hasServer(dir))throw Error('Instale o motor primeiro.');
-    return await benchmark.tune(dir,model,settings,progress,controller.signal,{budgetMinutes,priority,info:ctx.info,devices:ctx.devices,hw:ctx.hw});
+    const tuned=await benchmark.tune(dir,model,settings,progress,controller.signal,{budgetMinutes,priority,info:ctx.info,devices:ctx.devices,hw:ctx.hw});
+    if(tuned?.best)lastTune.set(model.path,tuned.best);return tuned;
   }finally{tuneAbort=null;}
 });
 ipcMain.handle('launch',async(e,modelPath,settings,options: {host?: string; parallel?: number; openBrowser?: boolean}={})=>{validateSender(e);return startServer(modelPath,settings,options);});
@@ -715,6 +718,91 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
 function stopReviewer(): Promise<void> {const pending=starts.cancel('reviewer');reviewerProcess?.kill();return pending;}
 ipcMain.handle('reviewer-start',(e,modelPath,options: any={})=>{validateSender(e);return startReviewer(modelPath,options);});
 ipcMain.handle('reviewer-stop',e=>{validateSender(e);stopReviewer();return true;});
+
+// ---- Combinações (1 a 3 modelos com motor, ajustes, máquina de origem, medições e uso) ----
+// Melhor resultado do último autotuning de cada modelo nesta sessão: entra como medição ao salvar a combinação.
+const lastTune=new Map<string, any>();
+function comboList(): any[] {return Array.isArray(configuration.combinations)?configuration.combinations:[];}
+function comboModels() {return allModels().map((m: any)=>({path:m.path,engine:m.engine||'llamacpp',sizeBytes:m.size}));}
+function comboFind(name: string) {const c=comboList().find((x: any)=>x.name===name);if(!c)throw Error('Combinação não encontrada.');return combos.normalize(c);}
+function comboStore(list: any[]) {configuration.combinations=list;save();}
+function comboReplace(combo: any) {comboStore(comboList().map((x: any)=>x.name===combo.name?combo:x));}
+async function comboPlan(combo: any,choices: Record<string, string>={}) {
+  const gpu=await gpuDetails(),hw=core.detectHardware();
+  return combos.planApply(combo,{models:comboModels(),families:installedEngines().map((e: any)=>e.key),currentFamily:mainKey(),vramBytes:gpu.memoryBytes||undefined,ramBytes:hw.memoryBytes,
+    existingProfile:(modelPath: string,key: string)=>profileStore.get(configuration.engineProfiles,modelPath,key),choices});
+}
+function comboStatus(list: any[]) {
+  const models=comboModels();
+  return Object.fromEntries(list.map((c: any)=>{const roles=[c.main,c.decider,c.reviewer].filter(Boolean);
+    const missing=roles.filter((r: any)=>!combos.findModel(r.model,models).candidates.length).map((r: any)=>r.model.file);
+    return [c.name,{ok:!missing.length,missing,sources:roles.filter((r: any)=>missing.includes(r.model.file)&&r.model.source).map((r: any)=>r.model.source)}];}));
+}
+function comboListState() {const list=comboList();return {list,status:comboStatus(list)};}
+// Aplica o plano: perfil do Principal, decisor e revisor (papel ausente fica desligado) e o modelo selecionado.
+async function comboApply(name: string,choices: Record<string, string>={},overwrite=false) {
+  const combo=comboFind(name),plan=await comboPlan(combo,choices);
+  if(plan.missing.length)throw Error(`Faltam nesta máquina: ${plan.missing.join(', ')}.`);
+  if(plan.ambiguous.length)throw Error('Escolha qual modelo usar quando há mais de um com o mesmo nome.');
+  if(plan.conflicts.length&&!overwrite)throw Error(`O perfil de ${plan.conflicts.join(', ')} seria substituído.`);
+  if(serverBusy()||chatBusy()||tuneAbort||engineBusy||deciderBusy()||reviewerBusy())throw Error('Pare o servidor, a conversa, o decisor, o revisor e o teste antes de aplicar uma combinação.');
+  const main=plan.steps.find((s: any)=>s.role==='main');
+  // Motor do principal: troca para o da combinação quando ele está instalado aqui.
+  const engineOf=(key: string)=>installedEngines().find((x: any)=>x.key===key)?.dir;
+  if(main.familyKey&&combo.main.model.engine==='llamacpp'&&main.familyKey!==mainKey()){const dir=engineOf(main.familyKey);if(dir){useMainEngine(dir);await refreshBuild(true);}}
+  configuration.engineProfiles=profileStore.set(configuration.engineProfiles,main.modelPath,main.familyKey||profileKey(selectedModel(main.modelPath)),main.settings);
+  configuration.selectedModelPath=main.modelPath;
+  const role=(r: string)=>plan.steps.find((s: any)=>s.role===r);
+  const d=role('decider'),r=role('reviewer');
+  if(d)configuration.decider={modelPath:d.modelPath,...d.options};else delete configuration.decider;
+  if(r)configuration.reviewer={modelPath:r.modelPath,...r.options};else delete configuration.reviewer;
+  // Motor de cada papel: o da combinação, ou o do principal quando a família é a mesma ou não está instalada.
+  for(const step of [d,r].filter(Boolean)){const dir=step.family?engineOf(step.family):'';
+    configuration.roleEngines={...roleEngines.normalizeRoles(configuration.roleEngines),[step.role]:dir&&!roleEngines.samePath(dir,configuration.engineDir)?dir:''};}
+  comboReplace(combos.touch(combo,'applied',new Date().toISOString()));
+  return {plan,main,decider:d,reviewer:r};
+}
+ipcMain.handle('combinations-list',e=>{validateSender(e);return comboListState();});
+ipcMain.handle('combinations-save',async(e,name,note,current,replace=false)=>{validateSender(e);
+  const exists=comboList().some((c: any)=>c.name===String(name||'').trim());
+  if(exists&&!replace)throw Error('Já existe uma combinação com esse nome.');
+  const mainModel=selectedModel(current?.mainPath);const dir=configuration.engineDir;
+  const release=installedEngines().find((x: any)=>roleEngines.samePath(x.dir,dir))?.release||configuration.engineVersion||'';
+  const roleKey=(role: string)=>{const dir=roleEngineDir(role);return dir&&roleEngines.hasServer(dir)?roleEngines.engineKey(dir):undefined;};
+  const combo=combos.capture(current,comboModels(),core.detectHardware(),await gpuDetails(),profileKey(mainModel),release,String(name||''),String(note||''),lastTune.get(mainModel.path),{decider:roleKey('decider'),reviewer:roleKey('reviewer')});
+  const old=comboList().find((c: any)=>c.name===combo.name);
+  if(old){combo.usage=old.usage;combo.measurements=[...(old.measurements||[]),...combo.measurements].slice(-50);}
+  comboStore(old?comboList().map((c: any)=>c.name===combo.name?combo:c):[...comboList(),combo]);
+  return comboListState();});
+ipcMain.handle('combinations-plan',async(e,name,choices={})=>{validateSender(e);return comboPlan(comboFind(name),choices);});
+ipcMain.handle('combinations-apply',async(e,name,choices={},overwrite=false)=>{validateSender(e);await comboApply(name,choices,overwrite);save();return state();});
+ipcMain.handle('combinations-start',async(e,name,choices={},overwrite=false)=>{validateSender(e);
+  const applied=await comboApply(name,choices,overwrite);save();
+  const step=async(label: string,run: ()=>Promise<any>)=>{try{await run();}catch(err: any){throw Error(`${label} não subiu: ${err.message}`);}};
+  const host=network.accessOptions().some((x: any)=>x.host===configuration.accessHost)?configuration.accessHost:'127.0.0.1';
+  await step('Principal',()=>startServer(applied.main.modelPath,applied.main.settings,{host,parallel:Number(configuration.parallel)||1}));
+  if(applied.decider)await step('Decisor',()=>startDecider(applied.decider.modelPath,applied.decider.options,true));
+  if(applied.reviewer)await step('Revisor',()=>startReviewer(applied.reviewer.modelPath,applied.reviewer.options,true));
+  comboReplace(combos.touch(comboFind(name),'started',new Date().toISOString()));
+  return state();});
+ipcMain.handle('combinations-measure',(e,name,m)=>{validateSender(e);comboReplace(combos.addMeasurement(comboFind(name),{...m,at:new Date().toISOString()}));return comboListState();});
+ipcMain.handle('combinations-delete',(e,name)=>{validateSender(e);comboFind(name);comboStore(comboList().filter((c: any)=>c.name!==name));return comboListState();});
+ipcMain.handle('combinations-export',async(e,names)=>{validateSender(e);
+  const chosen=comboList().filter((c: any)=>Array.isArray(names)&&names.includes(c.name)).map(combos.normalize);
+  if(!chosen.length)throw Error('Marque ao menos uma combinação.');
+  const res=await dialog.showSaveDialog(win,{title:'Exportar combinações',defaultPath:'combinacoes.json',filters:[{name:'JSON',extensions:['json']}]});
+  if(res.canceled||!res.filePath)return null;
+  fs.writeFileSync(res.filePath,combos.toFile(chosen));return res.filePath;});
+ipcMain.handle('combinations-import-read',async e=>{validateSender(e);
+  const res=await dialog.showOpenDialog(win,{title:'Importar combinações',properties:['openFile'],filters:[{name:'JSON',extensions:['json']}]});
+  if(res.canceled||!res.filePaths[0])return null;
+  const stat=fs.statSync(res.filePaths[0]);if(stat.size>5*1024*1024)throw Error('Arquivo grande demais para ser de combinações.');
+  const read=combos.fromFile(fs.readFileSync(res.filePaths[0],'utf8'));
+  return {...read,status:comboStatus(read.combos),existing:comboList().map((c: any)=>c.name)};});
+ipcMain.handle('combinations-import',(e,list,decisions={})=>{validateSender(e);
+  const incoming=(Array.isArray(list)?list:[]).map((c: any)=>{const n=combos.normalize(c);delete n.usage;return n;});
+  comboStore(combos.merge(comboList(),incoming,(name: string)=>decisions?.[name]==='replace'?'replace':'copy'));
+  return comboListState();});
 // Assistente: pergunta vai ao principal quando ativo; senão a um llama-server pequeno na CPU (-ngl 0), só em loopback.
 const ASSISTANT_PORTS=Object.freeze({first:8390,last:8399});
 let assistantProcess: any=null,mainFailed=false,assistantDownload: AbortController | null=null,manualIndex: any[] | null=null;

@@ -55,6 +55,16 @@ interface RendererApi {
   saveProfile(modelPath: string, settings: ModelSettings, engineDir?: string): Promise<any>;
   importLegacyProfiles(): Promise<ImportedProfiles | null>;
   recommend(modelPath: string,current?: ModelSettings): Promise<ModelSettings>;
+  combinationsList(): Promise<{list: any[]; status: Record<string, {ok: boolean; missing: string[]; sources: string[]}>}>;
+  combinationsSave(name: string,note: string,current: {mainPath: string; settings: any; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},replace?: boolean): Promise<{list: any[]; status: Record<string, any>}>;
+  combinationsPlan(name: string,choices?: Record<string, string>): Promise<{ok: boolean; missing: string[]; ambiguous: {role: string; candidates: string[]}[]; warnings: string[]; conflicts: string[]; steps: any[]}>;
+  combinationsApply(name: string,choices?: Record<string, string>,overwrite?: boolean): Promise<any>;
+  combinationsStart(name: string,choices?: Record<string, string>,overwrite?: boolean): Promise<any>;
+  combinationsMeasure(name: string,m: {source: string; promptTps?: number; generationTps?: number; context?: number; note?: string}): Promise<{list: any[]; status: Record<string, any>}>;
+  combinationsDelete(name: string): Promise<{list: any[]; status: Record<string, any>}>;
+  combinationsExport(names: string[]): Promise<string|null>;
+  combinationsImportRead(): Promise<{combos: any[]; errors: string[]; status: Record<string, any>; existing: string[]}|null>;
+  combinationsImport(list: any[],decisions: Record<string, 'replace'|'copy'>): Promise<{list: any[]; status: Record<string, any>}>;
   modelGuidance(): Promise<any>;
   copyGuidancePrompt(): Promise<string>;
   analyzeWithModel(modelPath: string, settings: ModelSettings | null): Promise<{ prompt: string }>;
