@@ -567,8 +567,9 @@ async function launchMain(model: any,requested: any,options: {host?: string; par
   log(`
 [launcher] Iniciando ${info.label} · ${model.name} · ${access.scope} ${access.host}:${port} · sessões ${parallel}
 ${memoryLine(admitted.result)}`);
-  child.stdout.on('data',d=>log(String(d).slice(-3000)));
-  child.stderr.on('data',d=>log(String(d).slice(-3000)));
+  const speed=model.engine==='llamacpp'?trackSpeed(modelPath,admitted.settings?.context):null;
+  child.stdout.on('data',d=>{log(String(d).slice(-3000));speed?.(String(d));});
+  child.stderr.on('data',d=>{log(String(d).slice(-3000));speed?.(String(d));});
   const cleanupServer=(code: any)=>{if(server===child){server=null;serverContainer=null;shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;active=null;send('stopped',code);}};
   child.on('exit',cleanupServer);
   child.on('error',err=>{log(`
@@ -722,6 +723,15 @@ ipcMain.handle('reviewer-stop',e=>{validateSender(e);stopReviewer();return true;
 // ---- Combinações (1 a 3 modelos com motor, ajustes, máquina de origem, medições e uso) ----
 // Melhor resultado do último autotuning de cada modelo nesta sessão: entra como medição ao salvar a combinação.
 const lastTune=new Map<string, any>();
+// Velocidade em uso: o log do llama-server traz os tok/s de cada resposta. Fica na memória o maior prompt e a maior
+// geração por modelo nesta sessão; entram na combinação no próximo "Salvar atual".
+const lastRun=new Map<string, any>();
+function trackSpeed(modelPath: string,context: any) {
+  let tail='';
+  return (chunk: string)=>{const text=tail+chunk,cut=text.lastIndexOf('\n');if(cut<0){tail=text.slice(-2000);return;}
+    tail=text.slice(cut+1).slice(-2000);const seen=combos.parseTimings(text.slice(0,cut));if(!seen.length)return;
+    lastRun.set(modelPath,{...combos.bestOf(lastRun.get(modelPath),seen),context:Number(context)||undefined,note:'maior em uso'});};
+}
 function comboList(): any[] {return Array.isArray(configuration.combinations)?configuration.combinations:[];}
 function comboModels() {return allModels().map((m: any)=>({path:m.path,engine:m.engine||'llamacpp',sizeBytes:m.size}));}
 function comboFind(name: string) {const c=comboList().find((x: any)=>x.name===name);if(!c)throw Error('Combinação não encontrada.');return combos.normalize(c);}
@@ -769,7 +779,7 @@ ipcMain.handle('combinations-save',async(e,name,note,current,replace=false)=>{va
   const mainModel=selectedModel(current?.mainPath);const dir=configuration.engineDir;
   const release=installedEngines().find((x: any)=>roleEngines.samePath(x.dir,dir))?.release||configuration.engineVersion||'';
   const roleKey=(role: string)=>{const dir=roleEngineDir(role);return dir&&roleEngines.hasServer(dir)?roleEngines.engineKey(dir):undefined;};
-  const combo=combos.capture(current,comboModels(),core.detectHardware(),await gpuDetails(),profileKey(mainModel),release,String(name||''),String(note||''),lastTune.get(mainModel.path),{decider:roleKey('decider'),reviewer:roleKey('reviewer')});
+  const combo=combos.capture(current,comboModels(),core.detectHardware(),await gpuDetails(),profileKey(mainModel),release,String(name||''),String(note||''),lastTune.get(mainModel.path),{decider:roleKey('decider'),reviewer:roleKey('reviewer')},lastRun.get(mainModel.path));
   const old=comboList().find((c: any)=>c.name===combo.name);
   if(old){combo.usage=old.usage;combo.measurements=[...(old.measurements||[]),...combo.measurements].slice(-50);}
   comboStore(old?comboList().map((c: any)=>c.name===combo.name?combo:c):[...comboList(),combo]);

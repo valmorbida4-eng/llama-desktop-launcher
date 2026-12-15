@@ -211,6 +211,7 @@ A faixa **Combinações**, no topo da tela Llama, guarda o que funcionou: o Prin
 - **Aplicar** preenche os cartões. Se o perfil do modelo seria substituído, o launcher pergunta antes. Papel que não está na combinação fica desligado.
 - **Iniciar tudo** sobe Principal, depois Decisor, depois Revisor, e para no primeiro que falhar.
 - **Anotar medição…** registra tok/s de geração e de prompt, contexto e uma nota (até 50 por combinação).
+- **Velocidade em uso:** enquanto o Principal (llama.cpp) responde, o launcher lê os tok/s que o servidor escreve no registro e guarda na memória a maior velocidade de prompt e de geração por modelo (respostas com menos de 16 tokens ficam de fora). Ao **Salvar atual…**, elas entram na combinação como medição de teste, junto com o último autotuning. Fechar o launcher antes de salvar perde esses valores.
 - **Exportar…** e **Importar…** levam combinações para outra máquina num arquivo `.json`. O arquivo não leva caminhos, chaves nem o uso desta máquina; o modelo é achado pelo nome do arquivo. Se faltar um modelo, a combinação mostra qual e não pode ser aplicada. Feita em CUDA e aplicada em Vulkan (ou noutra família), o dispositivo é limpo e o launcher avisa; com menos VRAM ou RAM que a origem, também avisa.
 
 ### Revisor: um segundo modelo

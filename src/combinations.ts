@@ -185,7 +185,7 @@ function merge(existing: Combination[],incoming: Combination[],decide: (name: st
 }
 
 function capture(current: {mainPath: string; settings: any; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},
-  models: any[],hw: any,gpu: any,family: string,build: string,name: string,note: string,lastTune?: {promptTps?: number; generationTps?: number; draftAcceptance?: number},roleFamilies: {decider?: string; reviewer?: string}={}): Combination {
+  models: any[],hw: any,gpu: any,family: string,build: string,name: string,note: string,lastTune?: {promptTps?: number; generationTps?: number; draftAcceptance?: number},roleFamilies: {decider?: string; reviewer?: string}={},lastRun?: any): Combination {
   const ref=(p: string)=>{const m=models.find(x=>x.path===p);if(!m)throw Error('Modelo não encontrado nas pastas configuradas.');return modelRef(m);};
   const machine={platform:hw?.platform,arch:hw?.arch,cpu:hw?.cpu,physicalCores:hw?.physicalCores,logicalCores:hw?.logicalCores,ramBytes:hw?.memoryBytes,
     gpu:gpu?.name||undefined,vramBytes:gpu?.memoryBytes||undefined,family:family||undefined,build:build||undefined};
@@ -194,7 +194,24 @@ function capture(current: {mainPath: string; settings: any; decider?: {modelPath
   if(current.reviewer?.modelPath)raw.reviewer={model:ref(current.reviewer.modelPath),family:roleFamilies.reviewer,options:current.reviewer.options};
   if(lastTune&&(positive(lastTune.promptTps)||positive(lastTune.generationTps)))
     raw.measurements.push({source:'autotuning',promptTps:lastTune.promptTps,generationTps:lastTune.generationTps,draftAcceptance:lastTune.draftAcceptance,context:Number(current.settings?.context)||undefined});
+  if(lastRun&&(positive(lastRun.promptTps)||positive(lastRun.generationTps)))raw.measurements.push({...lastRun,source:'teste'});
   return normalize(raw);
 }
 
-module.exports={FORMAT,VERSION,modelRef,scrubArgs,normalize,findModel,planApply,toFile,fromFile,addMeasurement,touch,merge,capture};
+// Tempos que o llama-server escreve no log a cada resposta ("prompt eval time" e "eval time", com tokens por segundo).
+// Gerações curtas (menos de 16 tokens) ficam de fora porque distorcem a média.
+function parseTimings(text: string): {promptTps?: number; generationTps?: number}[] {
+  const out: {promptTps?: number; generationTps?: number}[]=[];
+  const re=/(prompt eval|eval) time\s*=\s*[\d.]+\s*ms\s*\/\s*(\d+)\s*(?:tokens|runs)\s*\([^)]*?([\d.]+)\s*tokens per second\)/g;
+  for(const m of String(text).matchAll(re)){const n=Number(m[2]),tps=Math.round(Number(m[3])*10)/10;
+    if(!(n>=16&&tps>0))continue;out.push(m[1]==='prompt eval'?{promptTps:tps}:{generationTps:tps});}
+  return out;
+}
+// Maior prompt e maior geração vistos até agora (cada um pelo seu máximo).
+function bestOf(best: any,seen: {promptTps?: number; generationTps?: number}[]) {
+  const b={...(best||{})};
+  for(const s of seen){if(s.promptTps&&!(b.promptTps>=s.promptTps))b.promptTps=s.promptTps;if(s.generationTps&&!(b.generationTps>=s.generationTps))b.generationTps=s.generationTps;}
+  return b;
+}
+
+module.exports={FORMAT,VERSION,modelRef,scrubArgs,normalize,findModel,planApply,toFile,fromFile,addMeasurement,touch,merge,capture,parseTimings,bestOf};

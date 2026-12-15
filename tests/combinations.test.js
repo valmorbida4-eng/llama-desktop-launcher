@@ -93,3 +93,22 @@ test('planApply: rascunho achado pelo nome, troca de motor e família de papel a
   const semRascunho=c.planApply(combo,{models,families:['cuda'],currentFamily:'cuda',existingProfile:()=>undefined});
   assert.deepEqual(semRascunho.missing,['rascunho.gguf']);
 });
+
+test('capture inclui a medição feita ao ligar o modelo (origem teste)', () => {
+  const ms = [{ path: 'C:/m/Q.gguf', engine: 'llamacpp', sizeBytes: 9 }];
+  const x = c.capture({ mainPath: 'C:/m/Q.gguf', settings: { context: '8192' } }, ms, { platform: 'win32' }, {}, 'vulkan', 'b1', 'X', '', undefined, {},
+    { source: 'teste', promptTps: 310.4, generationTps: 22.1, context: 8192 });
+  assert.equal(x.measurements.length, 1);
+  assert.equal(x.measurements[0].source, 'teste');
+  assert.equal(x.measurements[0].generationTps, 22.1);
+});
+
+test('parseTimings lê os tok/s do log do llama-server e bestOf guarda os maiores', () => {
+  const log = 'prompt eval time =     120.00 ms /    50 tokens (    2.40 ms per token,   416.67 tokens per second)\n' +
+    '       eval time =    4000.00 ms /   100 tokens (   40.00 ms per token,    25.04 tokens per second)\n' +
+    '       eval time =     300.00 ms /     8 tokens (   37.50 ms per token,    90.00 tokens per second)\n';
+  const seen = c.parseTimings(log);
+  assert.deepEqual(seen, [{ promptTps: 416.7 }, { generationTps: 25 }]);
+  const best = c.bestOf({ promptTps: 500, generationTps: 20 }, seen);
+  assert.deepEqual(best, { promptTps: 500, generationTps: 25 });
+});
