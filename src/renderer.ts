@@ -666,7 +666,7 @@ function renderAudio(st){
 // Cartões recolhíveis. Parados: Revisor, Decisor, Nuvem e Assistente começam recolhidos; o Principal começa aberto.
 // Rodando: começam abertos, mas podem ser recolhidos; recolhidos mostram uma linha com o modelo em execução.
 // A escolha de cada estado (parado/rodando) fica no localStorage.
-function makeCollapsible(cardId: string,opts: {defaultOpen?: boolean; summary?: ()=>string}={}){
+function makeCollapsible(cardId: string,opts: {defaultOpen?: boolean; summary?: ()=>string; alwaysSummary?: boolean}={}){
   const card=$(cardId),head=card.querySelector('.section-head') as HTMLElement,h2=head.querySelector('h2') as HTMLElement,badge=head.querySelector('.badge') as HTMLElement;
   const body=document.createElement('div');body.className='collapse-body';body.id=`${cardId}-body`;
   for(const node of [...card.children])if(node!==head)body.appendChild(node);
@@ -680,7 +680,7 @@ function makeCollapsible(cardId: string,opts: {defaultOpen?: boolean; summary?: 
   const stateKey=()=>running()?`${key}.running`:key;
   const apply=()=>{const on=running(),saved=localStorage.getItem(stateKey());const open=saved?saved==='open':on||!!opts.defaultOpen;
     card.classList.toggle('collapsed',!open);btn.setAttribute('aria-expanded',String(open));btn.title=open?'Recolher':'Abrir';
-    const line=on&&!open&&opts.summary?opts.summary():'';summary.textContent=line;summary.hidden=!line;};
+    const line=(on||opts.alwaysSummary)&&!open&&opts.summary?opts.summary():'';summary.textContent=line;summary.hidden=!line;};
   btn.onclick=()=>{localStorage.setItem(stateKey(),btn.getAttribute('aria-expanded')==='true'?'closed':'open');apply();};
   if(badge)new MutationObserver(apply).observe(badge,{childList:true,characterData:true,subtree:true});
   apply();
@@ -772,6 +772,7 @@ $('assistant-form').addEventListener('submit',ev=>{ev.preventDefault();
   window.llama.assistantAsk(question,LANG).then(()=>setAssistantBusy(false)).catch(e=>{const busyErr=String(e?.message||e).includes('ASSISTANT_BUSY');if(!busyErr)setAssistantBusy(false);assistantNote(assistantError(e),!String(e?.message||e).includes('ASSISTANT_STOPPED'));});
 });
 $('assistant-stop').onclick=()=>window.llama.assistantStop().then(()=>{setAssistantBusy(false);assistantNote(TEXTS.stopped);}).catch(e=>assistantNote(assistantError(e),true));
+makeCollapsible('combos',{defaultOpen:true,alwaysSummary:true,summary:()=>{const n=pickedText('combo-select');return n?`Selecionada: ${n}`:'Nenhuma combinação salva.';}});
 makeCollapsible('main-card',{defaultOpen:true,summary:()=>`Em execução: ${pickedText('model')} · ${pickedText('main-engine').split(' · ').slice(0,2).join(' · ')}`});
 makeCollapsible('reviewer-card',{summary:()=>`Em execução: ${pickedText('reviewer-model')}`});
 makeCollapsible('decider-card',{summary:()=>`Em execução: ${pickedText('decider-model')}`});
@@ -850,7 +851,8 @@ function field(body: HTMLElement,id: string,label: string,type='text',value=''){
 }
 function comboSelected(){return comboState.list.find(c=>c.name===($('combo-select')).value);}
 function missingText(name: string){const st=comboState.status[name];return st&&!st.ok?`faltam: ${st.missing.join(', ')}`:'';}
-function renderCombos(){
+function comboSummary(){const card=$('combos'),line=card.querySelector('.collapse-summary') as HTMLElement|null;if(!line||!card.classList.contains('collapsed'))return;const n=pickedText('combo-select');line.textContent=n?`Selecionada: ${n}`:'Nenhuma combinação salva.';line.hidden=false;}
+function renderCombos(){queueMicrotask(comboSummary);
   const select=$('combo-select'),previous=select.value;select.replaceChildren();
   if(!comboState.list.length){const o=document.createElement('option');o.value='';o.textContent='Nenhuma combinação salva';select.append(o);}
   for(const c of comboState.list){const o=document.createElement('option');o.value=c.name;const miss=missingText(c.name);o.textContent=c.name+(miss?` · ${miss}`:'');select.append(o);}
@@ -873,6 +875,7 @@ function renderCombos(){
   const st=comboState.status[c.name];if(st&&!st.ok)comboMessage(`Faltam nesta máquina: ${st.missing.join(', ')}.${st.sources?.length?` Origem: ${st.sources.join(' ')}`:''}`,true);
 }
 async function loadCombos(){comboState=await window.llama.combinationsList();renderCombos();}
+$('combo-select').addEventListener('change',comboSummary);
 // Depois de aplicar, os cartões mostram o que foi gravado (papel fora da combinação fica vazio), não o que estava na tela.
 function resetRoleCards(){
   for(const id of ['decider-model','reviewer-model','decider-device','reviewer-device','reviewer-fit','reviewer-host'])delete $(id).dataset.ready;
