@@ -211,6 +211,7 @@ The **Combinations** strip at the top of the Llama screen keeps what worked: the
 - **Apply** fills the cards. If the model's profile would be replaced, the launcher asks first. A role not in the combination is turned off.
 - **Start all** starts Main, then Decider, then Reviewer, and stops at the first one that fails.
 - **Record measurement…** stores generation and prompt tok/s, context and a note (up to 50 per combination).
+- **Speed in use:** while the Main model (llama.cpp) answers, the launcher reads the tok/s the server writes to its log and keeps in memory the highest prompt and generation speed per model (replies under 16 tokens are ignored). **Save current…** stores them in the combination as a test measurement, together with the last autotuning. Closing the launcher before saving loses them.
 - **Export…** and **Import…** move combinations to another machine in a `.json` file. The file carries no paths, keys or this machine's usage; models are matched by file name. If a model is missing, the combination says which and cannot be applied. Made on CUDA and applied on Vulkan (or another family), the device is cleared with a warning; with less VRAM or RAM than the source, it also warns.
 
 ### Reviewer: a second model
