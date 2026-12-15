@@ -223,7 +223,7 @@ async function refresh(preferred?: string){snapshot=await window.llama.state();c
   $('memory').textContent=bytes(s.hardware.memoryBytes);$('cpu').textContent=`${s.hardware.logicalCores} threads`;$('models-memory').textContent=bytes(s.hardware.memoryBytes);$('models-cpu').textContent=`${s.hardware.logicalCores} threads`;$('local-count').textContent=String(s.models.length);
   $('firewall-rules-card').hidden=s.platform!=='win32';$('platform').textContent=({win32:'Windows',linux:'Linux',darwin:'macOS'})[s.platform]||s.platform;$('engine-status').textContent=s.engineReady?'Pronto':'Pendente';$('settings-engine-status').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('engine-badge').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('settings-engine-badge').textContent=s.engineReady?'Pronto':'Pendente';$('engine-path').textContent=s.config.engineDir||'Nenhuma pasta selecionada';{const llama=s.engines?.find(e=>e.id==='llamacpp');$('engine-build').textContent=llama?.build?`Motor principal: ${llama.version}`:'';$('engine-build').hidden=!llama?.build;}fillBackends(s);fillInstalledEngines(s);$('folder-0').textContent=s.config.modelDirs[0]||'Não configurado';$('folder-1').textContent=s.config.modelDirs[1]||'Não configurado';
   fillModelSelectors(s.models.filter(m=>!m.decision),old,!preferred);$('setup-hint').hidden=anyEngineReady(s)&&s.models.length>0;updateModelDetail();fillEngines(s);
-  $('stop').hidden=!s.running;$('main-badge').textContent=s.running?'Em execução':'Parado';$('main-badge').classList.toggle('off',!s.running);updateEngineControls();$('save-settings-profile').disabled=!s.models.length;$('stop-chat').hidden=!s.chatRunning;if(!s.chatRunning)$('stop-chat').disabled=false;$('send-chat').disabled=!s.chatReady;
+  $('stop').hidden=!s.running;$('main-badge').textContent=s.running?'Em execução':'Parado';$('main-badge').classList.toggle('off',!s.running);updateEngineControls();$('save-settings-profile').disabled=!s.models.length;$('stop-chat').hidden=!s.chatRunning;chatBadge(!!s.chatRunning);if(!s.chatRunning)$('stop-chat').disabled=false;$('send-chat').disabled=!s.chatReady;
   // Um refresh no meio (outro modelo iniciando) não apaga o endereço e as sessões escolhidos e ainda não usados.
   const access=$('access-host'),typedHost=access.value,savedAccess=`${s.config.accessHost}|${s.config.parallel}`,keepTyped=access.dataset.saved===savedAccess;access.dataset.saved=savedAccess;
   const wantedHost=keepTyped?typedHost:s.config.accessHost;
@@ -326,7 +326,7 @@ async function launchServer(openBrowser: boolean){
 $('start-server').onclick=()=>launchServer(false);
 $('launch').onclick=()=>launchServer(true);
 $('stop').onclick=()=>action(async()=>{await window.llama.stop();message('Encerrando servidor…');});
-$('start-chat').onclick=()=>action(async()=>{const m=selected();if(!m)throw Error('Escolha um modelo.');$('chat-output').textContent='Carregando modelo…\n';$('start-chat').disabled=true;$('stop-chat').hidden=false;$('send-chat').disabled=false;$('launch').disabled=true;$('start-server').disabled=true;try{await window.llama.startChat(m.path,null);}catch(e){$('start-chat').disabled=false;$('stop-chat').hidden=true;$('send-chat').disabled=true;$('launch').disabled=false;$('start-server').disabled=false;throw e;}});
+$('start-chat').onclick=()=>action(async()=>{const m=selected();if(!m)throw Error('Escolha um modelo.');chatBadge(true);$('chat-output').textContent='Carregando modelo…\n';$('start-chat').disabled=true;$('stop-chat').hidden=false;$('send-chat').disabled=false;$('launch').disabled=true;$('start-server').disabled=true;try{await window.llama.startChat(m.path,null);}catch(e){$('start-chat').disabled=false;$('stop-chat').hidden=true;$('send-chat').disabled=true;$('launch').disabled=false;$('start-server').disabled=false;throw e;}});
 $('open-cli-terminal').onclick=()=>action(async()=>{const m=selected();if(!m)throw Error('Escolha um modelo.');await window.llama.openCliTerminal(m.path,null);message('CLI aberto em um terminal separado. Encerre-o nessa janela quando terminar.');});
 $('send-chat').onclick=()=>action(async()=>{const value=$('chat-input').value;if(!value.trim())return;await window.llama.sendChat(value);$('chat-input').value='';});$('chat-input').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();$('send-chat').click();}});$('stop-chat').onclick=()=>action(async()=>{await window.llama.stopChat();$('stop-chat').disabled=true;});
 $('copy-guidance-prompt').onclick=()=>action(async()=>{const prompt=await window.llama.copyGuidancePrompt();$('prompt-text').textContent=prompt||guidance?.prompt||'';$('prompt-text').hidden=!$('prompt-text').textContent; $('guidance-message').textContent='Prompt copiado. Você pode colá-lo em qualquer conversa com um modelo.';});
@@ -336,7 +336,7 @@ window.llama.onUpdateAvailable(info=>showUpdate(info));window.llama.onUpdateProg
 window.llama.onLog(line=>{const box=$('log');const current=box.textContent.startsWith('Nenhum registro ainda')?'':box.textContent;box.textContent=(current+line).slice(-30000);box.scrollTop=box.scrollHeight;});
 window.llama.onStopped(code=>{$('main-badge').textContent='Parado';$('main-badge').classList.add('off');message(`Servidor encerrado (${code??'sem código'}).`);snapshot.active=null;showConnection(null);$('stop').hidden=true;$('launch').disabled=false;$('access-host').disabled=false;$('parallel').disabled=false;$('rotate-key').disabled=false;refresh().catch(e=>message(e.message,true));});
 window.llama.onChatOutput(data=>{const box=$('chat-output');box.textContent=(box.textContent+data.text).slice(-100000);box.scrollTop=box.scrollHeight;});
-window.llama.onChatStopped(result=>{$('chat-output').textContent+=`\n[Conversa encerrada: ${result.code??result.signal??'sem código'}]\n`;$('stop-chat').hidden=true;$('stop-chat').disabled=false;$('send-chat').disabled=true;$('start-chat').disabled=false;$('launch').disabled=false;refresh().catch(e=>message(e.message,true));});
+window.llama.onChatStopped(result=>{chatBadge(false);$('chat-output').textContent+=`\n[Conversa encerrada: ${result.code??result.signal??'sem código'}]\n`;$('stop-chat').hidden=true;$('stop-chat').disabled=false;$('send-chat').disabled=true;$('start-chat').disabled=false;$('launch').disabled=false;refresh().catch(e=>message(e.message,true));});
 // Decisor: segundo llama-server para modelos de decisão (d1-Omni, Julia-1, Kev-4B…), ao lado do principal.
 // Cada papel pode usar outro motor llama.cpp: a lista de dispositivos é a do motor de cada um.
 type EngineDevice={name: string; description: string; totalMiB: number; freeMiB: number};
@@ -685,6 +685,7 @@ function makeCollapsible(cardId: string,opts: {defaultOpen?: boolean; summary?: 
   if(badge)new MutationObserver(apply).observe(badge,{childList:true,characterData:true,subtree:true});
   apply();
 }
+function chatBadge(on: boolean){const b=$('chat-badge');const t=on?'Em conversa':'Desligada';if(b.textContent!==t)b.textContent=t;b.classList.toggle('off',!on);}
 const pickedText=(id: string)=>{const sel=$(id) as unknown as HTMLSelectElement;return sel.selectedOptions?.[0]?.textContent?.trim()||'';};
 // Primeiros passos e assistente. Textos em pt-BR ou en pelo idioma do sistema.
 const LANG: 'pt-BR'|'en'=/^pt/i.test(navigator.language||'')?'pt-BR':'en';
@@ -776,6 +777,7 @@ makeCollapsible('reviewer-card',{summary:()=>`Em execução: ${pickedText('revie
 makeCollapsible('decider-card',{summary:()=>`Em execução: ${pickedText('decider-model')}`});
 makeCollapsible('cloud-card',{summary:()=>`Conectada: ${($('cloud-badge').textContent||'').trim()}`});
 makeCollapsible('assistant-card');
+makeCollapsible('chat-card',{summary:()=>`Em conversa: ${pickedText('model')}`});
 window.llama.state().then(renderAudio).catch(()=>{});
 const openAppLink=(kind,box)=>async()=>{try{await window.llama.openEngineLink(kind);}catch(e){const m=$(box);m.textContent=e.message||String(e);m.classList.add('error');}};
 $('audio-download').onclick=openAppLink('voz','audio-message');
