@@ -52,12 +52,14 @@ test('search ignora acentos', () => {
   assert.equal(r[0].id, 'd');
 });
 
-test('índice real tem os 3 manuais nos 2 idiomas', () => {
+test('índice real tem os 4 documentos nos 2 idiomas', () => {
   const idx = loadIndex(path.join(__dirname, '..', 'build', 'app', 'manual-index.json'));
-  for (const doc of ['MANUAL', 'INTEGRATION', 'DIAGNOSTICS']) {
+  for (const doc of ['MANUAL', 'INTEGRATION', 'DIAGNOSTICS', 'TUNING']) {
     for (const lang of ['pt-BR', 'en']) assert.ok(idx.some((s) => s.doc === doc && s.lang === lang), `${doc} ${lang}`);
   }
   assert.ok(idx.every((s) => s.text.length <= 1500 && s.title));
   const r = search(idx, 'como liberar acesso pela rede firewall', 'pt-BR');
   assert.ok(['MANUAL', 'INTEGRATION'].includes(r[0].doc), r[0].doc);
+  const t = search(idx, 'quantas camadas ncmoe para o qwen4 na rx 6600', 'pt-BR');
+  assert.equal(t[0].doc, 'TUNING');
 });
