@@ -46,6 +46,11 @@
       <div id="message" role="status" class="message"></div>
       <details class="log-accordion"><summary>Registro do motor</summary><pre id="log">Nenhum registro ainda. O registro do llama-server aparecerá aqui quando você clicar em "Abrir no navegador".</pre></details>
     </section>
+    <section id="chat-card" class="card model-card">
+      <div class="section-head"><div><span class="eyebrow">CONVERSA · MODELO PRINCIPAL</span><h2>Terminal integrado</h2></div><div class="actions"><span id="chat-badge" class="badge off">Desligada</span><button id="start-chat" class="secondary">Conversar aqui</button><button id="open-cli-terminal" class="secondary">Abrir CLI no terminal ↗</button><button id="stop-chat" class="danger" hidden>Encerrar conversa</button></div></div>
+      <p>A conversa integrada mantém o histórico nesta janela. A CLI abre em um terminal separado; feche a sessão por lá quando terminar.</p>
+      <pre id="chat-output" class="chat-output" aria-live="polite"></pre><div class="chat-input"><textarea id="chat-input" rows="3" placeholder="Digite sua mensagem"></textarea><button id="send-chat" class="primary" disabled>Enviar</button></div>
+    </section>
     <section id="assistant-card" class="card model-card">
       <div class="section-head"><div><span class="eyebrow" data-t="assistantEyebrow">AJUDA · MANUAIS</span><h2 data-t="assistantTitle">Assistente</h2></div><span id="assistant-badge" class="badge">—</span></div>
       <p data-t="assistantIntro">Pergunte sobre o launcher. O assistente só explica; ele não baixa, inicia nem altera nada.</p>
@@ -88,11 +93,6 @@
       <div class="actions"><button id="cloud-start" class="primary">Ligar ponte</button><button id="cloud-stop" class="danger" hidden>Desligar ponte</button><button id="cloud-copy-endpoint" class="secondary small" hidden>Copiar link da API</button><button id="cloud-copy-key" class="secondary small">Copiar chave</button></div>
       <div id="cloud-endpoint" class="path" hidden></div>
       <div id="cloud-message" class="message" role="status"></div>
-    </section>
-    <section class="card model-card">
-      <div class="section-head"><div><span class="eyebrow">CONVERSA</span><h2>Terminal integrado</h2></div><div class="actions"><button id="start-chat" class="secondary">Conversar aqui</button><button id="open-cli-terminal" class="secondary">Abrir CLI no terminal ↗</button><button id="stop-chat" class="danger" hidden>Encerrar conversa</button></div></div>
-      <p>A conversa integrada mantém o histórico nesta janela. A CLI abre em um terminal separado; feche a sessão por lá quando terminar.</p>
-      <pre id="chat-output" class="chat-output" aria-live="polite"></pre><div class="chat-input"><textarea id="chat-input" rows="3" placeholder="Digite sua mensagem"></textarea><button id="send-chat" class="primary" disabled>Enviar</button></div>
     </section>
     <section id="firewall-controls" class="card model-card" hidden><h2>Firewall do Windows</h2><p>Permita apenas os endereços necessários para conectar outro dispositivo.</p><label>Endereço ou faixa dos clientes<input id="firewall-range" placeholder="Ex.: 192.168.1.0/24"></label><div class="actions"><button id="create-firewall" class="secondary">Criar regra para a porta ativa</button></div><small>A regra vale só para o executável do motor (llama-server.exe ou o Python do Strata), a porta ativa e a faixa indicada, e continua no Windows depois que o servidor para. No Strata/PolyStrata, o executável é o python.exe instalado no sistema, compartilhado por qualquer programa Python: remova a regra quando parar de usar em Configurações > 07 · Firewall do Windows. O vLLM no Docker exige liberar a porta manualmente.</small></section>
   </section>
