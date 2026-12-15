@@ -223,7 +223,7 @@ async function refresh(preferred?: string){snapshot=await window.llama.state();c
   $('memory').textContent=bytes(s.hardware.memoryBytes);$('cpu').textContent=`${s.hardware.logicalCores} threads`;$('models-memory').textContent=bytes(s.hardware.memoryBytes);$('models-cpu').textContent=`${s.hardware.logicalCores} threads`;$('local-count').textContent=String(s.models.length);
   $('firewall-rules-card').hidden=s.platform!=='win32';$('platform').textContent=({win32:'Windows',linux:'Linux',darwin:'macOS'})[s.platform]||s.platform;$('engine-status').textContent=s.engineReady?'Pronto':'Pendente';$('settings-engine-status').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('engine-badge').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('settings-engine-badge').textContent=s.engineReady?'Pronto':'Pendente';$('engine-path').textContent=s.config.engineDir||'Nenhuma pasta selecionada';{const llama=s.engines?.find(e=>e.id==='llamacpp');$('engine-build').textContent=llama?.build?`Motor principal: ${llama.version}`:'';$('engine-build').hidden=!llama?.build;}fillBackends(s);fillInstalledEngines(s);$('folder-0').textContent=s.config.modelDirs[0]||'Não configurado';$('folder-1').textContent=s.config.modelDirs[1]||'Não configurado';
   fillModelSelectors(s.models.filter(m=>!m.decision),old,!preferred);$('setup-hint').hidden=anyEngineReady(s)&&s.models.length>0;updateModelDetail();fillEngines(s);
-  $('stop').hidden=!s.running;updateEngineControls();$('save-settings-profile').disabled=!s.models.length;$('stop-chat').hidden=!s.chatRunning;if(!s.chatRunning)$('stop-chat').disabled=false;$('send-chat').disabled=!s.chatReady;
+  $('stop').hidden=!s.running;$('main-badge').textContent=s.running?'Em execução':'Parado';$('main-badge').classList.toggle('off',!s.running);updateEngineControls();$('save-settings-profile').disabled=!s.models.length;$('stop-chat').hidden=!s.chatRunning;if(!s.chatRunning)$('stop-chat').disabled=false;$('send-chat').disabled=!s.chatReady;
   // Um refresh no meio (outro modelo iniciando) não apaga o endereço e as sessões escolhidos e ainda não usados.
   const access=$('access-host'),typedHost=access.value,savedAccess=`${s.config.accessHost}|${s.config.parallel}`,keepTyped=access.dataset.saved===savedAccess;access.dataset.saved=savedAccess;
   const wantedHost=keepTyped?typedHost:s.config.accessHost;
@@ -241,9 +241,9 @@ $('main-engine').addEventListener('change',()=>action(async()=>{const dir=$('mai
   const m=selected();message(`Motor do principal: ${keyLabel(engineKeyOf(dir))}. ${m&&savedProfileFor(m,dir)?'Usa o perfil salvo deste modelo para ele.':'Este modelo ainda não tem perfil para ele: usa o ajuste padrão.'}`);}));
 $('edit-profile').onclick=async()=>{const m=selected();if(m&&await discardEdits()){$('settings-model').value=m.path;$('settings-engine').value=(m.engine||'llamacpp')==='llamacpp'?mainEngineDir():'';updateModelDetail();}showView('settings');$('settings-model').scrollIntoView({behavior:'smooth',block:'center'});};
 $('open-engines-root').onclick=()=>action(()=>window.llama.openEngineDir());
-$('refresh').onclick=()=>action(()=>{reviewerCheck.key='';return refresh();});$('refresh-settings-models').onclick=()=>action(()=>refresh());$('refresh-guidance').onclick=()=>action(async()=>{guidance=null;await loadGuidance();});
-document.querySelectorAll<HTMLElement>('[data-folder]').forEach(b=>b.onclick=()=>action(async()=>{await window.llama.chooseDir('models',Number(b.dataset.folder));await refresh();}));
-document.querySelectorAll<HTMLElement>('[data-clear-folder]').forEach(b=>b.onclick=()=>action(async()=>{await window.llama.clearDir(Number(b.dataset.clearFolder));await refresh();}));
+$('refresh').onclick=()=>action(async()=>{reviewerCheck.key='';await refresh();await loadCombos();});$('refresh-settings-models').onclick=()=>action(()=>refresh());$('refresh-guidance').onclick=()=>action(async()=>{guidance=null;await loadGuidance();});
+document.querySelectorAll<HTMLElement>('[data-folder]').forEach(b=>b.onclick=()=>action(async()=>{await window.llama.chooseDir('models',Number(b.dataset.folder));await refresh();await loadCombos();}));
+document.querySelectorAll<HTMLElement>('[data-clear-folder]').forEach(b=>b.onclick=()=>action(async()=>{await window.llama.clearDir(Number(b.dataset.clearFolder));await refresh();await loadCombos();}));
 document.querySelectorAll<HTMLElement>('[data-open-folder]').forEach(b=>b.onclick=()=>action(()=>window.llama.openModelDir(Number(b.dataset.openFolder))));
 $('select-engine').onclick=()=>action(async()=>{await window.llama.chooseDir('engine');await refresh();});
 $('select-strata').onclick=()=>action(async()=>{await window.llama.chooseDir('strata');await refresh();message('Pasta do Strata configurada. As configurações strata-*.json aparecem na lista de modelos.');});
@@ -334,7 +334,7 @@ $('analyze-model').onclick=()=>action(async()=>{const m=selected()||snapshot?.mo
 window.llama.onProgress(p=>{for(const [bar,text] of [['progress-bar','progress-text'],['engine-progress-bar','engine-progress-text']]){$(bar).style.width=`${Math.min(100,p.percent)}%`;$(text).textContent=`${p.label}: ${p.percent}%`;}});window.llama.onEnginesChanged(()=>{refresh().catch(()=>{});});window.llama.onTuneProgress(text=>{$('tuning-message').textContent=text;});
 window.llama.onUpdateAvailable(info=>showUpdate(info));window.llama.onUpdateProgress(p=>{$('update-progress-bar').style.width=`${Math.min(100,p.percent)}%`;$('update-progress-text').textContent=`${p.label}: ${p.percent}%`;});
 window.llama.onLog(line=>{const box=$('log');const current=box.textContent.startsWith('Nenhum registro ainda')?'':box.textContent;box.textContent=(current+line).slice(-30000);box.scrollTop=box.scrollHeight;});
-window.llama.onStopped(code=>{message(`Servidor encerrado (${code??'sem código'}).`);snapshot.active=null;showConnection(null);$('stop').hidden=true;$('launch').disabled=false;$('access-host').disabled=false;$('parallel').disabled=false;$('rotate-key').disabled=false;refresh().catch(e=>message(e.message,true));});
+window.llama.onStopped(code=>{$('main-badge').textContent='Parado';$('main-badge').classList.add('off');message(`Servidor encerrado (${code??'sem código'}).`);snapshot.active=null;showConnection(null);$('stop').hidden=true;$('launch').disabled=false;$('access-host').disabled=false;$('parallel').disabled=false;$('rotate-key').disabled=false;refresh().catch(e=>message(e.message,true));});
 window.llama.onChatOutput(data=>{const box=$('chat-output');box.textContent=(box.textContent+data.text).slice(-100000);box.scrollTop=box.scrollHeight;});
 window.llama.onChatStopped(result=>{$('chat-output').textContent+=`\n[Conversa encerrada: ${result.code??result.signal??'sem código'}]\n`;$('stop-chat').hidden=true;$('stop-chat').disabled=false;$('send-chat').disabled=true;$('start-chat').disabled=false;$('launch').disabled=false;refresh().catch(e=>message(e.message,true));});
 // Decisor: segundo llama-server para modelos de decisão (d1-Omni, Julia-1, Kev-4B…), ao lado do principal.
@@ -383,7 +383,8 @@ function renderDeciderModels(container: HTMLElement,s: any){
 function fillDecider(s: any){
   const d=s.decider||{},cfg=d.config||{},running=!!d.running,models=(s.models||[]).filter((m: any)=>m.decision);
   const modelSelect=$('decider-model'),previous=modelSelect.value||cfg.modelPath||'';
-  modelSelect.replaceChildren(...(models.length?models.map((m: any)=>option(m.path,`${m.name} · ${(m.size/1024**3).toFixed(1)} GB`)):[option('','Nenhum modelo de decisão nas pastas')]));
+  modelSelect.replaceChildren(option('',models.length?'Desligado (sem decisor)':'Nenhum modelo de decisão nas pastas'),...models.map((m: any)=>option(m.path,`${m.name} · ${(m.size/1024**3).toFixed(1)} GB`)));
+  modelSelect.value='';
   if(models.some((m: any)=>m.path===(d.active?.modelPath||previous)))modelSelect.value=d.active?.modelPath||previous;
   const deviceSelect=$('decider-device'),wanted=deviceSelect.dataset.ready?deviceSelect.value:String(cfg.device||'');deviceSelect.dataset.ready='1';
   fillRoleEngine(s,'decider',running);loadRoleDevices(s,'decider');
@@ -662,23 +663,29 @@ function renderAudio(st){
   $('audio-download').hidden=a.voz;
   if(!a.voz){$('audio-message').textContent=a.vozMissing||'App Voz não encontrado.';}
 }
-// Cartões Revisor, Decisor e Nuvem: recolhidos quando parados; abertos enquanto rodam.
-// A escolha de cada um fica no localStorage; padrão: recolhido.
-function makeCollapsible(cardId: string){
+// Cartões recolhíveis. Parados: Revisor, Decisor, Nuvem e Assistente começam recolhidos; o Principal começa aberto.
+// Rodando: começam abertos, mas podem ser recolhidos; recolhidos mostram uma linha com o modelo em execução.
+// A escolha de cada estado (parado/rodando) fica no localStorage.
+function makeCollapsible(cardId: string,opts: {defaultOpen?: boolean; summary?: ()=>string}={}){
   const card=$(cardId),head=card.querySelector('.section-head') as HTMLElement,h2=head.querySelector('h2') as HTMLElement,badge=head.querySelector('.badge') as HTMLElement;
   const body=document.createElement('div');body.className='collapse-body';body.id=`${cardId}-body`;
   for(const node of [...card.children])if(node!==head)body.appendChild(node);
-  card.appendChild(body);
+  const summary=document.createElement('p');summary.className='collapse-summary';summary.hidden=true;
+  card.append(summary,body);
   const btn=document.createElement('button');btn.type='button';btn.className='collapse-toggle';btn.setAttribute('aria-controls',body.id);
   const chevron=document.createElement('span');chevron.className='chevron';chevron.setAttribute('aria-hidden','true');chevron.textContent='▸';
   const text=document.createElement('span');const descToggle=h2.querySelector('.desc-toggle');text.textContent=[...h2.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim();btn.append(chevron,text);h2.replaceChildren(btn);if(descToggle)h2.append(descToggle);
   const key=`launcher.collapse.${cardId}`;
   const running=()=>{const t=(badge?.textContent||'').trim();return !!t&&!/^(Parado|Desligada|—)/.test(t);};
-  const apply=()=>{const open=running()||localStorage.getItem(key)==='open';card.classList.toggle('collapsed',!open);btn.setAttribute('aria-expanded',String(open));btn.title=running()?'Em execução: fica aberto':open?'Recolher':'Abrir para escolher e iniciar';};
-  btn.onclick=()=>{if(running())return;localStorage.setItem(key,btn.getAttribute('aria-expanded')==='true'?'closed':'open');apply();};
+  const stateKey=()=>running()?`${key}.running`:key;
+  const apply=()=>{const on=running(),saved=localStorage.getItem(stateKey());const open=saved?saved==='open':on||!!opts.defaultOpen;
+    card.classList.toggle('collapsed',!open);btn.setAttribute('aria-expanded',String(open));btn.title=open?'Recolher':'Abrir';
+    const line=on&&!open&&opts.summary?opts.summary():'';summary.textContent=line;summary.hidden=!line;};
+  btn.onclick=()=>{localStorage.setItem(stateKey(),btn.getAttribute('aria-expanded')==='true'?'closed':'open');apply();};
   if(badge)new MutationObserver(apply).observe(badge,{childList:true,characterData:true,subtree:true});
   apply();
 }
+const pickedText=(id: string)=>{const sel=$(id) as unknown as HTMLSelectElement;return sel.selectedOptions?.[0]?.textContent?.trim()||'';};
 // Primeiros passos e assistente. Textos em pt-BR ou en pelo idioma do sistema.
 const LANG: 'pt-BR'|'en'=/^pt/i.test(navigator.language||'')?'pt-BR':'en';
 const TEXTS={
@@ -764,7 +771,11 @@ $('assistant-form').addEventListener('submit',ev=>{ev.preventDefault();
   window.llama.assistantAsk(question,LANG).then(()=>setAssistantBusy(false)).catch(e=>{const busyErr=String(e?.message||e).includes('ASSISTANT_BUSY');if(!busyErr)setAssistantBusy(false);assistantNote(assistantError(e),!String(e?.message||e).includes('ASSISTANT_STOPPED'));});
 });
 $('assistant-stop').onclick=()=>window.llama.assistantStop().then(()=>{setAssistantBusy(false);assistantNote(TEXTS.stopped);}).catch(e=>assistantNote(assistantError(e),true));
-for(const id of ['reviewer-card','decider-card','cloud-card','assistant-card'])makeCollapsible(id);
+makeCollapsible('main-card',{defaultOpen:true,summary:()=>`Em execução: ${pickedText('model')} · ${pickedText('main-engine').split(' · ').slice(0,2).join(' · ')}`});
+makeCollapsible('reviewer-card',{summary:()=>`Em execução: ${pickedText('reviewer-model')}`});
+makeCollapsible('decider-card',{summary:()=>`Em execução: ${pickedText('decider-model')}`});
+makeCollapsible('cloud-card',{summary:()=>`Conectada: ${($('cloud-badge').textContent||'').trim()}`});
+makeCollapsible('assistant-card');
 window.llama.state().then(renderAudio).catch(()=>{});
 const openAppLink=(kind,box)=>async()=>{try{await window.llama.openEngineLink(kind);}catch(e){const m=$(box);m.textContent=e.message||String(e);m.classList.add('error');}};
 $('audio-download').onclick=openAppLink('voz','audio-message');
@@ -814,4 +825,116 @@ abrirVideo.onclick=async()=>{
 };
 $('audio-download').after(abrirVideo);
 $('download-deptriagem').onclick=openAppLink('deptriagem','control-api-message');
+
+// ---- Combinações: Principal, Decisor e Revisor de uma vez (regras no processo principal) ----
+let comboState: {list: any[]; status: Record<string, any>}={list:[],status:{}};
+const gbText=(bytes: number)=>bytes?`${(bytes/2**30).toFixed(1).replace('.',',')} GB`:'';
+function comboMessage(text: string,error=false){const box=$('combo-status');box.textContent=text;box.classList.toggle('error',error);}
+async function comboAction(fn: ()=>Promise<any>){try{await fn();}catch(e: any){comboMessage(e.message||String(e),true);}}
+function comboDialog(title: string,build: (body: HTMLElement)=>void,ok='Confirmar'): Promise<HTMLElement|null>{
+  const dialog=document.getElementById('combo-dialog') as HTMLDialogElement,body=$('combo-dialog-body');
+  $('combo-dialog-title').textContent=title;$('combo-dialog-ok').textContent=ok;body.replaceChildren();build(body);
+  const {promise,resolve}=Promise.withResolvers<HTMLElement|null>();
+  dialog.returnValue='';dialog.addEventListener('close',()=>resolve(dialog.returnValue==='ok'?body:null),{once:true});dialog.showModal();return promise;
+}
+function checkRow(body: HTMLElement,value: string,text: string,detail='',checked=true,type='checkbox',group='combo-pick'){
+  const label=document.createElement('label');const box=document.createElement('input');box.type=type;box.name=group;box.value=value;box.checked=checked;
+  const span=document.createElement('span');span.textContent=text;label.append(box,span);
+  if(detail){const small=document.createElement('small');small.textContent=' '+detail;span.append(small);}body.append(label);
+}
+const picked=(body: HTMLElement)=>[...body.querySelectorAll<HTMLInputElement>('input[name=combo-pick]:checked')].map(i=>i.value);
+function field(body: HTMLElement,id: string,label: string,type='text',value=''){
+  const l=document.createElement('label');l.className='stack';l.textContent=label;const i=document.createElement('input');i.id=id;i.type=type;i.value=value;if(type==='number'){i.min='0';i.step='0.1';}l.append(i);body.append(l);return i;
+}
+function comboSelected(){return comboState.list.find(c=>c.name===($('combo-select')).value);}
+function missingText(name: string){const st=comboState.status[name];return st&&!st.ok?`faltam: ${st.missing.join(', ')}`:'';}
+function renderCombos(){
+  const select=$('combo-select'),previous=select.value;select.replaceChildren();
+  if(!comboState.list.length){const o=document.createElement('option');o.value='';o.textContent='Nenhuma combinação salva';select.append(o);}
+  for(const c of comboState.list){const o=document.createElement('option');o.value=c.name;const miss=missingText(c.name);o.textContent=c.name+(miss?` · ${miss}`:'');select.append(o);}
+  if(comboState.list.some(c=>c.name===previous))select.value=previous;
+  const empty=!comboState.list.length;$('combo-empty').hidden=!empty;$('combo-pick').hidden=empty;
+  for(const id of ['combo-measure','combo-export','combo-delete'])$(id).hidden=empty;
+  const c=comboSelected(),ok=!!c&&comboState.status[c.name]?.ok;
+  for(const id of ['combo-apply','combo-start'])($(id)).disabled=!ok;
+  for(const id of ['combo-measure','combo-export','combo-delete'])($(id)).disabled=!c;
+  $('combo-info').hidden=!c;if(!c)return;
+  $('combo-note').textContent=c.note||'';
+  const role=(label: string,part: any)=>part?`${label}: ${part.model.file}`:'';
+  $('combo-roles').textContent=[role('Principal',c.main),role('Decisor',c.decider),role('Revisor',c.reviewer)].filter(Boolean).join(' · ');
+  const m=c.machine||{};
+  $('combo-machine').textContent='Máquina de origem: '+[m.gpu&&`${m.gpu}${m.vramBytes?` (${gbText(m.vramBytes)})`:''}`,m.cpu&&`${m.cpu}${m.physicalCores?` · ${m.physicalCores}/${m.logicalCores} núcleos`:''}`,
+    m.ramBytes&&`${gbText(m.ramBytes)} de RAM`,[m.platform,m.arch].filter(Boolean).join(' '),[m.family,m.build].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+  const last=(c.measurements||[]).slice(-3).reverse().map((x: any)=>`${x.generationTps?`${x.generationTps} tok/s de geração`:''}${x.promptTps?` · ${x.promptTps} de prompt`:''}${x.context?` · ${x.context} ctx`:''} (${x.source}, ${String(x.at).slice(0,10)})`);
+  $('combo-measures').textContent=last.length?'Medições: '+last.join(' | '):'Sem medições ainda.';
+  const u=c.usage;$('combo-usage').textContent=u?`Nesta máquina: aplicada ${u.applied}×, iniciada ${u.started}×${u.lastUsedAt?`, último uso em ${String(u.lastUsedAt).slice(0,10)}`:''}.`:'Ainda não usada nesta máquina.';
+  const st=comboState.status[c.name];if(st&&!st.ok)comboMessage(`Faltam nesta máquina: ${st.missing.join(', ')}.${st.sources?.length?` Origem: ${st.sources.join(' ')}`:''}`,true);
+}
+async function loadCombos(){comboState=await window.llama.combinationsList();renderCombos();}
+// Depois de aplicar, os cartões mostram o que foi gravado (papel fora da combinação fica vazio), não o que estava na tela.
+function resetRoleCards(){
+  for(const id of ['decider-model','reviewer-model','decider-device','reviewer-device','reviewer-fit','reviewer-host'])delete $(id).dataset.ready;
+  $('decider-model').value='';$('decider-context').value='';$('reviewer-context').value='';
+}
+function currentRoles(){
+  const m=selected();if(!m)throw Error('Escolha o modelo Principal primeiro.');
+  const dir=($('main-engine')).value;
+  const settings={...(snapshot?.profileDefaults?.[m.engine||'llamacpp']||{}),...(savedProfileFor(m,dir)||{})};
+  const current: any={mainPath:m.path,settings};
+  const d=($('decider-model')).value;if(d)current.decider={modelPath:d,options:{device:$('decider-device').value,context:$('decider-context').value.trim(),host:$('decider-host').value}};
+  const r=($('reviewer-model')).value;if(r)current.reviewer={modelPath:r,options:reviewerOptions()};
+  return current;
+}
+// Plano antes de aplicar: avisos, modelos com o mesmo nome e perfis que seriam substituídos.
+async function comboPrepare(name: string){
+  let plan=await window.llama.combinationsPlan(name);const choices: Record<string, string>={};
+  for(const amb of plan.ambiguous){
+    const body=await comboDialog(`Qual arquivo usar (${({main:'Principal',decider:'Decisor',reviewer:'Revisor'} as any)[amb.role]})?`,b=>amb.candidates.forEach((p,i)=>checkRow(b,p,p,'',i===0,'radio')),'Usar este');
+    if(!body)return null;choices[amb.role]=picked(body)[0];
+  }
+  if(plan.ambiguous.length)plan=await window.llama.combinationsPlan(name,choices);
+  if(!plan.ok)throw Error(`Faltam nesta máquina: ${plan.missing.join(', ')}.`);
+  let overwrite=false;
+  if(plan.conflicts.length){if(!await askConfirm(`O perfil de ${plan.conflicts.join(', ')} será substituído pelo da combinação. Continuar?`,'Substituir'))return null;overwrite=true;}
+  return {choices,overwrite,warnings:plan.warnings};
+}
+$('combo-select').onchange=()=>{comboMessage('');renderCombos();};
+$('combo-apply').onclick=()=>comboAction(async()=>{const c=comboSelected();if(!c)return;const p=await comboPrepare(c.name);if(!p)return;
+  await window.llama.combinationsApply(c.name,p.choices,p.overwrite);resetRoleCards();await refresh();await loadCombos();
+  comboMessage(['Combinação aplicada. Confira os cartões e use Iniciar tudo ou inicie cada papel.',...p.warnings].join(' '));});
+$('combo-start').onclick=()=>comboAction(async()=>{const c=comboSelected();if(!c)return;const p=await comboPrepare(c.name);if(!p)return;
+  ($('combo-start')).disabled=true;comboMessage('Subindo Principal, depois Decisor, depois Revisor…');
+  try{await window.llama.combinationsStart(c.name,p.choices,p.overwrite);comboMessage(['Combinação em execução.',...p.warnings].join(' '));}
+  finally{resetRoleCards();await refresh();await loadCombos();}});
+$('combo-save').onclick=()=>comboAction(async()=>{const current=currentRoles();
+  const body=await comboDialog('Salvar a configuração atual',b=>{field(b,'combo-name','Nome','text','').required=true;field(b,'combo-note-input','Nota (máquina, contexto, tok/s…)','text','');
+    const hint=document.createElement('small');hint.textContent='Guarda o Principal com o perfil atual e, se escolhidos, o Decisor e o Revisor. Entram também os recursos desta máquina e o último autotuning do Principal.';b.append(hint);},'Salvar');
+  if(!body)return;const name=(body.querySelector('#combo-name') as HTMLInputElement).value.trim(),note=(body.querySelector('#combo-note-input') as HTMLInputElement).value.trim();
+  if(!name)throw Error('Dê um nome à combinação.');
+  const exists=comboState.list.some(x=>x.name===name);
+  if(exists&&!await askConfirm(`Já existe "${name}". Substituir? As medições e o uso são mantidos.`,'Substituir'))return;
+  comboState=await window.llama.combinationsSave(name,note,current,exists);($('combo-select')).value=name;renderCombos();comboMessage(`Combinação "${name}" salva.`);});
+$('combo-measure').onclick=()=>comboAction(async()=>{const c=comboSelected();if(!c)return;
+  const body=await comboDialog(`Anotar medição em "${c.name}"`,b=>{const f=document.createElement('div');f.className='fields';b.append(f);
+    field(f,'m-gen','Geração (tok/s)','number');field(f,'m-prompt','Prompt (tok/s)','number');field(f,'m-ctx','Contexto','number');field(b,'m-note','Nota','text');},'Anotar');
+  if(!body)return;const num=(id: string)=>{const v=Number((body.querySelector('#'+id) as HTMLInputElement).value);return v>0?v:undefined;};
+  comboState=await window.llama.combinationsMeasure(c.name,{source:'manual',generationTps:num('m-gen'),promptTps:num('m-prompt'),context:num('m-ctx'),note:(body.querySelector('#m-note') as HTMLInputElement).value});
+  renderCombos();comboMessage('Medição anotada.');});
+$('combo-export').onclick=()=>comboAction(async()=>{
+  const body=await comboDialog('Exportar combinações',b=>comboState.list.forEach(c=>checkRow(b,c.name,c.name,c.note||'')),'Exportar');
+  if(!body)return;const names=picked(body);if(!names.length)throw Error('Marque ao menos uma combinação.');
+  const file=await window.llama.combinationsExport(names);if(file)comboMessage(`${names.length} combinação(ões) exportada(s) para ${file}. O arquivo não leva caminhos nem chaves.`);});
+$('combo-import').onclick=()=>comboAction(async()=>{const read=await window.llama.combinationsImportRead();if(!read)return;
+  if(!read.combos.length)throw Error(read.errors.length?`Nada para importar: ${read.errors.join(' ')}`:'O arquivo não tem combinações.');
+  const body=await comboDialog('Importar combinações',b=>{read.combos.forEach(c=>{const st=read.status[c.name];
+    checkRow(b,c.name,c.name,[st?.ok?'modelos encontrados aqui':`faltam: ${st?.missing.join(', ')}`,read.existing.includes(c.name)?'já existe aqui':''].filter(Boolean).join(' · '));});
+    if(read.errors.length){const e=document.createElement('small');e.textContent='Ignoradas: '+read.errors.join(' ');b.append(e);}},'Importar');
+  if(!body)return;const names=picked(body);const chosen=read.combos.filter(c=>names.includes(c.name));if(!chosen.length)return;
+  const decisions: Record<string, 'replace'|'copy'>={};
+  for(const c of chosen)if(read.existing.includes(c.name))decisions[c.name]=await askConfirm(`"${c.name}" já existe aqui. Substituir? (Cancelar salva como cópia.)`,'Substituir')?'replace':'copy';
+  comboState=await window.llama.combinationsImport(chosen,decisions);renderCombos();comboMessage(`${chosen.length} combinação(ões) importada(s).`);});
+$('combo-delete').onclick=()=>comboAction(async()=>{const c=comboSelected();if(!c)return;
+  if(!await askConfirm(`Excluir a combinação "${c.name}"? Os perfis dos modelos não são alterados.`,'Excluir'))return;
+  comboState=await window.llama.combinationsDelete(c.name);renderCombos();comboMessage('Combinação excluída.');});
+void loadCombos().catch(()=>{});
 })();

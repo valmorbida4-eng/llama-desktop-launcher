@@ -203,6 +203,16 @@ The main server and the chat do not run together: stop one before starting the o
 
 The **Registro do motor** (engine log), below the buttons, shows the engine output and the launcher's messages. It is the first place to look when something fails (see the Diagnostics guide).
 
+### Combinations: Main, Decider and Reviewer at once
+
+The **Combinations** strip at the top of the Llama screen keeps what worked: the Main model with its engine profile and, when chosen, the Decider and the Reviewer.
+
+- **Save current…** asks for a name and a note. It also stores this machine's resources (OS, CPU, RAM, GPU and VRAM, engine and build) and the best result of the Main model's last autotuning in this session.
+- **Apply** fills the cards. If the model's profile would be replaced, the launcher asks first. A role not in the combination is turned off.
+- **Start all** starts Main, then Decider, then Reviewer, and stops at the first one that fails.
+- **Record measurement…** stores generation and prompt tok/s, context and a note (up to 50 per combination).
+- **Export…** and **Import…** move combinations to another machine in a `.json` file. The file carries no paths, keys or this machine's usage; models are matched by file name. If a model is missing, the combination says which and cannot be applied. Made on CUDA and applied on Vulkan (or another family), the device is cleared with a warning; with less VRAM or RAM than the source, it also warns.
+
 ### Reviewer: a second model
 
 The **Modelo revisor** (reviewer model) card runs a second text-generating GGUF to review what the main model wrote. By default it listens on `127.0.0.1` without a key. Choose a LAN or Tailscale address in **Endereço de acesso** to share it, and use **Copiar chave** to get the Launcher API key. The reviewer uses the first free port between 8081 and 8089 and serves the OpenAI-compatible model `modelo-revisor`.

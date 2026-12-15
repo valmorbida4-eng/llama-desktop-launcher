@@ -203,6 +203,16 @@ O servidor principal e a conversa não rodam juntos: pare um antes de iniciar o 
 
 O **Registro do motor**, abaixo dos botões, mostra a saída do motor e as mensagens do launcher. Ele é a primeira fonte para entender uma falha (veja o Guia de diagnóstico).
 
+### Combinações: Principal, Decisor e Revisor de uma vez
+
+A faixa **Combinações**, no topo da tela Llama, guarda o que funcionou: o Principal com o perfil do motor e, se escolhidos, o Decisor e o Revisor.
+
+- **Salvar atual…** pede nome e nota. Junto vão os recursos desta máquina (sistema, CPU, RAM, GPU e VRAM, motor e build) e o melhor resultado do último autotuning do Principal feito nesta sessão.
+- **Aplicar** preenche os cartões. Se o perfil do modelo seria substituído, o launcher pergunta antes. Papel que não está na combinação fica desligado.
+- **Iniciar tudo** sobe Principal, depois Decisor, depois Revisor, e para no primeiro que falhar.
+- **Anotar medição…** registra tok/s de geração e de prompt, contexto e uma nota (até 50 por combinação).
+- **Exportar…** e **Importar…** levam combinações para outra máquina num arquivo `.json`. O arquivo não leva caminhos, chaves nem o uso desta máquina; o modelo é achado pelo nome do arquivo. Se faltar um modelo, a combinação mostra qual e não pode ser aplicada. Feita em CUDA e aplicada em Vulkan (ou noutra família), o dispositivo é limpo e o launcher avisa; com menos VRAM ou RAM que a origem, também avisa.
+
 ### Revisor: um segundo modelo
 
 O card **Modelo revisor** roda um segundo GGUF que gera texto, para revisar o que o principal escreveu. Por padrão, ele escuta em `127.0.0.1` sem chave. Para compartilhar, selecione um endereço de LAN ou Tailscale em **Endereço de acesso** e use **Copiar chave** para obter a chave da API do Launcher. O revisor usa a primeira porta livre entre 8081 e 8089 e responde na API compatível com OpenAI como `modelo-revisor`.

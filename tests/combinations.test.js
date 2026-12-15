@@ -1,0 +1,95 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const c=require('../build/app/combinations');
+
+test('modelRef guarda só o nome do arquivo',()=>{
+  assert.deepEqual(c.modelRef({path:'C:/m/Qwen-35B.gguf',engine:'llamacpp',sizeBytes:10}),{file:'Qwen-35B.gguf',sizeBytes:10,engine:'llamacpp'});
+  assert.equal(c.modelRef({path:'/content/models/vllm/Qwen',engine:'vllm'}).file,'Qwen');
+});
+test('scrubArgs tira chaves dos argumentos extras',()=>{
+  assert.equal(c.scrubArgs('--api-key xyz -t 8 --hf-token=abc'),'-t 8');
+  assert.equal(c.scrubArgs('--api-key-file "C:/k.txt" -c 4096'),'-c 4096');
+});
+test('normalize recusa combinação sem principal ou com ajuste inválido',()=>{
+  assert.throws(()=>c.normalize({name:'x'}),/Principal/);
+  assert.throws(()=>c.normalize({name:'',main:{model:{file:'a.gguf',engine:'llamacpp'},settings:{}}}),/nome/);
+  assert.throws(()=>c.normalize({name:'x',main:{model:{file:'a.gguf',engine:'llamacpp'},settings:{context:'abc'}}}));
+});
+test('normalize aceita combinação só com o principal',()=>{
+  const n=c.normalize({name:'Só um',main:{model:{file:'a.gguf',engine:'llamacpp'},settings:{context:'8192'}}});
+  assert.equal(n.decider,undefined);assert.equal(n.reviewer,undefined);assert.equal(n.note,'');assert.deepEqual(n.measurements,[]);
+});
+
+const models=[{path:'C:/a/Qwen.gguf',engine:'llamacpp',sizeBytes:100},{path:'D:/b/qwen.gguf',engine:'llamacpp',sizeBytes:200},{path:'C:/a/Kev-4B.gguf',engine:'llamacpp'}];
+test('findModel ignora maiúsculas e desempata pelo tamanho',()=>{
+  assert.equal(c.findModel({file:'QWEN.gguf',sizeBytes:200,engine:'llamacpp'},models).match,'D:/b/qwen.gguf');
+  assert.equal(c.findModel({file:'qwen.gguf',engine:'llamacpp'},models).candidates.length,2);
+  assert.equal(c.findModel({file:'qwen.gguf',engine:'llamacpp'},models).match,undefined);
+});
+test('planApply: ausente, família trocada e VRAM menor',()=>{
+  const combo=c.normalize({name:'L4',machine:{vramBytes:22.5*2**30},main:{model:{file:'Kev-4B.gguf',engine:'llamacpp'},family:'cuda',settings:{context:'8192',device:'CUDA0'}},reviewer:{model:{file:'falta.gguf',engine:'llamacpp'},options:{}}});
+  const p=c.planApply(combo,{models,families:['vulkan'],currentFamily:'vulkan',vramBytes:15*2**30,existingProfile:()=>undefined});
+  assert.equal(p.ok,false);assert.deepEqual(p.missing,['falta.gguf']);
+  assert.equal(p.steps[0].familyKey,'vulkan');assert.equal(p.steps[0].settings.device,undefined);
+  assert.ok(p.warnings.some(w=>/22,5 GB de VRAM.*15,0 GB/.test(w)));
+  assert.ok(p.warnings.some(w=>/cuda.*vulkan/.test(w)));
+});
+test('planApply aponta conflito com perfil existente diferente e ambiguidade',()=>{
+  const combo=c.normalize({name:'x',main:{model:{file:'Kev-4B.gguf',engine:'llamacpp'},settings:{context:'8192'}}});
+  const p=c.planApply(combo,{models,families:['vulkan'],currentFamily:'vulkan',existingProfile:()=>({context:'4096'})});
+  assert.deepEqual(p.conflicts,['Kev-4B.gguf']);assert.equal(p.steps.length,1);assert.equal(p.ok,true);
+  const amb=c.planApply(c.normalize({name:'y',main:{model:{file:'qwen.gguf',engine:'llamacpp'},settings:{}}}),{models,families:[],currentFamily:'vulkan',existingProfile:()=>undefined});
+  assert.equal(amb.ok,false);assert.equal(amb.ambiguous[0].role,'main');
+  const chosen=c.planApply(c.normalize({name:'y',main:{model:{file:'qwen.gguf',engine:'llamacpp'},settings:{}}}),{models,families:[],currentFamily:'vulkan',existingProfile:()=>undefined,choices:{main:'C:/a/Qwen.gguf'}});
+  assert.equal(chosen.ok,true);assert.equal(chosen.steps[0].modelPath,'C:/a/Qwen.gguf');
+});
+test('toFile não leva caminho, chave nem uso',()=>{
+  const combo=c.normalize({name:'x',usage:{applied:3,started:1},measurements:[{at:'2026-12-14',source:'manual',generationTps:41}],main:{model:{file:'a.gguf',engine:'llamacpp'},settings:{context:'8192',extraArgs:'--hf-token segredo -t 4'}}});
+  const text=c.toFile([combo]);
+  assert.ok(!/segredo|[A-Z]:[\\/]|\/content\/|usage/.test(text));
+  const j=JSON.parse(text);assert.equal(j.formato,'llama-launcher-combinacoes');assert.equal(j.combinacoes[0].measurements[0].generationTps,41);
+});
+test('fromFile recusa outro formato e versão nova, separa inválidas, zera uso',()=>{
+  assert.throws(()=>c.fromFile('{"formato":"outro","versao":1,"combinacoes":[]}'),/formato/i);
+  assert.throws(()=>c.fromFile('{"formato":"llama-launcher-combinacoes","versao":2,"combinacoes":[]}'),/versão/i);
+  assert.throws(()=>c.fromFile('não é json'),/JSON|arquivo/i);
+  const r=c.fromFile(JSON.stringify({formato:'llama-launcher-combinacoes',versao:1,extra:1,combinacoes:[{name:'ok',usage:{applied:9,started:9},main:{model:{file:'a.gguf',engine:'llamacpp'},settings:{}}},{name:'ruim'}]}));
+  assert.equal(r.combos.length,1);assert.match(r.errors[0],/^ruim:/);assert.equal(r.combos[0].usage,undefined);
+});
+test('medições: inválida recusada, limite de 50, uso conta',()=>{
+  const a=c.normalize({name:'a',main:{model:{file:'a.gguf',engine:'llamacpp'},settings:{}}});
+  assert.throws(()=>c.addMeasurement(a,{source:'manual',generationTps:-1}),/tok\/s/);
+  assert.throws(()=>c.addMeasurement(a,{source:'outro',generationTps:1}),/origem/i);
+  let b=a;for(let i=0;i<55;i++)b=c.addMeasurement(b,{at:String(i),source:'manual',generationTps:i+1});
+  assert.equal(b.measurements.length,50);assert.equal(b.measurements.at(-1).generationTps,55);
+  assert.deepEqual(c.touch(c.touch(a,'applied','t1'),'started','t2').usage,{applied:1,started:1,lastUsedAt:'t2'});
+});
+test('merge substitui ou cria cópia numerada',()=>{
+  const a=c.normalize({name:'L4',main:{model:{file:'a.gguf',engine:'llamacpp'},settings:{}}});
+  assert.deepEqual(c.merge([a,{...a,name:'L4 (2)'}],[a],()=>'copy').map(x=>x.name),['L4','L4 (2)','L4 (3)']);
+  assert.equal(c.merge([a],[{...a,note:'nova'}],()=>'replace')[0].note,'nova');
+});
+test('capture monta a combinação dos papéis em uso',()=>{
+  const ms=[{path:'C:/m/Q.gguf',engine:'llamacpp',sizeBytes:5},{path:'C:/m/K.gguf',engine:'llamacpp'}];
+  const x=c.capture({mainPath:'C:/m/Q.gguf',settings:{context:'8192'},decider:{modelPath:'C:/m/K.gguf',options:{context:'4096'}}},ms,{platform:'linux',arch:'x64',cpu:'Xeon',memoryBytes:53e9,physicalCores:6,logicalCores:12},{name:'L4',memoryBytes:24e9},'cuda','b9000','L4','nota',{promptTps:900,generationTps:41});
+  assert.equal(x.main.model.file,'Q.gguf');assert.equal(x.decider.model.file,'K.gguf');assert.equal(x.reviewer,undefined);
+  assert.equal(x.machine.gpu,'L4');assert.equal(x.machine.ramBytes,53e9);assert.equal(x.main.family,'cuda');
+  assert.equal(x.measurements[0].source,'autotuning');assert.equal(x.measurements[0].generationTps,41);
+});
+
+test('exportar: rascunho por nome, sem variáveis de ambiente nem caminhos nos extras',()=>{
+  const combo=c.normalize({name:'x',main:{model:{file:'a.gguf',engine:'llamacpp'},settings:{specType:'draft-simple',draftModel:'C:/Modelos/rascunho.gguf',extraEnv:'LLAMA_X=segredo',extraArgs:'--grammar-file C:/g/x.gbnf -t 4 --lora=/home/u/l.gguf'}}});
+  const text=c.toFile([combo]);const j=JSON.parse(text).combinacoes[0].main.settings;
+  assert.equal(j.draftModel,'rascunho.gguf');assert.equal(j.extraEnv,undefined);assert.equal(j.extraArgs,'-t 4');assert.ok(!/segredo|[A-Z]:\//.test(text));
+});
+test('planApply: rascunho achado pelo nome, troca de motor e família de papel ausente',()=>{
+  const ms=[...models,{path:'E:/r/rascunho.gguf',engine:'llamacpp'}];
+  const combo=c.normalize({name:'x',main:{model:{file:'Kev-4B.gguf',engine:'llamacpp'},family:'cuda',settings:{specType:'draft-simple',draftModel:'rascunho.gguf'}},
+    reviewer:{model:{file:'qwen.gguf',sizeBytes:100,engine:'llamacpp'},family:'rocm',options:{}}});
+  const p=c.planApply(combo,{models:ms,families:['cuda','vulkan'],currentFamily:'vulkan',existingProfile:()=>undefined});
+  assert.equal(p.ok,true);assert.equal(p.steps[0].familyKey,'cuda');assert.equal(p.steps[0].settings.draftModel,'E:/r/rascunho.gguf');
+  assert.ok(p.warnings.some(w=>/passa para cuda/.test(w)));assert.equal(p.steps[1].family,undefined);assert.ok(p.warnings.some(w=>/rocm/.test(w)));
+  const semRascunho=c.planApply(combo,{models,families:['cuda'],currentFamily:'cuda',existingProfile:()=>undefined});
+  assert.deepEqual(semRascunho.missing,['rascunho.gguf']);
+});
