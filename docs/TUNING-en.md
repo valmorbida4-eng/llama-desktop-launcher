@@ -36,7 +36,7 @@ Saved profile: `-dev Vulkan0 -ncmoe 36 --spec-type draft-mtp --spec-draft-n-max 
 - **VRAM ceiling:** Vulkan uses ~5.3 GB dedicated on the RX 6600; anything above spills into shared memory and drops generation. That is why more experts on the GPU is worse.
 - **MTP:** a 2-token draft gave +20% (18.0–18.8 tok/s, 55% acceptance). With 3 tokens, 16.1; with 4, 14.3.
 - **No gain:** threads, larger microbatch, flash attention. **Worse:** q8_0 cache to make room for more experts, and `-lm none`.
-- **Strata:** does not run on the RX 6600 (gfx1032); the RDNA2 package only supports gfx1030 and gfx1031.
+- **Strata:** runs since PolyStrata 0.2.20-poly.15 (Windows HIP RDNA2 engine, which includes gfx1032), with no `HSA_OVERRIDE`. See the Strata on the RX 6600 section below.
 - **Test battery:** 16/16 in practice without MTP (13.9 tok/s, 8.7 min); 17.8 tok/s with MTP.
 
 ## Qwen4-35B-A3B on the RTX 3060 Laptop (CUDA, 6 GB)
@@ -60,6 +60,46 @@ Profile line: `-fit on -c 16384 -fitt 256 -fa on --spec-type draft-mtp -md mtp-Q
 - **2 sessions of 16K:** `-ncmoe 38`, **no MTP**. With two sessions, MTP takes ~2.2 GB more VRAM and sometimes helps, sometimes slows the pair.
 - **Strata on this card:** UD-Q4_K_XL at 4.70 tok/s, against 6.97 on llama.cpp Vulkan.
 - Before b13023, IQ4_XS on Vulkan b13002 with `-ncmoe 32` and no MTP gave only 4.6 tok/s.
+
+## Strata on the RX 6600 (PolyStrata 0.2.20, HIP RDNA2)
+
+Measured on 2026-12-15 with the same question (45–64 input tokens, 400 output) and 16K context. Profiles saved as "· RX 6600 · Strata" combinations in the launcher.
+
+| Model | Strata | llama.cpp Vulkan b13002 | Strata profile |
+|---|---|---|---|
+| Qwen4-35B-A3B IQ4_XS | **29.6 tok/s** (prompt 41) | 17.4 (`-ncmoe 36`, MTP 2) | 8 threads, `--window 6` |
+| Inkling 2 Mini UD-Q4_K_M | **25.3 tok/s** | 7.3 (`-ncmoe 19`) | 10 threads |
+| Qwen3.6-35B-A3B UD-Q4_K_M | 15.2 tok/s (busy machine) | — | default |
+
+- **Free RAM decides:** with ~11 GB free Qwen4 fell to 14 tok/s because some experts came from disk. With ~18–20 GB free it rose to 23–30. Close heavy apps first.
+- **VRAM margin:** `STRATA_WDDM_MARGIN_MIB=256` and `--vram-reserve-mib 256` put ~1,500 Qwen4 experts on the GPU instead of ~400.
+- **Threads:** 8 is best for Qwen4; 12 drops it to 13 tok/s. Inkling does best with 10.
+- **Qwen4 draft window:** 6 ties 8 (default) and beats 4.
+- **With a decider:** Kev-4B **on the CPU** costs little (Qwen4 22.6, Inkling 24.0; ~110 ms per decision). **On the GPU** it takes Strata's VRAM: Qwen4 falls to 2.7 tok/s.
+- **Three models:** Qwen4 on Strata + gemma-4-E4B reviewer and Kev-4B decider on the CPU: Qwen4 19.0 tok/s, reviewer 11.1, ~140 ms per decision. Two Strata engines at once do not fit in 8 GB.
+- **Server:** `serve/server.py` needs the tokenizer extracted from the GGUF (`tools/strata_tokenizer.py --gguf FILE --out DIR`) and `lib_dirs: ["engine/rocm/bin"]` in the config.
+
+- **Tested with no gain on the RX 6600:** Strata without drafting (`--no-draft`) drops to 16 tok/s; on llama.cpp Vulkan, `-cmoe --moe-cache-mib 3072/4096` gives 7.7–9.0 tok/s on Qwen4 and 4.4 on Inkling, worse than `-ncmoe`.
+
+
+## Colab: Tesla T4 15 GB and L4 22.5 GB (llama.cpp CUDA and Strata on Linux)
+
+Measured on 2026-12-15/16 on Colab VMs (T4: 50 GB RAM, 8 threads). Qwen4-35B-A3B UD-IQ4_XS, Kev-4B Q4_K_M decider and Inkling 2 Mini.
+
+| Machine and combination | VRAM | Prompt | Generation |
+|---|---|---|---|
+| **T4 · Qwen4 128k + decider**, `-cmoe --moe-cache-mib 5632 --moe-cache-cpu-share 0.5`, KV q8_0, ub 2048 | 14.2 GB | 351–369 | **28–34** |
+| T4 · Qwen4 on Strata 0.2.32 (lookup `--spec 2`), no decider | 14.3 GB | 600–640 | 45–54 (summary), 25–29 (free text) |
+| T4 · Inkling IQ4_XS on Strata, alone | 14.6 GB | 252–256 | 20–24 (llama.cpp: ~27) |
+| T4 · 3 models, Qwen reviewer 64k | 12.4 GB | 324 | 15–18 (reviewer 15) |
+| **L4 · Qwen4 256k + decider + Inkling Q2_K_XL reviewer 128k** (KV q8_0) | 22.2 GB | 407 | 22–26 (reviewer 52) |
+| L4 · Qwen4 512k + decider, `--moe-cache-mib 6800` | 21.8 GB | 426 | 29–42 |
+
+- **llama.cpp expert cache pays off on CUDA** (T4: from 26 to 32 tok/s); 6400 MiB overflows the T4. On the RX 6600 with Vulkan it was worse.
+- **MTP on T4 and L4 does not pay off:** it speeds up summaries but cuts prompt reading ~25%.
+- **Strata on the T4:** faster than llama.cpp on Qwen4, but takes the whole card and ~25 GB of RAM, leaving no room for the decider. On Inkling it was slower, because the model almost fits on the T4 and llama.cpp already does well.
+- **The Launcher only uses Strata as the main model:** reviewer and decider always start a `llama-server`.
+- **Decider in the Launcher:** batch = context, so it only fits on the GPU with context 1024.
 
 ## Other models measured
 
@@ -85,7 +125,7 @@ Profile line: `-fit on -c 16384 -fitt 256 -fa on --spec-type draft-mtp -md mtp-Q
 
 Source: "6 GPUs BARATAS que AGORA rodam o Qwen 4 35B com 400K de contexto!", Cognix channel (youtube.com/watch?v=hlvFaBwgR6c). NVIDIA cards, Unsloth 4-bit Qwen4 35B A3B.
 
-- **Strata vs llama.cpp:** in the video Strata was 1.3–2.3× faster on every card and offloads old KV cache to RAM, reaching 512K context on 8 GB. **On these machines the result was the opposite** (see RTX 3060 and RTX 2070 above), and Strata does not run on the RX 6600.
+- **Strata vs llama.cpp:** in the video Strata was 1.3–2.3× faster on every card and offloads old KV cache to RAM, reaching 512K context on 8 GB. On the RTX 3060 and RTX 2070 the result was the opposite (see above). On the RX 6600, with PolyStrata 0.2.20, Strata won (see below).
 - **1-token MTP on Strata:** large gains (RTX 3060 from 71 to 97 tok/s), but it takes ~1 GB of VRAM; on 8 GB, turn it off when reading very long prompts matters most.
 - **8-bit KV cache:** on Strata it sped up prompts 20–37% on RTX cards and is required for 512K context with 32 GB of RAM. On llama.cpp it only increases context.
 - **llama.cpp settings cited:** expert cache in VRAM, half of the uncached experts on the CPU, larger batch and 1-token MTP.
