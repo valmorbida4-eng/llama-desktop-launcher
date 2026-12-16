@@ -92,7 +92,6 @@ function buildFirewallScript(input) {
       "-Profile Any",
       "-Description 'Created on user request by Llama Desktop Launcher; limited to the selected executable, one port, and one private network range.'",
     ].join(' ') + ' }',
-    'if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }',
   ].join('\n');
 }
 

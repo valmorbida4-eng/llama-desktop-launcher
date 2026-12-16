@@ -66,7 +66,7 @@ test('script da regra é idempotente: cada regra só é criada se ainda não exi
   const { createRules } = require('../build/app/firewall');
   const single = buildFirewallScript(valid);
   const name = /-Name '(LlamaDesktopLauncher-[0-9a-f]{16})'/.exec(single)[1];
-  assert.match(single, new RegExp(`if \\(-not \\(Get-NetFirewallRule -Name '${name}' -ErrorAction SilentlyContinue\\)\\) \\{ New-NetFirewallRule -Name '${name}' .* \\}\\n`));
+  assert.match(single, new RegExp(`if \\(-not \\(Get-NetFirewallRule -Name '${name}' -ErrorAction SilentlyContinue\\)\\) \\{ New-NetFirewallRule -Name '${name}' .* \\}(\\n|$)`));
   const sharing = { program: 'C:/Apps/Llama Desktop Launcher.exe', port: 8200, remoteAddress: '192.168.1.0/24', sharing: true };
   let outer;
   await createRules([valid, sharing], { platform: 'win32', run: async (_file, args) => { outer = Buffer.from(args.at(-1), 'base64').toString('utf16le'); } });
@@ -162,4 +162,20 @@ test('UAC negado vira mensagem clara, e fora do Windows não há remoção', asy
   const denied = fakePowerShell([nameA], { failRemoval: true });
   await assert.rejects(firewall.removeRules({ platform: 'win32', run: denied.run }), /autorização de administrador foi negada/);
   await assert.rejects(firewall.removeRules({ platform: 'linux', run: async () => ({ stdout: '' }) }), /só existem no Windows/);
+});
+
+test('script combinado cria todas as regras (não encerra após a primeira)', { skip: process.platform !== 'win32' }, () => {
+  const { execFileSync } = require('node:child_process');
+  const sharing = { program: 'C:/Apps/Llama Desktop Launcher.exe', port: 8200, remoteAddress: '192.168.1.0/24', sharing: true };
+  const inner = [valid, sharing].map(buildFirewallScript).join('\n');
+  assert.ok(!inner.includes('$LASTEXITCODE'));
+  const names = [...inner.matchAll(/New-NetFirewallRule -Name '([^']+)'/g)].map(m => m[1]);
+  assert.equal(names.length, 2);
+  const stubs = [
+    'function Get-NetFirewallRule { param([string]$Name, $ErrorAction) $null }',
+    'function New-NetFirewallRule { param([string]$Name, [Parameter(ValueFromRemainingArguments=$true)]$Rest) Write-Output "CREATED $Name" }',
+  ].join('\n');
+  const encoded = Buffer.from(stubs + '\n' + inner, 'utf16le').toString('base64');
+  const out = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], { encoding: 'utf8', windowsHide: true });
+  for (const n of names) assert.match(out, new RegExp(`CREATED ${n}`));
 });

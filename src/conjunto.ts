@@ -247,7 +247,7 @@ function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleT
       emit(job,'erro',{message});
       if(cancelled)return;
       // Stream já começou: o erro vai como evento SSE, para Aider/OpenCode não tomarem a resposta como completa.
-      if(res.headersSent){try{res.end(`data: ${JSON.stringify({error:{message,type:'conjunto_error'}})}\n\n`);}catch{}return;}
+      if(res.headersSent){try{res.end(`\n\ndata: ${JSON.stringify({error:{message,type:'conjunto_error'}})}\n\n`);}catch{}return;}
       fail(res,502,message,'upstream_error');
     });
   }
