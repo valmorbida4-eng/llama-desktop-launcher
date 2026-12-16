@@ -82,6 +82,7 @@ interface RendererApi {
   launch(modelPath: string, settings: ModelSettings | null, options: { host: string; parallel: number; openBrowser?: boolean }): Promise<any>;
   stop(): Promise<boolean>;
   startChat(modelPath: string, settings: ModelSettings | null): Promise<boolean>;
+  startApiChat(target: 'principal' | 'conjunto'): Promise<boolean>;
   openCliTerminal(modelPath: string, settings: ModelSettings | null): Promise<boolean>;
   sendChat(value: string): Promise<any>;
   stopChat(): Promise<boolean>;

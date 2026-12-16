@@ -123,7 +123,7 @@ function anyEngineReady(s){return !!s?.engines?.some(e=>e.ready);}
 function updateEngineControls(){
   const s=snapshot;if(!s)return;const m=selected(),busy=s.running||s.chatRunning,llama=!m||(m.engine||'llamacpp')==='llamacpp';
   $('start-server').disabled=!readyFor(m)||busy;$('launch').disabled=s.running?!s.active:!readyFor(m)||s.chatRunning;
-  $('start-chat').disabled=!llama||!s.engineReady||!s.models.length||busy;$('open-cli-terminal').disabled=!llama||!s.engineReady||!s.models.length||busy;
+  $('start-chat').disabled=chatTarget()==='conjunto'?!!s.chatRunning:s.running?!!s.chatRunning:!llama||!s.engineReady||!s.models.length||busy;$('open-cli-terminal').disabled=!llama||!s.engineReady||!s.models.length||busy;
   const sm=selectedSettingsModel(),engineId=sm?.engine||'llamacpp',tuning=!$('cancel-tune').hidden;
   const beside=!!(s.decider?.running||s.reviewer?.running);
   $('recommend').disabled=!sm||engineId==='strata';$('tune').disabled=!sm||engineId==='strata'||tuning||busy||beside||!readyFor(sm);$('fit-values').disabled=!sm||engineId!=='llamacpp'||!s.engineReady||fitRunning||tuning;
@@ -326,8 +326,9 @@ async function launchServer(openBrowser: boolean){
 $('start-server').onclick=()=>launchServer(false);
 $('launch').onclick=()=>launchServer(true);
 $('stop').onclick=()=>action(async()=>{await window.llama.stop();message('Encerrando servidor…');});
-$('start-chat').onclick=()=>action(async()=>{const m=selected();if(!m)throw Error('Escolha um modelo.');chatBadge(true);$('chat-output').textContent='Carregando modelo…\n';$('start-chat').disabled=true;$('stop-chat').hidden=false;$('send-chat').disabled=false;$('launch').disabled=true;$('start-server').disabled=true;try{await window.llama.startChat(m.path,null);}catch(e){$('start-chat').disabled=false;$('stop-chat').hidden=true;$('send-chat').disabled=true;$('launch').disabled=false;$('start-server').disabled=false;throw e;}});
+$('start-chat').onclick=()=>action(async()=>{const target=chatTarget();if(target==='conjunto'||snapshot?.running){$('chat-output').textContent='';await window.llama.startApiChat(target);chatBadge(true);$('start-chat').disabled=true;$('stop-chat').hidden=false;$('send-chat').disabled=false;$('chat-input').focus();return;}const m=selected();if(!m)throw Error('Escolha um modelo.');chatBadge(true);$('chat-output').textContent='Carregando modelo…\n';$('start-chat').disabled=true;$('stop-chat').hidden=false;$('send-chat').disabled=false;$('launch').disabled=true;$('start-server').disabled=true;try{await window.llama.startChat(m.path,null);}catch(e){$('start-chat').disabled=false;$('stop-chat').hidden=true;$('send-chat').disabled=true;$('launch').disabled=false;$('start-server').disabled=false;throw e;}});
 $('open-cli-terminal').onclick=()=>action(async()=>{const m=selected();if(!m)throw Error('Escolha um modelo.');await window.llama.openCliTerminal(m.path,null);message('CLI aberto em um terminal separado. Encerre-o nessa janela quando terminar.');});
+$('chat-target').onchange=()=>updateEngineControls();
 $('send-chat').onclick=()=>action(async()=>{const value=$('chat-input').value;if(!value.trim())return;await window.llama.sendChat(value);$('chat-input').value='';});$('chat-input').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();$('send-chat').click();}});$('stop-chat').onclick=()=>action(async()=>{await window.llama.stopChat();$('stop-chat').disabled=true;});
 $('copy-guidance-prompt').onclick=()=>action(async()=>{const prompt=await window.llama.copyGuidancePrompt();$('prompt-text').textContent=prompt||guidance?.prompt||'';$('prompt-text').hidden=!$('prompt-text').textContent; $('guidance-message').textContent='Prompt copiado. Você pode colá-lo em qualquer conversa com um modelo.';});
 $('analyze-model').onclick=()=>action(async()=>{const m=selected()||snapshot?.models?.[0];if(!m)throw Error('Instale um modelo GGUF antes de pedir a análise.');$('model').value=m.path;$('settings-model').value=m.path;updateModelDetail();await window.llama.selectModel(m.path);showView('llama');$('chat-output').textContent='Análise de hardware e ajustes sugeridos. Revise a resposta antes de alterar configurações.\n\n';$('start-chat').disabled=true;$('stop-chat').hidden=false;$('send-chat').disabled=true;$('launch').disabled=true;$('start-server').disabled=true;try{await window.llama.analyzeWithModel(m.path,null);}catch(e){$('start-chat').disabled=false;$('stop-chat').hidden=true;$('send-chat').disabled=true;$('launch').disabled=false;$('start-server').disabled=false;throw e;}});
@@ -718,6 +719,7 @@ function makeCollapsible(cardId: string,opts: {defaultOpen?: boolean; summary?: 
   if(badge)new MutationObserver(apply).observe(badge,{childList:true,characterData:true,subtree:true});
   apply();
 }
+function chatTarget(){return ($('chat-target') as HTMLSelectElement).value as 'principal'|'conjunto';}
 function chatBadge(on: boolean){const b=$('chat-badge');const t=on?'Em conversa':'Desligada';if(b.textContent!==t)b.textContent=t;b.classList.toggle('off',!on);}
 const pickedText=(id: string)=>{const sel=$(id) as unknown as HTMLSelectElement;return sel.selectedOptions?.[0]?.textContent?.trim()||'';};
 // Primeiros passos e assistente. Textos em pt-BR ou en pelo idioma do sistema.

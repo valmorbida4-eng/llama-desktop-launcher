@@ -47,7 +47,7 @@
       <details class="log-accordion"><summary>Registro do motor</summary><pre id="log">Nenhum registro ainda. O registro do llama-server aparecerá aqui quando você clicar em "Abrir no navegador".</pre></details>
     </section>
     <section id="chat-card" class="card model-card">
-      <div class="section-head"><div><span class="eyebrow">CONVERSA · MODELO PRINCIPAL</span><h2>Terminal integrado</h2></div><div class="actions"><span id="chat-badge" class="badge off">Desligada</span><button id="start-chat" class="secondary">Conversar aqui</button><button id="open-cli-terminal" class="secondary">Abrir CLI no terminal ↗</button><button id="stop-chat" class="danger" hidden>Encerrar conversa</button></div></div>
+      <div class="section-head"><div><span class="eyebrow">CONVERSA · MODELO PRINCIPAL</span><h2>Terminal integrado</h2></div><div class="actions"><span id="chat-badge" class="badge off">Desligada</span><select id="chat-target" aria-label="Quem responde" style="width:auto"><option value="principal">Principal</option><option value="conjunto">Conjunto</option></select><button id="start-chat" class="secondary">Conversar aqui</button><button id="open-cli-terminal" class="secondary">Abrir CLI no terminal ↗</button><button id="stop-chat" class="danger" hidden>Encerrar conversa</button></div></div>
       <p>A conversa integrada mantém o histórico nesta janela. A CLI abre em um terminal separado; feche a sessão por lá quando terminar.</p>
       <pre id="chat-output" class="chat-output" aria-live="polite"></pre><div class="chat-input"><textarea id="chat-input" rows="3" placeholder="Digite sua mensagem"></textarea><button id="send-chat" class="primary" disabled>Enviar</button></div>
     </section>
