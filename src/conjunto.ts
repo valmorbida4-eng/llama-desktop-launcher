@@ -17,6 +17,9 @@ const JUDGE_CRITERIA=Object.freeze({
   rejected:'the answer has a wrong calculation or number, a factual error, buggy code, made-up information, or misses part of the request'});
 const REVIEWER_SYSTEM='Você confere a resposta de outro modelo. Comece com APROVADO se ela estiver correta e completa, ou com PROBLEMAS: seguido da lista do que está errado ou faltando. Não reescreva a resposta.';
 const JUDGE_NOTE='Um verificador automático reprovou a resposta, sem dizer o motivo. Confira fatos, números e se tudo o que foi pedido foi atendido.';
+// Textos fixos para o cliente quando o pedido falha: o detalhe (que pode trazer resposta crua de outro servidor) fica no Registro do motor.
+const CLIENT_FAILURE='O Principal falhou ao responder. Veja o Registro do motor do launcher.';
+const CLIENT_TIMEOUT='Tempo esgotado: o Principal demorou mais que o prazo da etapa. Veja o Registro do motor do launcher.';
 const REVIEW_UNPARSED='O Revisor respondeu fora do formato; a resposta saiu sem conferência.';
 
 function contentText(content: any): string {
@@ -246,9 +249,11 @@ function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleT
       const message=cancelled?'Pedido cancelado.':String(e?.message||e);
       emit(job,'erro',{message});
       if(cancelled)return;
+      // O detalhe da exceção vai só para o Registro do motor (evento 'erro'); o cliente recebe um texto fixo.
+      const client=/^Tempo esgotado/.test(message)?CLIENT_TIMEOUT:CLIENT_FAILURE;
       // Stream já começou: o erro vai como evento SSE, para Aider/OpenCode não tomarem a resposta como completa.
-      if(res.headersSent){try{res.end(`\n\ndata: ${JSON.stringify({error:{message,type:'conjunto_error'}})}\n\n`);}catch{}return;}
-      fail(res,502,message,'upstream_error');
+      if(res.headersSent){try{res.end(`\n\ndata: ${JSON.stringify({error:{message:client,type:'conjunto_error'}})}\n\n`);}catch{}return;}
+      fail(res,502,client,'upstream_error');
     });
   }
 

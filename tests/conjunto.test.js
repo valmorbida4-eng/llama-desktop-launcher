@@ -250,7 +250,8 @@ test('falhas', async (t) => {
   res = await post(r.base);
   assert.equal(res.status, 502);
   j = await res.json();
-  assert.match(j.error.message, /quebrou/);
+  assert.match(j.error.message, /Principal falhou/);
+  assert.doesNotMatch(j.error.message, /quebrou/);
   assert.equal(events.at(-1).stage, 'erro');
   assert.match(events.at(-1).info.message, /quebrou/);
 });
