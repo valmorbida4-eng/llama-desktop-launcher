@@ -126,14 +126,14 @@ O servidor do modo conjunto escuta no mesmo **Endereço de acesso** das outras f
 em qualquer escopo. Fora de `127.0.0.1`, o launcher cria a regra de firewall do próprio executável (o tipo
 `sharing` de `firewall.ts`, que já libera `llama desktop launcher.exe`/`electron.exe`) só para a porta do conjunto, e
 *Conectar aplicativo* mostra o endereço remoto. Pedidos com cabeçalho `Origin` de navegador são recusados, como na
-ponte. As chamadas às funções vão ao endereço onde cada uma escuta: o Principal pela porta interna do motor (atrás do
-proxy de chave quando está na rede), e o Revisor e o Decisor no `host:port` deles, com a chave do launcher quando
-não estão em `127.0.0.1` (eles sobem com `--host <endereço>` e `--api-key-file`).
+ponte. As chamadas às funções vão ao `host:port` onde cada uma escuta (`active`, `reviewerActive`, `deciderActive`),
+sempre com a chave do launcher no `Authorization` (fora de `127.0.0.1` elas sobem com a chave; em `127.0.0.1` o
+cabeçalho é ignorado). O host do conjunto é o `active.host` do Principal.
 
 ## Motores aceitos (decisão do orquestrador)
 
 Qualquer Principal iniciado por este launcher (llama.cpp, vLLM, Strata/PolyStrata, contêiner): todos expõem
-`/v1/chat/completions`. O conjunto usa o `active.modelId` do Principal e a porta interna do motor
+`/v1/chat/completions`. O conjunto usa `active.host`, `active.port` e `active.modelId` do Principal
 (nunca o proxy de compartilhamento entre usuários). Sem `--parallel` conhecido (PolyStrata), o limite é 1.
 Se o motor não devolver `tool_calls`, o pedido segue como texto e é conferido normalmente.
 
