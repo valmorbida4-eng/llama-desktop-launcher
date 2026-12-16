@@ -207,6 +207,8 @@ The **Registro do motor** (engine log), below the buttons, shows the engine outp
 
 The **Combinations** strip at the top of the Llama screen keeps what worked: the Main model with its engine profile and, when chosen, the Decider and the Reviewer.
 
+Until a combination is saved, the open strip shows the current setup: the models chosen in the cards (Main, Decider and Reviewer) and this machine's resources (GPU and VRAM, CPU and cores, RAM and system). Measurements and usage start being recorded after saving.
+
 - **Save current…** asks for a name and a note. It also stores this machine's resources (OS, CPU, RAM, GPU and VRAM, engine and build) and the best result of the Main model's last autotuning in this session.
 - **Apply** fills the cards. If the model's profile would be replaced, the launcher asks first. A role not in the combination is turned off.
 - **Start all** starts Main, then Decider, then Reviewer, and stops at the first one that fails.
