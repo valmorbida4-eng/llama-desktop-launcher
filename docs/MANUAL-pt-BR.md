@@ -232,6 +232,24 @@ Um decisor muito pequeno (arquivo de até 256 MiB, como o Julia-1) é sugerido s
 
 Com outro modelo do launcher carregado, o principal, a conversa, a CLI e o decisor também passam pela checagem. Nesse caso o principal pode iniciar com menos camadas na GPU para caber ao lado dos outros; o perfil salvo não muda. Os inícios acontecem um de cada vez: o seguinte espera o anterior terminar de carregar, e **Parar** cancela um início que está na fila. A checagem é uma foto do momento: não conta programas abertos depois, nem modelos na CLI do terminal separado.
 
+### Modo conjunto: um endereço para as três funções
+
+O card **Decisor, Principal e Revisor juntos** liga um quarto servidor, sem modelo, que dá a clientes como OpenCode e Aider um endereço só. Cada pedido passa pelas funções já iniciadas e volta como uma resposta única, conferida quando preciso. O modelo publicado é `conjunto`, na primeira porta livre entre 8200 e 8209. O Principal e as funções marcadas precisam estar rodando; se faltar alguma, a mensagem diz qual iniciar (a faixa **Combinações** tem **Iniciar tudo**).
+
+As duas caixas definem a combinação (pelo menos uma marcada; ligado, ficam travadas):
+
+- **Decisor + Principal + Revisor:** o Decisor decide se o pedido precisa de conferência (confiança de 50% ou mais). O Principal responde e o Revisor confere só quando o Decisor pediu.
+- **Principal + Revisor:** o Principal responde e o Revisor confere sempre.
+- **Principal + Decisor (juiz):** o Principal responde e o Decisor julga a resposta; aprova com confiança de 80% ou mais.
+
+Se a conferência reprova, o Principal **refaz uma vez**, com a observação do Revisor (ou um aviso genérico, no caso do juiz). A versão refeita vai ao cliente sem nova conferência, e o cliente nunca recebe o rascunho reprovado. Resposta com chamadas de ferramenta (`tool_calls`, como no OpenCode) passa direto, sem conferência. Cliente com `stream: true` num pedido conferido recebe a resposta final de uma vez, em formato de stream.
+
+Se uma etapa falha: o Decisor, a conferência segue mesmo assim; o Revisor ou o juiz, o rascunho do Principal é devolvido; o Principal (inclusive na refação), erro 502. A resposta traz o campo `x_conjunto` (`conferir`, `confianca`, `conferido`, `refeito` e, se houve falha, `aviso`), e o card conta os últimos pedidos: conferido, direto e refeito. Cancelar o pedido no Monitor, ou o cliente fechar a conexão, cancela as chamadas às funções. Com a fila cheia (32 pedidos), o conjunto responde 429.
+
+**Rede e chave:** o conjunto escuta no endereço do Principal, o **Endereço de acesso**, e exige sempre a chave do launcher (**Copiar chave**), em qualquer escopo. Fora de Local, a regra de firewall inclui a porta do conjunto. Pedidos com cabeçalho `Origin` (de navegador) são recusados. **Copiar link da API** e a seção de conectar aplicativo (OpenCode, Aider, Genérico etc.) já trazem o endereço e a chave. Parar o Principal, ou o Revisor ou o Decisor em uso, desliga o conjunto com um aviso.
+
+**Terminal integrado:** o seletor **Conversar com** escolhe **Principal** ou **Conjunto**. Com o servidor do Principal rodando, **Principal** conversa pela API; parado, usa o `llama-cli` como antes. **Conjunto** conversa pela API do modo conjunto e mostra a etapa: `[Decisor: conferir (NN%)]`, `[Principal respondendo]`, `[Revisor conferindo]` ou `[Juiz conferindo]` e `[refazendo]`. Com o conjunto desligado, aparece "Ligue o modo conjunto primeiro.". O histórico fica só na memória da janela.
+
 ### O que cada motor oferece
 
 | Recurso | llama.cpp | vLLM | Strata / PolyStrata |

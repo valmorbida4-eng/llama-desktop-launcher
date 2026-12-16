@@ -80,6 +80,20 @@ Monte o relatório à mão: sistema e versão, versão do launcher (nome do inst
 | O modelo pensa diferente do Esforço escolhido | O pedido do cliente vale mais. No DepTriagem, use o esforço do servidor. Confira também os argumentos extras. No automático, alguns modelos não pensam em pergunta fácil. |
 | Resposta vazia com raciocínio ligado | O raciocínio gastou o `max_tokens`. Aumente o limite no cliente, escolha um esforço menor ou **Desligado**. |
 
+### Modo conjunto
+
+| Sintoma | O que fazer |
+| --- | --- |
+| "Ligue o modo conjunto primeiro." no terminal | **Conversar com: Conjunto** exige o modo conjunto ligado. Ligue-o no card **Decisor, Principal e Revisor juntos**. |
+| Não consigo ligar o modo conjunto | Falta o Principal ou uma função marcada rodando. A mensagem diz qual iniciar. |
+| O modo conjunto desligou sozinho | O Principal, ou o Revisor ou o Decisor em uso, foi parado. O aviso diz qual. Inicie de novo e ligue o conjunto. |
+| Resposta com `aviso` em `x_conjunto` | O Decisor falhou (a conferência foi feita assim mesmo) ou o Revisor/juiz falhou (veio o rascunho do Principal, sem conferência). Veja o **Registro do motor**. |
+| Erro 502 | O Principal falhou, inclusive durante a refação. Veja o registro do Principal. |
+| Erro 429 | A fila do conjunto está cheia (32 pedidos). Tente de novo quando esvaziar. |
+| 401 ou 403 no endereço do conjunto | 401: chave errada, use **Copiar chave**. 403: o pedido tem cabeçalho `Origin` (navegador), que o conjunto recusa. |
+| A resposta demora | Cada pedido espera a vez de cada função (Revisor e Decisor atendem um por vez) e pode ter conferência e refação. Cada etapa tem até 10 minutos de execução. |
+| O Aider ou o OpenCode cancelou e o pedido sumiu do Monitor | É o esperado: fechar a conexão cancela o pedido e as chamadas às funções. |
+
 ## 5. llama.cpp
 
 | Sintoma | Causa provável e solução |

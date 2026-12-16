@@ -232,6 +232,24 @@ A very small decider (file of up to 256 MiB, such as Julia-1) is suggested on th
 
 With another launcher model loaded, the main model, the chat, the CLI and the decider also go through the check. The main model may then start with fewer GPU layers to fit beside the others; the saved profile does not change. Starts happen one at a time: the next waits for the previous one to finish loading, and **Parar** (stop) cancels a queued start. The check is a snapshot: it does not count programs opened later, or models in the separate terminal CLI.
 
+### Joint mode: one address for the three roles
+
+The **Decisor, Principal e Revisor juntos** (Decider, Main and Reviewer together) card starts a fourth server, with no model, that gives clients such as OpenCode and Aider a single address. Each request goes through the roles already started and comes back as one answer, checked when needed. The published model is `conjunto`, on the first free port between 8200 and 8209. The Main model and the ticked roles must be running; if one is missing, the message says which to start (the **Combinações** strip has **Iniciar tudo**).
+
+The two checkboxes define the combination (at least one ticked; while on, they are locked):
+
+- **Decider + Main + Reviewer:** the Decider decides whether the request needs checking (confidence of 50% or more). The Main model answers, and the Reviewer checks only when the Decider asked for it.
+- **Main + Reviewer:** the Main model answers and the Reviewer always checks.
+- **Main + Decider (judge):** the Main model answers and the Decider judges the answer; it approves at 80% confidence or more.
+
+If the check rejects the answer, the Main model **redoes it once**, with the Reviewer's remarks (or a generic note, for the judge). The redone version goes to the client without a new check, and the client never receives the rejected draft. Answers with tool calls (`tool_calls`, as in OpenCode) pass straight through, unchecked. A client with `stream: true` on a checked request gets the final answer in one piece, in stream format.
+
+If a stage fails: the Decider, the check goes ahead anyway; the Reviewer or the judge, the Main model's draft is returned; the Main model (including during the redo), error 502. The response carries the `x_conjunto` field (`conferir`, `confianca`, `conferido`, `refeito` and, after a failure, `aviso`), and the card counts the latest requests: checked, direct and redone. Cancelling the request in the Monitor, or the client closing the connection, cancels the calls to the roles. With a full queue (32 requests), the joint mode answers 429.
+
+**Network and key:** the joint mode listens on the Main model's address, the **Endereço de acesso** (access address), and always requires the launcher key (**Copiar chave**), in any scope. Outside Local, the firewall rule includes the joint mode's port. Requests with an `Origin` header (from a browser) are refused. **Copiar link da API** and the connect-an-app section (OpenCode, Aider, Generic, etc.) already carry the address and key. Stopping the Main model, or the Reviewer or Decider in use, turns the joint mode off with a warning.
+
+**Integrated terminal:** the **Conversar com** (Chat with) selector picks **Principal** or **Conjunto**. With the Main server running, **Principal** chats through the API; stopped, it uses `llama-cli` as before. **Conjunto** chats through the joint mode API and shows the stage: `[Decisor: conferir (NN%)]`, `[Principal respondendo]`, `[Revisor conferindo]` or `[Juiz conferindo]`, and `[refazendo]`. With the joint mode off, it shows "Ligue o modo conjunto primeiro.". History stays in the window's memory only.
+
 ### What each engine offers
 
 | Feature | llama.cpp | vLLM | Strata / PolyStrata |
