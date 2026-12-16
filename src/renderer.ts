@@ -228,7 +228,7 @@ async function refresh(preferred?: string){snapshot=await window.llama.state();c
   const access=$('access-host'),typedHost=access.value,savedAccess=`${s.config.accessHost}|${s.config.parallel}`,keepTyped=access.dataset.saved===savedAccess;access.dataset.saved=savedAccess;
   const wantedHost=keepTyped?typedHost:s.config.accessHost;
   $('access-host').replaceChildren(...s.accessOptions.map(item=>{const o=document.createElement('option');o.value=item.host;o.textContent=item.name;return o;}));$('access-host').value=s.accessOptions.some(x=>x.host===wantedHost)?wantedHost:'127.0.0.1';if(!keepTyped)$('parallel').value=s.config.parallel||1;$('access-host').disabled=s.running;$('parallel').disabled=s.running;$('rotate-key').disabled=s.running;updateNetwork();showConnection(s.active);showVerdict('main-resources',s.active?.resources);fillReviewer(s);fillDecider(s);fillControlApi(s);
-  await loadGuidance();
+  await loadGuidance();comboPreview();
 }
 
 $('nav-llama').onclick=()=>showView('llama');$('nav-monitor').onclick=()=>showView('monitor');$('nav-models').onclick=()=>showView('models');$('nav-settings').onclick=()=>showView('settings');$('open-settings').onclick=()=>showView('settings');$('open-models').onclick=()=>showView('models');
@@ -863,6 +863,7 @@ function renderCombos(){queueMicrotask(comboSummary);
   const c=comboSelected(),ok=!!c&&comboState.status[c.name]?.ok;
   for(const id of ['combo-apply','combo-start'])($(id)).disabled=!ok;
   for(const id of ['combo-measure','combo-export','combo-delete'])($(id)).disabled=!c;
+  if(empty){comboPreview();return;}
   $('combo-info').hidden=!c;if(!c)return;
   $('combo-note').textContent=c.note||'';
   const role=(label: string,part: any)=>part?`${label}: ${part.model.file}`:'';
@@ -875,6 +876,18 @@ function renderCombos(){queueMicrotask(comboSummary);
   const u=c.usage;$('combo-usage').textContent=u?`Nesta máquina: aplicada ${u.applied}×, iniciada ${u.started}×${u.lastUsedAt?`, último uso em ${String(u.lastUsedAt).slice(0,10)}`:''}.`:'Ainda não usada nesta máquina.';
   const st=comboState.status[c.name];if(st&&!st.ok)comboMessage(`Faltam nesta máquina: ${st.missing.join(', ')}.${st.sources?.length?` Origem: ${st.sources.join(' ')}`:''}`,true);
 }
+// Sem combinação salva: mostra o que seria salvo agora (papéis escolhidos nos cartões e esta máquina).
+function comboPreview(){if(comboState.list.length)return;
+  const file=(id: string)=>($(id) as unknown as HTMLSelectElement).value?pickedText(id):'';
+  const roles=[['Principal','model'],['Decisor','decider-model'],['Revisor','reviewer-model']].map(([l,id])=>{const f=file(id);return f?`${l}: ${f}`:'';}).filter(Boolean);
+  const h=snapshot?.hardware||{},g=guidance?.hardware||{};
+  $('combo-note').textContent='Configuração atual (ainda não salva):';
+  $('combo-roles').textContent=roles.length?roles.join(' · '):'Nenhum modelo escolhido nos cartões abaixo.';
+  $('combo-machine').textContent='Esta máquina: '+[g.gpuName&&`${g.gpuName}${g.gpuMemoryBytes?` (${gbText(g.gpuMemoryBytes)})`:''}`,h.cpu&&`${h.cpu}${h.physicalCores?` · ${h.physicalCores}/${h.logicalCores} núcleos`:''}`,
+    h.memoryBytes&&`${gbText(h.memoryBytes)} de RAM`,[h.platform,h.arch].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+  $('combo-measures').textContent='Medições e uso passam a ser registrados depois de salvar.';$('combo-usage').textContent='';
+  $('combo-info').hidden=false;}
+for(const id of ['model','decider-model','reviewer-model']){$(id).addEventListener('change',comboPreview);new MutationObserver(comboPreview).observe($(id),{childList:true});}
 async function loadCombos(){comboState=await window.llama.combinationsList();renderCombos();}
 $('combo-select').addEventListener('change',comboSummary);
 // Depois de aplicar, os cartões mostram o que foi gravado (papel fora da combinação fica vazio), não o que estava na tela.

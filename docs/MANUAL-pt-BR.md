@@ -207,6 +207,8 @@ O **Registro do motor**, abaixo dos botões, mostra a saída do motor e as mensa
 
 A faixa **Combinações**, no topo da tela Llama, guarda o que funcionou: o Principal com o perfil do motor e, se escolhidos, o Decisor e o Revisor.
 
+Enquanto nenhuma combinação foi salva, a faixa aberta mostra a configuração atual: os modelos escolhidos nos cartões (Principal, Decisor e Revisor) e os recursos desta máquina (GPU e VRAM, CPU e núcleos, RAM e sistema). Medições e uso começam a ser registrados depois de salvar.
+
 - **Salvar atual…** pede nome e nota. Junto vão os recursos desta máquina (sistema, CPU, RAM, GPU e VRAM, motor e build) e o melhor resultado do último autotuning do Principal feito nesta sessão.
 - **Aplicar** preenche os cartões. Se o perfil do modelo seria substituído, o launcher pergunta antes. Papel que não está na combinação fica desligado.
 - **Iniciar tudo** sobe Principal, depois Decisor, depois Revisor, e para no primeiro que falhar.
