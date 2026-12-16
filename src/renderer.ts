@@ -635,8 +635,9 @@ $('monitor-refresh').onclick=()=>monitorTick(true);$('monitor-auto').onchange=()
 let snapshotCloud=null;
 function cloudMessage(text,error=false){const box=$('cloud-message');box.textContent=text;box.classList.toggle('error',error);}
 function renderCloud(st){const c=st?.cloud;if(!c)return;if('models' in c)snapshotCloud=c;$('cloud-badge').textContent=c.running?'Ligada':'Desligada';$('cloud-start').hidden=c.running;$('cloud-stop').hidden=!c.running;$('cloud-copy-endpoint').hidden=!c.running;$('cloud-endpoint').hidden=!c.running;$('cloud-endpoint').textContent=c.endpoint?`API: ${c.endpoint}`:'';$('cloud-models').disabled=c.running;if(document.activeElement!==$('cloud-models')&&!$('cloud-models').value)$('cloud-models').value=c.models||'';if(c.opencode===false&&!c.running)cloudMessage('opencode não encontrado no PATH.',true);}
-const cloudAction=fn=>async()=>{try{await fn();}catch(e){cloudMessage(e.message||String(e),true);}};
-$('cloud-start').onclick=cloudAction(async()=>{renderCloud(await window.llama.cloudStart($('cloud-models').value));cloudMessage('Ponte ligada. No cliente, use o link da API e a chave do launcher.');});
+const cloudAction=fn=>async()=>{try{await fn();}catch(e){cloudMessage(plainError(e),true);}};
+$('cloud-start').onclick=cloudAction(async()=>{const field=$('cloud-models') as HTMLTextAreaElement;if(!field.value.trim()){field.focus();throw Error('Escreva ao menos um modelo no campo, um por linha, como openrouter/qwen/qwen4-35b-a3b. O texto em cinza é só um exemplo.');}
+  renderCloud(await window.llama.cloudStart($('cloud-models').value));cloudMessage('Ponte ligada. No cliente, use o link da API e a chave do launcher.');});
 $('cloud-stop').onclick=cloudAction(async()=>{renderCloud(await window.llama.cloudStop());cloudMessage('Ponte desligada; pedidos em andamento foram cancelados.');});
 $('cloud-copy-endpoint').onclick=cloudAction(async()=>{await window.llama.cloudCopyEndpoint();cloudMessage('Link da API copiado.');});
 $('cloud-copy-key').onclick=cloudAction(async()=>{await window.llama.copyKey();cloudMessage('Chave copiada.');});
