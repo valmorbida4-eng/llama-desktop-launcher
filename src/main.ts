@@ -44,7 +44,7 @@ const assistantModel=require('./assistant_model');
 const {onboardingSteps}=require('./onboarding');
 let audioGguf: any[]=[];
 let cloudBridge: any=null,cloudActive: any=null;
-let conjunto: any=null,conjuntoActive: any=null,conjuntoCounts={direto:0,conferido:0,refeito:0};
+let conjunto: any=null,conjuntoActive: any=null,conjuntoStarting=false,conjuntoCounts={direto:0,conferido:0,refeito:0};
 const sockets=monitor.createSocketTracker();
 const review=require('./reviewer');
 const roleEngines=require('./role_engines');
@@ -1179,28 +1179,38 @@ function stopConjunto(reason: string) {
 }
 ipcMain.handle('conjunto-start',async(e,opts)=>{
   validateSender(e);
-  if(conjunto)throw Error('O conjunto já está ligado.');
+  if(conjunto||conjuntoStarting)throw Error(conjunto?'O conjunto já está ligado.':'O conjunto já está sendo ligado.');
   const useDecider=!!opts?.useDecider,useReviewer=!!opts?.useReviewer;
-  if(!active)throw Error('Inicie o Principal primeiro.');
-  if(useReviewer&&!reviewerActive)throw Error('Inicie o Revisor primeiro.');
-  if(useDecider&&!deciderActive)throw Error('Inicie o Decisor primeiro.');
+  const check=()=>{
+    if(!active)throw Error('Inicie o Principal primeiro.');
+    if(useReviewer&&!reviewerActive)throw Error('Inicie o Revisor primeiro.');
+    if(useDecider&&!deciderActive)throw Error('Inicie o Decisor primeiro.');
+  };
+  check();
   if(!useDecider&&!useReviewer)throw Error('Escolha o Revisor, o Decisor ou os dois.');
-  const host=active.host;
-  const port=await freePort(host,conjuntoMod.PORTS.first,conjuntoMod.PORTS.last);
-  const target=(a: any)=>({host:a.host,port:a.port,limit:1});
-  const created=conjuntoMod.createConjunto({key:network.ensureKey(apiKeyPath()),
-    principal:{host,port:active.port,model:active.modelId,limit:active.parallel||1},
-    reviewer:useReviewer?target(reviewerActive):undefined,decider:useDecider?target(deciderActive):undefined,useDecider,useReviewer,
-    onEvent:(ev: any)=>{
-      send('conjunto-stage',ev);
-      if(ev.stage==='pronto'&&ev.info){if(ev.info.conferido)conjuntoCounts.conferido++;else conjuntoCounts.direto++;if(ev.info.refeito)conjuntoCounts.refeito++;}
-    }});
-  try{await created.listen(port,host);}catch(err){try{created.close();}catch{}throw err;}
-  configuration.conjunto={useDecider,useReviewer};save();
-  sockets.watch(created.server,'conjunto');
-  conjuntoCounts={direto:0,conferido:0,refeito:0};
-  conjunto=created;conjuntoActive={port,host,scope:active.scope,endpoint:`http://${host}:${port}/v1`,useDecider,useReviewer};
-  return state();
+  conjuntoStarting=true;
+  let created: any=null;
+  try{
+    const host=active.host,scope=active.scope;
+    const principal={host,port:active.port,model:active.modelId,limit:active.parallel||1};
+    const target=(a: any)=>({host:a.host,port:a.port,limit:1});
+    const reviewer=useReviewer?target(reviewerActive):undefined,decider=useDecider?target(deciderActive):undefined;
+    const port=await freePort(host,conjuntoMod.PORTS.first,conjuntoMod.PORTS.last);
+    created=conjuntoMod.createConjunto({key:network.ensureKey(apiKeyPath()),principal,reviewer,decider,useDecider,useReviewer,
+      onEvent:(ev: any)=>{
+        send('conjunto-stage',ev);
+        if(ev.stage==='pronto'&&ev.info){if(ev.info.conferido)conjuntoCounts.conferido++;else conjuntoCounts.direto++;if(ev.info.refeito)conjuntoCounts.refeito++;}
+      }});
+    await created.listen(port,host);
+    check();
+    configuration.conjunto={useDecider,useReviewer};save();
+    sockets.watch(created.server,'conjunto');
+    conjuntoCounts={direto:0,conferido:0,refeito:0};
+    conjunto=created;conjuntoActive={port,host,scope,endpoint:`http://${host}:${port}/v1`,useDecider,useReviewer};
+    created=null;
+    return state();
+  }catch(err){try{created?.close();}catch{}throw err;}
+  finally{conjuntoStarting=false;}
 });
 ipcMain.handle('conjunto-stop',e=>{validateSender(e);if(conjunto){conjunto.close();conjunto=null;conjuntoActive=null;}return state();});
 ipcMain.handle('conjunto-copy-endpoint',e=>{validateSender(e);if(!conjuntoActive)throw Error('Ligue o conjunto primeiro.');clipboard.writeText(conjuntoActive.endpoint);return conjuntoActive.endpoint;});
