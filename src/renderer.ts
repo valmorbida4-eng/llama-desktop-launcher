@@ -218,7 +218,7 @@ function fillEngines(s){
 function showConnection(result){$('sharing-controls').hidden=!result?.sharingEndpoint;$('sharing-endpoint').textContent=result?.sharingEndpoint?'API compartilhada: '+result.sharingEndpoint:'';$('connection').hidden=!result;$('firewall-controls').hidden=snapshot?.platform!=='win32'||!result||result.scope==='Local';$('runtime-values').hidden=!result?.runtime||!Object.keys(result.runtime).length;if(result?.runtime){const r=result.runtime,parts=[r.context?`contexto ${r.context}`:'',r.gpuLayers?`camadas na GPU ${r.gpuLayers}`:'',r.slots?`sessões ${r.slots}`:'',r.ubatch?`microbatch ${r.ubatch}`:'',r.kvTokens?`cache KV ${r.kvTokens} tokens`:'',r.concurrency?`concorrência máxima ${r.concurrency}x`:''].filter(Boolean);$('runtime-values').textContent=parts.length?`Em uso: ${parts.join(' · ')}`:'';}
   if(result){$('endpoint').textContent=`API: ${result.endpoint} · Modelo API: ${result.modelId} · Interface: ${result.remoteUrl}`;if(result.scope!=='Local')$('firewall-range').value=result.scope==='Tailscale'?'100.64.0.0/10':result.host.split('.').slice(0,3).join('.')+'.0/24';}}
 async function refresh(preferred?: string){snapshot=await window.llama.state();const s=snapshot;renderAudio(s);$('app-version').textContent='· v'+s.appVersion;$('update-check').checked=s.config.updateCheck!==false;showUpdate(s.update);const old=preferred||s.config.selectedModelPath||$('model').value;
-  renderOnboarding(s);
+  renderOnboarding(s);renderConjunto(s);
   if(currentView===null)showView(s.config.firstRun?'onboarding':(!anyEngineReady(s)||!s.models.length||!s.config.selectedModelPath)?'settings':'llama');
   $('memory').textContent=bytes(s.hardware.memoryBytes);$('cpu').textContent=`${s.hardware.logicalCores} threads`;$('models-memory').textContent=bytes(s.hardware.memoryBytes);$('models-cpu').textContent=`${s.hardware.logicalCores} threads`;$('local-count').textContent=String(s.models.length);
   $('firewall-rules-card').hidden=s.platform!=='win32';$('platform').textContent=({win32:'Windows',linux:'Linux',darwin:'macOS'})[s.platform]||s.platform;$('engine-status').textContent=s.engineReady?'Pronto':'Pendente';$('settings-engine-status').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('engine-badge').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('settings-engine-badge').textContent=s.engineReady?'Pronto':'Pendente';$('engine-path').textContent=s.config.engineDir||'Nenhuma pasta selecionada';{const llama=s.engines?.find(e=>e.id==='llamacpp');$('engine-build').textContent=llama?.build?`Motor principal: ${llama.version}`:'';$('engine-build').hidden=!llama?.build;}fillBackends(s);fillInstalledEngines(s);$('folder-0').textContent=s.config.modelDirs[0]||'Não configurado';$('folder-1').textContent=s.config.modelDirs[1]||'Não configurado';
@@ -622,6 +622,9 @@ function renderMonitor(m){renderCloud({cloud:{...(snapshotCloud||{}),running:!!m
   if(!m.proxied.length&&!m.connections.length)emptyRow(cb,4,'Nenhuma conexão ativa.');
   const qb=$('monitor-cloud');qb.replaceChildren();$('monitor-cloud-info').textContent=m.cloud?`${m.cloud.endpoint} · até ${m.cloud.limit} ao mesmo tempo`:'Ponte desligada';
   for(const j of m.cloud?.jobs||[]){const r=document.createElement('tr');cell(r,String(j.id));cell(r,j.model);cell(r,j.client);cell(r,j.state==='running'?'Em andamento':'Na fila');cell(r,j.pid?String(j.pid):'—');cell(r,when(j.since));const td=cell(r,'');button(td,'Cancelar pedido','danger',async()=>{if(!confirm(`Cancelar o pedido ${j.id} (${j.model}) de ${j.client}?`))return;await window.llama.monitorCancelCloud(j.id);message('Pedido cancelado.');monitorTick(true);});qb.appendChild(r);}
+  const jb=$('monitor-conjunto');jb.replaceChildren();$('monitor-conjunto-info').textContent=m.conjunto?m.conjunto.endpoint:'Conjunto desligado';
+  for(const j of m.conjunto?.jobs||[]){const r=document.createElement('tr');cell(r,String(j.id));cell(r,j.client);cell(r,j.stage);cell(r,when(j.since));const td=cell(r,'');button(td,'Cancelar pedido','danger',async()=>{if(!confirm(`Cancelar o pedido ${j.id} de ${j.client}?`))return;await window.llama.monitorCancelConjunto(j.id);message('Pedido cancelado.');monitorTick(true);});jb.appendChild(r);}
+  if(!(m.conjunto?.jobs||[]).length)emptyRow(jb,5,m.conjunto?'Nenhum pedido em andamento.':'Ligue o modo conjunto na tela Llama.');
   if(!(m.cloud?.jobs||[]).length)emptyRow(qb,7,m.cloud?'Nenhum pedido em andamento.':'Ligue a ponte na tela Llama.');
 }
 async function monitorTick(force=false){
@@ -642,6 +645,35 @@ $('cloud-stop').onclick=cloudAction(async()=>{renderCloud(await window.llama.clo
 $('cloud-copy-endpoint').onclick=cloudAction(async()=>{await window.llama.cloudCopyEndpoint();cloudMessage('Link da API copiado.');});
 $('cloud-copy-key').onclick=cloudAction(async()=>{await window.llama.copyKey();cloudMessage('Chave copiada.');});
 window.llama.state().then(renderCloud).catch(()=>{});
+// ---- Modo conjunto ----
+function conjuntoMessage(text: string,error=false){const box=$('conjunto-message');box.textContent=text;box.classList.toggle('error',error);}
+function renderConjunto(st: any){const c=st?.conjunto;if(!c)return;
+  const roles=[['Principal',!!st.running],['Revisor',!!st.reviewer?.running],['Decisor',!!st.decider?.running]];
+  $('conjunto-roles').textContent='Funções: '+roles.map(([n,on])=>`${n} ${on?'rodando':'parada'}`).join(' · ');
+  const dec=$('conjunto-decider') as HTMLInputElement,rev=$('conjunto-reviewer') as HTMLInputElement;
+  if(c.running||!dec.dataset.init){dec.checked=!!c.useDecider;rev.checked=!!c.useReviewer;dec.dataset.init='1';}
+  dec.disabled=rev.disabled=c.running;
+  const b=$('conjunto-badge');const t=c.running?'Ligado':'Desligado';if(b.textContent!==t)b.textContent=t;b.classList.toggle('off',!c.running);
+  const none=!dec.checked&&!rev.checked,start=$('conjunto-start');
+  start.hidden=c.running;start.disabled=none;start.title=none?'Marque o Decisor, o Revisor ou os dois.':'';
+  $('conjunto-stop').hidden=!c.running;$('conjunto-copy-endpoint').hidden=!c.running;$('conjunto-connect').hidden=!c.running;
+  $('conjunto-endpoint').hidden=!c.running;$('conjunto-endpoint').textContent=c.endpoint?`API: ${c.endpoint} · modelo "conjunto"`:'';
+  const n=c.counts||{};$('conjunto-counts').textContent=`Últimos pedidos: conferido ${n.conferido||0} · direto ${n.direto||0} · refeito ${n.refeito||0}`;
+  if(none&&!c.running)conjuntoMessage('Marque o Decisor, o Revisor ou os dois.',true);
+  else if($('conjunto-message').textContent==='Marque o Decisor, o Revisor ou os dois.')conjuntoMessage('');
+}
+const conjuntoAction=(fn: ()=>Promise<any>)=>async()=>{try{await fn();}catch(e){conjuntoMessage(plainError(e),true);}};
+const conjuntoRefresh=async()=>renderConjunto(await window.llama.state());
+for(const id of ['conjunto-decider','conjunto-reviewer'])$(id).onchange=()=>conjuntoRefresh().catch(()=>{});
+$('conjunto-start').onclick=conjuntoAction(async()=>{try{renderConjunto(await window.llama.conjuntoStart({useDecider:($('conjunto-decider') as HTMLInputElement).checked,useReviewer:($('conjunto-reviewer') as HTMLInputElement).checked}));conjuntoMessage('Conjunto ligado. No cliente, use o link da API, o modelo "conjunto" e a chave do launcher.');}finally{await conjuntoRefresh().catch(()=>{});}});
+$('conjunto-stop').onclick=conjuntoAction(async()=>{renderConjunto(await window.llama.conjuntoStop());conjuntoMessage('Conjunto desligado; pedidos em andamento foram cancelados.');});
+$('conjunto-copy-endpoint').onclick=conjuntoAction(async()=>{await window.llama.conjuntoCopyEndpoint();conjuntoMessage('Link da API copiado.');});
+$('conjunto-copy-key').onclick=conjuntoAction(async()=>{await window.llama.copyKey();conjuntoMessage('Chave copiada.');});
+for(const [id,fmt] of [['config','config'],['bash','bash'],['powershell','powershell']] as const)$('conjunto-copy-'+id).onclick=conjuntoAction(async()=>{await window.llama.copyConjuntoSetup(($('conjunto-client') as HTMLSelectElement).value,fmt);conjuntoMessage('Copiado.');});
+function updateConjuntoClient(){const cmd=['opencode','aider'].includes(($('conjunto-client') as HTMLSelectElement).value);$('conjunto-copy-bash').hidden=!cmd;$('conjunto-copy-powershell').hidden=!cmd;}
+$('conjunto-client').onchange=updateConjuntoClient;updateConjuntoClient();
+window.llama.onConjuntoStopped(reason=>{conjuntoMessage(reason||'Conjunto desligado.',true);conjuntoRefresh().catch(()=>{});});
+
 
 // Cartão Áudio (tela Modelos): modelos de voz abrem no app Voz com o motor certo.
 function renderAudio(st){
@@ -779,6 +811,7 @@ makeCollapsible('main-card',{defaultOpen:true,summary:()=>`Em execução: ${pick
 makeCollapsible('reviewer-card',{summary:()=>`Em execução: ${pickedText('reviewer-model')}`});
 makeCollapsible('decider-card',{summary:()=>`Em execução: ${pickedText('decider-model')}`});
 makeCollapsible('cloud-card',{summary:()=>`Conectada: ${($('cloud-badge').textContent||'').trim()}`});
+makeCollapsible('conjunto-card',{summary:()=>{const d=($('conjunto-decider') as HTMLInputElement).checked,r=($('conjunto-reviewer') as HTMLInputElement).checked;return `Em execução: conjunto · ${[d&&'Decisor','Principal',r&&'Revisor'].filter(Boolean).join(' + ')}`;}});
 makeCollapsible('assistant-card');
 makeCollapsible('chat-card',{summary:()=>`Em conversa: ${pickedText('model')}`});
 window.llama.state().then(renderAudio).catch(()=>{});
