@@ -36,6 +36,13 @@ interface RendererApi {
   cloudStart(models: string): Promise<any>;
   openInVoz(key: string): Promise<{ engine: string; label: string }>;
   cloudStop(): Promise<any>;
+  conjuntoStart(opts: { useDecider: boolean; useReviewer: boolean }): Promise<any>;
+  conjuntoStop(): Promise<any>;
+  conjuntoCopyEndpoint(): Promise<string>;
+  copyConjuntoSetup(application: string, format: 'bash' | 'powershell' | 'config'): Promise<boolean>;
+  monitorCancelConjunto(id: number): Promise<boolean>;
+  onConjuntoStopped(callback: (reason: string) => void): void;
+  onConjuntoStage(callback: (event: { id: number; stage: string; info?: any }) => void): void;
   cloudCopyEndpoint(): Promise<string>;
   checkUpdate(): Promise<UpdateInfo>;
   installUpdate(): Promise<UpdateResult>;
