@@ -293,7 +293,7 @@ test('cliente fecha a conexão', async (t) => {
 
 test('createConjunto sem nenhuma função lança', () => {
   const p = { host: '127.0.0.1', port: 1, limit: 1 };
-  assert.throws(() => c.createConjunto({ key: KEY, principal: p, useDecider: false, useReviewer: false }));
-  assert.throws(() => c.createConjunto({ key: KEY, principal: p, useDecider: false, useReviewer: true }));
-  assert.throws(() => c.createConjunto({ key: KEY, principal: p, useDecider: true, useReviewer: false }));
+  assert.throws(() => c.createConjunto({ key: KEY, principal: p, useDecider: false, useReviewer: false }), /precisa do Revisor, do Decisor ou dos dois/);
+  assert.throws(() => c.createConjunto({ key: KEY, principal: p, useDecider: false, useReviewer: true }), /O Revisor não está iniciado/);
+  assert.throws(() => c.createConjunto({ key: KEY, principal: p, useDecider: true, useReviewer: false }), /O Decisor não está iniciado/);
 });
