@@ -36,6 +36,13 @@ interface RendererApi {
   cloudStart(models: string): Promise<any>;
   openInVoz(key: string): Promise<{ engine: string; label: string }>;
   cloudStop(): Promise<any>;
+  conjuntoStart(opts: { useDecider: boolean; useReviewer: boolean }): Promise<any>;
+  conjuntoStop(): Promise<any>;
+  conjuntoCopyEndpoint(): Promise<string>;
+  copyConjuntoSetup(application: string, format: 'bash' | 'powershell' | 'config'): Promise<boolean>;
+  monitorCancelConjunto(id: number): Promise<boolean>;
+  onConjuntoStopped(callback: (reason: string) => void): void;
+  onConjuntoStage(callback: (event: { id: number; stage: string; info?: any; tag?: string }) => void): void;
   cloudCopyEndpoint(): Promise<string>;
   checkUpdate(): Promise<UpdateInfo>;
   installUpdate(): Promise<UpdateResult>;
@@ -75,6 +82,7 @@ interface RendererApi {
   launch(modelPath: string, settings: ModelSettings | null, options: { host: string; parallel: number; openBrowser?: boolean }): Promise<any>;
   stop(): Promise<boolean>;
   startChat(modelPath: string, settings: ModelSettings | null): Promise<boolean>;
+  startApiChat(target: 'principal' | 'conjunto'): Promise<boolean>;
   openCliTerminal(modelPath: string, settings: ModelSettings | null): Promise<boolean>;
   sendChat(value: string): Promise<any>;
   stopChat(): Promise<boolean>;

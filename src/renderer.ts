@@ -123,7 +123,7 @@ function anyEngineReady(s){return !!s?.engines?.some(e=>e.ready);}
 function updateEngineControls(){
   const s=snapshot;if(!s)return;const m=selected(),busy=s.running||s.chatRunning,llama=!m||(m.engine||'llamacpp')==='llamacpp';
   $('start-server').disabled=!readyFor(m)||busy;$('launch').disabled=s.running?!s.active:!readyFor(m)||s.chatRunning;
-  $('start-chat').disabled=!llama||!s.engineReady||!s.models.length||busy;$('open-cli-terminal').disabled=!llama||!s.engineReady||!s.models.length||busy;
+  $('chat-target').disabled=!!s.chatRunning;$('start-chat').disabled=chatTarget()==='conjunto'?!!s.chatRunning:s.running?!!s.chatRunning:!llama||!s.engineReady||!s.models.length||busy;$('open-cli-terminal').disabled=!llama||!s.engineReady||!s.models.length||busy;
   const sm=selectedSettingsModel(),engineId=sm?.engine||'llamacpp',tuning=!$('cancel-tune').hidden;
   const beside=!!(s.decider?.running||s.reviewer?.running);
   $('recommend').disabled=!sm||engineId==='strata';$('tune').disabled=!sm||engineId==='strata'||tuning||busy||beside||!readyFor(sm);$('fit-values').disabled=!sm||engineId!=='llamacpp'||!s.engineReady||fitRunning||tuning;
@@ -218,7 +218,7 @@ function fillEngines(s){
 function showConnection(result){$('sharing-controls').hidden=!result?.sharingEndpoint;$('sharing-endpoint').textContent=result?.sharingEndpoint?'API compartilhada: '+result.sharingEndpoint:'';$('connection').hidden=!result;$('firewall-controls').hidden=snapshot?.platform!=='win32'||!result||result.scope==='Local';$('runtime-values').hidden=!result?.runtime||!Object.keys(result.runtime).length;if(result?.runtime){const r=result.runtime,parts=[r.context?`contexto ${r.context}`:'',r.gpuLayers?`camadas na GPU ${r.gpuLayers}`:'',r.slots?`sessões ${r.slots}`:'',r.ubatch?`microbatch ${r.ubatch}`:'',r.kvTokens?`cache KV ${r.kvTokens} tokens`:'',r.concurrency?`concorrência máxima ${r.concurrency}x`:''].filter(Boolean);$('runtime-values').textContent=parts.length?`Em uso: ${parts.join(' · ')}`:'';}
   if(result){$('endpoint').textContent=`API: ${result.endpoint} · Modelo API: ${result.modelId} · Interface: ${result.remoteUrl}`;if(result.scope!=='Local')$('firewall-range').value=result.scope==='Tailscale'?'100.64.0.0/10':result.host.split('.').slice(0,3).join('.')+'.0/24';}}
 async function refresh(preferred?: string){snapshot=await window.llama.state();const s=snapshot;renderAudio(s);$('app-version').textContent='· v'+s.appVersion;$('update-check').checked=s.config.updateCheck!==false;showUpdate(s.update);const old=preferred||s.config.selectedModelPath||$('model').value;
-  renderOnboarding(s);
+  renderOnboarding(s);renderConjunto(s);
   if(currentView===null)showView(s.config.firstRun?'onboarding':(!anyEngineReady(s)||!s.models.length||!s.config.selectedModelPath)?'settings':'llama');
   $('memory').textContent=bytes(s.hardware.memoryBytes);$('cpu').textContent=`${s.hardware.logicalCores} threads`;$('models-memory').textContent=bytes(s.hardware.memoryBytes);$('models-cpu').textContent=`${s.hardware.logicalCores} threads`;$('local-count').textContent=String(s.models.length);
   $('firewall-rules-card').hidden=s.platform!=='win32';$('platform').textContent=({win32:'Windows',linux:'Linux',darwin:'macOS'})[s.platform]||s.platform;$('engine-status').textContent=s.engineReady?'Pronto':'Pendente';$('settings-engine-status').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('engine-badge').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('settings-engine-badge').textContent=s.engineReady?'Pronto':'Pendente';$('engine-path').textContent=s.config.engineDir||'Nenhuma pasta selecionada';{const llama=s.engines?.find(e=>e.id==='llamacpp');$('engine-build').textContent=llama?.build?`Motor principal: ${llama.version}`:'';$('engine-build').hidden=!llama?.build;}fillBackends(s);fillInstalledEngines(s);$('folder-0').textContent=s.config.modelDirs[0]||'Não configurado';$('folder-1').textContent=s.config.modelDirs[1]||'Não configurado';
@@ -326,8 +326,18 @@ async function launchServer(openBrowser: boolean){
 $('start-server').onclick=()=>launchServer(false);
 $('launch').onclick=()=>launchServer(true);
 $('stop').onclick=()=>action(async()=>{await window.llama.stop();message('Encerrando servidor…');});
-$('start-chat').onclick=()=>action(async()=>{const m=selected();if(!m)throw Error('Escolha um modelo.');chatBadge(true);$('chat-output').textContent='Carregando modelo…\n';$('start-chat').disabled=true;$('stop-chat').hidden=false;$('send-chat').disabled=false;$('launch').disabled=true;$('start-server').disabled=true;try{await window.llama.startChat(m.path,null);}catch(e){$('start-chat').disabled=false;$('stop-chat').hidden=true;$('send-chat').disabled=true;$('launch').disabled=false;$('start-server').disabled=false;throw e;}});
+// A conversa anterior só é apagada depois que a nova começa: um erro ao iniciar não pode levá-la embora.
+// Enquanto o início não responde, o que chega em chat-output fica guardado e entra depois da limpeza (ou do erro).
+let chatPending: string|null=null;
+function chatWrite(text: string){if(chatPending!==null){chatPending+=text;return;}const box=$('chat-output');box.textContent=(box.textContent+text).slice(-100000);box.scrollTop=box.scrollHeight;}
+async function startChatKeepingOutput(start: ()=>Promise<any>,intro=''){
+  chatPending='';
+  try{await start();}catch(e){const kept=chatPending;chatPending=null;chatWrite(kept);throw e;}
+  const kept=chatPending;chatPending=null;$('chat-output').textContent='';chatWrite(intro+kept);
+}
+$('start-chat').onclick=()=>action(async()=>{const target=chatTarget();if(target==='conjunto'||snapshot?.running){$('chat-target').disabled=true;try{await startChatKeepingOutput(()=>window.llama.startApiChat(target));}catch(e){$('chat-target').disabled=false;throw e;}chatBadge(true);$('start-chat').disabled=true;$('stop-chat').hidden=false;$('send-chat').disabled=false;$('chat-input').focus();await refresh();return;}const m=selected();if(!m)throw Error('Escolha um modelo.');chatBadge(true);$('chat-target').disabled=true;$('start-chat').disabled=true;$('stop-chat').hidden=false;$('send-chat').disabled=false;$('launch').disabled=true;$('start-server').disabled=true;message('Carregando modelo…');try{await startChatKeepingOutput(()=>window.llama.startChat(m.path,null));message('');}catch(e){chatBadge(false);$('chat-target').disabled=false;$('start-chat').disabled=false;$('stop-chat').hidden=true;$('send-chat').disabled=true;$('launch').disabled=false;$('start-server').disabled=false;throw e;}await refresh();});
 $('open-cli-terminal').onclick=()=>action(async()=>{const m=selected();if(!m)throw Error('Escolha um modelo.');await window.llama.openCliTerminal(m.path,null);message('CLI aberto em um terminal separado. Encerre-o nessa janela quando terminar.');});
+$('chat-target').onchange=()=>updateEngineControls();
 $('send-chat').onclick=()=>action(async()=>{const value=$('chat-input').value;if(!value.trim())return;await window.llama.sendChat(value);$('chat-input').value='';});$('chat-input').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();$('send-chat').click();}});$('stop-chat').onclick=()=>action(async()=>{await window.llama.stopChat();$('stop-chat').disabled=true;});
 $('copy-guidance-prompt').onclick=()=>action(async()=>{const prompt=await window.llama.copyGuidancePrompt();$('prompt-text').textContent=prompt||guidance?.prompt||'';$('prompt-text').hidden=!$('prompt-text').textContent; $('guidance-message').textContent='Prompt copiado. Você pode colá-lo em qualquer conversa com um modelo.';});
 $('analyze-model').onclick=()=>action(async()=>{const m=selected()||snapshot?.models?.[0];if(!m)throw Error('Instale um modelo GGUF antes de pedir a análise.');$('model').value=m.path;$('settings-model').value=m.path;updateModelDetail();await window.llama.selectModel(m.path);showView('llama');$('chat-output').textContent='Análise de hardware e ajustes sugeridos. Revise a resposta antes de alterar configurações.\n\n';$('start-chat').disabled=true;$('stop-chat').hidden=false;$('send-chat').disabled=true;$('launch').disabled=true;$('start-server').disabled=true;try{await window.llama.analyzeWithModel(m.path,null);}catch(e){$('start-chat').disabled=false;$('stop-chat').hidden=true;$('send-chat').disabled=true;$('launch').disabled=false;$('start-server').disabled=false;throw e;}});
@@ -335,8 +345,8 @@ window.llama.onProgress(p=>{for(const [bar,text] of [['progress-bar','progress-t
 window.llama.onUpdateAvailable(info=>showUpdate(info));window.llama.onUpdateProgress(p=>{$('update-progress-bar').style.width=`${Math.min(100,p.percent)}%`;$('update-progress-text').textContent=`${p.label}: ${p.percent}%`;});
 window.llama.onLog(line=>{const box=$('log');const current=box.textContent.startsWith('Nenhum registro ainda')?'':box.textContent;box.textContent=(current+line).slice(-30000);box.scrollTop=box.scrollHeight;});
 window.llama.onStopped(code=>{$('main-badge').textContent='Parado';$('main-badge').classList.add('off');message(`Servidor encerrado (${code??'sem código'}).`);snapshot.active=null;showConnection(null);$('stop').hidden=true;$('launch').disabled=false;$('access-host').disabled=false;$('parallel').disabled=false;$('rotate-key').disabled=false;refresh().catch(e=>message(e.message,true));});
-window.llama.onChatOutput(data=>{const box=$('chat-output');box.textContent=(box.textContent+data.text).slice(-100000);box.scrollTop=box.scrollHeight;});
-window.llama.onChatStopped(result=>{chatBadge(false);$('chat-output').textContent+=`\n[Conversa encerrada: ${result.code??result.signal??'sem código'}]\n`;$('stop-chat').hidden=true;$('stop-chat').disabled=false;$('send-chat').disabled=true;$('start-chat').disabled=false;$('launch').disabled=false;refresh().catch(e=>message(e.message,true));});
+window.llama.onChatOutput(data=>chatWrite(data.text));
+window.llama.onChatStopped(result=>{chatBadge(false);chatWrite(`\n[Conversa encerrada: ${result.code??result.signal??'sem código'}]\n`);$('stop-chat').hidden=true;$('stop-chat').disabled=false;$('send-chat').disabled=true;$('start-chat').disabled=false;$('launch').disabled=false;refresh().catch(e=>message(e.message,true));});
 // Decisor: segundo llama-server para modelos de decisão (d1-Omni, Julia-1, Kev-4B…), ao lado do principal.
 // Cada papel pode usar outro motor llama.cpp: a lista de dispositivos é a do motor de cada um.
 type EngineDevice={name: string; description: string; totalMiB: number; freeMiB: number};
@@ -622,6 +632,9 @@ function renderMonitor(m){renderCloud({cloud:{...(snapshotCloud||{}),running:!!m
   if(!m.proxied.length&&!m.connections.length)emptyRow(cb,4,'Nenhuma conexão ativa.');
   const qb=$('monitor-cloud');qb.replaceChildren();$('monitor-cloud-info').textContent=m.cloud?`${m.cloud.endpoint} · até ${m.cloud.limit} ao mesmo tempo`:'Ponte desligada';
   for(const j of m.cloud?.jobs||[]){const r=document.createElement('tr');cell(r,String(j.id));cell(r,j.model);cell(r,j.client);cell(r,j.state==='running'?'Em andamento':'Na fila');cell(r,j.pid?String(j.pid):'—');cell(r,when(j.since));const td=cell(r,'');button(td,'Cancelar pedido','danger',async()=>{if(!confirm(`Cancelar o pedido ${j.id} (${j.model}) de ${j.client}?`))return;await window.llama.monitorCancelCloud(j.id);message('Pedido cancelado.');monitorTick(true);});qb.appendChild(r);}
+  const jb=$('monitor-conjunto');jb.replaceChildren();$('monitor-conjunto-info').textContent=m.conjunto?m.conjunto.endpoint:'Conjunto desligado';
+  for(const j of m.conjunto?.jobs||[]){const r=document.createElement('tr');cell(r,String(j.id));cell(r,j.client);cell(r,j.stage);cell(r,when(j.since));const td=cell(r,'');button(td,'Cancelar pedido','danger',async()=>{if(!confirm(`Cancelar o pedido ${j.id} de ${j.client}?`))return;await window.llama.monitorCancelConjunto(j.id);message('Pedido cancelado.');monitorTick(true);});jb.appendChild(r);}
+  if(!(m.conjunto?.jobs||[]).length)emptyRow(jb,5,m.conjunto?'Nenhum pedido em andamento.':'Ligue o modo conjunto na tela Llama.');
   if(!(m.cloud?.jobs||[]).length)emptyRow(qb,7,m.cloud?'Nenhum pedido em andamento.':'Ligue a ponte na tela Llama.');
 }
 async function monitorTick(force=false){
@@ -642,6 +655,40 @@ $('cloud-stop').onclick=cloudAction(async()=>{renderCloud(await window.llama.clo
 $('cloud-copy-endpoint').onclick=cloudAction(async()=>{await window.llama.cloudCopyEndpoint();cloudMessage('Link da API copiado.');});
 $('cloud-copy-key').onclick=cloudAction(async()=>{await window.llama.copyKey();cloudMessage('Chave copiada.');});
 window.llama.state().then(renderCloud).catch(()=>{});
+// ---- Modo conjunto ----
+function conjuntoMessage(text: string,error=false){const box=$('conjunto-message');box.textContent=text;box.classList.toggle('error',error);}
+function renderConjunto(st: any){const c=st?.conjunto;if(!c)return;
+  const roles=[['Principal',!!st.running],['Revisor',!!st.reviewer?.running],['Decisor',!!st.decider?.running]];
+  $('conjunto-roles').textContent='Funções: '+roles.map(([n,on])=>`${n} ${on?'rodando':'parada'}`).join(' · ');
+  const dec=$('conjunto-decider') as HTMLInputElement,rev=$('conjunto-reviewer') as HTMLInputElement;
+  if(c.running||!dec.dataset.init){dec.checked=!!c.useDecider;rev.checked=!!c.useReviewer;dec.dataset.init='1';}
+  dec.disabled=rev.disabled=c.running;
+  const b=$('conjunto-badge');const t=c.running?'Ligado':'Desligado';if(b.textContent!==t)b.textContent=t;b.classList.toggle('off',!c.running);
+  const none=!dec.checked&&!rev.checked,start=$('conjunto-start');
+  start.hidden=c.running;start.disabled=none;start.title=none?'Marque o Decisor, o Revisor ou os dois.':'';
+  $('conjunto-stop').hidden=!c.running;$('conjunto-copy-endpoint').hidden=!c.running;$('conjunto-connect').hidden=!c.running;
+  $('conjunto-endpoint').hidden=!c.running;$('conjunto-endpoint').textContent=c.endpoint?`API: ${c.endpoint} · modelo "conjunto"`:'';
+  // A regra é criada no cartão Firewall do Windows desta tela (só no Windows); o botão inclui a porta do conjunto ligado.
+  const fw=$('conjunto-firewall'),needsRule=!!c.running&&!!c.scope&&c.scope!=='Local'&&st.platform==='win32';
+  fw.hidden=!needsRule;fw.textContent=needsRule?`Fora deste computador, crie a regra de firewall (Firewall do Windows, nesta tela) para liberar a porta ${c.port}.`:'';
+  const n=c.counts||{};$('conjunto-counts').textContent=`Últimos pedidos: conferido ${n.conferido||0} · direto ${n.direto||0} · refeito ${n.refeito||0}`;
+  if(none&&!c.running)conjuntoMessage('Marque o Decisor, o Revisor ou os dois.',true);
+  else if($('conjunto-message').textContent==='Marque o Decisor, o Revisor ou os dois.')conjuntoMessage('');
+}
+const conjuntoAction=(fn: ()=>Promise<any>)=>async()=>{try{await fn();}catch(e){conjuntoMessage(plainError(e),true);}};
+const conjuntoRefresh=async()=>renderConjunto(await window.llama.state());
+for(const id of ['conjunto-decider','conjunto-reviewer'])$(id).onchange=()=>conjuntoRefresh().catch(()=>{});
+$('conjunto-start').onclick=conjuntoAction(async()=>{try{renderConjunto(await window.llama.conjuntoStart({useDecider:($('conjunto-decider') as HTMLInputElement).checked,useReviewer:($('conjunto-reviewer') as HTMLInputElement).checked}));conjuntoMessage('Conjunto ligado. No cliente, use o link da API, o modelo "conjunto" e a chave do launcher.');}finally{await conjuntoRefresh().catch(()=>{});}});
+$('conjunto-stop').onclick=conjuntoAction(async()=>{renderConjunto(await window.llama.conjuntoStop());conjuntoMessage('Conjunto desligado; pedidos em andamento foram cancelados.');});
+$('conjunto-copy-endpoint').onclick=conjuntoAction(async()=>{await window.llama.conjuntoCopyEndpoint();conjuntoMessage('Link da API copiado.');});
+$('conjunto-copy-key').onclick=conjuntoAction(async()=>{await window.llama.copyKey();conjuntoMessage('Chave copiada.');});
+for(const [id,fmt] of [['config','config'],['bash','bash'],['powershell','powershell']] as const)$('conjunto-copy-'+id).onclick=conjuntoAction(async()=>{await window.llama.copyConjuntoSetup(($('conjunto-client') as HTMLSelectElement).value,fmt);conjuntoMessage('Copiado.');});
+function updateConjuntoClient(){const cmd=['opencode','aider'].includes(($('conjunto-client') as HTMLSelectElement).value);$('conjunto-copy-bash').hidden=!cmd;$('conjunto-copy-powershell').hidden=!cmd;}
+$('conjunto-client').onchange=updateConjuntoClient;updateConjuntoClient();
+// Contagens do cartão: um refresh por pedido concluído ou com erro.
+window.llama.onConjuntoStage(ev=>{if(ev.stage==='pronto'||ev.stage==='erro')conjuntoRefresh().catch(()=>{});});
+window.llama.onConjuntoStopped(reason=>{conjuntoMessage(reason||'Conjunto desligado.',true);conjuntoRefresh().catch(()=>{});});
+
 
 // Cartão Áudio (tela Modelos): modelos de voz abrem no app Voz com o motor certo.
 function renderAudio(st){
@@ -686,6 +733,7 @@ function makeCollapsible(cardId: string,opts: {defaultOpen?: boolean; summary?: 
   if(badge)new MutationObserver(apply).observe(badge,{childList:true,characterData:true,subtree:true});
   apply();
 }
+function chatTarget(){return ($('chat-target') as HTMLSelectElement).value as 'principal'|'conjunto';}
 function chatBadge(on: boolean){const b=$('chat-badge');const t=on?'Em conversa':'Desligada';if(b.textContent!==t)b.textContent=t;b.classList.toggle('off',!on);}
 const pickedText=(id: string)=>{const sel=$(id) as unknown as HTMLSelectElement;return sel.selectedOptions?.[0]?.textContent?.trim()||'';};
 // Primeiros passos e assistente. Textos em pt-BR ou en pelo idioma do sistema.
@@ -779,6 +827,7 @@ makeCollapsible('main-card',{defaultOpen:true,summary:()=>`Em execução: ${pick
 makeCollapsible('reviewer-card',{summary:()=>`Em execução: ${pickedText('reviewer-model')}`});
 makeCollapsible('decider-card',{summary:()=>`Em execução: ${pickedText('decider-model')}`});
 makeCollapsible('cloud-card',{summary:()=>`Conectada: ${($('cloud-badge').textContent||'').trim()}`});
+makeCollapsible('conjunto-card',{summary:()=>{const d=($('conjunto-decider') as HTMLInputElement).checked,r=($('conjunto-reviewer') as HTMLInputElement).checked;return `Em execução: conjunto · ${[d&&'Decisor','Principal',r&&'Revisor'].filter(Boolean).join(' + ')}`;}});
 makeCollapsible('assistant-card');
 makeCollapsible('chat-card',{summary:()=>`Em conversa: ${pickedText('model')}`});
 window.llama.state().then(renderAudio).catch(()=>{});

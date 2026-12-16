@@ -27,7 +27,7 @@
       <div id="combo-pick" class="combo-row"><label for="combo-select">Combinação<select id="combo-select"></select></label>
         <div class="actions"><button id="combo-apply" class="secondary">Aplicar</button><button id="combo-start" class="primary">Iniciar tudo</button></div></div>
       <div id="combo-info" class="combo-info" hidden><p id="combo-note"></p><p id="combo-roles"></p><p id="combo-machine"></p><p id="combo-measures"></p><p id="combo-usage"></p></div>
-      <div class="actions combo-tools"><button id="combo-save" class="secondary small">Salvar atual…</button><button id="combo-measure" class="ghost small">Anotar medição…</button><button id="combo-export" class="ghost small">Exportar…</button><button id="combo-import" class="ghost small">Importar…</button><button id="combo-delete" class="ghost small danger-text">Excluir</button></div>
+      <div class="actions combo-tools"><button id="combo-save" class="secondary small">Salvar atual…</button><button id="combo-measure" class="secondary small">Anotar medição…</button><button id="combo-export" class="secondary small">Exportar…</button><button id="combo-import" class="secondary small">Importar…</button><button id="combo-delete" class="secondary small danger-text">Excluir</button></div>
       <div id="combo-status" role="status" aria-live="polite" class="message"></div>
     </section>
     <section id="main-card" class="card use-card">
@@ -47,7 +47,7 @@
       <details class="log-accordion"><summary>Registro do motor</summary><pre id="log">Nenhum registro ainda. O registro do llama-server aparecerá aqui quando você clicar em "Abrir no navegador".</pre></details>
     </section>
     <section id="chat-card" class="card model-card">
-      <div class="section-head"><div><span class="eyebrow">CONVERSA · MODELO PRINCIPAL</span><h2>Terminal integrado</h2></div><div class="actions"><span id="chat-badge" class="badge off">Desligada</span><button id="start-chat" class="secondary">Conversar aqui</button><button id="open-cli-terminal" class="secondary">Abrir CLI no terminal ↗</button><button id="stop-chat" class="danger" hidden>Encerrar conversa</button></div></div>
+      <div class="section-head"><div><span class="eyebrow">CONVERSA · MODELO PRINCIPAL</span><h2>Terminal integrado</h2></div><div class="actions"><span id="chat-badge" class="badge off">Desligada</span><label class="chat-target-label">Conversar com <select id="chat-target" style="width:auto"><option value="principal">Principal</option><option value="conjunto">Conjunto</option></select></label><button id="start-chat" class="secondary">Conversar aqui</button><button id="open-cli-terminal" class="secondary">Abrir CLI no terminal ↗</button><button id="stop-chat" class="danger" hidden>Encerrar conversa</button></div></div>
       <p>A conversa integrada mantém o histórico nesta janela. A CLI abre em um terminal separado; feche a sessão por lá quando terminar.</p>
       <pre id="chat-output" class="chat-output" aria-live="polite"></pre><div class="chat-input"><textarea id="chat-input" rows="3" placeholder="Digite sua mensagem"></textarea><button id="send-chat" class="primary" disabled>Enviar</button></div>
     </section>
@@ -77,6 +77,18 @@
         <div class="actions"><button id="test-decider" class="secondary small" disabled>Testar</button></div><div id="decider-result" class="decider-result" hidden></div></details>
       <details class="decider-models"><summary>Modelos de decisão sugeridos</summary><div id="decider-models" class="suggestion-list"></div></details>
       <details class="log-accordion"><summary>Registro do decisor</summary><pre id="decider-log">Nenhum registro ainda.</pre></details>
+    </section>
+    <section id="conjunto-card" class="card model-card">
+      <div class="section-head"><div><span class="eyebrow">MODO CONJUNTO · UM ENDEREÇO</span><h2>Decisor, Principal e Revisor juntos</h2></div><span id="conjunto-badge" class="badge">Desligado</span></div>
+      <p>Um quarto servidor, sem modelo, num só endereço (modelo <code>conjunto</code>): cada pedido passa pelas funções já iniciadas e volta uma resposta só, conferida quando preciso. Exige a chave do launcher.</p>
+      <div class="conjunto-checks"><label class="check"><input id="conjunto-decider" type="checkbox" checked> Decisor decide se precisa conferir</label><label class="check"><input id="conjunto-reviewer" type="checkbox" checked> Revisor confere</label></div>
+      <small id="conjunto-roles"></small>
+      <div class="actions"><button id="conjunto-start" class="primary">Ligar modo conjunto</button><button id="conjunto-stop" class="danger" hidden>Desligar</button><button id="conjunto-copy-endpoint" class="secondary small" hidden>Copiar link da API</button><button id="conjunto-copy-key" class="secondary small">Copiar chave</button></div>
+      <div id="conjunto-endpoint" class="path" hidden></div>
+      <div id="conjunto-firewall" hidden></div>
+      <small id="conjunto-counts"></small>
+      <div id="conjunto-connect" hidden><label>Aplicativo<select id="conjunto-client"><option value="opencode">OpenCode</option><option value="pi">Pi</option><option value="hermes">Hermes</option><option value="aider">Aider</option><option value="continue">Continue</option><option value="cline">Cline</option><option value="generic">Genérico — OpenAI Compatible</option></select></label><div class="actions"><button id="conjunto-copy-config" class="secondary small">Copiar configuração</button><button id="conjunto-copy-bash" class="secondary small">Copiar comando Bash</button><button id="conjunto-copy-powershell" class="secondary small">Copiar comando PowerShell</button></div></div>
+      <div id="conjunto-message" class="message" role="status"></div>
     </section>
     <section id="cloud-card" class="card model-card">
       <div class="section-head"><div><span class="eyebrow">NUVEM · VIA OPENCODE</span><h2>Modelos de nuvem</h2></div><span id="cloud-badge" class="badge">Desligada</span></div>
@@ -115,6 +127,7 @@
     <section class="card"><div class="section-head"><div><span class="eyebrow">SLOTS</span><h2>Pedidos em andamento</h2></div></div><table class="monitor-table"><thead><tr><th>Servidor</th><th>Slot</th><th>Estado</th><th>Tarefa</th><th>Tokens gerados</th><th>Tokens/s</th><th>Contexto</th><th></th></tr></thead><tbody id="monitor-slots"></tbody></table><small>"Limpar slot" apaga o cache do slot; com um pedido em andamento o llama-server só faz isso quando o pedido termina. Para interromper já, derrube a conexão (quando passa por um proxy do launcher) ou encerre o processo.</small></section>
     <section class="card"><div class="section-head"><div><span class="eyebrow">CONEXÕES</span><h2>Clientes conectados</h2></div></div><table class="monitor-table"><thead><tr><th>Destino</th><th>Cliente</th><th>Desde</th><th></th></tr></thead><tbody id="monitor-connections"></tbody></table><small>Conexões diretas ao llama-server aparecem pelo Windows e não podem ser derrubadas uma a uma sem privilégio de administrador; as que passam pela API de controle ou pelos proxies de rede do launcher podem.</small></section>
     <section class="card"><div class="section-head"><div><span class="eyebrow">NUVEM</span><h2>Pedidos na ponte do opencode</h2></div><small id="monitor-cloud-info"></small></div><table class="monitor-table"><thead><tr><th>Pedido</th><th>Modelo</th><th>Cliente</th><th>Estado</th><th>PID</th><th>Desde</th><th></th></tr></thead><tbody id="monitor-cloud"></tbody></table></section>
+    <section class="card"><div class="section-head"><div><span class="eyebrow">CONJUNTO</span><h2>Pedidos no modo conjunto</h2></div><small id="monitor-conjunto-info"></small></div><table class="monitor-table"><thead><tr><th>Pedido</th><th>Cliente</th><th>Etapa</th><th>Desde</th><th></th></tr></thead><tbody id="monitor-conjunto"></tbody></table></section>
     <div id="monitor-message" role="status" class="message"></div>
   </section>
   <section id="onboarding-view" class="view" hidden>

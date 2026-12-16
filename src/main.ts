@@ -35,6 +35,8 @@ const control=require('./control_api');
 const monitor=require('./monitor');
 const monitorLinux=require('./monitor_linux');
 const cloud=require('./cloud_bridge');
+const conjuntoMod=require('./conjunto');
+const apiChatMod=require('./api_chat');
 const audio=require('./audio');
 const {createAssistant}=require('./assistant');
 const assistantKnowledge=require('./assistant_knowledge');
@@ -43,6 +45,7 @@ const assistantModel=require('./assistant_model');
 const {onboardingSteps}=require('./onboarding');
 let audioGguf: any[]=[];
 let cloudBridge: any=null,cloudActive: any=null;
+let conjunto: any=null,conjuntoActive: any=null,conjuntoStarting=false,conjuntoCounts={direto:0,conferido:0,refeito:0};
 const sockets=monitor.createSocketTracker();
 const review=require('./reviewer');
 const roleEngines=require('./role_engines');
@@ -60,7 +63,7 @@ const reviewerLog=diagnostics.createLogBuffer();
 // Papéis com início pendente (checagem de memória, fila ou carga): chat, decider, reviewer e conversation.
 const starts=createStarts(()=>send('control-changed',null));
 const planner=createPlanner({engineDir:()=>configuration.engineDir});
-let win: import('electron').BrowserWindow | null,server: any=null,proxy: any=null,active: any=null,conversation: any=null,tuneAbort: AbortController | null=null,configuration: any,configPath: string;
+let win: import('electron').BrowserWindow | null,server: any=null,proxy: any=null,active: any=null,conversation: any=null,apiChat: {chat: any,target: 'principal'|'conjunto',sending: boolean}|null=null,tuneAbort: AbortController | null=null,configuration: any,configPath: string;
 let gpuProbe;
 let docker: any={daemon:false,image:false,checked:false},engineBusy=false,serverContainer: string | null=null;
 let updateInfo: any=null,updateBusy=false;
@@ -145,7 +148,7 @@ function requireGenerative(model: any) {if(model.decision)throw Error('Este é u
 function modelsLoaded() {return !!(server||conversation||deciderProcess||reviewerProcess);}
 function anythingRunning() {return modelsLoaded()||starts.any();}
 function serverBusy() {return !!server||starts.has('chat');}
-function chatBusy() {return !!conversation||starts.has('conversation');}
+function chatBusy() {return !!conversation||!!apiChat||starts.has('conversation');}
 function deciderBusy() {return !!deciderProcess||starts.has('decider');}
 function reviewerBusy() {return !!reviewerProcess||starts.has('reviewer');}
 function reviewerState() {return {running:reviewerBusy(),active:reviewerActive,config:{...review.DEFAULTS,...(configuration.reviewer||{})}};}
@@ -153,7 +156,7 @@ function deciderState() {return {running:deciderBusy(),active:deciderActive,conf
 function audioState() {const voz=audio.findVoz();return {models:[...audioGguf,...audio.scanHfAudio(audio.hfCacheDir())],voz:!!voz,vozMissing:voz?'':audio.vozNotFoundMessage(),videoReady:!!resolveVideoLocal(configuration.hyperFramesDir),platform:process.platform};}
 // Um modelo de voz salvo como modelo principal (versões antigas) é ignorado aqui, sem reescrever o settings.json.
 function stateConfig(models: any[]) {return models.some((m: any)=>m.path===configuration.selectedModelPath)||!configuration.selectedModelPath?configuration:{...configuration,selectedModelPath:''};}
-function state() {const models=allModels();const s={appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),cloud:cloudState(),assistant:assistantState()};return {...s,onboarding:onboardingSteps(s)};}
+function state() {const models=allModels();const s={appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),cloud:cloudState(),conjunto:conjuntoState(),assistant:assistantState()};return {...s,onboarding:onboardingSteps(s)};}
 function freePort(host: string='127.0.0.1',first=0,last=0): Promise<number> {return new Promise<number>((resolve,reject)=>{let port=first;const tryNext=()=>{const s=net.createServer();s.once('error',e=>{if(e.code==='EADDRINUSE'&&port<last){port++;tryNext();}else reject(e);});s.listen(port,host,()=>{const found=s.address().port;s.close(()=>resolve(found));});};tryNext();});}
 // 8081–8089 são do revisor e 8090–8098 do decisor: com a 8080 ocupada, o principal vai para 8100–8180.
 async function mainPort(host: string) {
@@ -329,7 +332,7 @@ else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimize
 {const libs=core.nvidiaLibraryPath();if(libs)process.env.LD_LIBRARY_PATH=libs;}
 app.whenReady().then(()=>{if(!singleInstance)return;load();createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin') app.quit();});
-app.on('before-quit',()=>{assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});cloudBridge?.close();cloudBridge=null;starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();});
+app.on('before-quit',()=>{conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});cloudBridge?.close();cloudBridge=null;starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();});
 
 ipcMain.handle('choose-video-local',async e=>{
   validateSender(e);
@@ -570,7 +573,7 @@ ${memoryLine(admitted.result)}`);
   const speed=model.engine==='llamacpp'?trackSpeed(modelPath,admitted.settings?.context):null;
   child.stdout.on('data',d=>{log(String(d).slice(-3000));speed?.(String(d));});
   child.stderr.on('data',d=>{log(String(d).slice(-3000));speed?.(String(d));});
-  const cleanupServer=(code: any)=>{if(server===child){server=null;serverContainer=null;shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;active=null;send('stopped',code);}};
+  const cleanupServer=(code: any)=>{if(server===child){server=null;serverContainer=null;shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;active=null;endApiChat('O Principal parou.');stopConjunto('O Principal parou.');send('stopped',code);}};
   child.on('exit',cleanupServer);
   child.on('error',err=>{log(`
 [erro ao iniciar ${info.label}: ${err.message}]
@@ -648,7 +651,7 @@ async function launchDecider(model: any,opts: any,access: any,persist: boolean,s
   deciderLog.clear();deciderLogText(`[launcher] Iniciando o decisor · ${model.name} · ${access.scope} ${access.host}:${port}${roleEngineNote('decider')}\n${memoryLine(checked.result)}`);
   child.stdout.on('data',(d: Buffer)=>deciderLogText(String(d).slice(-3000)));
   child.stderr.on('data',(d: Buffer)=>deciderLogText(String(d).slice(-3000)));
-  const cleanup=(code: any)=>{if(deciderProcess===child){deciderProcess=null;deciderActive=null;send('decider-stopped',code);}};
+  const cleanup=(code: any)=>{if(deciderProcess===child){deciderProcess=null;deciderActive=null;if(conjuntoActive?.useDecider)stopConjunto('O Decisor parou.');send('decider-stopped',code);}};
   child.on('exit',cleanup);
   child.on('error',(err: Error)=>{deciderLogText(`\n[erro ao iniciar o decisor: ${err.message}]\n`);cleanup(err.message);});
   try {
@@ -706,7 +709,7 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
   reviewerLog.clear();reviewerLogText(`[launcher] Iniciando o revisor · ${model.name} · ${device} · ${access.scope} ${access.host}:${port}${roleEngineNote('reviewer')}\n${memoryLine(result)}`);
   child.stdout.on('data',(d: Buffer)=>reviewerLogText(String(d).slice(-3000)));
   child.stderr.on('data',(d: Buffer)=>reviewerLogText(String(d).slice(-3000)));
-  const cleanup=(code: any)=>{if(reviewerProcess===child){reviewerProcess=null;reviewerActive=null;send('reviewer-stopped',code);}};
+  const cleanup=(code: any)=>{if(reviewerProcess===child){reviewerProcess=null;reviewerActive=null;if(conjuntoActive?.useReviewer)stopConjunto('O Revisor parou.');send('reviewer-stopped',code);}};
   child.on('exit',cleanup);
   child.on('error',(err: Error)=>{reviewerLogText(`\n[erro ao iniciar o revisor: ${err.message}]\n`);cleanup(err.message);});
   try {
@@ -952,8 +955,58 @@ ipcMain.handle('open-cli-terminal',async(e,modelPath,settings)=>{
   configuration.firstRun=false;save();
   return true;
 });
-ipcMain.handle('send-chat',(e,value)=>{validateSender(e);if(!conversation)throw Error('Inicie uma conversa no terminal primeiro.');return conversation.send(value);});
-ipcMain.handle('stop-chat',e=>{validateSender(e);starts.cancel('conversation');conversation?.stop();return true;});
+// Terminal integrado pela API: Principal (servidor rodando) ou Conjunto. O texto sai pelo mesmo evento chat-output.
+const localEndpoint=(host: string,port: number)=>`http://${host==='0.0.0.0'?'127.0.0.1':host}:${port}/v1`;
+function endApiChat(reason: string,target?: 'principal'|'conjunto') {
+  if(!apiChat||(target&&apiChat.target!==target))return;
+  const current=apiChat;apiChat=null;current.chat.stop();
+  send('chat-stopped',{code:null,signal:reason});
+}
+function apiStageLine(ev: any) {
+  if(!apiChat?.sending||apiChat.target!=='conjunto'||!ev.tag||ev.tag!==apiChat.chat.tag)return '';
+  if(ev.stage==='principal')return '[Principal respondendo]';
+  if(ev.stage==='revisor')return '[Revisor conferindo]';
+  if(ev.stage==='juiz')return '[Juiz conferindo]';
+  if(ev.stage==='refazendo')return '[refazendo]';
+  if(ev.stage==='decisor'&&typeof ev.info?.confianca==='number')return `[Decisor: ${ev.info.conferir?'conferir':'direto'} (${Math.round(ev.info.confianca*100)}%)]`;
+  return '';
+}
+ipcMain.handle('start-api-chat',(e,target)=>{
+  validateSender(e);
+  if(target!=='principal'&&target!=='conjunto')throw Error('Escolha o Principal ou o Conjunto.');
+  if(chatBusy())throw Error('Pare a execução atual antes de iniciar outra.');
+  let endpoint: string,model: string;
+  if(target==='conjunto'){
+    if(!conjunto||!conjuntoActive)throw Error('Ligue o modo conjunto primeiro.');
+    endpoint=localEndpoint(conjuntoActive.host,conjuntoActive.port);model=conjuntoMod.MODEL_ID;
+  }else{
+    if(!active||!server)throw Error('Inicie o servidor do Principal primeiro.');
+    endpoint=localEndpoint(active.host,active.port);model=active.modelId;
+  }
+  apiChat={chat:apiChatMod.createApiChat({endpoint,key:network.ensureKey(apiKeyPath()),model}),target,sending:false};
+  send('chat-output',{stream:'stderr',text:`Conversa pela API: ${target==='conjunto'?'Conjunto':'Principal'} (${model}).\n`});
+  return true;
+});
+ipcMain.handle('send-chat',(e,value)=>{
+  validateSender(e);
+  if(apiChat){
+    const current=apiChat;
+    if(current.sending)throw Error('Aguarde a resposta terminar.');
+    current.sending=true;
+    send('chat-output',{stream:'stdout',text:`\n> ${value}\n`});
+    current.chat.send(String(value),(t: string)=>send('chat-output',{stream:'stdout',text:t})).then((r: any)=>{
+      if(apiChat!==current)return;
+      const note=current.target==='conjunto'&&r.info?.aviso?`\n[Aviso: ${r.info.aviso}]`:'';
+      send('chat-output',{stream:'stdout',text:`${note}\n`});
+    }).catch((error: Error)=>{
+      if(apiChat!==current)return;
+      send('chat-output',{stream:'stderr',text:`\n${error.message}\n`});
+    }).finally(()=>{current.sending=false;});
+    return true;
+  }
+  if(!conversation)throw Error('Inicie uma conversa no terminal primeiro.');return conversation.send(value);
+});
+ipcMain.handle('stop-chat',e=>{validateSender(e);starts.cancel('conversation');conversation?.stop();endApiChat('encerrada');return true;});
 ipcMain.handle('get-key',e=>{validateSender(e);return network.ensureKey(apiKeyPath());});
 ipcMain.handle('copy-key',e=>{validateSender(e);clipboard.writeText(network.ensureKey(apiKeyPath()));return true;});
 ipcMain.handle('rotate-key',e=>{validateSender(e);if(serverBusy()||deciderBusy()||reviewerBusy())throw Error('Pare o servidor, o decisor e o revisor antes de gerar outra chave.');return network.rotateKey(apiKeyPath());});
@@ -966,6 +1019,16 @@ ipcMain.handle('copy-client-setup',async(e,application,format,shared)=>{
  const connection=shared?{...active,endpoint:shareProxy.endpoint}:active;
  const key=shared?shareProxy.accessKey():null;
  const output=format==='config'?clientCommands.clientConfiguration(connection,application,key):clientCommands.clientCommand(connection,application,format,key);
+ await clipboard.writeText(output);return true;
+});
+ipcMain.handle('copy-conjunto-setup',async(e,application,format)=>{
+ validateSender(e);if(!active||!conjuntoActive)throw Error('Ligue o conjunto primeiro.');
+ if(!['bash','powershell','config'].includes(format))throw Error('Formato inválido.');
+ if(application==='codex')throw Error('O conjunto só atende /v1/chat/completions; o Codex exige a Responses API.');
+ // O conjunto exige a chave do launcher em qualquer escopo: escopo não-Local e sem chave embutida fazem os comandos
+ // pedirem a chave na hora e a configuração trazer o marcador SUBSTITUA_PELA_CHAVE_DA_API (a chave sai por Copiar chave).
+ const connection={...active,endpoint:conjuntoActive.endpoint,modelId:conjuntoMod.MODEL_ID,scope:'Conjunto'};
+ const output=format==='config'?clientCommands.clientConfiguration(connection,application,null):clientCommands.clientCommand(connection,application,format,null);
  await clipboard.writeText(output);return true;
 });
 ipcMain.handle('copy-shared-link',async(e)=>{validateSender(e);if(!shareProxy)throw Error('Inicie o servidor em LAN ou Tailscale.');await clipboard.writeText(shareProxy.link());return true;});
@@ -982,7 +1045,7 @@ ipcMain.handle('create-firewall-rule',async(e,remoteAddress)=>{
   if(!active.firewallProgram)throw Error(`Não foi possível localizar o Python base do ${active.engineLabel} (pyvenv.cfg). Libere a porta ${active.port} manualmente no firewall do Windows, apenas para a faixa de clientes necessária.`);
   const range=firewall.validateRemoteAddress(remoteAddress);
   if(network.scopeOf(range.split('/')[0])!==active.scope||!addressInRange(active.host,range))throw Error('A faixa de clientes precisa conter o endereço da rede selecionada.');
-  const rules=[{program:active.firewallProgram,port:active.port,remoteAddress:range}];if(shareProxy)rules.push({program:process.execPath,port:shareProxy.port,remoteAddress:range,sharing:true} as any);return firewall.createRules(rules);
+  const rules=[{program:active.firewallProgram,port:active.port,remoteAddress:range}];if(shareProxy)rules.push({program:process.execPath,port:shareProxy.port,remoteAddress:range,sharing:true} as any);if(conjunto&&conjuntoActive.scope!=='Local')rules.push({program:process.execPath,port:conjuntoActive.port,remoteAddress:range,sharing:true} as any);return firewall.createRules(rules);
 });
 ipcMain.handle('open-hf',async(e,kind)=>{validateSender(e);const url=guidance.links[kind];if(!url)throw Error('Filtro inválido.');await shell.openExternal(url);return url;});
 ipcMain.handle('open-model-example',async(e,url)=>{validateSender(e);if(typeof url!=='string'||!/^https:\/\/huggingface\.co\/Qwen\/Qwen2\.5-(?:0\.5|1\.5|3|7|14)B-Instruct-GGUF$/.test(url))throw Error('Link de modelo inválido.');await shell.openExternal(url);return url;});
@@ -1114,7 +1177,7 @@ ipcMain.handle('monitor-snapshot',async e=>{
   const connections=sample.connections.map((c: any)=>({...c,role:byPort.get(c.localPort)?.role||null,label:byPort.get(c.localPort)?.label||`porta ${c.localPort}`}));
   const processes=sample.processes.map((p: any)=>({...p,role:(owned.get(p.pid) as any)?.role||null,label:(owned.get(p.pid) as any)?.label||'Externo ao launcher'}));
   return {at:new Date(at).toISOString(),platform:process.platform,note,ram:sample.ram,cpu:sample.cpu,adapters:sample.adapters,processes,connections,slots,slotErrors,
-    servers:servers.map(({key,...rest})=>rest),cloud:cloudBridge?{endpoint:cloudActive.endpoint,limit:cloudBridge.limit,jobs:cloudBridge.jobs()}:null,proxied:sockets.list(),control:controlServer?{address:`http://${control.HOST}:${control.PORT}`}:null};
+    servers:servers.map(({key,...rest})=>rest),cloud:cloudBridge?{endpoint:cloudActive.endpoint,limit:cloudBridge.limit,jobs:cloudBridge.jobs()}:null,conjunto:conjunto?{endpoint:conjuntoActive.endpoint,jobs:conjunto.jobs()}:null,proxied:sockets.list(),control:controlServer?{address:`http://${control.HOST}:${control.PORT}`}:null};
 });
 ipcMain.handle('monitor-drop-connection',(e,id)=>{validateSender(e);if(!Number.isSafeInteger(id))throw Error('Conexão inválida.');if(!sockets.drop(id))throw Error('A conexão já foi encerrada.');return true;});
 ipcMain.handle('monitor-erase-slot',async(e,role,id)=>{
@@ -1156,6 +1219,59 @@ ipcMain.handle('cloud-start',async(e,modelsText)=>{
 ipcMain.handle('cloud-stop',e=>{validateSender(e);cloudBridge?.close();cloudBridge=null;cloudActive=null;return state();});
 ipcMain.handle('cloud-copy-endpoint',e=>{validateSender(e);if(!cloudActive)throw Error('Ligue a ponte primeiro.');clipboard.writeText(cloudActive.endpoint);return cloudActive.endpoint;});
 ipcMain.handle('monitor-cancel-cloud',(e,id)=>{validateSender(e);if(!cloudBridge)throw Error('A ponte está desligada.');if(!cloudBridge.cancel(Number(id)))throw Error('O pedido já terminou.');return true;});
+
+// Modo conjunto: servidor sem modelo que passa cada pedido pelo Decisor, Principal e Revisor já iniciados.
+function conjuntoState() {
+  const saved=configuration?.conjunto||{};
+  return {running:!!conjunto,endpoint:conjuntoActive?.endpoint||null,scope:conjuntoActive?.scope||null,port:conjuntoActive?.port||null,mode:conjunto?conjunto.mode():null,
+    useDecider:conjuntoActive?conjuntoActive.useDecider:saved.useDecider!==false,useReviewer:conjuntoActive?conjuntoActive.useReviewer:saved.useReviewer!==false,counts:{...conjuntoCounts}};
+}
+function stopConjunto(reason: string) {
+  if(!conjunto)return;
+  conjunto.close();conjunto=null;conjuntoActive=null;endApiChat(reason,'conjunto');send('conjunto-stopped',reason);
+}
+ipcMain.handle('conjunto-start',async(e,opts)=>{
+  validateSender(e);
+  if(conjunto||conjuntoStarting)throw Error(conjunto?'O conjunto já está ligado.':'O conjunto já está sendo ligado.');
+  const useDecider=!!opts?.useDecider,useReviewer=!!opts?.useReviewer;
+  const check=()=>{
+    if(!active)throw Error('Inicie o Principal primeiro.');
+    if(useReviewer&&!reviewerActive)throw Error('Inicie o Revisor primeiro.');
+    if(useDecider&&!deciderActive)throw Error('Inicie o Decisor primeiro.');
+  };
+  check();
+  if(!useDecider&&!useReviewer)throw Error('Escolha o Revisor, o Decisor ou os dois.');
+  conjuntoStarting=true;
+  let created: any=null;
+  try{
+    const host=active.host,scope=active.scope;
+    const principal={host,port:active.port,model:active.modelId,limit:active.parallel||1};
+    const target=(a: any)=>({host:a.host,port:a.port,model:a.modelId,limit:1});
+    const reviewer=useReviewer?target(reviewerActive):undefined,decider=useDecider?target(deciderActive):undefined;
+    const port=await freePort(host,conjuntoMod.PORTS.first,conjuntoMod.PORTS.last);
+    const mode=useDecider&&useReviewer?'trio':useReviewer?'revisor':'juiz';
+    created=conjuntoMod.createConjunto({key:network.ensureKey(apiKeyPath()),principal,reviewer,decider,useDecider,useReviewer,
+      onEvent:(ev: any)=>{
+        // Contagens antes do aviso ao renderer, que relê o estado em 'pronto'.
+        if(ev.stage==='pronto'&&ev.info){if(ev.info.conferido)conjuntoCounts.conferido++;else conjuntoCounts.direto++;if(ev.info.refeito)conjuntoCounts.refeito++;}
+        for(const line of conjuntoMod.eventLogLines(ev,mode))log(`${line}\n`);
+        send('conjunto-stage',ev);
+        const stageLine=apiStageLine(ev);if(stageLine)send('chat-output',{stream:'stderr',text:`${stageLine}\n`});
+      }});
+    await created.listen(port,host);
+    check();
+    configuration.conjunto={useDecider,useReviewer};save();
+    sockets.watch(created.server,'conjunto');
+    conjuntoCounts={direto:0,conferido:0,refeito:0};
+    conjunto=created;conjuntoActive={port,host,scope,endpoint:`http://${host}:${port}/v1`,useDecider,useReviewer};
+    created=null;
+    return state();
+  }catch(err){try{created?.close();}catch{}throw err;}
+  finally{conjuntoStarting=false;}
+});
+ipcMain.handle('conjunto-stop',e=>{validateSender(e);if(conjunto){conjunto.close();conjunto=null;conjuntoActive=null;endApiChat('O conjunto foi desligado.','conjunto');}return state();});
+ipcMain.handle('conjunto-copy-endpoint',e=>{validateSender(e);if(!conjuntoActive)throw Error('Ligue o conjunto primeiro.');clipboard.writeText(conjuntoActive.endpoint);return conjuntoActive.endpoint;});
+ipcMain.handle('monitor-cancel-conjunto',(e,id)=>{validateSender(e);if(!conjunto)throw Error('O conjunto está desligado.');if(!conjunto.cancel(Number(id)))throw Error('O pedido já terminou.');return true;});
 
 ipcMain.handle('open-in-voz',async(e,key)=>{
   validateSender(e);
