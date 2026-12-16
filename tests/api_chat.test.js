@@ -96,3 +96,30 @@ test('envia o header x-conjunto-tag estável por conversa', async () => {
     assert.deepEqual(seen, [a.tag, a.tag]);
   } finally { await s.close(); }
 });
+
+test('stream que termina no meio (sem [DONE] e sem finish_reason) é recusado e não entra no histórico', async () => {
+  const s = await fake((req, res) => { res.writeHead(200, { 'content-type': 'text/event-stream' }); res.end(`data: ${JSON.stringify({ choices: [{ index: 0, delta: { content: 'metade' }, finish_reason: null }] })}\n\n`); });
+  try {
+    const chat = createApiChat({ endpoint: s.endpoint, key: 'k', model: 'm' });
+    await assert.rejects(chat.send('x', () => {}), /A resposta foi interrompida antes do fim\./);
+    assert.equal(chat.history().length, 0);
+  } finally { await s.close(); }
+});
+
+test('finish_reason sem [DONE] conta como resposta completa', async () => {
+  const s = await fake((req, res) => { res.writeHead(200, { 'content-type': 'text/event-stream' }); res.end(`data: ${JSON.stringify({ choices: [{ index: 0, delta: { content: 'fim' }, finish_reason: 'stop' }] })}\n\n`); });
+  try {
+    const chat = createApiChat({ endpoint: s.endpoint, key: 'k', model: 'm' });
+    assert.equal((await chat.send('x', () => {})).text, 'fim');
+    assert.equal(chat.history().length, 2);
+  } finally { await s.close(); }
+});
+
+test('evento de erro no stream vira mensagem e não entra no histórico', async () => {
+  const s = await fake((req, res) => { res.writeHead(200, { 'content-type': 'text/event-stream' }); res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: 'um' } }] })}\n\n`); res.end(`data: ${JSON.stringify({ error: { message: 'Principal não respondeu: terminated', type: 'conjunto_error' } })}\n\n`); });
+  try {
+    const chat = createApiChat({ endpoint: s.endpoint, key: 'k', model: 'm' });
+    await assert.rejects(chat.send('x', () => {}), /Principal não respondeu/);
+    assert.equal(chat.history().length, 0);
+  } finally { await s.close(); }
+});

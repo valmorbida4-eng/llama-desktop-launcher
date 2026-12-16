@@ -123,12 +123,12 @@ test('trio: decisor diz sim, revisor aprova', async (t) => {
   const dec = await fakeRole(t, decider(0.9));
   const pri = await fakeRole(t, principalTexts('rascunho'));
   const rev = await fakeRole(t, principalTexts('APROVADO'));
-  const { base } = await start(t, { principal: target(pri, 'modelo-p'), reviewer: target(rev), decider: target(dec), useDecider: true, useReviewer: true });
+  const { base } = await start(t, { principal: target(pri, 'modelo-p'), reviewer: target(rev, 'alias-do-revisor'), decider: target(dec), useDecider: true, useReviewer: true });
   const j = await (await post(base)).json();
   assert.equal(j.choices[0].message.content, 'rascunho');
   assert.deepEqual(j.x_conjunto, { conferir: true, confianca: 0.9, conferido: true, refeito: false });
   assert.equal(pri.reqs.length, 1);
-  assert.equal(rev.reqs[0].body.model, 'modelo-revisor');
+  assert.equal(rev.reqs[0].body.model, 'alias-do-revisor');
   assert.match(rev.reqs[0].body.messages[1].content, /rascunho/);
 });
 
@@ -345,4 +345,47 @@ test('header x-conjunto-tag chega aos eventos como tag; sem header, tag ausente'
   assert.equal((await post(base, {})).status, 200);
   for (let i = 0; i < 50 && !events.some((e) => e.stage === 'pronto'); i++) await new Promise((r) => setTimeout(r, 20));
   assert.ok(events.length > 0 && events.every((e) => !('tag' in e)));
+});
+
+test('Revisor fora do formato: entrega sem refazer, com aviso e sem conferido', async (t) => {
+  const pri = await fakeRole(t, principalTexts('rascunho'));
+  const rev = await fakeRole(t, principalTexts('Parece tudo certo para mim.'));
+  const events = [];
+  const { base } = await start(t, { principal: target(pri, 'modelo-p'), reviewer: target(rev), useDecider: false, useReviewer: true, onEvent: (e) => events.push(e) });
+  const j = await (await post(base)).json();
+  assert.equal(j.choices[0].message.content, 'rascunho');
+  assert.equal(pri.reqs.length, 1);
+  assert.deepEqual(j.x_conjunto, { conferir: true, confianca: null, conferido: false, refeito: false, aviso: 'O Revisor respondeu fora do formato; a resposta saiu sem conferência.' });
+  assert.deepEqual(events.at(-1).info, j.x_conjunto);
+});
+
+test('stream direto que falha no meio termina com evento de erro', async (t) => {
+  const dec = await fakeRole(t, decider(0.1));
+  const pri = await fakeRole(t, (_b, res) => { res.writeHead(200, { 'content-type': 'text/event-stream' }); res.write('data: {"choices":[{"delta":{"content":"um"}}]}\n\n'); setTimeout(() => res.socket.destroy(), 20); });
+  const rev = await fakeRole(t, principalTexts('APROVADO'));
+  const events = [];
+  const { base } = await start(t, { principal: target(pri, 'modelo-p'), reviewer: target(rev), decider: target(dec), useDecider: true, useReviewer: true, onEvent: (e) => events.push(e) });
+  const res = await post(base, { stream: true });
+  assert.equal(res.status, 200);
+  const text = await res.text();
+  assert.ok(text.startsWith('data: {"choices":[{"delta":{"content":"um"}}]}\n\n'));
+  assert.doesNotMatch(text, /\[DONE\]/);
+  const last = JSON.parse(text.trim().split('\n\n').at(-1).slice(6));
+  assert.equal(last.error.type, 'conjunto_error');
+  assert.match(last.error.message, /Principal/);
+  assert.equal(events.at(-1).stage, 'erro');
+});
+
+test('eventLogLines: uma linha por pedido concluído, mais aviso e erro', () => {
+  const L = c.eventLogLines;
+  assert.deepEqual(L({ id: 3, stage: 'pronto', info: { conferir: false, confianca: 0.1, conferido: false, refeito: false } }, 'trio'), ['[conjunto] pedido 3: direto (10%)']);
+  assert.deepEqual(L({ id: 4, stage: 'pronto', info: { conferir: true, confianca: 0.99, conferido: true, refeito: false } }, 'trio'), ['[conjunto] pedido 4: decisor conferir (99%) · revisor aprovado · refeito não']);
+  assert.deepEqual(L({ id: 5, stage: 'pronto', info: { conferir: true, confianca: null, conferido: true, refeito: true } }, 'revisor'), ['[conjunto] pedido 5: revisor reprovado · refeito sim']);
+  assert.deepEqual(L({ id: 6, stage: 'pronto', info: { conferir: true, confianca: 0.79, conferido: true, refeito: true } }, 'juiz'), ['[conjunto] pedido 6: juiz reprovado (79%) · refeito sim']);
+  assert.deepEqual(L({ id: 7, stage: 'pronto', info: { conferir: true, confianca: null, conferido: false, refeito: false, aviso: 'Decisor: x. Conferindo por segurança. · O Revisor respondeu fora do formato; a resposta saiu sem conferência.' } }, 'trio'), [
+    '[conjunto] pedido 7: decisor sem resposta, conferir · revisor sem conferência · refeito não',
+    '[conjunto] pedido 7: aviso: Decisor: x. Conferindo por segurança. · O Revisor respondeu fora do formato; a resposta saiu sem conferência.',
+  ]);
+  assert.deepEqual(L({ id: 8, stage: 'erro', info: { message: 'Tempo esgotado: Principal.' } }, 'trio'), ['[conjunto] pedido 8: erro: Tempo esgotado: Principal.']);
+  assert.deepEqual(L({ id: 9, stage: 'principal' }, 'trio'), []);
 });

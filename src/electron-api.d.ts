@@ -42,7 +42,7 @@ interface RendererApi {
   copyConjuntoSetup(application: string, format: 'bash' | 'powershell' | 'config'): Promise<boolean>;
   monitorCancelConjunto(id: number): Promise<boolean>;
   onConjuntoStopped(callback: (reason: string) => void): void;
-  onConjuntoStage(callback: (event: { id: number; stage: string; info?: any }) => void): void;
+  onConjuntoStage(callback: (event: { id: number; stage: string; info?: any; tag?: string }) => void): void;
   cloudCopyEndpoint(): Promise<string>;
   checkUpdate(): Promise<UpdateInfo>;
   installUpdate(): Promise<UpdateResult>;

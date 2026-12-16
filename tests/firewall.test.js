@@ -62,6 +62,23 @@ test('compartilhamento libera somente launcher na porta adicional e agrega uma s
  assert.equal(calls,1);assert.match(script,/-Verb RunAs/);
 });
 
+test('script da regra é idempotente: cada regra só é criada se ainda não existir', async () => {
+  const { createRules } = require('../build/app/firewall');
+  const single = buildFirewallScript(valid);
+  const name = /-Name '(LlamaDesktopLauncher-[0-9a-f]{16})'/.exec(single)[1];
+  assert.match(single, new RegExp(`if \\(-not \\(Get-NetFirewallRule -Name '${name}' -ErrorAction SilentlyContinue\\)\\) \\{ New-NetFirewallRule -Name '${name}' .* \\}\\n`));
+  const sharing = { program: 'C:/Apps/Llama Desktop Launcher.exe', port: 8200, remoteAddress: '192.168.1.0/24', sharing: true };
+  let outer;
+  await createRules([valid, sharing], { platform: 'win32', run: async (_file, args) => { outer = Buffer.from(args.at(-1), 'base64').toString('utf16le'); } });
+  const inner = Buffer.from(/'-EncodedCommand','([A-Za-z0-9+/=]+)'/.exec(outer)[1], 'base64').toString('utf16le');
+  const created = [...inner.matchAll(/New-NetFirewallRule -Name '([^']+)'/g)].map(m => m[1]);
+  const guarded = [...inner.matchAll(/if \(-not \(Get-NetFirewallRule -Name '([^']+)' -ErrorAction SilentlyContinue\)\) \{ New-NetFirewallRule -Name '([^']+)'/g)];
+  assert.equal(created.length, 2);
+  assert.notEqual(created[0], created[1]);
+  assert.deepEqual(guarded.map(m => m[1]), created);
+  assert.ok(guarded.every(m => m[1] === m[2]));
+});
+
 test('Strata/PolyStrata no Windows: aceita o python.exe base e mantém os demais limites', () => {
   const python = { program: 'C:\\Python312\\python.exe', port: 8081, remoteAddress: '100.64.0.0/10' };
   assert.deepEqual(validateRuleOptions(python), python);

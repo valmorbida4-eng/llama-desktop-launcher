@@ -28,7 +28,7 @@ export function createApiChat(o: {endpoint: string; key: string; model: string})
         body:JSON.stringify({model:o.model,stream:true,messages:[...messages,{role:'user',content:text}]})});
       if(!res.ok)throw Error(await errorMessage(res));
       if(!res.body)throw Error('Resposta sem corpo.');
-      let full='',info: any,buffer='',done=false;
+      let full='',info: any,buffer='',done=false,finishReason: string|null=null;
       const decoder=new TextDecoder();
       const handle=(line: string)=>{
         if(!line.startsWith('data:'))return;
@@ -38,6 +38,8 @@ export function createApiChat(o: {endpoint: string; key: string; model: string})
         let chunk: any;try{chunk=JSON.parse(data);}catch{return;}
         if(chunk?.error)throw Error(String(chunk.error.message||chunk.error));
         if(chunk?.x_conjunto)info=chunk.x_conjunto;
+        const reason=chunk?.choices?.[0]?.finish_reason;
+        if(typeof reason==='string'&&reason)finishReason=reason;
         const piece=chunk?.choices?.[0]?.delta?.content;
         if(typeof piece==='string'&&piece){full+=piece;onText(piece);}
       };
@@ -50,6 +52,8 @@ export function createApiChat(o: {endpoint: string; key: string; model: string})
       buffer+=decoder.decode();
       if(buffer.trim())handle(buffer.trim());
       if(mine.signal.aborted)throw Error('Conversa interrompida.');
+      // Sem [DONE] e sem finish_reason, o stream acabou no meio: não entra no histórico.
+      if(!done&&!finishReason)throw Error('A resposta foi interrompida antes do fim.');
       messages.push({role:'user',content:text},{role:'assistant',content:full});
       return {text:full,...(info?{info}:{})};
     }finally{if(ctrl===mine)ctrl=null;}

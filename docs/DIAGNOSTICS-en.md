@@ -89,11 +89,12 @@ Build the report by hand: system and version, launcher version (installer name),
 | “Ligue o modo conjunto primeiro.” in the terminal | **Conversar com: Conjunto** needs the joint mode on. Turn it on in the **Decisor, Principal e Revisor juntos** card. |
 | I cannot turn the joint mode on | The Main model or a ticked role is not running. The message says which to start. |
 | The joint mode turned itself off | The Main model, or the Reviewer or Decider in use, was stopped. The warning says which. Start it again and turn the joint mode on. |
-| Response with `aviso` in `x_conjunto` | The Decider failed (the check was done anyway) or the Reviewer/judge failed (the Main model's draft came back, unchecked). See the **Registro do motor** (engine log). |
+| Response with `aviso` in `x_conjunto` | The Decider failed (the check was done anyway) or the Reviewer/judge failed or answered outside the format (the Main model's draft came back, unchecked). See the **Registro do motor** (engine log), which has one line per joint mode request. |
 | Error 502 | The Main model failed, including during the redo. See the Main model's log. |
 | Error 429 | The joint mode queue is full (32 requests). Try again when it empties. |
 | 401 or 403 on the joint mode address | 401: wrong key, use **Copiar chave**. 403: the request has an `Origin` header (browser), which the joint mode refuses. |
 | The answer is slow | Each request waits its turn at each role (the Reviewer and Decider serve one at a time) and may include a check and a redo. Each stage runs for up to 10 minutes. |
+| Aider or OpenCode gives up on long checked requests | The check and the redo add time. Raise the client's timeout: `--timeout` in Aider; the provider's `options.timeout` in OpenCode. |
 | Aider or OpenCode cancelled and the request vanished from the Monitor | Expected: closing the connection cancels the request and the calls to the roles. |
 
 ## 5. llama.cpp

@@ -1024,9 +1024,11 @@ ipcMain.handle('copy-client-setup',async(e,application,format,shared)=>{
 ipcMain.handle('copy-conjunto-setup',async(e,application,format)=>{
  validateSender(e);if(!active||!conjuntoActive)throw Error('Ligue o conjunto primeiro.');
  if(!['bash','powershell','config'].includes(format))throw Error('Formato inválido.');
- const connection={...active,endpoint:conjuntoActive.endpoint,modelId:conjuntoMod.MODEL_ID};
- const key=network.ensureKey(apiKeyPath());
- const output=format==='config'?clientCommands.clientConfiguration(connection,application,key):clientCommands.clientCommand(connection,application,format,key);
+ if(application==='codex')throw Error('O conjunto só atende /v1/chat/completions; o Codex exige a Responses API.');
+ // O conjunto exige a chave do launcher em qualquer escopo: escopo não-Local e sem chave embutida fazem os comandos
+ // pedirem a chave na hora e a configuração trazer o marcador SUBSTITUA_PELA_CHAVE_DA_API (a chave sai por Copiar chave).
+ const connection={...active,endpoint:conjuntoActive.endpoint,modelId:conjuntoMod.MODEL_ID,scope:'Conjunto'};
+ const output=format==='config'?clientCommands.clientConfiguration(connection,application,null):clientCommands.clientCommand(connection,application,format,null);
  await clipboard.writeText(output);return true;
 });
 ipcMain.handle('copy-shared-link',async(e)=>{validateSender(e);if(!shareProxy)throw Error('Inicie o servidor em LAN ou Tailscale.');await clipboard.writeText(shareProxy.link());return true;});
@@ -1221,7 +1223,7 @@ ipcMain.handle('monitor-cancel-cloud',(e,id)=>{validateSender(e);if(!cloudBridge
 // Modo conjunto: servidor sem modelo que passa cada pedido pelo Decisor, Principal e Revisor já iniciados.
 function conjuntoState() {
   const saved=configuration?.conjunto||{};
-  return {running:!!conjunto,endpoint:conjuntoActive?.endpoint||null,mode:conjunto?conjunto.mode():null,
+  return {running:!!conjunto,endpoint:conjuntoActive?.endpoint||null,scope:conjuntoActive?.scope||null,port:conjuntoActive?.port||null,mode:conjunto?conjunto.mode():null,
     useDecider:conjuntoActive?conjuntoActive.useDecider:saved.useDecider!==false,useReviewer:conjuntoActive?conjuntoActive.useReviewer:saved.useReviewer!==false,counts:{...conjuntoCounts}};
 }
 function stopConjunto(reason: string) {
@@ -1244,14 +1246,17 @@ ipcMain.handle('conjunto-start',async(e,opts)=>{
   try{
     const host=active.host,scope=active.scope;
     const principal={host,port:active.port,model:active.modelId,limit:active.parallel||1};
-    const target=(a: any)=>({host:a.host,port:a.port,limit:1});
+    const target=(a: any)=>({host:a.host,port:a.port,model:a.modelId,limit:1});
     const reviewer=useReviewer?target(reviewerActive):undefined,decider=useDecider?target(deciderActive):undefined;
     const port=await freePort(host,conjuntoMod.PORTS.first,conjuntoMod.PORTS.last);
+    const mode=useDecider&&useReviewer?'trio':useReviewer?'revisor':'juiz';
     created=conjuntoMod.createConjunto({key:network.ensureKey(apiKeyPath()),principal,reviewer,decider,useDecider,useReviewer,
       onEvent:(ev: any)=>{
+        // Contagens antes do aviso ao renderer, que relê o estado em 'pronto'.
+        if(ev.stage==='pronto'&&ev.info){if(ev.info.conferido)conjuntoCounts.conferido++;else conjuntoCounts.direto++;if(ev.info.refeito)conjuntoCounts.refeito++;}
+        for(const line of conjuntoMod.eventLogLines(ev,mode))log(`${line}\n`);
         send('conjunto-stage',ev);
         const stageLine=apiStageLine(ev);if(stageLine)send('chat-output',{stream:'stderr',text:`${stageLine}\n`});
-        if(ev.stage==='pronto'&&ev.info){if(ev.info.conferido)conjuntoCounts.conferido++;else conjuntoCounts.direto++;if(ev.info.refeito)conjuntoCounts.refeito++;}
       }});
     await created.listen(port,host);
     check();

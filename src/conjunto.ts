@@ -17,6 +17,7 @@ const JUDGE_CRITERIA=Object.freeze({
   rejected:'the answer has a wrong calculation or number, a factual error, buggy code, made-up information, or misses part of the request'});
 const REVIEWER_SYSTEM='Você confere a resposta de outro modelo. Comece com APROVADO se ela estiver correta e completa, ou com PROBLEMAS: seguido da lista do que está errado ou faltando. Não reescreva a resposta.';
 const JUDGE_NOTE='Um verificador automático reprovou a resposta, sem dizer o motivo. Confira fatos, números e se tudo o que foi pedido foi atendido.';
+const REVIEW_UNPARSED='O Revisor respondeu fora do formato; a resposta saiu sem conferência.';
 
 function contentText(content: any): string {
   if(typeof content==='string')return content;
@@ -61,6 +62,28 @@ function reviewMessages(messages: any[], draft: string): any[] {
 }
 function redoMessages(messages: any[], draft: string, note: string): any[] {
   return [...messages,{role:'assistant',content:draft},{role:'user',content:`Um revisor apontou problemas na sua resposta anterior:\n${note}\nResponda de novo ao pedido, corrigindo esses pontos. Escreva só a nova resposta.`}];
+}
+
+// Linhas do Registro do motor para um evento do conjunto: uma por pedido concluído, mais cada aviso e cada erro.
+function eventLogLines(ev: {id: number; stage: string; info?: any}, mode: 'trio'|'revisor'|'juiz'): string[] {
+  const head=`[conjunto] pedido ${ev.id}:`,info=ev.info||{};
+  const pct=(n: number)=>`${Math.round(n*100)}%`;
+  if(ev.stage==='erro')return [`${head} erro: ${info.message||'falha sem detalhe'}`];
+  if(ev.stage!=='pronto')return [];
+  const parts: string[]=[];
+  if(mode==='trio'){
+    if(typeof info.confianca==='number'&&!info.conferir)parts.push(`direto (${pct(info.confianca)})`);
+    else parts.push(typeof info.confianca==='number'?`decisor conferir (${pct(info.confianca)})`:'decisor sem resposta, conferir');
+  }
+  if(info.conferir){
+    const who=mode==='juiz'?'juiz':'revisor';
+    if(!info.conferido)parts.push(`${who} sem conferência`);
+    else parts.push(`${who} ${info.refeito?'reprovado':'aprovado'}${mode==='juiz'&&typeof info.confianca==='number'?` (${pct(info.confianca)})`:''}`);
+    parts.push(`refeito ${info.refeito?'sim':'não'}`);
+  }
+  const lines=[`${head} ${parts.join(' · ')}`];
+  if(info.aviso)lines.push(`${head} aviso: ${info.aviso}`);
+  return lines;
 }
 
 // ---- Servidor: no molde da ponte de nuvem (chave, fila, cancelamento, jobs()); só conhece host:port das funções. ----
@@ -147,7 +170,7 @@ function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleT
   const askDecider=(job: any,stage: Stage,body: any,name: string,option: string)=>step(job,'decisor',stage,'Decisor',
     async s=>probOf(await readJson(await postTo(o.decider,'/v1/systemone',body,s),'Decisor'),name,option));
   const askReviewer=(job: any,messages: any[])=>step(job,'revisor','revisor','Revisor',
-    async s=>contentText((await readJson(await postTo(o.reviewer,'/v1/chat/completions',{model:'modelo-revisor',messages,stream:false},s),'Revisor'))?.choices?.[0]?.message?.content));
+    async s=>contentText((await readJson(await postTo(o.reviewer,'/v1/chat/completions',{model:o.reviewer.model,messages,stream:false},s),'Revisor'))?.choices?.[0]?.message?.content));
 
   function send(res: any,status: number,payload: any){if(res.headersSent){res.end();return;}res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(JSON.stringify(payload));}
   const fail=(res: any,status: number,message: string,type='invalid_request_error')=>send(res,status,{error:{message,type}});
@@ -188,9 +211,13 @@ function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleT
     if(info.conferir&&!(Array.isArray(msg?.tool_calls)&&msg.tool_calls.length)){
       const draft=contentText(msg?.content);let note='';
       try{
-        if(mode==='juiz'){info.confianca=await askDecider(job,'juiz',judgeBody(conversationState(messages),draft),'aprovada','approved');if(info.confianca<JUDGE_THRESHOLD)note=JUDGE_NOTE;}
-        else{const review=parseReview(await askReviewer(job,reviewMessages(messages,draft)));if(!review.approved)note=review.problems||'Problemas não detalhados.';}
-        info.conferido=true;
+        if(mode==='juiz'){info.confianca=await askDecider(job,'juiz',judgeBody(conversationState(messages),draft),'aprovada','approved');if(info.confianca<JUDGE_THRESHOLD)note=JUDGE_NOTE;info.conferido=true;}
+        else{
+          // Fora do formato APROVADO/PROBLEMAS: não refaz, mas avisa que a resposta não foi conferida.
+          const review=parseReview(await askReviewer(job,reviewMessages(messages,draft)));
+          if(!review.parsed)warn(REVIEW_UNPARSED);
+          else{if(!review.approved)note=review.problems||'Problemas não detalhados.';info.conferido=true;}
+        }
       }catch(e: any){if(job.ctrl.signal.aborted)throw e;warn(`${e.message} Resposta entregue sem conferência.`);}
       if(note){data=await askPrincipal(job,{...body,messages:redoMessages(messages,draft,note)},'refazendo');info.refeito=true;}
     }
@@ -216,8 +243,12 @@ function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleT
     res.on('close',()=>{if(!res.writableFinished&&jobs.has(id))cancel(id);});
     pipeline(job,res,body).then(info=>{jobs.delete(id);emit(job,'pronto',info);},(e: any)=>{
       const cancelled=job.ctrl.signal.aborted;jobs.delete(id);
-      emit(job,'erro',{message:cancelled?'Pedido cancelado.':String(e?.message||e)});
-      if(!cancelled)fail(res,502,String(e?.message||e),'upstream_error');
+      const message=cancelled?'Pedido cancelado.':String(e?.message||e);
+      emit(job,'erro',{message});
+      if(cancelled)return;
+      // Stream já começou: o erro vai como evento SSE, para Aider/OpenCode não tomarem a resposta como completa.
+      if(res.headersSent){try{res.end(`data: ${JSON.stringify({error:{message,type:'conjunto_error'}})}\n\n`);}catch{}return;}
+      fail(res,502,message,'upstream_error');
     });
   }
 
@@ -248,4 +279,4 @@ function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleT
   };
 }
 
-module.exports={MODEL_ID,PORTS,DECIDE_THRESHOLD,JUDGE_THRESHOLD,DECIDE_CRITERIA,JUDGE_CRITERIA,JUDGE_NOTE,conversationState,decideBody,judgeBody,parseReview,reviewMessages,redoMessages,createConjunto};
+module.exports={MODEL_ID,PORTS,DECIDE_THRESHOLD,JUDGE_THRESHOLD,DECIDE_CRITERIA,JUDGE_CRITERIA,JUDGE_NOTE,conversationState,decideBody,judgeBody,parseReview,eventLogLines,reviewMessages,redoMessages,createConjunto};

@@ -76,9 +76,10 @@ function ruleName({ program, port, remoteAddress }) {
 function buildFirewallScript(input) {
   const config = validateRuleOptions(input);
   const name = ruleName(config);
+  // Idempotente: o nome vem do hash de programa|porta|faixa, então uma regra com o mesmo nome já libera o mesmo acesso.
   return [
     "$ErrorActionPreference = 'Stop'",
-    'New-NetFirewallRule ' + [
+    `if (-not (Get-NetFirewallRule -Name ${psQuote(name)} -ErrorAction SilentlyContinue)) { New-NetFirewallRule ` + [
       `-Name ${psQuote(name)}`,
       `-DisplayName ${psQuote(`Llama Desktop Launcher (${config.port})`)}`,
       '-Direction Inbound',
@@ -90,7 +91,7 @@ function buildFirewallScript(input) {
       `-RemoteAddress ${psQuote(config.remoteAddress)}`,
       "-Profile Any",
       "-Description 'Created on user request by Llama Desktop Launcher; limited to the selected executable, one port, and one private network range.'",
-    ].join(' '),
+    ].join(' ') + ' }',
     'if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }',
   ].join('\n');
 }

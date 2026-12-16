@@ -111,3 +111,17 @@ test('Aider também cita o ID nos dois shells',()=>{
  assert.ok(clientCommand({...connection,modelId:"a b'c"},'aider','bash','t'.repeat(43)).includes("aider --model 'openai/a b'\\''c'"));
  assert.ok(clientCommand({...connection,modelId:"a b'c"},'aider','powershell','t'.repeat(43)).includes("aider --model 'openai/a b''c'"));
 });
+
+test('conjunto (escopo não-Local, sem chave): comandos pedem a chave e configurações trazem o marcador',()=>{
+ const {clientConfiguration,clientCommand}=require('../build/app/client_commands');
+ const conjunto={endpoint:'http://127.0.0.1:8200/v1',scope:'Conjunto',context:4096,parallel:1,modelId:'conjunto'};
+ for(const app of ['opencode','aider']){
+  assert.match(clientCommand(conjunto,app,'bash',null),/read -rsp 'Chave da API: '/);
+  assert.match(clientCommand(conjunto,app,'powershell',null),/Read-Host 'Chave da API' -AsSecureString/);
+  for(const platform of ['bash','powershell'])assert.doesNotMatch(clientCommand(conjunto,app,platform,null),/='local'|= 'local'/);
+ }
+ for(const name of ['opencode','pi','hermes','aider','continue','cline','generic']){
+  const output=clientConfiguration(conjunto,name,null);
+  assert.ok(output.includes('SUBSTITUA_PELA_CHAVE_DA_API'),name);assert.ok(output.includes('conjunto'),name);
+ }
+});
