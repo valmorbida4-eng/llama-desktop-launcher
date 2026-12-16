@@ -963,12 +963,12 @@ function endApiChat(reason: string,target?: 'principal'|'conjunto') {
   send('chat-stopped',{code:null,signal:reason});
 }
 function apiStageLine(ev: any) {
-  if(!apiChat?.sending||apiChat.target!=='conjunto')return '';
+  if(!apiChat?.sending||apiChat.target!=='conjunto'||!ev.tag||ev.tag!==apiChat.chat.tag)return '';
   if(ev.stage==='principal')return '[Principal respondendo]';
   if(ev.stage==='revisor')return '[Revisor conferindo]';
   if(ev.stage==='juiz')return '[Juiz conferindo]';
   if(ev.stage==='refazendo')return '[refazendo]';
-  if(ev.stage==='pronto'&&conjunto?.mode()==='trio'&&typeof ev.info?.confianca==='number')return `[Decisor: ${ev.info.conferir?'conferir':'direto'} (${Math.round(ev.info.confianca*100)}%)]`;
+  if(ev.stage==='decisor'&&typeof ev.info?.confianca==='number')return `[Decisor: ${ev.info.conferir?'conferir':'direto'} (${Math.round(ev.info.confianca*100)}%)]`;
   return '';
 }
 ipcMain.handle('start-api-chat',(e,target)=>{

@@ -91,7 +91,7 @@ test('trio: decisor diz não → resposta direta, revisor não é chamado', asyn
   assert.equal(pri.reqs[0].body.temperature, 0.3);
   assert.equal(pri.reqs[0].body.stream, false);
   for (const r of [...dec.reqs, ...pri.reqs]) assert.equal(r.headers.authorization, `Bearer ${KEY}`);
-  assert.deepEqual(events.map((e) => e.stage), ['decisor', 'principal', 'pronto']);
+  assert.deepEqual(events.map((e) => e.stage), ['decisor', 'decisor', 'principal', 'pronto']);
   assert.deepEqual(events.at(-1).info, j.x_conjunto);
   assert.deepEqual(cj.jobs(), []);
 });
@@ -296,4 +296,22 @@ test('createConjunto sem nenhuma função lança', () => {
   assert.throws(() => c.createConjunto({ key: KEY, principal: p, useDecider: false, useReviewer: false }), /precisa do Revisor, do Decisor ou dos dois/);
   assert.throws(() => c.createConjunto({ key: KEY, principal: p, useDecider: false, useReviewer: true }), /O Revisor não está iniciado/);
   assert.throws(() => c.createConjunto({ key: KEY, principal: p, useDecider: true, useReviewer: false }), /O Decisor não está iniciado/);
+});
+
+test('header x-conjunto-tag chega aos eventos como tag; sem header, tag ausente', async (t) => {
+  const dec = await fakeRole(t, decider(0.2));
+  const pri = await fakeRole(t, principalTexts('4'));
+  const rev = await fakeRole(t, principalTexts('APROVADO'));
+  const events = [];
+  const { base } = await start(t, { principal: target(pri, 'modelo-p'), reviewer: target(rev), decider: target(dec), useDecider: true, useReviewer: true, onEvent: (e) => events.push(e) });
+  assert.equal((await post(base, {}, { 'x-conjunto-tag': 'abc' })).status, 200);
+  for (let i = 0; i < 50 && !events.some((e) => e.stage === 'pronto'); i++) await new Promise((r) => setTimeout(r, 20));
+  assert.ok(events.length > 0 && events.every((e) => e.tag === 'abc'));
+  const dEvent = events.find((e) => e.stage === 'decisor' && e.info);
+  assert.deepEqual(dEvent.info, { conferir: false, confianca: 0.2 });
+  assert.ok(events.indexOf(dEvent) < events.findIndex((e) => e.stage === 'principal'));
+  events.length = 0;
+  assert.equal((await post(base, {})).status, 200);
+  for (let i = 0; i < 50 && !events.some((e) => e.stage === 'pronto'); i++) await new Promise((r) => setTimeout(r, 20));
+  assert.ok(events.length > 0 && events.every((e) => !('tag' in e)));
 });

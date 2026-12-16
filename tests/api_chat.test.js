@@ -81,3 +81,18 @@ test('erro HTTP vira mensagem', async () => {
     assert.equal(chat.history().length, 0);
   } finally { await s.close(); }
 });
+
+test('envia o header x-conjunto-tag estável por conversa', async () => {
+  const s = await fake((req, res) => { sse(res, ['ok']); });
+  try {
+    const a = createApiChat({ endpoint: s.endpoint, key: 'k', model: 'm' });
+    const b = createApiChat({ endpoint: s.endpoint, key: 'k', model: 'm' });
+    assert.match(a.tag, /^[0-9a-f-]{36}$/);
+    assert.notEqual(a.tag, b.tag);
+    const seen = [];
+    const origFetch = global.fetch;
+    global.fetch = (u, init) => { seen.push(init.headers['x-conjunto-tag']); return origFetch(u, init); };
+    try { await a.send('1', () => {}); await a.send('2', () => {}); } finally { global.fetch = origFetch; }
+    assert.deepEqual(seen, [a.tag, a.tag]);
+  } finally { await s.close(); }
+});

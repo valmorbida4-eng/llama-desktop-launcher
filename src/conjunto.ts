@@ -103,7 +103,7 @@ async function readJson(res: any,label: string){
 }
 function noulOf(j: any,name: string){const n=j?.answers?.[name]?.noul;if(typeof n!=='number'||!(n>=0&&n<=1))throw Error(`Decisor: resposta sem noul para ${name}.`);return n;}
 
-function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleTarget; decider?: RoleTarget; useDecider: boolean; useReviewer: boolean; timeoutMs?: number; onEvent?: (e: {id: number; stage: Stage; info?: any})=>void; now?: ()=>number}){
+function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleTarget; decider?: RoleTarget; useDecider: boolean; useReviewer: boolean; timeoutMs?: number; onEvent?: (e: {id: number; stage: Stage; info?: any; tag?: string})=>void; now?: ()=>number}){
   if(!o.useDecider&&!o.useReviewer)throw Error('O modo conjunto precisa do Revisor, do Decisor ou dos dois.');
   if(o.useReviewer&&!o.reviewer)throw Error('O Revisor não está iniciado.');
   if(o.useDecider&&!o.decider)throw Error('O Decisor não está iniciado.');
@@ -115,7 +115,7 @@ function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleT
   const waiting=()=>limiters.principal.waiting()+limiters.revisor.waiting()+limiters.decisor.waiting();
   const jobs=new Map<number,any>();let nextId=1;
 
-  const emit=(job: any,stage: Stage,info?: any)=>{job.stage=stage;try{o.onEvent?.({id:job.id,stage,info});}catch{}};
+  const emit=(job: any,stage: Stage,info?: any)=>{job.stage=stage;try{o.onEvent?.({id:job.id,stage,info,...(job.tag?{tag:job.tag}:{})});}catch{}};
 
   // Uma etapa numa função: espera a vez na fila dela; o prazo só começa quando sai da fila.
   async function step<T>(job: any,role: 'principal'|'revisor'|'decisor',stage: Stage,label: string,fn: (signal: AbortSignal)=>Promise<T>): Promise<T>{
@@ -170,7 +170,7 @@ function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleT
     const info: Info={conferir:true,confianca:null,conferido:false,refeito:false};
     const warn=(text: string)=>{info.aviso=info.aviso?`${info.aviso} · ${text}`:text;};
     if(mode==='trio'){
-      try{info.confianca=await askDecider(job,'decisor',decideBody(conversationState(messages)),'conferir');info.conferir=info.confianca>=DECIDE_THRESHOLD;}
+      try{info.confianca=await askDecider(job,'decisor',decideBody(conversationState(messages)),'conferir');info.conferir=info.confianca>=DECIDE_THRESHOLD;emit(job,'decisor',{conferir:info.conferir,confianca:info.confianca});}
       catch(e: any){if(job.ctrl.signal.aborted)throw e;warn(`${e.message} Conferindo por segurança.`);}
     }
     if(!info.conferir&&wantsStream){await passthrough(job,res,body);return info;}
@@ -201,6 +201,7 @@ function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleT
     if(waiting()>=MAX_QUEUE){fail(res,429,'Fila cheia.','rate_limit_exceeded');return;}
     const id=nextId++;
     const job: any={id,res,ctrl:new AbortController(),stage:'fila',since:now(),
+      tag:String(req.headers['x-conjunto-tag']||'').slice(0,100)||undefined,
       client:`${String(req.socket.remoteAddress||'').replace(/^::ffff:/,'')}:${req.socket.remotePort||0}`};
     jobs.set(id,job);
     res.on('close',()=>{if(!res.writableFinished&&jobs.has(id))cancel(id);});

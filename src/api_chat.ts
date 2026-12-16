@@ -4,6 +4,7 @@ export interface ApiChat {
   send(text: string,onText: (t: string)=>void): Promise<{text: string; info?: any}>;
   stop(): void;
   history(): any[];
+  tag: string;
 }
 
 async function errorMessage(res: Response): Promise<string> {
@@ -12,15 +13,18 @@ async function errorMessage(res: Response): Promise<string> {
   return raw.trim()||`Erro HTTP ${res.status}.`;
 }
 
+export const CONVERSATION_TAG_HEADER='x-conjunto-tag';
+
 export function createApiChat(o: {endpoint: string; key: string; model: string}): ApiChat {
   const messages: any[]=[];
   let ctrl: AbortController|null=null;
+  const tag=crypto.randomUUID();
   async function send(text: string,onText: (t: string)=>void){
     if(ctrl)throw Error('Aguarde a resposta anterior terminar.');
     const mine=new AbortController();ctrl=mine;
     try{
       const res=await fetch(`${o.endpoint.replace(/\/+$/,'')}/chat/completions`,{method:'POST',signal:mine.signal,
-        headers:{'content-type':'application/json',authorization:`Bearer ${o.key}`},
+        headers:{'content-type':'application/json',authorization:`Bearer ${o.key}`,[CONVERSATION_TAG_HEADER]:tag},
         body:JSON.stringify({model:o.model,stream:true,messages:[...messages,{role:'user',content:text}]})});
       if(!res.ok)throw Error(await errorMessage(res));
       if(!res.body)throw Error('Resposta sem corpo.');
@@ -50,5 +54,5 @@ export function createApiChat(o: {endpoint: string; key: string; model: string})
       return {text:full,...(info?{info}:{})};
     }finally{if(ctrl===mine)ctrl=null;}
   }
-  return {send,stop:()=>ctrl?.abort(),history:()=>messages.slice()};
+  return {send,tag,stop:()=>ctrl?.abort(),history:()=>messages.slice()};
 }
