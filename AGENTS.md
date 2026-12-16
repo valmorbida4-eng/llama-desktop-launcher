@@ -147,3 +147,8 @@ Enforcement:
 - `tests/semver.test.js` covers valid versions, mismatches, and release tags.
 - Tag builds run `npm run version:check` and reject tags that differ from the package version.
 - Git releases use annotated tags `vX.Y.Z`, triggering multi-platform CI builds in GitHub Actions.
+
+Release rule (user decision, 2026-12-16):
+- Every change, once validated (tests pass and it was checked in the running app), ships as a GitHub release:
+  bump the SemVer version, open the PR, merge after CI passes, push the annotated tag `vX.Y.Z` and confirm the
+  `Build installers` workflow published the release with all installers. Do not leave validated changes unreleased.
