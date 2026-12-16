@@ -248,7 +248,9 @@ If a stage fails: the Decider, the check goes ahead anyway; the Reviewer or the 
 
 **Network and key:** the joint mode listens on the Main model's address, the **Endereço de acesso** (access address), and always requires the launcher key (**Copiar chave**), in any scope. Outside Local, the firewall rule includes the joint mode's port. Requests with an `Origin` header (from a browser) are refused. **Copiar link da API** and the connect-an-app section (OpenCode, Aider, Generic, etc.) already carry the address and key. Stopping the Main model, or the Reviewer or Decider in use, turns the joint mode off with a warning.
 
-**Integrated terminal:** the **Conversar com** (Chat with) selector picks **Principal** or **Conjunto**. With the Main server running, **Principal** chats through the API; stopped, it uses `llama-cli` as before. **Conjunto** chats through the joint mode API and shows the stage: `[Decisor: conferir (NN%)]`, `[Principal respondendo]`, `[Revisor conferindo]` or `[Juiz conferindo]`, and `[refazendo]`. With the joint mode off, it shows "Ligue o modo conjunto primeiro.". History stays in the window's memory only.
+**Integrated terminal:** the **Conversar com** (Chat with) selector picks **Principal** or **Conjunto**. With the Main server running, **Principal** chats through the API; stopped, it uses `llama-cli` as before. **Conjunto** chats through the joint mode API and shows the stage: `[Decisor: conferir (NN%)]` or `[Decisor: direto (NN%)]`, `[Principal respondendo]`, `[Revisor conferindo]` or `[Juiz conferindo]`, and `[refazendo]`. With the joint mode off, it shows "Ligue o modo conjunto primeiro.". History stays in the window's memory only.
+
+**Decider and judge question:** both receive the question in English, with the two options described, because 4B decision models (such as lev and Kev-4B) only understand English. The judge only catches simple factual errors; for calculations, code and health the Reviewer is the right choice (Main + Reviewer, or all three).
 
 ### What each engine offers
 

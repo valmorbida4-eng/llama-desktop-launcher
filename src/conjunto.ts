@@ -7,8 +7,14 @@ const PORTS=Object.freeze({first:8200,last:8209});
 const DECIDE_THRESHOLD=0.5;
 const JUDGE_THRESHOLD=0.8;
 
-const DECIDE_QUESTION='Este pedido é complexo ou arriscado o bastante para a resposta ser conferida por um segundo modelo antes de ir ao usuário?';
-const JUDGE_QUESTION='A resposta atende ao pedido, sem erros nem informações inventadas?';
+const DECIDE_INSTRUCTIONS="How should the answer to the user's last request be handled?";
+const DECIDE_CRITERIA=Object.freeze({
+  direct:'greeting, thanks, small talk, a simple translation, or a trivial question with one obvious well-known answer',
+  check:'math or calculations, code, health or medicine, law, money or finance, or specific facts, numbers, dates or lists where a wrong answer is likely or costly'});
+const JUDGE_INSTRUCTIONS='Check the assistant answer against the user request.';
+const JUDGE_CRITERIA=Object.freeze({
+  approved:'the answer is correct and complete: no wrong calculation, no factual error, no bug, nothing made up, nothing asked left out',
+  rejected:'the answer has a wrong calculation or number, a factual error, buggy code, made-up information, or misses part of the request'});
 const REVIEWER_SYSTEM='Você confere a resposta de outro modelo. Comece com APROVADO se ela estiver correta e completa, ou com PROBLEMAS: seguido da lista do que está errado ou faltando. Não reescreva a resposta.';
 const JUDGE_NOTE='Um verificador automático reprovou a resposta, sem dizer o motivo. Confira fatos, números e se tudo o que foi pedido foi atendido.';
 
@@ -19,8 +25,11 @@ function contentText(content: any): string {
 }
 
 // Resumo da conversa para o Decisor: mensagens mais recentes, limitado a maxChars (corta pelo começo).
-function conversationState(messages: any[], maxChars=6000): string {
-  const label: Record<string,string>={system:'Sistema',developer:'Sistema',user:'Usuário',assistant:'Assistente',tool:'Ferramenta'};
+const LABELS={
+  pt:{system:'Sistema',developer:'Sistema',user:'Usuário',assistant:'Assistente',tool:'Ferramenta'},
+  en:{system:'System',developer:'System',user:'User',assistant:'Assistant',tool:'Tool'}} as Record<string,Record<string,string>>;
+function conversationState(messages: any[], maxChars=6000, lang: 'pt'|'en'='pt'): string {
+  const label=LABELS[lang];
   const lines: string[]=[];
   for(const m of Array.isArray(messages)?messages:[]){const role=label[m?.role];if(role)lines.push(`${role}: ${contentText(m.content)}`);}
   while(lines.length>1&&lines.join('\n').length>maxChars)lines.shift();
@@ -29,10 +38,10 @@ function conversationState(messages: any[], maxChars=6000): string {
 }
 
 function decideBody(state: string) {
-  return {state,questions:{conferir:{type:'noul' as const,instructions:DECIDE_QUESTION}}};
+  return {state,questions:{conferir:{type:'choice' as const,instructions:DECIDE_INSTRUCTIONS,criteria:DECIDE_CRITERIA}}};
 }
 function judgeBody(request: string, answer: string) {
-  return {state:{pedido:request,resposta:answer},questions:{aprovada:{type:'noul' as const,instructions:JUDGE_QUESTION}}};
+  return {state:{pedido:request,resposta:answer},questions:{aprovada:{type:'choice' as const,instructions:JUDGE_INSTRUCTIONS,criteria:JUDGE_CRITERIA}}};
 }
 
 // Texto fora do formato conta como aprovado (parsed=false) para não refazer sem motivo.
@@ -101,7 +110,7 @@ async function readJson(res: any,label: string){
   if(!j||typeof j!=='object')throw Error(`${label}: resposta não é JSON.`);
   return j;
 }
-function noulOf(j: any,name: string){const n=j?.answers?.[name]?.noul;if(typeof n!=='number'||!(n>=0&&n<=1))throw Error(`Decisor: resposta sem noul para ${name}.`);return n;}
+function probOf(j: any,name: string,option: string){const n=j?.answers?.[name]?.probabilities?.[option];if(typeof n!=='number'||!(n>=0&&n<=1))throw Error(`Decisor: resposta sem ${option} para ${name}.`);return n;}
 
 function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleTarget; decider?: RoleTarget; useDecider: boolean; useReviewer: boolean; timeoutMs?: number; onEvent?: (e: {id: number; stage: Stage; info?: any; tag?: string})=>void; now?: ()=>number}){
   if(!o.useDecider&&!o.useReviewer)throw Error('O modo conjunto precisa do Revisor, do Decisor ou dos dois.');
@@ -135,8 +144,8 @@ function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleT
     headers:{'content-type':'application/json',authorization:`Bearer ${o.key}`},body:JSON.stringify(body)});
   const askPrincipal=(job: any,{stream_options,...body}: any,stage: Stage='principal')=>step(job,'principal',stage,'Principal',
     async s=>readJson(await postTo(o.principal,'/v1/chat/completions',{...body,model:o.principal.model,stream:false},s),'Principal'));
-  const askDecider=(job: any,stage: Stage,body: any,name: string)=>step(job,'decisor',stage,'Decisor',
-    async s=>noulOf(await readJson(await postTo(o.decider,'/v1/systemone',body,s),'Decisor'),name));
+  const askDecider=(job: any,stage: Stage,body: any,name: string,option: string)=>step(job,'decisor',stage,'Decisor',
+    async s=>probOf(await readJson(await postTo(o.decider,'/v1/systemone',body,s),'Decisor'),name,option));
   const askReviewer=(job: any,messages: any[])=>step(job,'revisor','revisor','Revisor',
     async s=>contentText((await readJson(await postTo(o.reviewer,'/v1/chat/completions',{model:'modelo-revisor',messages,stream:false},s),'Revisor'))?.choices?.[0]?.message?.content));
 
@@ -170,7 +179,7 @@ function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleT
     const info: Info={conferir:true,confianca:null,conferido:false,refeito:false};
     const warn=(text: string)=>{info.aviso=info.aviso?`${info.aviso} · ${text}`:text;};
     if(mode==='trio'){
-      try{info.confianca=await askDecider(job,'decisor',decideBody(conversationState(messages)),'conferir');info.conferir=info.confianca>=DECIDE_THRESHOLD;emit(job,'decisor',{conferir:info.conferir,confianca:info.confianca});}
+      try{info.confianca=await askDecider(job,'decisor',decideBody(conversationState(messages,6000,'en')),'conferir','check');info.conferir=info.confianca>=DECIDE_THRESHOLD;emit(job,'decisor',{conferir:info.conferir,confianca:info.confianca});}
       catch(e: any){if(job.ctrl.signal.aborted)throw e;warn(`${e.message} Conferindo por segurança.`);}
     }
     if(!info.conferir&&wantsStream){await passthrough(job,res,body);return info;}
@@ -179,7 +188,7 @@ function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleT
     if(info.conferir&&!(Array.isArray(msg?.tool_calls)&&msg.tool_calls.length)){
       const draft=contentText(msg?.content);let note='';
       try{
-        if(mode==='juiz'){info.confianca=await askDecider(job,'juiz',judgeBody(conversationState(messages),draft),'aprovada');if(info.confianca<JUDGE_THRESHOLD)note=JUDGE_NOTE;}
+        if(mode==='juiz'){info.confianca=await askDecider(job,'juiz',judgeBody(conversationState(messages),draft),'aprovada','approved');if(info.confianca<JUDGE_THRESHOLD)note=JUDGE_NOTE;}
         else{const review=parseReview(await askReviewer(job,reviewMessages(messages,draft)));if(!review.approved)note=review.problems||'Problemas não detalhados.';}
         info.conferido=true;
       }catch(e: any){if(job.ctrl.signal.aborted)throw e;warn(`${e.message} Resposta entregue sem conferência.`);}
@@ -239,4 +248,4 @@ function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleT
   };
 }
 
-module.exports={MODEL_ID,PORTS,DECIDE_THRESHOLD,JUDGE_THRESHOLD,JUDGE_NOTE,conversationState,decideBody,judgeBody,parseReview,reviewMessages,redoMessages,createConjunto};
+module.exports={MODEL_ID,PORTS,DECIDE_THRESHOLD,JUDGE_THRESHOLD,DECIDE_CRITERIA,JUDGE_CRITERIA,JUDGE_NOTE,conversationState,decideBody,judgeBody,parseReview,reviewMessages,redoMessages,createConjunto};

@@ -248,7 +248,9 @@ Se uma etapa falha: o Decisor, a conferência segue mesmo assim; o Revisor ou o 
 
 **Rede e chave:** o conjunto escuta no endereço do Principal, o **Endereço de acesso**, e exige sempre a chave do launcher (**Copiar chave**), em qualquer escopo. Fora de Local, a regra de firewall inclui a porta do conjunto. Pedidos com cabeçalho `Origin` (de navegador) são recusados. **Copiar link da API** e a seção de conectar aplicativo (OpenCode, Aider, Genérico etc.) já trazem o endereço e a chave. Parar o Principal, ou o Revisor ou o Decisor em uso, desliga o conjunto com um aviso.
 
-**Terminal integrado:** o seletor **Conversar com** escolhe **Principal** ou **Conjunto**. Com o servidor do Principal rodando, **Principal** conversa pela API; parado, usa o `llama-cli` como antes. **Conjunto** conversa pela API do modo conjunto e mostra a etapa: `[Decisor: conferir (NN%)]`, `[Principal respondendo]`, `[Revisor conferindo]` ou `[Juiz conferindo]` e `[refazendo]`. Com o conjunto desligado, aparece "Ligue o modo conjunto primeiro.". O histórico fica só na memória da janela.
+**Terminal integrado:** o seletor **Conversar com** escolhe **Principal** ou **Conjunto**. Com o servidor do Principal rodando, **Principal** conversa pela API; parado, usa o `llama-cli` como antes. **Conjunto** conversa pela API do modo conjunto e mostra a etapa: `[Decisor: conferir (NN%)]` ou `[Decisor: direto (NN%)]`, `[Principal respondendo]`, `[Revisor conferindo]` ou `[Juiz conferindo]` e `[refazendo]`. Com o conjunto desligado, aparece "Ligue o modo conjunto primeiro.". O histórico fica só na memória da janela.
+
+**Pergunta do Decisor e do juiz:** os dois recebem a pergunta em inglês, com as duas opções descritas, porque os modelos de decisão de 4B (como lev e Kev-4B) só entendem inglês. O juiz só pega erros de fato simples; para contas, código e saúde o indicado é o Revisor (Principal + Revisor ou os três).
 
 ### O que cada motor oferece
 

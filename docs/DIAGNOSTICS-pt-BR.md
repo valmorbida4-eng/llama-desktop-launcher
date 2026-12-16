@@ -84,7 +84,7 @@ Monte o relatório à mão: sistema e versão, versão do launcher (nome do inst
 
 | Sintoma | O que fazer |
 | --- | --- |
-| "Ligue o modo conjunto primeiro." no terminal | **Conversar com: Conjunto** exige o modo conjunto ligado. Ligue-o no card **Decisor, Principal e Revisor juntos**. |
+| “Ligue o modo conjunto primeiro.” no terminal | **Conversar com: Conjunto** exige o modo conjunto ligado. Ligue-o no card **Decisor, Principal e Revisor juntos**. |
 | Não consigo ligar o modo conjunto | Falta o Principal ou uma função marcada rodando. A mensagem diz qual iniciar. |
 | O modo conjunto desligou sozinho | O Principal, ou o Revisor ou o Decisor em uso, foi parado. O aviso diz qual. Inicie de novo e ligue o conjunto. |
 | Resposta com `aviso` em `x_conjunto` | O Decisor falhou (a conferência foi feita assim mesmo) ou o Revisor/juiz falhou (veio o rascunho do Principal, sem conferência). Veja o **Registro do motor**. |

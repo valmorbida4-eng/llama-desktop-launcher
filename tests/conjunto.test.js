@@ -27,9 +27,27 @@ test('conversationState descarta as linhas mais antigas inteiras', () => {
   assert.equal(c.conversationState(msgs, 40), 'Assistente: segunda\nSistema: terceira');
 });
 test('decideBody e judgeBody', () => {
-  assert.equal(c.decideBody('x').questions.conferir.type, 'noul');
+  const d = c.decideBody('x');
+  assert.equal(d.state, 'x');
+  assert.equal(d.questions.conferir.type, 'choice');
+  assert.equal(d.questions.conferir.instructions, "How should the answer to the user's last request be handled?");
+  assert.deepEqual(d.questions.conferir.criteria, {
+    direct: 'greeting, thanks, small talk, a simple translation, or a trivial question with one obvious well-known answer',
+    check: 'math or calculations, code, health or medicine, law, money or finance, or specific facts, numbers, dates or lists where a wrong answer is likely or costly',
+  });
   assert.deepEqual(c.judgeBody('p', 'r').state, { pedido: 'p', resposta: 'r' });
-  assert.equal(c.judgeBody('p', 'r').questions.aprovada.type, 'noul');
+  const q = c.judgeBody('p', 'r').questions.aprovada;
+  assert.equal(q.type, 'choice');
+  assert.equal(q.instructions, 'Check the assistant answer against the user request.');
+  assert.deepEqual(q.criteria, {
+    approved: 'the answer is correct and complete: no wrong calculation, no factual error, no bug, nothing made up, nothing asked left out',
+    rejected: 'the answer has a wrong calculation or number, a factual error, buggy code, made-up information, or misses part of the request',
+  });
+});
+test('conversationState com rótulos em inglês', () => {
+  const msgs = [{ role: 'system', content: 'a' }, { role: 'user', content: 'b' }, { role: 'assistant', content: 'c' }, { role: 'tool', content: 'd' }];
+  assert.equal(c.conversationState(msgs, 6000, 'en'), 'System: a\nUser: b\nAssistant: c\nTool: d');
+  assert.equal(c.conversationState(msgs), 'Sistema: a\nUsuário: b\nAssistente: c\nFerramenta: d');
 });
 test('reviewMessages', () => {
   const r = c.reviewMessages([{ role: 'user', content: 'oi' }], 'rasc');
@@ -60,7 +78,11 @@ function fakeRole(t, handler) {
 }
 const json = (res, status, obj) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
 const completion = (content, extra = {}) => ({ id: 'chatcmpl-p', object: 'chat.completion', created: 1, model: 'principal-x', choices: [{ index: 0, message: { role: 'assistant', content, ...extra }, finish_reason: 'stop' }] });
-const decider = (noul) => (body, res) => json(res, 200, { answers: { [Object.keys(body.questions)[0]]: { type: 'noul', noul } } });
+const decider = (p) => (body, res) => {
+  const name = Object.keys(body.questions)[0];
+  const [yes, no] = name === 'conferir' ? ['check', 'direct'] : ['approved', 'rejected'];
+  json(res, 200, { answers: { [name]: { type: 'choice', choice: p >= 0.5 ? yes : no, probabilities: { [yes]: p, [no]: 1 - p }, confidence: 1 } } });
+};
 const principalTexts = (...texts) => { let n = 0; return (_b, res) => json(res, 200, completion(texts[Math.min(n++, texts.length - 1)])); };
 const target = (r, model) => ({ host: r.host, port: r.port, limit: 1, ...(model ? { model } : {}) });
 
@@ -86,7 +108,8 @@ test('trio: decisor diz não → resposta direta, revisor não é chamado', asyn
   assert.deepEqual(j.x_conjunto, { conferir: false, confianca: 0.2, conferido: false, refeito: false });
   assert.equal(rev.reqs.length, 0);
   assert.equal(dec.reqs[0].url, '/v1/systemone');
-  assert.equal(dec.reqs[0].body.questions.conferir.type, 'noul');
+  assert.equal(dec.reqs[0].body.questions.conferir.type, 'choice');
+  assert.match(dec.reqs[0].body.state, /^User: /);
   assert.equal(pri.reqs[0].body.model, 'modelo-p');
   assert.equal(pri.reqs[0].body.temperature, 0.3);
   assert.equal(pri.reqs[0].body.stream, false);
@@ -134,7 +157,7 @@ test('juiz reprova abaixo de 0,8 e refaz', async (t) => {
   const { cj, base } = await start(t, { principal: target(pri, 'modelo-p'), decider: target(dec), useDecider: true, useReviewer: false });
   assert.equal(cj.mode(), 'juiz');
   let j = await (await post(base)).json();
-  assert.equal(dec.reqs[0].body.questions.aprovada.type, 'noul');
+  assert.equal(dec.reqs[0].body.questions.aprovada.type, 'choice');
   assert.deepEqual(dec.reqs[0].body.state, { pedido: 'Usuário: quanto é 2+2?', resposta: 'rascunho' });
   assert.match(pri.reqs[1].body.messages.at(-1).content, new RegExp(c.JUDGE_NOTE.slice(0, 30)));
   assert.equal(j.choices[0].message.content, 'refeito');
@@ -203,6 +226,14 @@ test('falhas', async (t) => {
   assert.equal(j.x_conjunto.confianca, null);
   assert.equal(j.x_conjunto.conferido, true);
   assert.equal(rev.reqs.length, 1);
+
+  // resposta do Decisor sem probabilities.check → conferência segue com aviso
+  const decNoProb = await fakeRole(t, (_b, res) => json(res, 200, { answers: { conferir: { type: 'choice', choice: 'check', probabilities: { direct: 0.3 } } } }));
+  r = await start(t, { principal: target(pri, 'modelo-p'), reviewer: target(rev), decider: target(decNoProb), useDecider: true, useReviewer: true });
+  j = await (await post(r.base)).json();
+  assert.equal(j.x_conjunto.conferir, true);
+  assert.equal(j.x_conjunto.confianca, null);
+  assert.match(j.x_conjunto.aviso, /Decisor: resposta sem check para conferir/);
 
   const rev500 = await fakeRole(t, bad);
   r = await start(t, { principal: target(pri, 'modelo-p'), reviewer: target(rev500), useDecider: false, useReviewer: true });
