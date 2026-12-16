@@ -81,7 +81,7 @@
     <section id="cloud-card" class="card model-card">
       <div class="section-head"><div><span class="eyebrow">NUVEM · VIA OPENCODE</span><h2>Modelos de nuvem</h2></div><span id="cloud-badge" class="badge">Desligada</span></div>
       <p>Uma API compatível com OpenAI em <code>127.0.0.1</code> que atende cada pedido com o <code>opencode run</code>, sem ferramentas. As chaves dos provedores ficam no opencode; aqui só vai o nome do modelo. Até 2 pedidos ao mesmo tempo (os outros esperam na fila); cada cliente escolhe o modelo no campo <code>model</code>, e o contexto de cada um não se mistura. Exige a chave do launcher. Cada pedido é cobrado pelo provedor.</p>
-      <div class="fields"><label class="wide">Modelos liberados, um por linha <span>provedor/modelo</span><textarea id="cloud-models" rows="3" placeholder="openrouter/qwen/qwen4-35b-a3b"></textarea></label></div>
+      <div class="fields"><label class="wide">Modelos liberados, um por linha <span>provedor/modelo</span><textarea id="cloud-models" rows="3" placeholder="ex.: openrouter/qwen/qwen4-35b-a3b"></textarea></label></div>
       <div class="actions"><button id="cloud-start" class="primary">Ligar ponte</button><button id="cloud-stop" class="danger" hidden>Desligar ponte</button><button id="cloud-copy-endpoint" class="secondary small" hidden>Copiar link da API</button><button id="cloud-copy-key" class="secondary small">Copiar chave</button></div>
       <div id="cloud-endpoint" class="path" hidden></div>
       <div id="cloud-message" class="message" role="status"></div>
