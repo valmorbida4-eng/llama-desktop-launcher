@@ -9,6 +9,9 @@ interface UpdateResult { action: 'installer' | 'opened' | 'appimage' | 'package'
 interface ParameterField { key: string; group: string; label: string; flag: string; kind: 'int' | 'float' | 'select' | 'toggle' | 'text' | 'model' | 'info'; min?: number; max?: number; step?: number; options: string[] | null; hint: string | null; applicable: boolean; reason: string | null; auto: { value: string; source: string } | null; serverOnly: boolean }
 interface ParameterSchema { engine: string; version: number; fields: ParameterField[]; info: any; readOnly: { label: string; value: string }[] }
 interface TuneOptions { budgetMinutes: number; priority: 'generation' | 'prompt' | 'balanced'; engineDir?: string }
+interface ProfileRow { id: string; file: string; motor: string; modelPath: string | null; replaces: boolean; missingFiles: string[]; strata: boolean; problem: string }
+interface ProfileImportRead { legacy?: ImportedProfiles; rows?: ProfileRow[]; warnings?: string[]; errors?: string[]; origem?: any }
+interface ProfileImportResult { imported: number; replaced: number; missingFiles: { file: string; motor: string; names: string[] }[]; state: any }
 interface ImportedProfiles { imported: number; missing: number; existing: number; invalid: number }
 interface MemoryVerdict { level: 'ok' | 'tight' | 'unknown' | 'no'; label: string; text: string }
 interface TrioSuggestion { main: { path: string; name: string }; reviewer: { path: string; name: string; device: string; context: string }; decider: { path: string; name: string; device: string; context: string; small: boolean } | null;
@@ -68,6 +71,9 @@ interface RendererApi {
   onEnginesChanged(callback: () => void): void;
   saveProfile(modelPath: string, settings: ModelSettings, engineDir?: string): Promise<any>;
   importLegacyProfiles(): Promise<ImportedProfiles | null>;
+  profilesExport(): Promise<string | null>;
+  profilesImportRead(): Promise<ProfileImportRead | null>;
+  profilesImport(ids: string[]): Promise<ProfileImportResult>;
   recommend(modelPath: string,current?: ModelSettings): Promise<ModelSettings>;
   combinationsList(): Promise<{list: any[]; status: Record<string, {ok: boolean; missing: string[]; sources: string[]}>}>;
   combinationsSave(name: string,note: string,current: {mainPath: string; settings: any; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},replace?: boolean): Promise<{list: any[]; status: Record<string, any>}>;

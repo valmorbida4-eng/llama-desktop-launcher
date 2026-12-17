@@ -27,6 +27,7 @@ const firewall=require('./firewall');
 const updater=require('./updater');
 const diagnostics=require('./diagnostics');
 const {parseLegacyProfiles}=require('./profile_import');
+const profileTransfer=require('./profile_transfer');
 const params=require('./params');
 const profileStore=require('./profiles');
 const modelInfo=require('./model_info');
@@ -484,11 +485,9 @@ ipcMain.handle('fit-values',async(e,modelPath,settings,dir)=>{validateSender(e);
   const ctx=await checkSettings(model,settings,target);if(params.manualPlacement(settings))throw Error('Com camadas na GPU, -cmoe ou --lazy-mode definidos, o ajuste automático (-fit) fica desligado e não há valores a calcular.');const fit=await benchmark.fitParams(target,model,settings,{info:ctx.info});
   fitCache.set(fitKey(model,settings,target),fit);if(fitCache.size>50)fitCache.delete(fitCache.keys().next().value);return params.schemaFor(ctx,fit);});
 ipcMain.handle('cancel-tune',e=>{validateSender(e);tuneAbort?.abort();return true;});
-ipcMain.handle('import-legacy-profiles',async(e)=>{
-  validateSender(e);
-  const result=await dialog.showOpenDialog(win,{title:'Importar perfis do launcher anterior',properties:['openFile'],filters:[{name:'Perfis do launcher (*.tsv)',extensions:['tsv']}]});
-  if(result.canceled)return null;
-  const file=result.filePaths[0],content=fs.readFileSync(file,'utf8');
+// Importação do TSV do launcher anterior: só entram perfis de modelos que existem nas pastas e que ainda não têm perfil.
+function importLegacyFile(file: string) {
+  const content=fs.readFileSync(file,'utf8');
   if(Buffer.byteLength(content,'utf8')>10*1024*1024)throw Error('Arquivo de perfis grande demais.');
   const parsed=parseLegacyProfiles(content),models=core.scanModels(configuration.modelDirs);
   const normalize=(value: string)=>process.platform==='win32'?path.win32.normalize(value).toLowerCase():path.normalize(value);
@@ -498,7 +497,62 @@ ipcMain.handle('import-legacy-profiles',async(e)=>{
   if(parsed.profiles.length&&!mainKey())throw Error('Instale ou escolha o llama.cpp antes de importar: os perfis ficam ligados ao tipo do motor em uso.');
   for(const profile of parsed.profiles){const current=byPath.get(normalize(profile.path));if(!current){missing++;continue;}if(profileStore.get(configuration.engineProfiles,current,mainKey())){existing++;continue;}storeProfile({path:current,engine:'llamacpp'},params.migrateProfile(profile.settings));imported++;}
   if(imported)save();return {imported,missing,existing,invalid:parsed.ignored.length};
+}
+ipcMain.handle('import-legacy-profiles',async(e)=>{
+  validateSender(e);
+  const result=await dialog.showOpenDialog(win,{title:'Importar perfis do launcher anterior',properties:['openFile'],filters:[{name:'Perfis do launcher (*.tsv)',extensions:['tsv']}]});
+  if(result.canceled)return null;
+  return importLegacyFile(result.filePaths[0]);
 });
+// Exportar e importar todos os perfis de ajuste (todos os modelos e motores) em JSON, sem caminhos nem chaves.
+function profileModels() {return allModels().map((m: any)=>({path:m.path,engine:m.engine||'llamacpp',sizeBytes:m.size}));}
+function strataConfigOf(modelPath: string) {
+  try{
+    const dir=configuration.strataDir;
+    if(!dir||!/^strata-.+\.json$/i.test(path.basename(modelPath))||!core.isWithin(dir,modelPath))return null;
+    return JSON.parse(fs.readFileSync(modelPath,'utf8'));
+  }catch{return null;}
+}
+ipcMain.handle('profiles-export',async(e)=>{validateSender(e);
+  const store=profileStore.normalize(configuration.engineProfiles);
+  if(!Object.keys(store).length)throw Error('Nenhum perfil salvo para exportar.');
+  const res=await dialog.showSaveDialog(win,{title:'Exportar perfis de ajuste',defaultPath:'perfis-ajuste.json',filters:[{name:'JSON',extensions:['json']}]});
+  if(res.canceled||!res.filePath)return null;
+  const hw=core.detectHardware(),gpu=await gpuDetails();
+  const text=profileTransfer.toFile({store,models:profileModels(),machine:{platform:hw.platform,cpu:hw.cpu,ramBytes:hw.memoryBytes,gpu:gpu.name||undefined,vramBytes:gpu.memoryBytes||undefined},
+    sessions:Number(configuration.parallel)||1,strataConfig:strataConfigOf,exportedAt:new Date().toISOString()});
+  fs.writeFileSync(res.filePath,text);return res.filePath;});
+let pendingProfileImport: {rows: any[]} | null=null;
+ipcMain.handle('profiles-import-read',async(e)=>{validateSender(e);
+  const res=await dialog.showOpenDialog(win,{title:'Importar perfis de ajuste',properties:['openFile'],filters:[{name:'Perfis (*.json, *.tsv)',extensions:['json','tsv']}]});
+  if(res.canceled||!res.filePaths[0])return null;
+  const file=res.filePaths[0];
+  if(/\.tsv$/i.test(file))return {legacy:importLegacyFile(file)};
+  if(fs.statSync(file).size>5*1024*1024)throw Error('Arquivo grande demais para ser de perfis.');
+  const read=profileTransfer.fromFile(fs.readFileSync(file,'utf8'));
+  const models=profileModels(),hw=core.detectHardware(),gpu=await gpuDetails();
+  const normalize=(value: string)=>process.platform==='win32'?value.toLowerCase():value;
+  const plan=profileTransfer.planImport(read,{models,existing:(modelPath: string,key: string)=>profileStore.get(configuration.engineProfiles,modelPath,key),
+    findFile:(name: string)=>models.find((m: any)=>m.engine==='llamacpp'&&normalize(path.basename(m.path))===normalize(name))?.path||null,
+    machine:{vramBytes:gpu.memoryBytes||undefined,ramBytes:hw.memoryBytes,gpu:gpu.name||undefined},sessions:Number(configuration.parallel)||1});
+  // O arquivo vem de fora: ajuste que o launcher recusaria ao salvar não entra.
+  for(const row of plan.rows){if(!row.modelPath)continue;
+    try{core.validateSettings(row.settings,row.strata?'strata':row.motor==='vllm'?'vllm':'llamacpp');}catch(error: any){row.problem=`ajustes inválidos: ${error.message}`;row.modelPath=null;}}
+  pendingProfileImport=plan;
+  return {rows:plan.rows.map(({settings: _settings,...row}: any)=>row),warnings:plan.warnings,errors:read.errors,origem:read.origem};});
+ipcMain.handle('profiles-import',(e,ids)=>{validateSender(e);
+  if(!pendingProfileImport)throw Error('Escolha o arquivo de perfis de novo.');
+  const wanted=new Set(Array.isArray(ids)?ids.map(String):[]);
+  const rows=pendingProfileImport.rows.filter((r: any)=>wanted.has(r.id)&&r.modelPath&&!r.problem);
+  let replaced=0;const missingFiles: {file: string; motor: string; names: string[]}[]=[];
+  for(const row of rows){
+    if(profileStore.get(configuration.engineProfiles,row.modelPath,row.motor))replaced++;
+    configuration.engineProfiles=profileStore.set(configuration.engineProfiles,row.modelPath,row.motor,row.settings);
+    if(row.missingFiles.length)missingFiles.push({file:row.file,motor:row.motor,names:row.missingFiles});
+  }
+  if(rows.length)save();
+  pendingProfileImport=null;
+  return {imported:rows.length,replaced,missingFiles,state:state()};});
 ipcMain.handle('recommend',async(e,modelPath,current)=>{validateSender(e);const model=selectedModel(modelPath);
   const info=modelInfo.modelInfo(model,{strataDir:configuration.strataDir});
   if(model.engine==='vllm')return core.recommendVllm(model,info,await nvidiaGpus());
