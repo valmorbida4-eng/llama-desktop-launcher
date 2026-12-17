@@ -1,5 +1,6 @@
 interface ModelSettings { [key: string]: string | number }
 
+type OriginRole = 'chat' | 'reviewer' | 'decider';
 interface ProgressUpdate { percent: number; label: string }
 interface ChatOutput { stream: 'stdout' | 'stderr'; text: string }
 interface ProcessExit { code: number | null; signal: string | null }
@@ -33,6 +34,12 @@ interface RendererApi {
   monitorEraseSlot(role: string, id: number): Promise<{ ok: boolean; status: number; text: string }>;
   monitorKill(pid: number): Promise<boolean>;
   monitorCancelCloud(id: number): Promise<boolean>;
+  originSet(role: OriginRole, value: { origin?: 'local' | 'api' | 'cli'; provider?: string; model?: string }): Promise<any>;
+  originKeySave(role: OriginRole, provider: string, key: string): Promise<any>;
+  originKeyRemove(role: OriginRole, provider: string): Promise<any>;
+  originModels(role: OriginRole, provider: string): Promise<{ id: string; context?: number }[]>;
+  originStart(role: OriginRole, options: { host: string }): Promise<any>;
+  monitorCancelOrigin(role: OriginRole, id: number): Promise<boolean>;
   cloudStart(models: string): Promise<any>;
   openInVoz(key: string): Promise<{ engine: string; label: string }>;
   cloudStop(): Promise<any>;
