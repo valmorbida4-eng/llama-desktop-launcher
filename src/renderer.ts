@@ -254,7 +254,28 @@ $('refresh-engines').onclick=()=>action(async()=>{await window.llama.refreshEngi
 $('vllm-help').onclick=()=>action(()=>window.llama.openEngineLink(snapshot?.platform==='win32'?'docker':'vllm'));
 $('engine-models-link').onclick=()=>{showView('models');$('engine-models').scrollIntoView({behavior:'smooth'});};$('strata-link').onclick=()=>action(()=>window.llama.openEngineLink('strata'));$('polystrata-link').onclick=()=>action(()=>window.llama.openEngineLink('polystrata'));
 $('install-vllm').onclick=()=>action(async()=>{message('Preparando o vLLM. O registro do motor mostra o andamento.');$('install-vllm').disabled=true;$('engine-progress').hidden=false;try{await window.llama.installVllm();message('vLLM pronto.');await refresh();}finally{$('install-vllm').disabled=false;$('engine-progress').hidden=true;}});
-$('import-profiles').onclick=()=>action(async()=>{const result=await window.llama.importLegacyProfiles();if(!result)return;await refresh();message(`Perfis importados: ${result.imported}. Sem modelo no local configurado: ${result.missing}. Já existentes: ${result.existing}. Linhas inválidas: ${result.invalid}.`);});
+$('export-profiles').onclick=()=>action(async()=>{const file=await window.llama.profilesExport();if(file)message(`Perfis exportados para ${file}.`);});
+$('import-profiles').onclick=()=>action(async()=>{
+  const read=await window.llama.profilesImportRead();if(!read)return;
+  if(read.legacy){await refresh();message(`Perfis importados: ${read.legacy.imported}. Sem modelo no local configurado: ${read.legacy.missing}. Já existentes: ${read.legacy.existing}. Linhas inválidas: ${read.legacy.invalid}.`);return;}
+  const rows=read.rows||[],errors=read.errors||[],skipped=errors.length?` Ignorados: ${errors.join('; ')}.`:'';
+  if(!rows.length)throw Error(`Nada para importar neste arquivo.${skipped}`);
+  const body=await comboDialog('Importar perfis de ajuste',b=>{
+    for(const w of read.warnings||[]){const p=document.createElement('p');p.textContent=w;b.append(p);}
+    for(const row of rows){
+      const note=row.problem||[row.replaces?'substitui o perfil salvo':'novo',row.missingFiles.length?`não encontrado: ${row.missingFiles.join(', ')}`:''].filter(Boolean).join(' · ');
+      checkRow(b,row.id,`${row.file} · ${row.motor}`,note,!row.problem);
+      if(row.problem)(b.querySelector(`input[value="${row.id}"]`) as HTMLInputElement).disabled=true;
+    }
+    if(errors.length){const e=document.createElement('small');e.textContent='Ignorados: '+errors.join('; ');b.append(e);}},'Importar');
+  if(!body)return;
+  const ids=picked(body);if(!ids.length)return;
+  const replacing=rows.filter(row=>ids.includes(row.id)&&row.replaces);
+  if(replacing.length&&!await askConfirm(`Estes perfis salvos serão substituídos: ${replacing.map(row=>`${row.file} (${row.motor})`).join(', ')}. Continuar?`,'Substituir'))return;
+  const result=await window.llama.profilesImport(ids);await refresh();
+  const names=result.missingFiles.map(m=>`${m.names.join(', ')} (${m.file} · ${m.motor})`);
+  message(`Perfis importados: ${result.imported} (${result.replaced} substituídos).${names.length?` Arquivos não encontrados: ${names.join('; ')} — ajuste em Configurações › 03.`:''}${skipped}`);
+});
 $('engine-backend').onchange=updateBackendHint;
 $('install-engine').onclick=()=>action(async()=>{message('Buscando release oficial do llama.cpp…');$('install-engine').disabled=true;$('engine-backend').disabled=true;$('download-progress').hidden=false;try{const result=await window.llama.installEngine($('engine-backend').value),done=result?.installed;await refresh();
     message(!done?'Motor instalado.':`Motor ${done.label} instalado${done.replaced?'; o anterior do mesmo tipo foi substituído e os perfis continuam valendo':''}.${done.main?'':' Ele ficou disponível: escolha-o em Motor, na tela Llama, ou no revisor e no decisor.'}${done.failed?.length?` Não foi possível apagar a pasta antiga (${done.failed.join(', ')}); apague-a pelo botão Abrir pasta dos motores.`:''}`,!!done?.failed?.length);}finally{$('install-engine').disabled=false;$('engine-backend').disabled=false;$('download-progress').hidden=true;}});
