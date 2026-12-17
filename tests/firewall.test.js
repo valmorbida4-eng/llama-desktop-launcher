@@ -179,3 +179,16 @@ test('script combinado cria todas as regras (não encerra após a primeira)', { 
   const out = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], { encoding: 'utf8', windowsHide: true });
   for (const n of names) assert.match(out, new RegExp(`CREATED ${n}`));
 });
+
+test('função de nuvem libera só o launcher, na faixa 8080-8180, e não mistura com compartilhamento', () => {
+  const origin = { program: 'C:/Apps/Llama Desktop Launcher.exe', port: 8081, remoteAddress: '192.168.1.0/24', origin: true };
+  const ok = validateRuleOptions(origin);
+  assert.equal(ok.origin, true);
+  assert.equal(ok.port, 8081);
+  assert.equal(ok.sharing, undefined);
+  assert.match(buildFirewallScript(origin), /-LocalPort 8081/);
+  assert.throws(() => validateRuleOptions({ ...origin, port: 8200 }), /8080 e 8180/);
+  assert.throws(() => validateRuleOptions({ ...origin, program: 'C:\\Engines\\llama-server.exe' }), /A regra da função de nuvem só pode liberar o launcher\./);
+  assert.throws(() => validateRuleOptions({ ...origin, sharing: true }), /Regra de firewall inválida\./);
+  assert.equal(validateRuleOptions({ ...origin, origin: false, program: 'C:\\Engines\\llama-server.exe' }).origin, undefined);
+});
