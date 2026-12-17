@@ -6,11 +6,13 @@ const path=require('node:path');
 const {validateSettings}=require('./core');
 const reviewer=require('./reviewer');
 const decider=require('./decider');
+const apiProviders=require('./api_providers');
 
 type ModelRef={file: string; sizeBytes?: number; source?: string; engine: string};
 type Measurement={at: string; source: string; promptTps?: number; generationTps?: number; context?: number; draftAcceptance?: number; note?: string};
+type ApiRole={origin: 'api'; provider: string; model: string};
 type Combination={name: string; note: string; createdAt: string; machine?: any; measurements: Measurement[]; usage?: {applied: number; started: number; lastUsedAt?: string};
-  main: {model: ModelRef; family?: string; build?: string; settings: any}; decider?: {model: ModelRef; family?: string; options: any}; reviewer?: {model: ModelRef; family?: string; options: any}};
+  main: any; decider?: any; reviewer?: any};
 
 const FORMAT='llama-launcher-combinacoes',VERSION=1,MAX_MEASUREMENTS=50;
 const ENGINES=['llamacpp','vllm','strata'],SOURCES=['autotuning','teste','manual'];
@@ -65,21 +67,38 @@ function normalizeMeasurement(m: any): Measurement {
   return out;
 }
 
+const isApi=(part: any): part is ApiRole=>!!part&&part.origin==='api';
+// Papel de nuvem: só provedor e modelo; nunca chave. Provedor desconhecido recusa.
+function normalizeApi(raw: any,role: 'main'|'decider'|'reviewer',label: string): ApiRole {
+  const id=typeof raw.provider==='string'?raw.provider:'';
+  if(!apiProviders.PROVIDERS.some((p: any)=>p.id===id))throw Error(`Provedor desconhecido na combinação: ${id}.`);
+  if(role==='decider'&&id!==apiProviders.DECISION_PROVIDER)throw Error('O Decisor por API usa só a OpenRouter.');
+  if(typeof raw.model!=='string'||!apiProviders.MODEL_ID.test(raw.model))throw Error(`Modelo da API inválido no ${label}.`);
+  return {origin:'api',provider:id,model:raw.model};
+}
+
 function normalize(raw: any): Combination {
   if(!isObject(raw))throw Error('Combinação inválida.');
   const name=typeof raw.name==='string'?raw.name.trim():'';
   if(!name)throw Error('Dê um nome à combinação.');
   if(!isObject(raw.main))throw Error('A combinação precisa do modelo Principal.');
-  const mainModel=normalizeRef(raw.main.model,'Principal');
-  const settings=isObject(raw.main.settings)?{...raw.main.settings}:{};
-  validateSettings(settings,mainModel.engine);
-  const combo: Combination={name:name.slice(0,120),note:typeof raw.note==='string'?raw.note.slice(0,500):'',createdAt:typeof raw.createdAt==='string'?raw.createdAt:new Date().toISOString(),
-    measurements:[],main:{model:mainModel,settings}};
-  if(typeof raw.main.family==='string'&&raw.main.family)combo.main.family=raw.main.family;
-  if(typeof raw.main.build==='string'&&raw.main.build)combo.main.build=raw.main.build;
+  const head={name:name.slice(0,120),note:typeof raw.note==='string'?raw.note.slice(0,500):'',createdAt:typeof raw.createdAt==='string'?raw.createdAt:new Date().toISOString(),measurements:[]};
+  let combo: Combination;
+  if(raw.main.origin==='api')combo={...head,main:normalizeApi(raw.main,'main','Principal')};
+  else{
+    const mainModel=normalizeRef(raw.main.model,'Principal');
+    const settings=isObject(raw.main.settings)?{...raw.main.settings}:{};
+    validateSettings(settings,mainModel.engine);
+    const main: any={model:mainModel,settings};
+    combo={...head,main};
+    if(typeof raw.main.family==='string'&&raw.main.family)main.family=raw.main.family;
+    if(typeof raw.main.build==='string'&&raw.main.build)main.build=raw.main.build;
+  }
   if(isObject(raw.machine)){const m=Object.fromEntries(MACHINE_KEYS.filter(k=>raw.machine[k]!==undefined&&raw.machine[k]!==null&&raw.machine[k]!=='').map(k=>[k,raw.machine[k]]));if(Object.keys(m).length)combo.machine=m;}
-  if(raw.decider){const options=portableOptions(raw.decider.options);decider.validateOptions(options);combo.decider={model:normalizeRef(raw.decider.model,'Decisor'),options,...(typeof raw.decider.family==='string'&&raw.decider.family?{family:raw.decider.family}:{})};}
-  if(raw.reviewer){const options=portableOptions(raw.reviewer.options);reviewer.validateOptions(options);combo.reviewer={model:normalizeRef(raw.reviewer.model,'Revisor'),options,...(typeof raw.reviewer.family==='string'&&raw.reviewer.family?{family:raw.reviewer.family}:{})};}
+  if(raw.decider?.origin==='api')combo.decider=normalizeApi(raw.decider,'decider','Decisor');
+  else if(raw.decider){const options=portableOptions(raw.decider.options);decider.validateOptions(options);combo.decider={model:normalizeRef(raw.decider.model,'Decisor'),options,...(typeof raw.decider.family==='string'&&raw.decider.family?{family:raw.decider.family}:{})};}
+  if(raw.reviewer?.origin==='api')combo.reviewer=normalizeApi(raw.reviewer,'reviewer','Revisor');
+  else if(raw.reviewer){const options=portableOptions(raw.reviewer.options);reviewer.validateOptions(options);combo.reviewer={model:normalizeRef(raw.reviewer.model,'Revisor'),options,...(typeof raw.reviewer.family==='string'&&raw.reviewer.family?{family:raw.reviewer.family}:{})};}
   if(Array.isArray(raw.measurements))combo.measurements=raw.measurements.map(normalizeMeasurement).slice(-MAX_MEASUREMENTS);
   if(isObject(raw.usage))combo.usage={applied:Math.max(0,Number(raw.usage.applied)||0),started:Math.max(0,Number(raw.usage.started)||0),...(typeof raw.usage.lastUsedAt==='string'?{lastUsedAt:raw.usage.lastUsedAt}:{})};
   return combo;
@@ -108,8 +127,9 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
     if(r.candidates.length)ambiguous.push({role,candidates:r.candidates});else missing.push(ref.file);
     return '';
   };
-  const mainPath=resolve('main',combo.main.model);
-  if(mainPath){
+  const mainPath=isApi(combo.main)?'':resolve('main',combo.main.model);
+  if(isApi(combo.main))steps.push({role:'main',origin:'api',provider:combo.main.provider,model:combo.main.model});
+  else if(mainPath){
     let familyKey: string|undefined,settings={...combo.main.settings};
     if(combo.main.model.engine==='llamacpp'){
       familyKey=combo.main.family&&ctx.families.includes(combo.main.family)?combo.main.family:ctx.currentFamily;
@@ -128,6 +148,7 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
   }
   for(const role of ['decider','reviewer'] as const){
     const part=combo[role];if(!part)continue;
+    if(isApi(part)){steps.push({role,origin:'api',provider:part.provider,model:part.model});continue;}
     const modelPath=resolve(role,part.model);
     let family=part.family;
     if(family&&!ctx.families.includes(family)){warnings.push(`O ${role==='decider'?'decisor':'revisor'} foi salvo em ${family}, que não está instalado aqui: usa o motor do principal.`);family=undefined;}
@@ -141,6 +162,7 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
 
 function exportable(combo: Combination) {
   const {usage,...rest}=combo;
+  if(isApi(rest.main))return rest;
   const settings={...rest.main.settings};
   if(settings.extraArgs)settings.extraArgs=scrubArgs(settings.extraArgs);
   if(settings.draftModel)settings.draftModel=baseName(settings.draftModel);
@@ -184,17 +206,21 @@ function merge(existing: Combination[],incoming: Combination[],decide: (name: st
   return out;
 }
 
-function capture(current: {mainPath: string; settings: any; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},
-  models: any[],hw: any,gpu: any,family: string,build: string,name: string,note: string,lastTune?: {promptTps?: number; generationTps?: number; draftAcceptance?: number},roleFamilies: {decider?: string; reviewer?: string}={},lastRun?: any): Combination {
+function capture(current: {mainPath?: string; settings: any; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},
+  models: any[],hw: any,gpu: any,family: string,build: string,name: string,note: string,lastTune?: {promptTps?: number; generationTps?: number; draftAcceptance?: number},roleFamilies: {decider?: string; reviewer?: string}={},lastRun?: any,
+  origins: {main?: {provider: string; model: string}; decider?: {provider: string; model: string}; reviewer?: {provider: string; model: string}}={}): Combination {
   const ref=(p: string)=>{const m=models.find(x=>x.path===p);if(!m)throw Error('Modelo não encontrado nas pastas configuradas.');return modelRef(m);};
   const machine={platform:hw?.platform,arch:hw?.arch,cpu:hw?.cpu,physicalCores:hw?.physicalCores,logicalCores:hw?.logicalCores,ramBytes:hw?.memoryBytes,
     gpu:gpu?.name||undefined,vramBytes:gpu?.memoryBytes||undefined,family:family||undefined,build:build||undefined};
-  const raw: any={name,note,createdAt:new Date().toISOString(),machine,main:{model:ref(current.mainPath),family,build,settings:current.settings},measurements:[]};
-  if(current.decider?.modelPath)raw.decider={model:ref(current.decider.modelPath),family:roleFamilies.decider,options:current.decider.options};
-  if(current.reviewer?.modelPath)raw.reviewer={model:ref(current.reviewer.modelPath),family:roleFamilies.reviewer,options:current.reviewer.options};
-  if(lastTune&&(positive(lastTune.promptTps)||positive(lastTune.generationTps)))
+  const api=(o: {provider: string; model: string})=>({origin:'api',provider:o.provider,model:o.model});
+  const raw: any={name,note,createdAt:new Date().toISOString(),machine,main:origins.main?api(origins.main):{model:ref(current.mainPath||''),family,build,settings:current.settings},measurements:[]};
+  if(origins.decider)raw.decider=api(origins.decider);
+  else if(current.decider?.modelPath)raw.decider={model:ref(current.decider.modelPath),family:roleFamilies.decider,options:current.decider.options};
+  if(origins.reviewer)raw.reviewer=api(origins.reviewer);
+  else if(current.reviewer?.modelPath)raw.reviewer={model:ref(current.reviewer.modelPath),family:roleFamilies.reviewer,options:current.reviewer.options};
+  if(!origins.main&&lastTune&&(positive(lastTune.promptTps)||positive(lastTune.generationTps)))
     raw.measurements.push({source:'autotuning',promptTps:lastTune.promptTps,generationTps:lastTune.generationTps,draftAcceptance:lastTune.draftAcceptance,context:Number(current.settings?.context)||undefined});
-  if(lastRun&&(positive(lastRun.promptTps)||positive(lastRun.generationTps)))raw.measurements.push({...lastRun,source:'teste'});
+  if(!origins.main&&lastRun&&(positive(lastRun.promptTps)||positive(lastRun.generationTps)))raw.measurements.push({...lastRun,source:'teste'});
   return normalize(raw);
 }
 

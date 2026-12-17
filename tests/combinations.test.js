@@ -112,3 +112,48 @@ test('parseTimings lê os tok/s do log do llama-server e bestOf guarda os maiore
   const best = c.bestOf({ promptTps: 500, generationTps: 20 }, seen);
   assert.deepEqual(best, { promptTps: 500, generationTps: 25 });
 });
+
+// ---- Origem por papel (API) ----
+const localCombo={name:'Antiga',note:'n',createdAt:'2026-01-01T00:00:00.000Z',measurements:[],
+  main:{model:{file:'a.gguf',engine:'llamacpp'},settings:{context:'8192'}},
+  decider:{model:{file:'d.gguf',engine:'llamacpp'},options:{context:'4096'}},reviewer:{model:{file:'r.gguf',engine:'llamacpp'},options:{}}};
+test('combinação antiga (sem origin) faz ida e volta por toFile/fromFile sem ganhar origin',()=>{
+  const first=c.toFile([c.normalize(localCombo)]);
+  const {combos,errors}=c.fromFile(first);
+  assert.deepEqual(errors,[]);
+  assert.equal(c.toFile(combos),first);
+  assert.ok(!/origin/.test(first));
+  assert.equal(combos[0].main.origin,undefined);
+});
+test('Principal de API normaliza sem settings, família, build nem medições de autotuning',()=>{
+  const n=c.normalize({name:'Nuvem',main:{origin:'api',provider:'openai',model:'gpt-4.1',settings:{context:'9'},family:'x',build:'y'}});
+  assert.deepEqual(n.main,{origin:'api',provider:'openai',model:'gpt-4.1'});
+});
+test('Decisor de API só na OpenRouter; provedor e modelo inválidos recusam',()=>{
+  const base=(role,part)=>({name:'x',main:{model:{file:'a.gguf',engine:'llamacpp'},settings:{}},[role]:part});
+  assert.throws(()=>c.normalize(base('decider',{origin:'api',provider:'openai',model:'m'})),/O Decisor por API usa só a OpenRouter\./);
+  assert.equal(c.normalize(base('decider',{origin:'api',provider:'openrouter',model:'a/b'})).decider.provider,'openrouter');
+  assert.throws(()=>c.normalize(base('reviewer',{origin:'api',provider:'xyz',model:'m'})),/Provedor desconhecido na combinação: xyz\./);
+  assert.throws(()=>c.normalize(base('reviewer',{origin:'api',provider:'openai',model:'ruim modelo!'})),/Modelo da API inválido no Revisor\./);
+  assert.throws(()=>c.normalize({name:'x',main:{origin:'api',provider:'openai',model:''}}),/Modelo da API inválido no Principal\./);
+});
+test('planApply: Revisor de API não acusa falta e devolve o passo de API; findModel/status ignoram',()=>{
+  const combo=c.normalize({name:'x',main:{model:{file:'Kev-4B.gguf',engine:'llamacpp'},settings:{}},reviewer:{origin:'api',provider:'groq',model:'llama-3'}});
+  const plan=c.planApply(combo,{models,families:['cpu'],currentFamily:'cpu',existingProfile:()=>null});
+  assert.equal(plan.ok,true);assert.deepEqual(plan.missing,[]);
+  assert.deepEqual(plan.steps.find(s=>s.role==='reviewer'),{role:'reviewer',origin:'api',provider:'groq',model:'llama-3'});
+  const cloud=c.normalize({name:'y',main:{origin:'api',provider:'openai',model:'gpt'}});
+  const p2=c.planApply(cloud,{models:[],families:[],currentFamily:'cpu',existingProfile:()=>null});
+  assert.equal(p2.ok,true);assert.deepEqual(p2.steps,[{role:'main',origin:'api',provider:'openai',model:'gpt'}]);
+});
+test('capture com origins.main grava o Principal de API e ignora lastTune',()=>{
+  const combo=c.capture({mainPath:'',settings:{context:'8192'}},models,{},{},'cpu','b1','N','',{promptTps:10,generationTps:5},{},undefined,{main:{provider:'openai',model:'gpt-4.1'},reviewer:{provider:'groq',model:'llama-3'}});
+  assert.deepEqual(combo.main,{origin:'api',provider:'openai',model:'gpt-4.1'});
+  assert.deepEqual(combo.measurements,[]);
+  assert.deepEqual(combo.reviewer,{origin:'api',provider:'groq',model:'llama-3'});
+});
+test('toFile de combinação com API não contém chave',()=>{
+  const combo=c.normalize({name:'x',main:{origin:'api',provider:'openai',model:'gpt',key:'sk-1',apiKey:'sk-2'},reviewer:{origin:'api',provider:'groq',model:'m',key:'Bearer z'}});
+  const text=c.toFile([combo]);
+  assert.ok(!/key|apiKey|Bearer|sk-/i.test(text.replace(/"provider"/g,'')));
+});

@@ -74,6 +74,7 @@ interface RendererApi {
   combinationsPlan(name: string,choices?: Record<string, string>): Promise<{ok: boolean; missing: string[]; ambiguous: {role: string; candidates: string[]}[]; warnings: string[]; conflicts: string[]; steps: any[]}>;
   combinationsApply(name: string,choices?: Record<string, string>,overwrite?: boolean): Promise<any>;
   combinationsStart(name: string,choices?: Record<string, string>,overwrite?: boolean): Promise<any>;
+  combinationsStop(): Promise<any>;
   combinationsMeasure(name: string,m: {source: string; promptTps?: number; generationTps?: number; context?: number; note?: string}): Promise<{list: any[]; status: Record<string, any>}>;
   combinationsDelete(name: string): Promise<{list: any[]; status: Record<string, any>}>;
   combinationsExport(names: string[]): Promise<string|null>;

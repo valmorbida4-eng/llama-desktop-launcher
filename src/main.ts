@@ -895,7 +895,7 @@ async function comboPlan(combo: any,choices: Record<string, string>={}) {
 }
 function comboStatus(list: any[]) {
   const models=comboModels();
-  return Object.fromEntries(list.map((c: any)=>{const roles=[c.main,c.decider,c.reviewer].filter(Boolean);
+  return Object.fromEntries(list.map((c: any)=>{const roles=[c.main,c.decider,c.reviewer].filter((r: any)=>r&&r.origin!=='api');
     const missing=roles.filter((r: any)=>!combos.findModel(r.model,models).candidates.length).map((r: any)=>r.model.file);
     return [c.name,{ok:!missing.length,missing,sources:roles.filter((r: any)=>missing.includes(r.model.file)&&r.model.source).map((r: any)=>r.model.source)}];}));
 }
@@ -908,17 +908,25 @@ async function comboApply(name: string,choices: Record<string, string>={},overwr
   if(plan.conflicts.length&&!overwrite)throw Error(`O perfil de ${plan.conflicts.join(', ')} seria substituído.`);
   if(serverBusy()||chatBusy()||tuneAbort||engineBusy||deciderBusy()||reviewerBusy())throw Error('Pare o servidor, a conversa, o decisor, o revisor e o teste antes de aplicar uma combinação.');
   const main=plan.steps.find((s: any)=>s.role==='main');
+  const mainApi=main.origin==='api';
   // Motor do principal: troca para o da combinação quando ele está instalado aqui.
   const engineOf=(key: string)=>installedEngines().find((x: any)=>x.key===key)?.dir;
-  if(main.familyKey&&combo.main.model.engine==='llamacpp'&&main.familyKey!==mainKey()){const dir=engineOf(main.familyKey);if(dir){useMainEngine(dir);await refreshBuild(true);}}
-  configuration.engineProfiles=profileStore.set(configuration.engineProfiles,main.modelPath,main.familyKey||profileKey(selectedModel(main.modelPath)),main.settings);
-  configuration.selectedModelPath=main.modelPath;
+  if(!mainApi&&main.familyKey&&combo.main.model.engine==='llamacpp'&&main.familyKey!==mainKey()){const dir=engineOf(main.familyKey);if(dir){useMainEngine(dir);await refreshBuild(true);}}
+  if(!mainApi){
+    configuration.engineProfiles=profileStore.set(configuration.engineProfiles,main.modelPath,main.familyKey||profileKey(selectedModel(main.modelPath)),main.settings);
+    configuration.selectedModelPath=main.modelPath;
+  }
   const role=(r: string)=>plan.steps.find((s: any)=>s.role===r);
   const d=role('decider'),r=role('reviewer');
-  if(d)configuration.decider={modelPath:d.modelPath,...d.options};else delete configuration.decider;
-  if(r)configuration.reviewer={modelPath:r.modelPath,...r.options};else delete configuration.reviewer;
+  if(d&&d.origin!=='api')configuration.decider={modelPath:d.modelPath,...d.options};else delete configuration.decider;
+  if(r&&r.origin!=='api')configuration.reviewer={modelPath:r.modelPath,...r.options};else delete configuration.reviewer;
+  // Origem de cada função: papel de API grava provedor e modelo (nunca chave); local ou ausente volta a Local.
+  for(const [name,step] of [['main',main],['decider',d],['reviewer',r]] as [string,any][]){
+    const originRoleName=(name==='main'?'chat':name) as OriginRole,saved=configuration.origins?.[originRoleName]||{};
+    storeOrigin(originRoleName,step?.origin==='api'?{...saved,origin:'api',provider:step.provider,model:step.model,host:saved.host||''}:{...saved,origin:'local'});
+  }
   // Motor de cada papel: o da combinação, ou o do principal quando a família é a mesma ou não está instalada.
-  for(const step of [d,r].filter(Boolean)){const dir=step.family?engineOf(step.family):'';
+  for(const step of [d,r].filter((x: any)=>x&&x.origin!=='api')){const dir=step.family?engineOf(step.family):'';
     configuration.roleEngines={...roleEngines.normalizeRoles(configuration.roleEngines),[step.role]:dir&&!roleEngines.samePath(dir,configuration.engineDir)?dir:''};}
   comboReplace(combos.touch(combo,'applied',new Date().toISOString()));
   return {plan,main,decider:d,reviewer:r};
@@ -927,10 +935,12 @@ ipcMain.handle('combinations-list',e=>{validateSender(e);return comboListState()
 ipcMain.handle('combinations-save',async(e,name,note,current,replace=false)=>{validateSender(e);
   const exists=comboList().some((c: any)=>c.name===String(name||'').trim());
   if(exists&&!replace)throw Error('Já existe uma combinação com esse nome.');
-  const mainModel=selectedModel(current?.mainPath);const dir=configuration.engineDir;
+  const mainApi=originConfig('chat').origin==='api'&&!!originConfig('chat').model;
+  const mainModel=mainApi?null:selectedModel(current?.mainPath);const dir=configuration.engineDir;
   const release=installedEngines().find((x: any)=>roleEngines.samePath(x.dir,dir))?.release||configuration.engineVersion||'';
   const roleKey=(role: string)=>{const dir=roleEngineDir(role);return dir&&roleEngines.hasServer(dir)?roleEngines.engineKey(dir):undefined;};
-  const combo=combos.capture(current,comboModels(),core.detectHardware(),await gpuDetails(),profileKey(mainModel),release,String(name||''),String(note||''),lastTune.get(mainModel.path),{decider:roleKey('decider'),reviewer:roleKey('reviewer')},lastRun.get(mainModel.path));
+  const apiOf=(role: OriginRole)=>{const o=originConfig(role);return o.origin==='api'&&o.model?{provider:o.provider,model:o.model}:undefined;};
+  const combo=combos.capture(current,comboModels(),core.detectHardware(),await gpuDetails(),profileKey(mainModel),release,String(name||''),String(note||''),mainModel?lastTune.get(mainModel.path):undefined,{decider:roleKey('decider'),reviewer:roleKey('reviewer')},mainModel?lastRun.get(mainModel.path):undefined,{main:apiOf('chat'),decider:apiOf('decider'),reviewer:apiOf('reviewer')});
   const old=comboList().find((c: any)=>c.name===combo.name);
   if(old){combo.usage=old.usage;combo.measurements=[...(old.measurements||[]),...combo.measurements].slice(-50);}
   comboStore(old?comboList().map((c: any)=>c.name===combo.name?combo:c):[...comboList(),combo]);
@@ -941,10 +951,21 @@ ipcMain.handle('combinations-start',async(e,name,choices={},overwrite=false)=>{v
   const applied=await comboApply(name,choices,overwrite);save();
   const step=async(label: string,run: ()=>Promise<any>)=>{try{await run();}catch(err: any){throw Error(`${label} não subiu: ${err.message}`);}};
   const host=network.accessOptions().some((x: any)=>x.host===configuration.accessHost)?configuration.accessHost:'127.0.0.1';
-  await step('Principal',()=>startServer(applied.main.modelPath,applied.main.settings,{host,parallel:Number(configuration.parallel)||1}));
-  if(applied.decider)await step('Decisor',()=>startDecider(applied.decider.modelPath,applied.decider.options,true));
-  if(applied.reviewer)await step('Revisor',()=>startReviewer(applied.reviewer.modelPath,applied.reviewer.options,true));
+  // Papel de API: liga o repasse no host salvo da função (ou 127.0.0.1) sem gravar o endereço.
+  const apiHost=(role: OriginRole)=>{const saved=configuration.origins?.[role]?.host;return network.accessOptions().some((x: any)=>x.host===saved)?saved:'127.0.0.1';};
+  if(applied.main.origin==='api')await step('Principal',()=>startApiOrigin('chat',apiHost('chat'),false));
+  else await step('Principal',()=>startServer(applied.main.modelPath,applied.main.settings,{host,parallel:Number(configuration.parallel)||1}));
+  if(applied.decider?.origin==='api')await step('Decisor',()=>startApiOrigin('decider',apiHost('decider'),false));
+  else if(applied.decider)await step('Decisor',()=>startDecider(applied.decider.modelPath,applied.decider.options,true));
+  if(applied.reviewer?.origin==='api')await step('Revisor',()=>startApiOrigin('reviewer',apiHost('reviewer'),false));
+  else if(applied.reviewer)await step('Revisor',()=>startReviewer(applied.reviewer.modelPath,applied.reviewer.options,true));
   comboReplace(combos.touch(comboFind(name),'started',new Date().toISOString()));
+  return state();});
+// Parar tudo: Revisor, Decisor e Principal (ordem inversa da partida), cada um só se estiver ligado ou subindo; local ou nuvem.
+ipcMain.handle('combinations-stop',async e=>{validateSender(e);
+  if(reviewerBusy())await stopReviewer();
+  if(deciderBusy())await stopDecider();
+  if(serverBusy())await stopServer();
   return state();});
 ipcMain.handle('combinations-measure',(e,name,m)=>{validateSender(e);comboReplace(combos.addMeasurement(comboFind(name),{...m,at:new Date().toISOString()}));return comboListState();});
 ipcMain.handle('combinations-delete',(e,name)=>{validateSender(e);comboFind(name);comboStore(comboList().filter((c: any)=>c.name!==name));return comboListState();});
