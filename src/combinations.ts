@@ -113,13 +113,11 @@ function findModel(ref: ModelRef,models: {path: string; engine?: string; sizeByt
   return candidates.length===1?{match:candidates[0],candidates}:{candidates};
 }
 
-function sameSettings(a: any,b: any) {
-  const keys=new Set([...Object.keys(a||{}),...Object.keys(b||{})]);
-  return [...keys].every(k=>String(a?.[k]??'')===String(b?.[k]??''));
-}
+// Ignora version e a forma de escrever os argumentos extras (aspas), ver profile_transfer.sameSettings.
+function sameSettings(a: any,b: any) {return transfer.sameSettings(a,b);}
 
 function planApply(combo: Combination,ctx: {models: any[]; families: string[]; currentFamily: string; vramBytes?: number; ramBytes?: number;
-  existingProfile: (modelPath: string,familyKey: string)=>any; choices?: Record<string, string>}) {
+  existingProfile: (modelPath: string,familyKey: string)=>any; choices?: Record<string, string>; findFile?: (name: string)=>string|null}) {
   const missing: string[]=[],warnings: string[]=[],conflicts: string[]=[],ambiguous: {role: string; candidates: string[]}[]=[],steps: any[]=[];
   const resolve=(role: string,ref: ModelRef)=>{
     const r=findModel(ref,ctx.models);const chosen=ctx.choices?.[role];
@@ -140,11 +138,13 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
       if(settings.draftModel){
         const draft=findModel({file:baseName(settings.draftModel),engine:'llamacpp'},ctx.models);
         const local=ctx.models.some(m=>m.path===settings.draftModel);
-        if(!local){if(draft.match)settings.draftModel=draft.match;else missing.push(baseName(settings.draftModel));}
+        const elsewhere=!local&&!draft.match?ctx.findFile?.(baseName(settings.draftModel)):null;
+        if(!local){if(draft.match)settings.draftModel=draft.match;else if(elsewhere)settings.draftModel=elsewhere;else missing.push(baseName(settings.draftModel));}
       }
       // Arquivos nos argumentos extras (LoRA, gramática…) viajam só pelo nome: aqui viram o caminho desta máquina.
       if(settings.extraArgs){
-        const byName=(name: string)=>ctx.models.find(m=>(m.engine||'llamacpp')==='llamacpp'&&baseName(m.path).toLowerCase()===name.toLowerCase())?.path||null;
+        // Fora das pastas de modelos (ex.: LoRA baixado em outra pasta), ctx.findFile procura nos caminhos que os perfis já usam.
+        const byName=(name: string)=>ctx.models.find(m=>(m.engine||'llamacpp')==='llamacpp'&&baseName(m.path).toLowerCase()===name.toLowerCase())?.path||ctx.findFile?.(name)||null;
         const r=transfer.resolveArgs(settings.extraArgs,byName);
         settings.extraArgs=r.args;for(const name of r.missing)if(!missing.includes(name))missing.push(name);
       }

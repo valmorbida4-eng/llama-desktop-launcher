@@ -263,14 +263,18 @@ $('import-profiles').onclick=()=>action(async()=>{
   const body=await comboDialog('Importar perfis de ajuste',b=>{
     for(const w of read.warnings||[]){const p=document.createElement('p');p.textContent=w;b.append(p);}
     for(const row of rows){
-      const note=row.problem||[row.replaces?'substitui o perfil salvo':'novo',row.missingFiles.length?`não encontrado: ${row.missingFiles.join(', ')}`:'',row.engineMissing?`motor ${row.engineMissing} não instalado aqui: o perfil fica guardado até você instalá-lo`:''].filter(Boolean).join(' · ');
-      checkRow(b,row.id,`${row.file} · ${row.motor}`,note,!row.problem);
+      // Desmarcadas por padrão: com problema, iguais ao salvo ou com arquivo faltando (entraria só com o nome e o servidor não subiria).
+      const note=row.problem||[row.same?'igual ao perfil salvo':row.replaces?'substitui o perfil salvo':'novo',
+        row.sizeDiffers?'mesmo nome, tamanho diferente: confira se é o mesmo arquivo':'',
+        row.missingFiles.length?`falta nesta máquina: ${row.missingFiles.join(', ')} (se marcar, ajuste o caminho em Configurações › 03)`:'',
+        row.engineMissing?`motor ${row.engineMissing} não instalado aqui: o perfil fica guardado até você instalá-lo`:''].filter(Boolean).join(' · ');
+      checkRow(b,row.id,`${row.file} · ${row.motor}`,note,!row.problem&&!row.same&&!row.missingFiles.length);
       if(row.problem)(b.querySelector(`input[value="${row.id}"]`) as HTMLInputElement).disabled=true;
     }
     if(errors.length){const e=document.createElement('small');e.textContent='Ignorados: '+errors.join('; ');b.append(e);}},'Importar');
   if(!body)return;
   const ids=picked(body);if(!ids.length)return;
-  const replacing=rows.filter(row=>ids.includes(row.id)&&row.replaces);
+  const replacing=rows.filter(row=>ids.includes(row.id)&&row.replaces&&!row.same);
   if(replacing.length&&!await askConfirm(`Estes perfis salvos serão substituídos: ${replacing.map(row=>`${row.file} (${row.motor})`).join(', ')}. Continuar?`,'Substituir'))return;
   const result=await window.llama.profilesImport(ids);await refresh();
   const names=result.missingFiles.map(m=>`${m.names.join(', ')} (${m.file} · ${m.motor})`);

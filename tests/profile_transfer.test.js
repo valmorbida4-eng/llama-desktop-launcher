@@ -119,3 +119,41 @@ test('combinações: exportação mantém o LoRA e planApply o resolve',()=>{
   const q=c.planApply(back,{...ctx,models:models.filter(m=>!/lora/.test(m.path))});
   assert.deepEqual(q.missing,['qwen4-lora.gguf']);assert.equal(q.ok,false);
 });
+
+// Achados do teste no PC remoto (LoRA fora das pastas, aspas, tamanho, version).
+test('sameSettings: ignora version e aspas nos argumentos extras',()=>{
+  assert.equal(t.sameSettings({version:2,extraArgs:'--lora "/a/x.gguf" -t 4'},{extraArgs:'--lora /a/x.gguf  -t 4'}),true);
+  assert.equal(t.sameSettings({version:2},{}),true);
+  assert.equal(t.sameSettings({extraArgs:'--lora /a/x.gguf'},{extraArgs:'--lora /b/x.gguf'}),false);
+  assert.equal(c.planApply(c.normalize({name:'s',main:{model:{file:'strata-teste.json',engine:'strata'},settings:{}}}),
+    {models,families:['cuda'],currentFamily:'cuda',existingProfile:()=>({version:2})}).conflicts.length,0);
+});
+test('fileFinder: pastas de modelos primeiro, depois caminhos dos perfis salvos que ainda existem',()=>{
+  const paths=t.pathsInSettings([{extraArgs:'--lora "/fora/shards/qwen4-fix.gguf" --x=/g/gram.gbnf -t 4',draftModel:'/r/rasc.gguf'},{extraArgs:'--lora /sumiu/velha.gguf'},null]);
+  assert.deepEqual(paths,['/r/rasc.gguf','/fora/shards/qwen4-fix.gguf','/g/gram.gbnf','/sumiu/velha.gguf']);
+  const find=t.fileFinder(models,paths,p=>p!=='/sumiu/velha.gguf','linux');
+  assert.equal(find('qwen4-lora.gguf'),'/m/qwen4-lora.gguf');
+  assert.equal(find('qwen4-fix.gguf'),'/fora/shards/qwen4-fix.gguf');
+  assert.equal(find('gram.gbnf'),'/g/gram.gbnf');
+  assert.equal(find('velha.gguf'),null);
+  assert.equal(find('QWEN4-FIX.gguf'),null);
+  assert.equal(t.fileFinder(models,paths,()=>true,'win32')('QWEN4-FIX.gguf'),'/fora/shards/qwen4-fix.gguf');
+});
+test('planImport: reimportar na mesma máquina acha o LoRA fora das pastas e marca igual ao salvo',()=>{
+  const saved={version:2,extraArgs:'--lora "/fora/qwen4-fix.gguf" -ub 512'};
+  const read=t.fromFile(t.toFile({store:{'/m/Qwen4.gguf':{cuda:saved}},models,machine,sessions:1,strataConfig:()=>null,exportedAt:'x'}));
+  const find=t.fileFinder(models,t.pathsInSettings([saved]),()=>true,'linux');
+  const p=t.planImport(read,{...ctxBase(),findFile:find,existing:()=>saved});
+  assert.deepEqual(p.rows[0].missingFiles,[]);assert.equal(p.rows[0].settings.extraArgs,'--lora /fora/qwen4-fix.gguf -ub 512');
+  assert.equal(p.rows[0].replaces,true);assert.equal(p.rows[0].same,true);assert.equal(p.rows[0].sizeDiffers,false);
+});
+test('planImport: mesmo nome com tamanho diferente é sinalizado',()=>{
+  const perfis=[{modelo:{file:'qwen4-lora.gguf',sizeBytes:51,engine:'llamacpp'},motor:'cuda',ajustes:{},arquivos:[]}];
+  const p=t.planImport({origem:null,errors:[],perfis},ctxBase());
+  assert.equal(p.rows[0].modelPath,'/m/qwen4-lora.gguf');assert.equal(p.rows[0].sizeDiffers,true);
+});
+test('combinações: planApply acha o LoRA fora das pastas pelo findFile',()=>{
+  const back=c.fromFile(c.toFile([c.normalize({name:'x',main:{model:{file:'Qwen4.gguf',engine:'llamacpp'},settings:{extraArgs:'--lora /fora/qwen4-fix.gguf'}}})])).combos[0];
+  const p=c.planApply(back,{models,families:['cuda'],currentFamily:'cuda',existingProfile:()=>undefined,findFile:n=>n==='qwen4-fix.gguf'?'/fora/qwen4-fix.gguf':null});
+  assert.deepEqual(p.missing,[]);assert.equal(p.steps[0].settings.extraArgs,'--lora /fora/qwen4-fix.gguf');
+});

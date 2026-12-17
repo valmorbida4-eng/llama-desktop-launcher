@@ -59,6 +59,41 @@ function resolveArgs(args: string,find: (name: string)=>string|null): {args: str
   return {args:out.join(' '),missing};
 }
 
+// Mesmos argumentos escritos de outro jeito ("--lora "/a"" e "--lora /a") contam como iguais.
+function sameArgs(a: any,b: any) {
+  const x=tokenize(a),y=tokenize(b);
+  return x.length===y.length&&x.every((t,i)=>t===y[i]);
+}
+// Compara ajustes ignorando version (perfil salvo tem, o do arquivo não) e a forma de escrever os argumentos extras.
+function sameSettings(a: any,b: any) {
+  const keys=new Set([...Object.keys(a||{}),...Object.keys(b||{})]);keys.delete('version');
+  return [...keys].every(k=>k==='extraArgs'?sameArgs(a?.[k],b?.[k]):String(a?.[k]??'')===String(b?.[k]??''));
+}
+// Caminhos absolutos que os perfis salvos já usam (modelo rascunho, LoRA, gramática…): servem para achar nesta
+// máquina um arquivo que está fora das pastas de modelos.
+function pathsInSettings(list: any[]): string[] {
+  const out: string[]=[];
+  const add=(p: string)=>{if(ABSOLUTE.test(p)&&!out.includes(p))out.push(p);};
+  for(const s of list||[]){
+    if(!isObject(s))continue;
+    if(typeof s.draftModel==='string')add(s.draftModel);
+    const tokens=tokenize(s.extraArgs);
+    for(const t of tokens)add(t.startsWith('-')&&t.includes('=')?t.slice(t.indexOf('=')+1):t);
+  }
+  return out;
+}
+// Procura um arquivo pelo nome: primeiro entre os modelos llama.cpp das pastas, depois nos caminhos já usados pelos
+// perfis (só se o arquivo ainda existe). Sem diferenciar maiúsculas no Windows.
+function fileFinder(models: any[],paths: string[],exists: (p: string)=>boolean,platform=process.platform) {
+  const norm=(s: string)=>platform==='win32'?s.toLowerCase():s;
+  return (name: string)=>{
+    const wanted=norm(name);
+    const model=(models||[]).find(m=>(m.engine||'llamacpp')==='llamacpp'&&norm(baseName(m.path))===wanted);
+    if(model)return model.path;
+    return (paths||[]).find(p=>norm(baseName(p))===wanted&&exists(p))||null;
+  };
+}
+
 // extraEnv é "NOME=valor;NOME2=valor" (ver params.parseExtraEnv).
 function portableEnv(extraEnv: any): string {
   const out: string[]=[];
@@ -158,7 +193,8 @@ function fromFile(text: string): {origem: any; perfis: any[]; errors: string[]} 
   return {origem:isObject(data.origem)?data.origem:null,perfis,errors};
 }
 
-type Row={id: string; file: string; motor: string; modelPath: string|null; replaces: boolean; missingFiles: string[]; strata: boolean; problem: string; settings: any};
+// same: igual ao perfil salvo; sizeDiffers: mesmo nome, tamanho diferente do exportado (outro quant ou download?).
+type Row={id: string; file: string; motor: string; modelPath: string|null; replaces: boolean; same: boolean; sizeDiffers: boolean; missingFiles: string[]; strata: boolean; problem: string; settings: any};
 
 function planImport(read: {origem: any; perfis: any[]},ctx: {models: any[]; existing: (modelPath: string,key: string)=>any; findFile: (name: string)=>string|null;
   machine: {vramBytes?: number; ramBytes?: number; gpu?: string}; sessions: number}): {rows: Row[]; warnings: string[]} {
@@ -166,14 +202,17 @@ function planImport(read: {origem: any; perfis: any[]},ctx: {models: any[]; exis
   const rows: Row[]=[];
   for(const [index,entry] of read.perfis.entries()){
     const found=findModel({file:entry.modelo.file,sizeBytes:entry.modelo.sizeBytes,engine:entry.modelo.engine},ctx.models);
-    const row: Row={id:String(index),file:entry.modelo.file,motor:entry.motor,modelPath:found.match||null,replaces:false,missingFiles:[],strata:entry.modelo.engine==='strata',
+    const row: Row={id:String(index),file:entry.modelo.file,motor:entry.motor,modelPath:found.match||null,replaces:false,same:false,sizeDiffers:false,missingFiles:[],strata:entry.modelo.engine==='strata',
       problem:found.match?'':found.candidates.length?'mais de um modelo com esse nome':'modelo não encontrado aqui',settings:{...entry.ajustes}};
     if(row.modelPath){
       const miss=(name: string)=>{if(!row.missingFiles.includes(name))row.missingFiles.push(name);};
       const s=row.settings;
       if(s.draftModel){const local=ctx.findFile(baseName(s.draftModel));if(local)s.draftModel=local;else{s.draftModel=baseName(s.draftModel);miss(s.draftModel);}}
       if(s.extraArgs){const r=resolveArgs(s.extraArgs,ctx.findFile);s.extraArgs=r.args;r.missing.forEach(miss);}
-      row.replaces=!!ctx.existing(row.modelPath,entry.motor);
+      const saved=ctx.existing(row.modelPath,entry.motor);
+      row.replaces=!!saved;row.same=!!saved&&sameSettings(saved,s);
+      const local=ctx.models.find(m=>m.path===row.modelPath),size=local?.sizeBytes??local?.size;
+      row.sizeDiffers=positive(entry.modelo.sizeBytes)&&positive(size)&&size!==entry.modelo.sizeBytes;
     }
     rows.push(row);
   }
@@ -192,4 +231,4 @@ function planImport(read: {origem: any; perfis: any[]},ctx: {models: any[]; exis
   return {rows,warnings};
 }
 
-module.exports={FORMAT,VERSION,portableArgs,resolveArgs,portableEnv,toFile,fromFile,planImport};
+module.exports={FORMAT,VERSION,portableArgs,resolveArgs,portableEnv,sameArgs,sameSettings,pathsInSettings,fileFinder,toFile,fromFile,planImport};

@@ -506,6 +506,12 @@ ipcMain.handle('import-legacy-profiles',async(e)=>{
 });
 // Exportar e importar todos os perfis de ajuste (todos os modelos e motores) em JSON, sem caminhos nem chaves.
 function profileModels() {return allModels().map((m: any)=>({path:m.path,engine:m.engine||'llamacpp',sizeBytes:m.size}));}
+// Acha um arquivo (LoRA, rascunho…) pelo nome: nas pastas de modelos ou num caminho que um perfil ou combinação salvos já usam.
+function localFileFinder(models: any[]) {
+  const saved=[...Object.values(profileStore.normalize(configuration.engineProfiles)).flatMap((byEngine: any)=>Object.values(byEngine)),
+    ...comboList().map((c: any)=>c?.main?.settings).filter(Boolean)];
+  return profileTransfer.fileFinder(models,profileTransfer.pathsInSettings(saved),(p: string)=>{try{return fs.statSync(p).isFile();}catch{return false;}});
+}
 function strataConfigOf(modelPath: string) {
   try{
     const dir=configuration.strataDir;
@@ -531,9 +537,8 @@ ipcMain.handle('profiles-import-read',async(e)=>{validateSender(e);
   if(fs.statSync(file).size>5*1024*1024)throw Error('Arquivo grande demais para ser de perfis.');
   const read=profileTransfer.fromFile(fs.readFileSync(file,'utf8'));
   const models=profileModels(),hw=core.detectHardware(),gpu=await gpuDetails();
-  const normalize=(value: string)=>process.platform==='win32'?value.toLowerCase():value;
   const plan=profileTransfer.planImport(read,{models,existing:(modelPath: string,key: string)=>profileStore.get(configuration.engineProfiles,modelPath,key),
-    findFile:(name: string)=>models.find((m: any)=>m.engine==='llamacpp'&&normalize(path.basename(m.path))===normalize(name))?.path||null,
+    findFile:localFileFinder(models),
     machine:{vramBytes:gpu.memoryBytes||undefined,ramBytes:hw.memoryBytes,gpu:gpu.name||undefined},sessions:Number(configuration.parallel)||1});
   // O arquivo vem de fora: ajuste que o launcher recusaria ao salvar não entra.
   for(const row of plan.rows){if(!row.modelPath)continue;
@@ -956,7 +961,7 @@ function comboReplace(combo: any) {comboStore(comboList().map((x: any)=>x.name==
 async function comboPlan(combo: any,choices: Record<string, string>={}) {
   const gpu=await gpuDetails(),hw=core.detectHardware();
   return combos.planApply(combo,{models:comboModels(),families:installedEngines().map((e: any)=>e.key),currentFamily:mainKey(),vramBytes:gpu.memoryBytes||undefined,ramBytes:hw.memoryBytes,
-    existingProfile:(modelPath: string,key: string)=>profileStore.get(configuration.engineProfiles,modelPath,key),choices});
+    existingProfile:(modelPath: string,key: string)=>profileStore.get(configuration.engineProfiles,modelPath,key),choices,findFile:localFileFinder(profileModels())});
 }
 function comboStatus(list: any[]) {
   const models=comboModels();
