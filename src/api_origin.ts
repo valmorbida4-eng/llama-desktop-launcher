@@ -11,6 +11,8 @@ const MAX_BODY=4*1024*1024;
 const MAX_ERROR_BODY=16*1024;
 const DEFAULT_TIMEOUT=10*60*1000;
 const NOT_FOUND='Rota inexistente. Use /v1/models ou /v1/chat/completions.';
+const NOT_FOUND_DECIDER='Rota inexistente. Use /v1/models ou /v1/systemone.';
+const DECIDER_ONLY='O Decisor de nuvem só atende /v1/systemone.';
 
 type OriginEvent={id: number; kind: 'inicio'|'fim'|'erro'; route: 'chat'|'decisions'; ms?: number; tokens?: {prompt?: number; completion?: number}; message?: string};
 type Provider={id: string; label: string; baseUrl: string};
@@ -38,7 +40,7 @@ async function readPrefix(body: any,max: number): Promise<string> {
 }
 
 function createApiOrigin(o: Options) {
-  const timeoutMs=o.timeoutMs||DEFAULT_TIMEOUT,now=o.now||Date.now,label=o.provider.label;
+  const timeoutMs=o.timeoutMs||DEFAULT_TIMEOUT,now=o.now||Date.now,label=o.provider.label,decider=o.role==='decider';
   const timeoutText=`Tempo esgotado: a ${label} demorou mais de 10 minutos.`;
   let nextId=1;
   const jobs=new Map<number,any>();
@@ -60,46 +62,86 @@ function createApiOrigin(o: Options) {
     });
   }
 
-  async function chat(req: any,res: any,body: any){
-    if(!Array.isArray(body?.messages)||!body.messages.length){fail(res,400,'messages precisa ser uma lista não vazia.');return;}
-    const id=nextId++,stream=body.stream===true,since=now(),ctrl=new AbortController();
-    const job: any={id,route:'chat',model:o.exposedModel,client:`${String(req.socket.remoteAddress||'').replace(/^::ffff:/,'')}:${req.socket.remotePort||0}`,since,stream,
+  // Ciclo de vida comum de um pedido ao provedor: lista de jobs, prazo, abort, eventos e respostas de erro de texto fixo.
+  function startJob(req: any,res: any,route: 'chat'|'decisions',stream: boolean){
+    const id=nextId++,since=now(),ctrl=new AbortController();
+    const job: any={id,route,model:o.exposedModel,client:`${String(req.socket.remoteAddress||'').replace(/^::ffff:/,'')}:${req.socket.remotePort||0}`,since,stream,
       reason: '' as ''|'timeout'|'client'|'cancel'|'upstream-error',abort:(reason: string)=>{if(!job.reason)job.reason=reason;ctrl.abort();}};
     jobs.set(id,job);
-    let finished=false,usage: any=null;
-    const emit=(e: Omit<OriginEvent,'id'|'route'>)=>{try{o.onEvent?.({id,route:'chat',...e});}catch{}};
-    const end=(error?: string)=>{
-      if(finished)return;finished=true;clearTimeout(timer);jobs.delete(id);
-      if(error)emit({kind:'erro',message:error});
-      else emit({kind:'fim',ms:now()-since,...(usage?{tokens:{prompt:usage.prompt_tokens,completion:usage.completion_tokens}}:{})});
-    };
+    const j={job,ctrl,finished:false,usage: null as any,
+      emit:(e: Omit<OriginEvent,'id'|'route'>)=>{try{o.onEvent?.({id,route,...e});}catch{}},
+      end:(_error?: string)=>{},refuse:(_s: number,_m: string,_t: string)=>{},failure:()=>{}};
     const timer=setTimeout(()=>job.abort('timeout'),timeoutMs);
-    res.on('close',()=>{if(!res.writableFinished&&!finished){job.abort('client');end('Pedido cancelado.');}});
-    emit({kind:'inicio'});
+    j.end=(error?: string)=>{
+      if(j.finished)return;j.finished=true;clearTimeout(timer);jobs.delete(id);
+      if(error)j.emit({kind:'erro',message:error});
+      else j.emit({kind:'fim',ms:now()-since,...(j.usage?{tokens:{prompt:j.usage.prompt_tokens,completion:j.usage.completion_tokens}}:{})});
+    };
+    res.on('close',()=>{if(!res.writableFinished&&!j.finished){job.abort('client');j.end('Pedido cancelado.');}});
+    j.emit({kind:'inicio'});
     // Resposta de erro ao cliente: JSON se ainda não há cabeçalho, evento SSE (sem [DONE]) se o stream já começou.
-    const refuse=(status: number,message: string,type: string)=>{
-      end(message);
+    j.refuse=(status: number,message: string,type: string)=>{
+      j.end(message);
       if(res.destroyed)return;
       if(res.headersSent){res.write(`data: ${JSON.stringify({error:{message,type}})}\n\n`);res.end();}
       else fail(res,status,message,type);
     };
-    const failure=()=>job.reason==='timeout'?refuse(504,timeoutText,'timeout'):job.reason==='cancel'?refuse(502,'Pedido cancelado.','cancelled'):job.reason==='client'?end('Pedido cancelado.'):refuse(502,networkFailure(label),'upstream_error');
-    let up: any;
+    j.failure=()=>job.reason==='timeout'?j.refuse(504,timeoutText,'timeout'):job.reason==='cancel'?j.refuse(502,'Pedido cancelado.','cancelled'):job.reason==='client'?j.end('Pedido cancelado.'):j.refuse(502,networkFailure(label),'upstream_error');
+    return j;
+  }
+
+  // Lê a resposta JSON do provedor (HTTP ok). Devolve null depois de responder ao cliente com o erro de texto fixo.
+  async function readJson(up: any,j: any): Promise<{text: string; json: any}|null>{
+    const text=await up.text();let json: any;
+    try{json=JSON.parse(text);}catch{j.refuse(502,networkFailure(label),'upstream_error');return null;}
+    if(json&&json.error){j.refuse(502,providerFailure(label,200,text.slice(0,MAX_ERROR_BODY)),'upstream_error');return null;}
+    return {text,json};
+  }
+
+  async function callProvider(j: any,path: string,payload: any){
     try{
-      up=await fetch(`${o.provider.baseUrl}/chat/completions`,{method:'POST',redirect:'error',signal:ctrl.signal,
-        headers:{'content-type':'application/json',authorization:`Bearer ${o.providerKey}`},body:JSON.stringify({...body,model:o.model})});
-    }catch{failure();return;}
+      return await fetch(`${o.provider.baseUrl}${path}`,{method:'POST',redirect:'error',signal:j.ctrl.signal,
+        headers:{'content-type':'application/json',authorization:`Bearer ${o.providerKey}`},body:JSON.stringify(payload)});
+    }catch{j.failure();return null;}
+  }
+
+  async function decide(req: any,res: any,body: any){
+    const q=body?.questions;
+    if(!q||typeof q!=='object'||Array.isArray(q)||!Object.keys(q).length){fail(res,400,'questions precisa ser um objeto com ao menos uma pergunta.');return;}
+    const j=startJob(req,res,'decisions',false);
+    const up=await callProvider(j,'/decisions',{model:o.model,state:body.state,questions:q});
+    if(!up)return;
+    try{
+      if(!up.ok){
+        const text=await readPrefix(up.body,MAX_ERROR_BODY);
+        j.refuse(up.status===429?429:502,providerFailure(label,up.status,text),up.status===429?'rate_limit_exceeded':'upstream_error');return;
+      }
+      const r=await readJson(up,j);if(!r)return;
+      const answers=r.json?.answers;
+      const complete=answers&&typeof answers==='object'&&Object.keys(q).every(k=>answers[k]&&typeof answers[k]==='object'&&answers[k].type!=='refusal');
+      if(!complete){j.refuse(502,'O modelo de decisão não respondeu a todas as perguntas.','upstream_error');return;}
+      j.end();
+      res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(JSON.stringify({answers}));
+    }catch{if(!j.finished)j.failure();}
+  }
+
+  async function chat(req: any,res: any,body: any){
+    if(!Array.isArray(body?.messages)||!body.messages.length){fail(res,400,'messages precisa ser uma lista não vazia.');return;}
+    const stream=body.stream===true;
+    const j=startJob(req,res,'chat',stream);
+    const {job,ctrl,refuse,end}=j;
+    const up=await callProvider(j,'/chat/completions',{...body,model:o.model});
+    if(!up)return;
     try{
       if(!up.ok){
         const text=await readPrefix(up.body,MAX_ERROR_BODY);
         refuse(up.status===429?429:502,providerFailure(label,up.status,text),up.status===429?'rate_limit_exceeded':'upstream_error');return;
       }
-      if(!stream){
-        const text=await up.text();let json: any;
-        try{json=JSON.parse(text);}catch{refuse(502,networkFailure(label),'upstream_error');return;}
-        if(json&&json.error){refuse(502,providerFailure(label,200,text.slice(0,MAX_ERROR_BODY)),'upstream_error');return;}
-        usage=json?.usage||null;end();
-        res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(text);return;
+      // Com stream pedido, só um corpo text/event-stream é repassado linha a linha; qualquer outro tipo é tratado como resposta comum.
+      if(!stream||!/text\/event-stream/i.test(String(up.headers.get('content-type')||''))){
+        const r=await readJson(up,j);if(!r)return;
+        j.usage=r.json?.usage||null;end();
+        res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(r.text);return;
       }
       res.writeHead(200,{'content-type':'text/event-stream; charset=utf-8','cache-control':'no-store',connection:'keep-alive'});
       const write=async(s: string)=>{if(!res.write(s))await once(res,'drain',{signal:ctrl.signal});};
@@ -107,9 +149,9 @@ function createApiOrigin(o: Options) {
       // Devolve false quando a linha era um erro do provedor (stream encerrado).
       const handle=async(line: string): Promise<boolean>=>{
         if(line.startsWith('data:')&&(line.includes('"error"')||line.includes('"usage"'))){
-          let j: any;try{j=JSON.parse(line.slice(5));}catch{j=null;}
-          if(j&&j.error){job.reason='upstream-error';refuse(502,providerFailure(label,200,line.slice(5,MAX_ERROR_BODY)),'upstream_error');ctrl.abort();return false;}
-          if(j&&j.usage)usage=j.usage;
+          let parsed: any;try{parsed=JSON.parse(line.slice(5));}catch{parsed=null;}
+          if(parsed&&parsed.error){job.reason='upstream-error';refuse(502,providerFailure(label,200,line.slice(5,MAX_ERROR_BODY)),'upstream_error');ctrl.abort();return false;}
+          if(parsed&&parsed.usage)j.usage=parsed.usage;
         }
         await write(line+'\n');return true;
       };
@@ -127,7 +169,7 @@ function createApiOrigin(o: Options) {
       buffer+=decoder.decode();
       if(buffer&&!await handle(buffer))return;
       end();res.end();
-    }catch{if(!finished)failure();}
+    }catch{if(!j.finished)j.failure();}
   }
 
   const server=http.createServer((req: any,res: any)=>{
@@ -139,7 +181,13 @@ function createApiOrigin(o: Options) {
     const url=String(req.url||'').split('?')[0];
     if(req.method==='GET'&&url==='/health'){send(res,200,{status:'ok'});return;}
     if(req.method==='GET'&&url==='/v1/models'){send(res,200,{object:'list',data:[{id:o.exposedModel,object:'model',owned_by:o.provider.id}]});return;}
-    if(req.method==='POST'&&url==='/v1/chat/completions'){readBody(req,res,body=>{chat(req,res,body).catch(()=>{try{fail(res,500,'Erro interno do repasse.','server_error');}catch{}});});return;}
+    const internal=()=>{try{fail(res,500,'Erro interno do repasse.','server_error');}catch{}};
+    if(decider){
+      if(req.method==='POST'&&url==='/v1/systemone'){readBody(req,res,body=>{decide(req,res,body).catch(internal);});return;}
+      if(url==='/v1/chat/completions'){fail(res,404,DECIDER_ONLY);return;}
+      fail(res,404,NOT_FOUND_DECIDER);return;
+    }
+    if(req.method==='POST'&&url==='/v1/chat/completions'){readBody(req,res,body=>{chat(req,res,body).catch(internal);});return;}
     fail(res,404,NOT_FOUND);
   });
   server.requestTimeout=0;server.headersTimeout=10000;

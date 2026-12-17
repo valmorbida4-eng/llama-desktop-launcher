@@ -26,8 +26,24 @@ async function fakeProvider(t, extra = {}) {
       if (m === 'limite') { res.writeHead(429); res.end('x'); return; }
       if (m === 'muda') { return; }
       if (m === 'json-erro') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: { message: 'SEGREDO' } })); return; }
+      if (m === 'json-erro-bonito') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: { message: 'SEGREDO' } }, null, 2)); return; }
+      if (req.url === '/decisions') {
+        const answers = {};
+        for (const k of Object.keys(body.questions || {})) answers[k] = { type: 'choice', choice: 'check', probabilities: { check: 0.8, direct: 0.2 } };
+        if (m === 'falta') delete answers[Object.keys(answers)[0]];
+        if (m === 'nega') answers[Object.keys(answers)[0]] = { type: 'refusal' };
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ answers }));
+        return;
+      }
       if (body.stream) {
         res.writeHead(200, { 'content-type': 'text/event-stream' });
+        if (m === 'partido') {
+          const l = 'data: {"choices":[{"delta":{"content":"inteiro"}}],"usage":{"prompt_tokens":4,"completion_tokens":6}}';
+          res.write('data: {"choices":[{"delta":{"content":"x"}}]}\r\n\r\n' + l.slice(0, 40));
+          setTimeout(() => { res.write(l.slice(40) + '\r\n\r\n'); res.end('data: [DONE]\r\n\r\n'); }, 30);
+          return;
+        }
         if (m === 'erro-meio') {
           res.write('data: {"choices":[{"delta":{"content":"a"}}]}\n\n');
           setTimeout(() => { res.write('data: {"error":{"message":"SEGREDO"}}\n\n'); res.write('data: [DONE]\n\n'); }, 30);
@@ -241,4 +257,93 @@ test('originLogLine nos três formatos', () => {
   assert.equal(originLogLine({ id: 3, kind: 'fim', route: 'chat', ms: 1200, tokens: { prompt: 120, completion: 45 } }), '[nuvem] pedido 3: fim em 1,2 s · 120+45 tokens');
   assert.equal(originLogLine({ id: 3, kind: 'fim', route: 'chat', ms: 1200 }), '[nuvem] pedido 3: fim em 1,2 s');
   assert.equal(originLogLine({ id: 3, kind: 'erro', route: 'chat', message: 'A Teste recusou a chave.' }), '[nuvem] pedido 3: erro: A Teste recusou a chave.');
+});
+
+test('stream:true com JSON de erro (HTTP 200, não SSE) vira 502 com texto fixo', async (t) => {
+  const s = await setup(t, { model: 'json-erro-bonito' });
+  const res = await chat(s.url, { stream: true });
+  const text = await res.text();
+  assert.equal(res.status, 502);
+  assert.ok(!text.includes('SEGREDO'));
+  assert.ok(!JSON.stringify(s.events).includes('SEGREDO'));
+  assert.ok(s.events.some((e) => e.kind === 'erro'));
+});
+
+test('stream com linha partida em duas escritas e CRLF chega inteiro, com uso', async (t) => {
+  const s = await setup(t, { model: 'partido' });
+  const res = await chat(s.url, { stream: true });
+  const text = await res.text();
+  assert.ok(text.includes('"inteiro"'));
+  assert.ok(text.trimEnd().endsWith('data: [DONE]'));
+  await sleep(20);
+  assert.deepEqual(s.events.find((e) => e.kind === 'fim').tokens, { prompt: 4, completion: 6 });
+});
+
+// ---- Decisor ----
+const Q = { conferir: { prompt: 'x' }, outra: { prompt: 'y' } };
+const decide = (url, body, headers = {}) => fetch(`${url}/v1/systemone`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
+const decSetup = (t, opts = {}) => setup(t, { role: 'decider', exposedModel: 'decisor', ...opts });
+
+test('Decisor repassa {model,state,questions} a /decisions e devolve as respostas', async (t) => {
+  const s = await decSetup(t);
+  const res = await decide(s.url, { state: { a: 1 }, questions: Q });
+  assert.equal(res.status, 200);
+  const j = await res.json();
+  assert.deepEqual(j.answers.conferir, { type: 'choice', choice: 'check', probabilities: { check: 0.8, direct: 0.2 } });
+  assert.equal(s.prov.seen[0].url, '/decisions');
+  assert.equal(s.prov.seen[0].headers.authorization, 'Bearer P');
+  assert.deepEqual(s.prov.seen[0].body, { model: 'real/modelo', state: { a: 1 }, questions: Q });
+  await sleep(20);
+  assert.ok(s.events.every((e) => e.route === 'decisions'));
+  assert.ok(s.events.some((e) => e.kind === 'fim'));
+});
+
+test('Decisor: pergunta faltando ou recusa vira 502 com texto fixo', async (t) => {
+  for (const model of ['falta', 'nega']) {
+    const s = await decSetup(t, { model });
+    const res = await decide(s.url, { state: {}, questions: Q });
+    assert.equal(res.status, 502);
+    assert.equal((await res.json()).error.message, 'O modelo de decisão não respondeu a todas as perguntas.');
+  }
+});
+
+test('Decisor: questions vazio ou ausente é 400, sem chamar o provedor', async (t) => {
+  const s = await decSetup(t);
+  for (const questions of [{}, undefined, [], 'x']) {
+    const res = await decide(s.url, { state: {}, questions });
+    assert.equal(res.status, 400);
+    assert.equal((await res.json()).error.message, 'questions precisa ser um objeto com ao menos uma pergunta.');
+  }
+  assert.equal(s.prov.seen.length, 0);
+});
+
+test('Decisor: erro do provedor segue as regras do chat e job usa route decisions', async (t) => {
+  const s = await decSetup(t, { model: 'recusa' });
+  const res = await decide(s.url, { state: {}, questions: Q });
+  const text = await res.text();
+  assert.equal(res.status, 502);
+  assert.equal(JSON.parse(text).error.message, 'A Teste recusou a chave.');
+  assert.ok(!text.includes('SEGREDO'));
+  const m = await decSetup(t, { model: 'muda' });
+  const pending = decide(m.url, { state: {}, questions: Q });
+  for (let i = 0; i < 50 && !m.origin.jobs().length; i++) await sleep(10);
+  const [job] = m.origin.jobs();
+  assert.equal(job.route, 'decisions');
+  assert.equal(job.stream, false);
+  m.origin.cancel(job.id);
+  assert.equal((await pending).status, 502);
+});
+
+test('Decisor: chat e rotas desconhecidas dão 404; /v1/systemone fora do Decisor dá 404', async (t) => {
+  const s = await decSetup(t);
+  const c = await chat(s.url, {});
+  assert.equal(c.status, 404);
+  assert.equal((await c.json()).error.message, 'O Decisor de nuvem só atende /v1/systemone.');
+  const o = await fetch(`${s.url}/outra`);
+  assert.equal(o.status, 404);
+  assert.equal((await o.json()).error.message, 'Rota inexistente. Use /v1/models ou /v1/systemone.');
+  const n = await setup(t);
+  const r = await decide(n.url, { state: {}, questions: Q });
+  assert.equal(r.status, 404);
+  assert.equal((await r.json()).error.message, 'Rota inexistente. Use /v1/models ou /v1/chat/completions.');
 });
