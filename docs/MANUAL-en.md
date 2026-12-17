@@ -125,9 +125,19 @@ What the launcher does with a fork folder:
 - Fork-only options go in **Extra llama-server arguments**; variables such as `GGML_CUDA_MOE_TAIL_SKIP=0` in **Environment variables** (Advanced group).
 - The launcher does not download, build or redistribute the forks, and does not run their scripts.
 
+### Export and import tuning profiles
+
+In **Settings > 04 · Perfis de ajuste**, **Exportar perfis…** (Export profiles) writes every saved profile, for all models and all engines (one model can have separate Vulkan, CUDA, etc. profiles), to a JSON file (`perfis-ajuste.json`). The file carries the model file name (never the folder), the settings, the draft model name and the files mentioned in extra arguments (such as a LoRA), plus a summary of the source machine (GPU, VRAM, RAM and the Sessions value).
+
+What is **not** in the file: paths from this machine (only file names are kept), API keys, tokens, and environment variables with TOKEN, KEY, SECRET or PASSWORD in the name. For Strata/PolyStrata models the file also holds a configuration summary (name, architecture, sessions, executable and arguments) **for reference only**: the launcher does not install the engine; run the Strata installer on the new machine.
+
+**Importar perfis…** (Import profiles) accepts that file or the old launcher's `launcher-profiles.tsv`. For JSON, the launcher looks up each model by file name in your model folders and shows a list: tick what you want to import. Each row says whether the profile is new or **replaces the saved profile** (you confirm before anything is replaced), or why it cannot be imported (model not found, or more than one file with that name). Files named in the profile (draft model, LoRA) are searched by name in the model folders; those not found are listed at the end so you can fix them in Settings > 03.
+
+Warnings at the top of the list: if the source machine's VRAM or RAM differs from this one, review context, expert layers on the CPU (`-ncmoe`) and the expert cache; if the Sessions value differs, remember that profiles serving several conversations at once depend on it.
+
 ### Import profiles from the previous launcher
 
-If you used the WinForms launcher, set up the folder with your GGUF files first. Then, in **Settings > 04 · Importação**, click **Importar perfis TSV** and choose `launcher-profiles.tsv`. Profiles are matched by the model's full path; profiles already saved are not overwritten. The result shows how many were imported, not found, already present or invalid.
+If you used the WinForms launcher, set up the folder with your GGUF files first. Then, in **Settings > 04 · Perfis de ajuste**, click **Importar perfis…** and choose `launcher-profiles.tsv`. Profiles are matched by the model's full path; profiles already saved are not overwritten. The result shows how many were imported, not found, already present or invalid.
 
 ## 6. vLLM engine
 

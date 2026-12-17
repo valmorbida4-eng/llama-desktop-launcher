@@ -20,7 +20,7 @@ A interface tem três telas, acessíveis pela navegação no topo:
 
 - **Llama:** escolher o modelo, iniciar o servidor, o revisor e o decisor, conversar e copiar as configurações dos clientes.
 - **Modelos:** recomendações pelo seu hardware e links para encontrar modelos de cada motor.
-- **Configurações:** motores, pastas de modelos, perfis, importação, atualizações, diagnóstico e, no Windows, as regras de firewall criadas pelo launcher.
+- **Configurações:** motores, pastas de modelos, perfis (exportar e importar), atualizações, diagnóstico e, no Windows, as regras de firewall criadas pelo launcher.
 
 A versão do launcher aparece no cabeçalho, ao lado de “llama.cpp no seu computador”. A versão de cada motor é independente.
 
@@ -125,9 +125,19 @@ O que o launcher faz com a pasta de um fork:
 - Opções exclusivas do fork vão em **Argumentos extras do llama-server**; variáveis como `GGML_CUDA_MOE_TAIL_SKIP=0` em **Variáveis de ambiente** (grupo Avançado).
 - O launcher não baixa, não compila e não redistribui os forks, e não roda os scripts deles.
 
+### Exportar e importar perfis de ajuste
+
+Em **Configurações > 04 · Perfis de ajuste**, **Exportar perfis…** grava em um arquivo JSON (`perfis-ajuste.json`) todos os perfis salvos, de todos os modelos e de todos os motores (um mesmo modelo pode ter perfis para Vulkan, CUDA etc.). O arquivo leva o nome do modelo (nunca a pasta), os ajustes, o nome do modelo rascunho e dos arquivos citados nos argumentos extras (como um LoRA), e um resumo da máquina de origem (GPU, VRAM, RAM e o valor de Sessões).
+
+O que **não** vai no arquivo: caminhos desta máquina (ficam só os nomes dos arquivos), chaves de API, tokens e variáveis de ambiente com TOKEN, KEY, SECRET ou PASSWORD no nome. Para modelos Strata/PolyStrata o arquivo traz também um resumo da configuração (nome, arquitetura, sessões, executável e argumentos) **só para consulta**: o launcher não instala o motor; rode o instalador do Strata na máquina nova.
+
+**Importar perfis…** aceita esse arquivo ou o `launcher-profiles.tsv` do launcher antigo. Para o JSON, o launcher procura cada modelo pelo nome do arquivo nas suas pastas de modelos e mostra uma lista: marque o que quer importar. Cada linha indica se o perfil é novo ou **substitui o perfil salvo** (você confirma antes de substituir), ou o motivo de não poder entrar (modelo não encontrado ou com mais de um arquivo de mesmo nome). Arquivos citados no perfil (rascunho, LoRA) são procurados pelo nome nas pastas de modelos; os não encontrados aparecem no fim para você ajustar em Configurações > 03.
+
+Avisos no topo da lista: se a VRAM ou a RAM da máquina de origem for diferente da desta, confira contexto, camadas de especialistas na CPU (`-ncmoe`) e o cache de especialistas; se o valor de Sessões for diferente, lembre que perfis com várias conversas ao mesmo tempo dependem dele.
+
 ### Importar perfis do launcher anterior
 
-Se você usava o launcher WinForms, configure primeiro a pasta dos seus GGUF. Depois, em **Configurações > 04 · Importação**, clique em **Importar perfis TSV** e escolha `launcher-profiles.tsv`. Os perfis são associados pelo caminho completo do modelo; perfis já salvos não são sobrescritos. O resultado mostra quantos foram importados, não localizados, já existentes ou inválidos.
+Se você usava o launcher WinForms, configure primeiro a pasta dos seus GGUF. Depois, em **Configurações > 04 · Perfis de ajuste**, clique em **Importar perfis…** e escolha `launcher-profiles.tsv`. Os perfis são associados pelo caminho completo do modelo; perfis já salvos não são sobrescritos. O resultado mostra quantos foram importados, não localizados, já existentes ou inválidos.
 
 ## 6. Motor vLLM
 
