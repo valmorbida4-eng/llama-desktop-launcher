@@ -36,16 +36,23 @@ Decisões do usuário:
    Decisor `decisor`. `GET /v1/models` lista esse nome. Clientes já configurados não mudam nada.
 5. **Decisor por API**: só o provedor **OpenRouter** e só **modelos de decisão** (System One, como o Jev). O repasse
    recebe `POST /v1/systemone` (o mesmo corpo que o Decisor local recebe hoje: `{state, questions}`) e chama
-   `POST https://openrouter.ai/api/v1/decisions` com `{model, state, questions}`; a resposta (`answers`) volta ao
-   cliente no formato que o Decisor local devolve. *Buscar modelos* no Decisor lista
+   `POST https://openrouter.ai/api/v1/decisions` com `{model, state, questions}`; a resposta volta ao cliente como
+   `{answers}`. O formato de cada resposta é o mesmo do Decisor local (`type`, `choice`, `probabilities` para
+   `choice`; o DepTriagem já lê assim em `openRouterDecide`), então o repasse não converte: confere que cada
+   pergunta enviada voltou em `answers` e, se não voltou ou veio `type: "refusal"`, responde 502 com texto fixo
+   ("O modelo de decisão não respondeu a todas as perguntas."). Só o repasse do Decisor tem `/v1/systemone`; nos
+   repasses do Principal e do Revisor essa rota responde 404. *Buscar modelos* no Decisor lista
    `GET https://openrouter.ai/api/v1/models?output_modalities=decisions` (pública, sem chave).
 6. O **modo conjunto** funciona com qualquer mistura de funções locais e de nuvem, sem mudança no protocolo dele.
 7. O **terminal integrado** com *Conversar com: Principal* usa a API do Principal (o `createApiChat` que o modo
    conjunto já usa) quando o Principal é de nuvem, em vez do `llama-cli`.
 8. O **Monitor** mostra os pedidos em andamento de cada função de nuvem (função, modelo, cliente, tempo) e permite
    cancelar um pedido.
-9. As **Combinações** guardam a origem de cada função (`{origin:'api', provider, model}`), nunca a chave; aplicar
-   uma combinação com função de nuvem restaura provedor e modelo.
+9. As **Combinações** guardam a origem de cada função (`{origin:'api', provider, model}`), nunca a chave, no mesmo
+   formato de hoje com `origin` opcional (sem `origin` = local, então as combinações antigas continuam valendo).
+   Aplicar uma combinação com função de nuvem restaura provedor e modelo; provedor desconhecido recusa a combinação
+   com mensagem clara; chave ausente não impede aplicar (o erro de chave aparece ao ligar). Medições e ajustes de
+   memória não existem para a função de nuvem.
 
 ## Não objetivos
 
@@ -92,10 +99,12 @@ Decisões do usuário:
   variável de ambiente → erro "Cadastre a chave da <Provedor> ou defina <VARIÁVEL>.". Sem `safeStorage` disponível
   (`isEncryptionAvailable()` falso), **Salvar** guarda só na memória do processo e o estado diz *Chave desta sessão*.
   O renderer nunca recebe a chave, só o estado.
-- **Autenticação do repasse**: sempre exige a chave do launcher (`Authorization: Bearer`, comparação em tempo
-  constante como no conjunto), **inclusive no escopo Local**, e recusa pedidos de navegador (`Origin` presente ou
-  `sec-fetch-site: cross-site` → 403). *Conectar aplicativo* e os comandos copiados passam a incluir a chave quando a
-  função escolhida é de nuvem.
+- **Autenticação do repasse** (escolha do desenho, igual às funções locais): fora do escopo Local exige a chave do
+  launcher (`Authorization: Bearer`, comparação em tempo constante como no conjunto); no escopo Local não exige chave,
+  como o `llama-server` local hoje, para que clientes já configurados sem chave continuem funcionando. Em **todos**
+  os escopos o repasse recusa pedidos de navegador (`Origin` presente ou `sec-fetch-site: cross-site` → 403): é o
+  que impede uma página web de gastar o saldo. *Conectar aplicativo* segue a mesma regra de hoje (chave só fora do
+  Local).
 - **Erros do provedor**: o corpo do erro do provedor nunca é repassado (pode ecoar a chave). O cliente recebe um texto
   fixo com o status mapeado: 401/403 → "A <Provedor> recusou a chave."; 402/429 ou corpo com sinal de limite/saldo →
   "A <Provedor> recusou o pedido por limite de uso ou saldo."; outros → "A <Provedor> falhou (HTTP <n>)."; falha de
@@ -104,8 +113,10 @@ Decisões do usuário:
 - **Prazo e cancelamento**: 10 minutos por pedido; o cliente fechar a conexão aborta o pedido ao provedor.
   Corpo de entrada até 4 MiB (como a ponte). Sem fila própria: o provedor limita.
 - **Rede e firewall**: o repasse escuta no host do Endereço de acesso escolhido no cartão, na faixa de portas da
-  função (Principal: porta do Principal como hoje; Revisor 8081–8089; Decisor 8090–8098). Fora do escopo Local, o
-  firewall precisa liberar essa porta para o processo do launcher (hoje a regra de servidor cobre o `llama-server`).
+  função (Principal: a mesma escolha de porta de hoje, `mainPort`, 8080 ou a próxima livre; Revisor 8081–8089;
+  Decisor 8090–8098). Fora do escopo Local, o firewall libera **aquela porta para o programa do launcher**
+  (`llama desktop launcher.exe` / `electron.exe`), uma regra por programa e porta como a do modo conjunto; a
+  validação de `firewall.ts` passa a aceitar esse programa nas faixas das funções.
 - **Uma função, uma origem**: ligar a função de nuvem segue as mesmas travas da local (não liga se a função já está
   ligada; parar a função para o repasse e, como hoje, desliga o conjunto que depende dela).
 - **Registro do motor** de cada função mostra uma linha por pedido (início, fim com duração e tokens, ou erro), sem
@@ -137,10 +148,16 @@ REVISOR                                                  [Ligado]
   [Ligar revisor]  [Copiar link da API]  [Copiar chave]
 ```
 
-- *Buscar modelos* preenche uma lista para escolher (o campo continua aceitando um ID digitado). Sem chave, a busca
-  funciona onde a lista do provedor é pública e, se não for, pede a chave.
+- *Buscar modelos* preenche uma lista para escolher (o campo continua aceitando um ID digitado). Só a OpenRouter
+  (modelos de chat e de decisão) é buscada sem chave; nos outros provedores, sem chave a busca pede a chave.
 - No Decisor, o Provedor é só OpenRouter e a lista traz só modelos de decisão.
 - Trocar a Origem com a função ligada não é permitido ("Pare a função antes de trocar a origem.").
+
+## Rotas que a função de nuvem não tem
+
+`/props` e `/slots` são do `llama-server`. O repasse não os oferece: o launcher não lê `/props` para função de
+nuvem (contexto "do provedor"), e o Monitor mostra os pedidos da função de nuvem pela lista do próprio repasse, não
+por `/slots`. O terminal integrado e o modo conjunto usam só `/v1/chat/completions` e `/v1/systemone`.
 
 ## Deixado ao construtor
 
