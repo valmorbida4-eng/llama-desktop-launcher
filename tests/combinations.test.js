@@ -157,3 +157,11 @@ test('toFile de combinação com API não contém chave',()=>{
   const text=c.toFile([combo]);
   assert.ok(!/key|apiKey|Bearer|sk-/i.test(text.replace(/"provider"/g,'')));
 });
+
+test('capture com Principal de API guarda também Decisor e Revisor locais',()=>{
+  const combo=c.capture({mainPath:'',settings:{},decider:{modelPath:'C:/a/Qwen.gguf',options:{context:'4096'}},reviewer:{modelPath:'C:/a/Kev-4B.gguf',options:{}}},
+    models,{},{},'cpu','b1','N','',undefined,{},undefined,{main:{provider:'openai',model:'gpt-4.1'}});
+  assert.deepEqual(combo.main,{origin:'api',provider:'openai',model:'gpt-4.1'});
+  assert.equal(combo.decider.model.file,'Qwen.gguf');assert.equal(combo.decider.origin,undefined);
+  assert.equal(combo.reviewer.model.file,'Kev-4B.gguf');assert.equal(combo.reviewer.origin,undefined);
+});

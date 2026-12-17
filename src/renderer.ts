@@ -984,7 +984,7 @@ function renderCombos(){queueMicrotask(comboSummary);comboStopState();
   if(!comboState.list.length){const o=document.createElement('option');o.value='';o.textContent='Nenhuma combinação salva';select.append(o);}
   for(const c of comboState.list){const o=document.createElement('option');o.value=c.name;const miss=missingText(c.name);o.textContent=c.name+(miss?` · ${miss}`:'');select.append(o);}
   if(comboState.list.some(c=>c.name===previous))select.value=previous;
-  const empty=!comboState.list.length;$('combo-empty').hidden=!empty;$('combo-pick').hidden=empty;
+  const empty=!comboState.list.length;$('combo-empty').hidden=!empty;$('combo-pick').hidden=empty;for(const id of ['combo-apply','combo-start'])$(id).hidden=empty;
   for(const id of ['combo-measure','combo-export','combo-delete'])$(id).hidden=empty;
   const c=comboSelected(),ok=!!c&&comboState.status[c.name]?.ok;
   for(const id of ['combo-apply','combo-start'])($(id)).disabled=!ok;
@@ -1022,11 +1022,17 @@ function resetRoleCards(){
   $('decider-model').value='';$('decider-context').value='';$('reviewer-context').value='';
 }
 function currentRoles(){
-  if(isApiOrigin(snapshot,'main'))return {mainPath:'',settings:{}} as any;
-  const m=selected();if(!m)throw Error('Escolha o modelo Principal primeiro.');
-  const dir=($('main-engine')).value;
-  const settings={...(snapshot?.profileDefaults?.[m.engine||'llamacpp']||{}),...(savedProfileFor(m,dir)||{})};
-  const current: any={mainPath:m.path,settings};
+  // Principal de API: sem modelo local nem perfil; Decisor e Revisor locais continuam valendo.
+  const mainOrigin=originState(snapshot,'main'),mainApi=mainOrigin?.origin==='api';
+  if(mainApi&&!mainOrigin.model)throw Error('Escolha o modelo da API.');
+  let current: any;
+  if(mainApi)current={mainPath:'',settings:{}};
+  else{
+    const m=selected();if(!m)throw Error('Escolha o modelo Principal primeiro.');
+    const dir=($('main-engine')).value;
+    const settings={...(snapshot?.profileDefaults?.[m.engine||'llamacpp']||{}),...(savedProfileFor(m,dir)||{})};
+    current={mainPath:m.path,settings};
+  }
   const d=($('decider-model')).value;if(d)current.decider={modelPath:d,options:{device:$('decider-device').value,context:$('decider-context').value.trim(),host:$('decider-host').value}};
   const r=($('reviewer-model')).value;if(r)current.reviewer={modelPath:r,options:reviewerOptions()};
   return current;

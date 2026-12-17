@@ -935,7 +935,8 @@ ipcMain.handle('combinations-list',e=>{validateSender(e);return comboListState()
 ipcMain.handle('combinations-save',async(e,name,note,current,replace=false)=>{validateSender(e);
   const exists=comboList().some((c: any)=>c.name===String(name||'').trim());
   if(exists&&!replace)throw Error('Já existe uma combinação com esse nome.');
-  const mainApi=originConfig('chat').origin==='api'&&!!originConfig('chat').model;
+  const mainApi=originConfig('chat').origin==='api';
+  if(mainApi&&!originConfig('chat').model)throw Error('Escolha o modelo da API.');
   const mainModel=mainApi?null:selectedModel(current?.mainPath);const dir=configuration.engineDir;
   const release=installedEngines().find((x: any)=>roleEngines.samePath(x.dir,dir))?.release||configuration.engineVersion||'';
   const roleKey=(role: string)=>{const dir=roleEngineDir(role);return dir&&roleEngines.hasServer(dir)?roleEngines.engineKey(dir):undefined;};
