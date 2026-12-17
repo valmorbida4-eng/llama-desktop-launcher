@@ -9,7 +9,7 @@ interface UpdateResult { action: 'installer' | 'opened' | 'appimage' | 'package'
 interface ParameterField { key: string; group: string; label: string; flag: string; kind: 'int' | 'float' | 'select' | 'toggle' | 'text' | 'model' | 'info'; min?: number; max?: number; step?: number; options: string[] | null; hint: string | null; applicable: boolean; reason: string | null; auto: { value: string; source: string } | null; serverOnly: boolean }
 interface ParameterSchema { engine: string; version: number; fields: ParameterField[]; info: any; readOnly: { label: string; value: string }[] }
 interface TuneOptions { budgetMinutes: number; priority: 'generation' | 'prompt' | 'balanced'; engineDir?: string }
-interface ProfileRow { id: string; file: string; motor: string; modelPath: string | null; replaces: boolean; missingFiles: string[]; strata: boolean; problem: string }
+interface ProfileRow { id: string; file: string; motor: string; modelPath: string | null; replaces: boolean; missingFiles: string[]; strata: boolean; problem: string; engineMissing?: string }
 interface ProfileImportRead { legacy?: ImportedProfiles; rows?: ProfileRow[]; warnings?: string[]; errors?: string[]; origem?: any }
 interface ProfileImportResult { imported: number; replaced: number; missingFiles: { file: string; motor: string; names: string[] }[]; state: any }
 interface ImportedProfiles { imported: number; missing: number; existing: number; invalid: number }

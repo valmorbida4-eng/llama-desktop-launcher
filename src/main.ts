@@ -538,6 +538,9 @@ ipcMain.handle('profiles-import-read',async(e)=>{validateSender(e);
   // O arquivo vem de fora: ajuste que o launcher recusaria ao salvar não entra.
   for(const row of plan.rows){if(!row.modelPath)continue;
     try{core.validateSettings(row.settings,row.strata?'strata':row.motor==='vllm'?'vllm':'llamacpp');}catch(error: any){row.problem=`ajustes inválidos: ${error.message}`;row.modelPath=null;}}
+  // Perfil de um tipo de motor llama.cpp que não está instalado aqui (ex.: CUDA vindo do Linux): entra, mas fica guardado sem uso.
+  const installedKeys=new Set(installedEngines().map((e: any)=>e.key).filter(Boolean));
+  for(const row of plan.rows as any[])if(row.modelPath&&!row.strata&&row.motor!=='vllm'&&!installedKeys.has(row.motor))row.engineMissing=roleEngines.familyLabel(row.motor)||row.motor;
   pendingProfileImport=plan;
   return {rows:plan.rows.map(({settings: _settings,...row}: any)=>row),warnings:plan.warnings,errors:read.errors,origem:read.origem};});
 ipcMain.handle('profiles-import',(e,ids)=>{validateSender(e);

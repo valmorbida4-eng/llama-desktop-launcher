@@ -263,7 +263,7 @@ $('import-profiles').onclick=()=>action(async()=>{
   const body=await comboDialog('Importar perfis de ajuste',b=>{
     for(const w of read.warnings||[]){const p=document.createElement('p');p.textContent=w;b.append(p);}
     for(const row of rows){
-      const note=row.problem||[row.replaces?'substitui o perfil salvo':'novo',row.missingFiles.length?`não encontrado: ${row.missingFiles.join(', ')}`:''].filter(Boolean).join(' · ');
+      const note=row.problem||[row.replaces?'substitui o perfil salvo':'novo',row.missingFiles.length?`não encontrado: ${row.missingFiles.join(', ')}`:'',row.engineMissing?`motor ${row.engineMissing} não instalado aqui: o perfil fica guardado até você instalá-lo`:''].filter(Boolean).join(' · ');
       checkRow(b,row.id,`${row.file} · ${row.motor}`,note,!row.problem);
       if(row.problem)(b.querySelector(`input[value="${row.id}"]`) as HTMLInputElement).disabled=true;
     }
