@@ -208,6 +208,20 @@ vLLM can take several minutes on the first load. The launcher waits up to 30 min
 | “Chave de API inválida. Gere uma nova chave.” | `server-api-key.txt` was modified. Use **Nova chave**. |
 | “O vLLM no Docker escuta pelo Docker Desktop…” | The automatic rule does not cover Docker; create the manual rule. |
 | “Escolha uma pasta fora da instalação do aplicativo…” | Uninstalling would delete that folder. |
+| “Escolha o modelo da API.” | The role is on **API** with no model chosen. Use **Search models** and pick one. |
+| “A origem CLI chega numa próxima versão.” | The **CLI** option is disabled for now. |
+| “Pare a função antes de trocar a origem.” | The origin cannot change while the role is running. |
+| “Cadastre a chave da <P> ou defina <VARIÁVEL>.” | There is no saved key or environment variable for the provider. Use **Save key** or set the variable. |
+| “A <P> recusou a chave.” | The provider answered 401 or 403: the key is wrong, revoked or has no access to the model. |
+| “A <P> recusou o pedido por limite de uso ou saldo.” | Answer 402 or 429, or a limit or balance signal: check the plan and balance at the provider. |
+| “A <P> falhou (HTTP <n>).” | Another provider error. The response body is not shown; try again or change model. |
+| “Não foi possível falar com a <P>.” | Network failure, or the provider tried to redirect the request (refused, so the key does not follow). |
+| “Tempo esgotado: a <P> demorou mais de 10 minutos.” | The request exceeded the time limit and was cancelled. |
+| “Pedido cancelado.” | The request was cancelled by **Cancelar** in the Monitor or because the client closed the connection. |
+| “O modelo de decisão não respondeu a todas as perguntas.” | The cloud Decider returned an incomplete answer. Try again or use another decision model. |
+| “O Decisor de nuvem só atende /v1/systemone.” | The cloud Decider does not answer other routes. |
+| “Chave ausente ou inválida. Use a chave do launcher (Copiar chave).” | The client called the cloud role outside the Local scope without the launcher key. |
+| “Pedido de navegador recusado.” | A web page called the relay (403). Use an API client, not the browser. |
 
 ## 11. Before opening an issue
 

@@ -206,6 +206,20 @@ O vLLM pode levar vários minutos na primeira carga. O launcher espera até 30 m
 | “Chave de API inválida. Gere uma nova chave.” | O `server-api-key.txt` foi alterado. Use **Nova chave**. |
 | “O vLLM no Docker escuta pelo Docker Desktop…” | A regra automática não vale para o Docker; crie a regra manual. |
 | “Escolha uma pasta fora da instalação do aplicativo…” | A desinstalação apagaria essa pasta. |
+| “Escolha o modelo da API.” | A função está em **API** sem modelo escolhido. Use **Buscar modelos** e escolha um. |
+| “A origem CLI chega numa próxima versão.” | A opção **CLI** está desabilitada por enquanto. |
+| “Pare a função antes de trocar a origem.” | A origem não muda com a função ligada. |
+| “Cadastre a chave da <P> ou defina <VARIÁVEL>.” | Não há chave salva nem variável de ambiente para o provedor. Use **Salvar chave** ou defina a variável. |
+| “A <P> recusou a chave.” | O provedor respondeu 401 ou 403: a chave está errada, revogada ou sem acesso ao modelo. |
+| “A <P> recusou o pedido por limite de uso ou saldo.” | Resposta 402 ou 429, ou sinal de limite ou saldo: confira o plano e o saldo no provedor. |
+| “A <P> falhou (HTTP <n>).” | Outro erro do provedor. O corpo da resposta não é mostrado; tente de novo ou troque de modelo. |
+| “Não foi possível falar com a <P>.” | Falha de rede, ou o provedor tentou redirecionar o pedido (recusado, para a chave não seguir). |
+| “Tempo esgotado: a <P> demorou mais de 10 minutos.” | O pedido passou do prazo e foi cancelado. |
+| “Pedido cancelado.” | O pedido foi cancelado pelo **Cancelar** do Monitor ou porque o cliente fechou a conexão. |
+| “O modelo de decisão não respondeu a todas as perguntas.” | O Decisor de nuvem devolveu uma resposta incompleta. Tente de novo ou use outro modelo de decisão. |
+| “O Decisor de nuvem só atende /v1/systemone.” | O Decisor de nuvem não responde a outras rotas. |
+| “Chave ausente ou inválida. Use a chave do launcher (Copiar chave).” | O cliente chamou a função de nuvem fora do escopo Local sem a chave do launcher. |
+| “Pedido de navegador recusado.” | Uma página web chamou o repasse (403). Use um cliente de API, não o navegador. |
 
 ## 11. Antes de abrir uma issue
 

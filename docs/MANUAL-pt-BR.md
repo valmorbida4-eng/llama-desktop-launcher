@@ -212,6 +212,7 @@ Enquanto nenhuma combinação foi salva, a faixa aberta mostra a configuração 
 - **Salvar atual…** pede nome e nota. Junto vão os recursos desta máquina (sistema, CPU, RAM, GPU e VRAM, motor e build) e o melhor resultado do último autotuning do Principal feito nesta sessão.
 - **Aplicar** preenche os cartões. Se o perfil do modelo seria substituído, o launcher pergunta antes. Papel que não está na combinação fica desligado.
 - **Iniciar tudo** sobe Principal, depois Decisor, depois Revisor, e para no primeiro que falhar.
+- **Parar tudo**, ao lado de **Iniciar tudo**, para Revisor, Decisor e Principal (locais ou de nuvem). Fica sempre visível e só habilita quando alguma função está ligada.
 - **Anotar medição…** registra tok/s de geração e de prompt, contexto e uma nota (até 50 por combinação).
 - **Velocidade em uso:** enquanto o Principal (llama.cpp) responde, o launcher lê os tok/s que o servidor escreve no registro e guarda na memória a maior velocidade de prompt e de geração por modelo (respostas com menos de 16 tokens ficam de fora). Ao **Salvar atual…**, elas entram na combinação como medição de teste, junto com o último autotuning. Fechar o launcher antes de salvar perde esses valores.
 - **Exportar…** e **Importar…** levam combinações para outra máquina num arquivo `.json`. O arquivo não leva caminhos, chaves nem o uso desta máquina; o modelo é achado pelo nome do arquivo. Se faltar um modelo, a combinação mostra qual e não pode ser aplicada. Feita em CUDA e aplicada em Vulkan (ou noutra família), o dispositivo é limpo e o launcher avisa; com menos VRAM ou RAM que a origem, também avisa.
@@ -251,6 +252,18 @@ Se uma etapa falha: o Decisor, a conferência segue mesmo assim; o Revisor ou o 
 **Terminal integrado:** o seletor **Conversar com** escolhe **Principal** ou **Conjunto**. Com o servidor do Principal rodando, **Principal** conversa pela API; parado, usa o `llama-cli` como antes. **Conjunto** conversa pela API do modo conjunto e mostra a etapa: `[Decisor: conferir (NN%)]` ou `[Decisor: direto (NN%)]`, `[Principal respondendo]`, `[Revisor conferindo]` ou `[Juiz conferindo]` e `[refazendo]`. Com o conjunto desligado, aparece “Ligue o modo conjunto primeiro.”. O histórico fica só na memória da janela.
 
 **Pergunta do Decisor e do juiz:** os dois recebem a pergunta em inglês, com as duas opções descritas, porque os modelos de decisão de 4B (como lev e Kev-4B) só entendem inglês. O juiz só pega erros de fato simples; para contas, código e saúde o indicado é o Revisor (Principal + Revisor ou os três).
+
+### Origem de cada função (Local ou API)
+
+Cada card de função (Principal, Revisor e Decisor) tem o seletor **Origem**: **Local** (o modelo roda nesta máquina, como sempre), **API** (um modelo de nuvem) e **CLI** (desabilitada, "em breve"). Em **API**, o card mostra **Provedor**, **Modelo** com **Buscar modelos**, o estado da chave e o aviso de que o uso é cobrado pelo provedor. Os campos que só valem para o modelo local (pasta e arquivo do modelo, motor, dispositivo, contexto, perfil) ficam ocultos. O **Endereço de acesso** vale para os dois casos.
+
+- **Provedores:** OpenRouter, OpenAI, Gemini, Anthropic, OpenCode Zen, Fireworks, Groq e ZenMux, fixos no aplicativo (nenhum endereço é digitado). Variáveis de ambiente: `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENCODE_API_KEY`, `FIREWORKS_API_KEY`, `GROQ_API_KEY` e `ZENMUX_API_KEY`.
+- **Chave:** **Salvar chave** (ou **Trocar chave**) guarda a chave no arquivo `api-keys.json`, na pasta de dados do aplicativo, cifrada pelo sistema (DPAPI no Windows). Há duas áreas separadas: uma para Principal e Revisor e outra para o Decisor. **Remover** apaga a chave salva. A ordem de uso é chave salva, depois a variável de ambiente do provedor, depois erro. Sem cifragem do sistema, a chave vale só durante a sessão. O estado aparece no card: `Chave salva neste computador`, `Chave desta sessão (não foi possível cifrar no disco)`, `Chave da variável <VAR>` ou `Sem chave`. A chave nunca volta para a tela nem entra nos registros.
+- **Clientes:** a porta e o nome do modelo não mudam (`modelo-local`, `modelo-revisor` e `decisor`). Fora do escopo Local, o repasse exige a chave do launcher (**Copiar chave**); páginas de navegador são recusadas (403) em qualquer escopo. Cada pedido tem prazo de 10 minutos, e fechar a conexão do cliente cancela o pedido ao provedor.
+- **Decisor:** só o OpenRouter. O launcher lista apenas modelos com saída de decisão e atende `/v1/systemone` pela Decisions API; respostas incompletas viram erro.
+- **Não existe na nuvem:** interface de navegador, CLI no terminal, perfis, teste de desempenho e as rotas `/props` e `/slots`.
+- **Trocar a origem** exige a função parada. No **Monitor**, a tabela **Funções de nuvem** lista os pedidos em curso, cada um com **Cancelar**. A ação **Firewall do Windows** também cria regras para as funções de nuvem fora do escopo Local (programa do launcher e porta da função).
+- **Combinações** guardam a origem de cada função (provedor e modelo, nunca a chave); combinações antigas carregam como Local.
 
 ### O que cada motor oferece
 
