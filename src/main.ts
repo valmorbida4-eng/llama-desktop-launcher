@@ -595,7 +595,7 @@ ${memoryLine(admitted.result)}`);
   const speed=model.engine==='llamacpp'?trackSpeed(modelPath,admitted.settings?.context):null;
   child.stdout.on('data',d=>{log(String(d).slice(-3000));speed?.(String(d));});
   child.stderr.on('data',d=>{log(String(d).slice(-3000));speed?.(String(d));});
-  const cleanupServer=(code: any)=>{if(server===child){server=null;serverContainer=null;shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;active=null;endApiChat('O Principal parou.');stopConjunto('O Principal parou.');send('stopped',code);}};
+  const cleanupServer=(code: any)=>{if(server===child){server=null;serverContainer=null;shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;roleStopped('chat',code);}};
   child.on('exit',cleanupServer);
   child.on('error',err=>{log(`
 [erro ao iniciar ${info.label}: ${err.message}]
@@ -673,7 +673,7 @@ async function launchDecider(model: any,opts: any,access: any,persist: boolean,s
   deciderLog.clear();deciderLogText(`[launcher] Iniciando o decisor · ${model.name} · ${access.scope} ${access.host}:${port}${roleEngineNote('decider')}\n${memoryLine(checked.result)}`);
   child.stdout.on('data',(d: Buffer)=>deciderLogText(String(d).slice(-3000)));
   child.stderr.on('data',(d: Buffer)=>deciderLogText(String(d).slice(-3000)));
-  const cleanup=(code: any)=>{if(deciderProcess===child){deciderProcess=null;deciderActive=null;if(conjuntoActive?.useDecider)stopConjunto('O Decisor parou.');send('decider-stopped',code);}};
+  const cleanup=(code: any)=>{if(deciderProcess===child){deciderProcess=null;roleStopped('decider',code);}};
   child.on('exit',cleanup);
   child.on('error',(err: Error)=>{deciderLogText(`\n[erro ao iniciar o decisor: ${err.message}]\n`);cleanup(err.message);});
   try {
@@ -731,7 +731,7 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
   reviewerLog.clear();reviewerLogText(`[launcher] Iniciando o revisor · ${model.name} · ${device} · ${access.scope} ${access.host}:${port}${roleEngineNote('reviewer')}\n${memoryLine(result)}`);
   child.stdout.on('data',(d: Buffer)=>reviewerLogText(String(d).slice(-3000)));
   child.stderr.on('data',(d: Buffer)=>reviewerLogText(String(d).slice(-3000)));
-  const cleanup=(code: any)=>{if(reviewerProcess===child){reviewerProcess=null;reviewerActive=null;if(conjuntoActive?.useReviewer)stopConjunto('O Revisor parou.');send('reviewer-stopped',code);}};
+  const cleanup=(code: any)=>{if(reviewerProcess===child){reviewerProcess=null;roleStopped('reviewer',code);}};
   child.on('exit',cleanup);
   child.on('error',(err: Error)=>{reviewerLogText(`\n[erro ao iniciar o revisor: ${err.message}]\n`);cleanup(err.message);});
   try {
@@ -752,16 +752,20 @@ function storeOrigin(role: OriginRole,value: any) {
   const origins=configuration.origins&&typeof configuration.origins==='object'?configuration.origins:{};
   configuration.origins={...origins,[role]:value};
 }
-// Fecha o repasse e faz o mesmo que a saída do processo local: zera o objeto ativo, desliga o que depende da função e avisa a tela.
+// Fecha o repasse e segue o mesmo caminho de parada da saída do processo local (roleStopped).
 function stopApiOrigin(role: OriginRole) {
   const origin=apiOrigins[role];
   if(!origin)return;
   apiOrigins[role]=null;
   try{origin.close();}catch{}
   originLog(role)(`\n[launcher] ${ORIGIN_LABELS[role]} de nuvem desligado.\n`);
-  if(role==='chat'){active=null;endApiChat('O Principal parou.');stopConjunto('O Principal parou.');send('stopped',null);}
-  else if(role==='reviewer'){reviewerActive=null;if(conjuntoActive?.useReviewer)stopConjunto('O Revisor parou.');send('reviewer-stopped',null);}
-  else {deciderActive=null;if(conjuntoActive?.useDecider)stopConjunto('O Decisor parou.');send('decider-stopped',null);}
+  roleStopped(role,null);
+}
+// Um só caminho de parada por função (processo local ou repasse de nuvem): zera o objeto ativo, desliga o que depende dela e avisa a tela.
+function roleStopped(role: OriginRole,code: any) {
+  if(role==='chat'){active=null;endApiChat('O Principal parou.');stopConjunto('O Principal parou.');send('stopped',code);}
+  else if(role==='reviewer'){reviewerActive=null;if(conjuntoActive?.useReviewer)stopConjunto('O Revisor parou.');send('reviewer-stopped',code);}
+  else {deciderActive=null;if(conjuntoActive?.useDecider)stopConjunto('O Decisor parou.');send('decider-stopped',code);}
 }
 // Contexto do Principal de nuvem (os comandos de cliente exigem): o context_length do provedor em até 3 s, senão 32768.
 async function apiContext(provider: any,model: string,key: string,signal: AbortSignal) {
