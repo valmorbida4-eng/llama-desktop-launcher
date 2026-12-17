@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "src/electron-api.d.ts": {
-    "mtime": 1797547023.663555,
-    "seen": 1797547169.177878,
-    "ast_hash": "d8463c3a1229a3360a7b459b37218a07",
+    "mtime": 1797547242.018787,
+    "seen": 1797547309.709936,
+    "ast_hash": "3643d4f697ad4d86629f1750f0362a70",
     "semantic_hash": ""
   },
   "src/engine.ts": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "src/main.ts": {
-    "mtime": 1797547035.9687726,
-    "seen": 1797547169.177878,
-    "ast_hash": "dd16690233daf30dd0647972d1637ed3",
+    "mtime": 1797547232.7487712,
+    "seen": 1797547309.709936,
+    "ast_hash": "c0229ae20664bbf53e2edb9575dd2353",
     "semantic_hash": ""
   },
   "src/network.ts": {
@@ -156,9 +156,9 @@
     "semantic_hash": "ecc6e7aad0ce2dd942b233d7d8cae4ce"
   },
   "src/renderer.ts": {
-    "mtime": 1797547050.4346416,
-    "seen": 1797547169.177878,
-    "ast_hash": "b99c279e05d0f64623915e3ca275ea23",
+    "mtime": 1797547233.2861063,
+    "seen": 1797547309.709936,
+    "ast_hash": "1c8a3d0ed326ae6086ccfafb872a36f5",
     "semantic_hash": ""
   },
   "src/terminal_cli.ts": {
