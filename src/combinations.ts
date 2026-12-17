@@ -7,6 +7,7 @@ const {validateSettings}=require('./core');
 const reviewer=require('./reviewer');
 const decider=require('./decider');
 const apiProviders=require('./api_providers');
+const transfer=require('./profile_transfer');
 
 type ModelRef={file: string; sizeBytes?: number; source?: string; engine: string};
 type Measurement={at: string; source: string; promptTps?: number; generationTps?: number; context?: number; draftAcceptance?: number; note?: string};
@@ -32,7 +33,7 @@ function modelRef(model: {path: string; engine?: string; sizeBytes?: number; sou
   return {file:ref.file,...(ref.sizeBytes?{sizeBytes:ref.sizeBytes}:{}),...(ref.source?{source:ref.source}:{}),engine:ref.engine};
 }
 
-// Tira chaves e tokens dos argumentos extras (forma "--flag valor" e "--flag=valor").
+// Tira chaves e tokens dos argumentos extras e apaga os que têm caminho absoluto (a exportação usa portableArgs, que mantém o nome do arquivo) (forma "--flag valor" e "--flag=valor").
 function scrubArgs(extraArgs: string): string {
   // Tokenizador próprio: o de params recusa --api-key (que o launcher controla) e aqui só queremos removê-lo.
   const tokens: string[]=(String(extraArgs||'').match(/"[^"]*"|'[^']*'|\S+/g)||[]).map(t=>t.replace(/^(["'])(.*)\1$/,'$2'));
@@ -141,6 +142,12 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
         const local=ctx.models.some(m=>m.path===settings.draftModel);
         if(!local){if(draft.match)settings.draftModel=draft.match;else missing.push(baseName(settings.draftModel));}
       }
+      // Arquivos nos argumentos extras (LoRA, gramática…) viajam só pelo nome: aqui viram o caminho desta máquina.
+      if(settings.extraArgs){
+        const byName=(name: string)=>ctx.models.find(m=>(m.engine||'llamacpp')==='llamacpp'&&baseName(m.path).toLowerCase()===name.toLowerCase())?.path||null;
+        const r=transfer.resolveArgs(settings.extraArgs,byName);
+        settings.extraArgs=r.args;for(const name of r.missing)if(!missing.includes(name))missing.push(name);
+      }
     } else familyKey=combo.main.model.engine;
     const existing=ctx.existingProfile(mainPath,familyKey||'');
     if(existing&&!sameSettings(existing,settings))conflicts.push(combo.main.model.file);
@@ -164,7 +171,7 @@ function exportable(combo: Combination) {
   const {usage,...rest}=combo;
   if(isApi(rest.main))return rest;
   const settings={...rest.main.settings};
-  if(settings.extraArgs)settings.extraArgs=scrubArgs(settings.extraArgs);
+  if(settings.extraArgs)settings.extraArgs=transfer.portableArgs(settings.extraArgs).args;
   if(settings.draftModel)settings.draftModel=baseName(settings.draftModel);
   delete settings.extraEnv;
   return {...rest,main:{...rest.main,settings}};

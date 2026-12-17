@@ -81,7 +81,7 @@ test('capture monta a combinação dos papéis em uso',()=>{
 test('exportar: rascunho por nome, sem variáveis de ambiente nem caminhos nos extras',()=>{
   const combo=c.normalize({name:'x',main:{model:{file:'a.gguf',engine:'llamacpp'},settings:{specType:'draft-simple',draftModel:'C:/Modelos/rascunho.gguf',extraEnv:'LLAMA_X=segredo',extraArgs:'--grammar-file C:/g/x.gbnf -t 4 --lora=/home/u/l.gguf'}}});
   const text=c.toFile([combo]);const j=JSON.parse(text).combinacoes[0].main.settings;
-  assert.equal(j.draftModel,'rascunho.gguf');assert.equal(j.extraEnv,undefined);assert.equal(j.extraArgs,'-t 4');assert.ok(!/segredo|[A-Z]:\//.test(text));
+  assert.equal(j.draftModel,'rascunho.gguf');assert.equal(j.extraEnv,undefined);assert.equal(j.extraArgs,'--grammar-file x.gbnf -t 4 --lora=l.gguf');assert.ok(!/segredo|[A-Z]:\//.test(text));
 });
 test('planApply: rascunho achado pelo nome, troca de motor e família de papel ausente',()=>{
   const ms=[...models,{path:'E:/r/rascunho.gguf',engine:'llamacpp'}];
