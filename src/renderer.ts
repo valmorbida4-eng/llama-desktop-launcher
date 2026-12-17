@@ -216,8 +216,9 @@ function fillEngines(s){
   if(strata){$('strata-badge').textContent=!strata.supported?'Indisponível':strata.ready?'Pronto':'Pendente';$('strata-detail').textContent=strata.detail||'Nenhuma pasta selecionada';
     $('strata-hint').textContent=strata.supported?'Instale pelo instalador oficial (START-HERE.bat ou setup.sh), configure um modelo e depois escolha a pasta aqui.':strata.unsupportedReason;$('select-strata').hidden=!strata.supported;$('select-strata').disabled=busy;}
 }
-function showConnection(result){$('sharing-controls').hidden=!result?.sharingEndpoint;$('sharing-endpoint').textContent=result?.sharingEndpoint?'API compartilhada: '+result.sharingEndpoint:'';$('connection').hidden=!result;$('firewall-controls').hidden=snapshot?.platform!=='win32'||!result||result.scope==='Local';$('runtime-values').hidden=!result?.runtime||!Object.keys(result.runtime).length;if(result?.runtime){const r=result.runtime,parts=[r.context?`contexto ${r.context}`:'',r.gpuLayers?`camadas na GPU ${r.gpuLayers}`:'',r.slots?`sessões ${r.slots}`:'',r.ubatch?`microbatch ${r.ubatch}`:'',r.kvTokens?`cache KV ${r.kvTokens} tokens`:'',r.concurrency?`concorrência máxima ${r.concurrency}x`:''].filter(Boolean);$('runtime-values').textContent=parts.length?`Em uso: ${parts.join(' · ')}`:'';}
-  if(result){$('endpoint').textContent=`API: ${result.endpoint} · Modelo API: ${result.modelId} · Interface: ${result.remoteUrl}`;if(result.scope!=='Local')$('firewall-range').value=result.scope==='Tailscale'?'100.64.0.0/10':result.host.split('.').slice(0,3).join('.')+'.0/24';}}
+function showConnection(result){$('sharing-controls').hidden=!result?.sharingEndpoint;$('sharing-endpoint').textContent=result?.sharingEndpoint?'API compartilhada: '+result.sharingEndpoint:'';$('connection').hidden=!result;const cloudRole=['reviewer','decider'].map(k=>snapshot?.[k]?.active).find(a=>a?.origin==='api'&&a.scope&&a.scope!=='Local'),fwSource=result&&result.scope!=='Local'?result:cloudRole;$('firewall-controls').hidden=snapshot?.platform!=='win32'||!fwSource;$('runtime-values').hidden=!result?.runtime||!Object.keys(result.runtime).length;if(result?.runtime){const r=result.runtime,parts=[r.context?`contexto ${r.context}`:'',r.gpuLayers?`camadas na GPU ${r.gpuLayers}`:'',r.slots?`sessões ${r.slots}`:'',r.ubatch?`microbatch ${r.ubatch}`:'',r.kvTokens?`cache KV ${r.kvTokens} tokens`:'',r.concurrency?`concorrência máxima ${r.concurrency}x`:''].filter(Boolean);$('runtime-values').textContent=parts.length?`Em uso: ${parts.join(' · ')}`:'';}
+  if(result){$('endpoint').textContent=`API: ${result.endpoint} · Modelo API: ${result.modelId} · Interface: ${result.remoteUrl}`;}
+  if(fwSource)$('firewall-range').value=fwSource.scope==='Tailscale'?'100.64.0.0/10':fwSource.host.split('.').slice(0,3).join('.')+'.0/24';}
 async function refresh(preferred?: string){snapshot=await window.llama.state();const s=snapshot;renderAudio(s);$('app-version').textContent='· v'+s.appVersion;$('update-check').checked=s.config.updateCheck!==false;showUpdate(s.update);const old=preferred||s.config.selectedModelPath||$('model').value;
   renderOnboarding(s);renderConjunto(s);
   if(currentView===null)showView(s.config.firstRun?'onboarding':(!anyEngineReady(s)||!s.models.length||!s.config.selectedModelPath)?'settings':'llama');
@@ -385,19 +386,21 @@ const ORIGIN_START: Record<OriginCard,[string,string,string]>={main:['start-serv
 const originState=(s: any,card: OriginCard)=>s?.origins?.[ORIGIN_ROLE[card]];
 const isApiOrigin=(s: any,card: OriginCard)=>originState(s,card)?.origin==='api';
 function cardMessage(card: OriginCard,text: string,error=false){if(card==='main')message(text,error);else if(card==='reviewer')reviewerMessage(text,error);else deciderMessage(text,error);}
-async function originAction(card: OriginCard,fn: () => Promise<any>){try{await fn();}catch(e){cardMessage(card,plainError(e),true);}}
+async function originAction(card: OriginCard,fn: () => Promise<any>){try{await fn();}catch(e){cardMessage(card,plainError(e),true);try{await refresh();}catch{}}}
 function keyStateText(k: any){return k?.source==='saved'?'Chave salva neste computador':k?.source==='session'?'Chave desta sessão (não foi possível cifrar no disco)':k?.source==='env'?`Chave da variável ${k.envVar}`:'Sem chave';}
 function fillOrigin(s: any,card: OriginCard){
   const o=originState(s,card);if(!o)return;
   const api=o.origin==='api',running=!!o.running,active=card==='main'?s.active:card==='reviewer'?s.reviewer?.active:s.decider?.active;
+  // Ocupado: a função roda (local ou nuvem); main recusa trocar a origem nesse caso.
+  const busy=running||!!(card==='main'?s.running:card==='reviewer'?s.reviewer?.running:s.decider?.running);
   $(`${card}-card`).dataset.origin=api?'api':'local';
-  const sel=$(`${card}-origin`);sel.value=api?'api':'local';sel.disabled=running;
+  const sel=$(`${card}-origin`);sel.value=api?'api':'local';sel.disabled=busy;
   $(`${card}-api`).hidden=!api;
   const providers=(s.apiProviders||[]).filter((p: any)=>card!=='decider'||p.id==='openrouter'),ps=$(`${card}-provider`);
   ps.replaceChildren(...providers.map((p: any)=>option(p.id,p.label)));
-  ps.value=providers.some((p: any)=>p.id===o.provider)?o.provider:(providers[0]?.id||'');ps.disabled=running||card==='decider';
-  const mi=$(`${card}-api-model`);if(document.activeElement!==mi)mi.value=o.model||'';mi.disabled=running;
-  $(`${card}-fetch-models`).disabled=running;
+  ps.value=providers.some((p: any)=>p.id===o.provider)?o.provider:(providers[0]?.id||'');ps.disabled=busy||card==='decider';
+  const mi=$(`${card}-api-model`);if(document.activeElement!==mi)mi.value=o.model||'';mi.disabled=busy;
+  $(`${card}-fetch-models`).disabled=busy;
   const label=providers.find((p: any)=>p.id===ps.value)?.label||'provedor',saved=o.key?.source==='saved';
   $(`${card}-key-state`).textContent=keyStateText(o.key);
   const reveal=$(`${card}-key-save`).dataset.reveal==='1'||!saved;
@@ -411,11 +414,12 @@ function fillOrigin(s: any,card: OriginCard){
   fw.hidden=!needsRule;fw.textContent=needsRule?`Fora deste computador, crie a regra de firewall (Firewall do Windows, nesta tela) para liberar a porta ${active.port}.`:'';
   if(api){
     const sum=`API: ${active?.endpoint} · ${active?.providerLabel} · ${active?.apiModel}`;
+    const localActive=!!active&&active.origin!=='api';// servidor local no ar (ex.: /v1/control/start): o preenchimento local vale
     if(card==='main'){
-      $('main-badge').textContent=cloudActive?`Ativo · API · ${active.scope||'Local'}`:running?'Carregando…':'Parado';$('main-badge').classList.toggle('off',!running);
+      if(!localActive){$('main-badge').textContent=cloudActive?`Ativo · API · ${active.scope||'Local'}`:running?'Carregando…':'Parado';$('main-badge').classList.toggle('off',!running);}
       if(cloudActive)$('endpoint').textContent=sum;$('copy-browser-link').hidden=true;
       $('start-server').disabled=running||!!s.chatRunning||!mi.value.trim();$('open-cli-terminal').disabled=true;
-    }else{
+    }else if(!localActive){
       const b=$(`${card}-badge`);b.textContent=cloudActive?`Ativo · API · ${active.scope||'Local'}`:running?'Carregando…':'Parado';
       const ep=$(`${card}-endpoint`);ep.hidden=!cloudActive;ep.textContent=cloudActive?sum:'';
     }
@@ -428,6 +432,7 @@ function wireOrigin(card: OriginCard){
   const role=ORIGIN_ROLE[card],apply=(v: any)=>originAction(card,async()=>{snapshot=await window.llama.originSet(role,v);fillOrigins(snapshot);await refresh();});
   $(`${card}-origin`).addEventListener('change',()=>apply({origin:$(`${card}-origin`).value}));
   $(`${card}-provider`).addEventListener('change',()=>apply({provider:$(`${card}-provider`).value}));
+  $(`${card}-api-model`).addEventListener('input',()=>{const startId=ORIGIN_START[card][0],st=$(startId);if(isApiOrigin(snapshot,card)&&!originState(snapshot,card)?.running&&!(card==='main'&&(snapshot?.running||snapshot?.chatRunning)))st.disabled=!$(`${card}-api-model`).value.trim();});
   $(`${card}-api-model`).addEventListener('change',()=>apply({model:$(`${card}-api-model`).value.trim()}));
   $(`${card}-fetch-models`).onclick=()=>originAction(card,async()=>{
     $(`${card}-fetch-models`).disabled=true;cardMessage(card,'Buscando modelos…');
@@ -705,6 +710,7 @@ function renderMonitor(m){renderCloud({cloud:{...(snapshotCloud||{}),running:!!m
   const ob=$('monitor-origins');ob.replaceChildren();
   for(const o of m.origins||[])for(const j of o.jobs||[]){const r=document.createElement('tr');cell(r,`${o.label} · ${o.provider}`);cell(r,j.model||o.model);cell(r,j.client);cell(r,j.route==='decisions'?'Decisões':'Conversa');cell(r,when(j.since));const td=cell(r,'');button(td,'Cancelar pedido','danger',async()=>{if(!confirm(`Cancelar o pedido ${j.id} (${j.model||o.model}) de ${j.client}?`))return;await window.llama.monitorCancelOrigin(o.role,j.id);message('Pedido cancelado.');monitorTick(true);});ob.appendChild(r);}
   if(!ob.children.length)emptyRow(ob,6,(m.origins||[]).length?'Nenhum pedido em andamento.':'Nenhuma função de nuvem ligada.');
+  for(const o of m.origins||[])if(o.lastUsage){const r=document.createElement('tr');cell(r,`${o.label} · ${o.provider}`);const td=cell(r,`Último pedido: ${o.lastUsage.prompt}+${o.lastUsage.completion} tokens`);td.colSpan=5;td.style.textAlign='left';ob.appendChild(r);}
   const jb=$('monitor-conjunto');jb.replaceChildren();$('monitor-conjunto-info').textContent=m.conjunto?m.conjunto.endpoint:'Conjunto desligado';
   for(const j of m.conjunto?.jobs||[]){const r=document.createElement('tr');cell(r,String(j.id));cell(r,j.client);cell(r,j.stage);cell(r,when(j.since));const td=cell(r,'');button(td,'Cancelar pedido','danger',async()=>{if(!confirm(`Cancelar o pedido ${j.id} de ${j.client}?`))return;await window.llama.monitorCancelConjunto(j.id);message('Pedido cancelado.');monitorTick(true);});jb.appendChild(r);}
   if(!(m.conjunto?.jobs||[]).length)emptyRow(jb,5,m.conjunto?'Nenhum pedido em andamento.':'Ligue o modo conjunto na tela Llama.');
@@ -1025,6 +1031,7 @@ function currentRoles(){
   // Principal de API: sem modelo local nem perfil; Decisor e Revisor locais continuam valendo.
   const mainOrigin=originState(snapshot,'main'),mainApi=mainOrigin?.origin==='api';
   if(mainApi&&!mainOrigin.model)throw Error('Escolha o modelo da API.');
+  for(const [card,nome] of [['reviewer','do Revisor'],['decider','do Decisor']] as [OriginCard,string][]){const o=originState(snapshot,card);if(o?.origin==='api'&&!o.model)throw Error(`Escolha o modelo da API ${nome}.`);}
   let current: any;
   if(mainApi)current={mainPath:'',settings:{}};
   else{

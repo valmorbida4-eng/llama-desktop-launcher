@@ -215,7 +215,7 @@ O vLLM pode levar vários minutos na primeira carga. O launcher espera até 30 m
 | “A <P> falhou (HTTP <n>).” | Outro erro do provedor. O corpo da resposta não é mostrado; tente de novo ou troque de modelo. |
 | “Não foi possível falar com a <P>.” | Falha de rede, ou o provedor tentou redirecionar o pedido (recusado, para a chave não seguir). |
 | “Tempo esgotado: a <P> demorou mais de 10 minutos.” | O pedido passou do prazo e foi cancelado. |
-| “Pedido cancelado.” | O pedido foi cancelado pelo **Cancelar** do Monitor ou porque o cliente fechou a conexão. |
+| “Pedido cancelado.” | O pedido foi cancelado pelo **Cancelar pedido** do Monitor ou porque o cliente fechou a conexão. |
 | “O modelo de decisão não respondeu a todas as perguntas.” | O Decisor de nuvem devolveu uma resposta incompleta. Tente de novo ou use outro modelo de decisão. |
 | “O Decisor de nuvem só atende /v1/systemone.” | O Decisor de nuvem não responde a outras rotas. |
 | “Chave ausente ou inválida. Use a chave do launcher (Copiar chave).” | O cliente chamou a função de nuvem fora do escopo Local sem a chave do launcher. |

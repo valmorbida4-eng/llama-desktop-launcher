@@ -118,7 +118,7 @@ function createApiOrigin(o: Options) {
       }
       const r=await readJson(up,j);if(!r)return;
       const answers=r.json?.answers;
-      const complete=answers&&typeof answers==='object'&&Object.keys(q).every(k=>answers[k]&&typeof answers[k]==='object'&&answers[k].type!=='refusal');
+      const complete=answers&&typeof answers==='object'&&Object.keys(q).every(k=>Object.hasOwn(answers,k)&&answers[k]&&typeof answers[k]==='object'&&answers[k].type!=='refusal');
       if(!complete){j.refuse(502,'O modelo de decisão não respondeu a todas as perguntas.','upstream_error');return;}
       j.end();
       res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(JSON.stringify({answers}));

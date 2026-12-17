@@ -307,6 +307,13 @@ test('Decisor: pergunta faltando ou recusa vira 502 com texto fixo', async (t) =
   }
 });
 
+test('Decisor: pergunta chamada __proto__ sem resposta própria não conta como respondida', async (t) => {
+  const s = await decSetup(t);
+  const res = await decide(s.url, { state: {}, questions: JSON.parse('{"__proto__":{"prompt":"x"}}') });
+  assert.equal(res.status, 502);
+  assert.equal((await res.json()).error.message, 'O modelo de decisão não respondeu a todas as perguntas.');
+});
+
 test('Decisor: questions vazio ou ausente é 400, sem chamar o provedor', async (t) => {
   const s = await decSetup(t);
   for (const questions of [{}, undefined, [], 'x']) {

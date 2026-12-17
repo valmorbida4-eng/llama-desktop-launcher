@@ -217,7 +217,7 @@ vLLM can take several minutes on the first load. The launcher waits up to 30 min
 | “A <P> falhou (HTTP <n>).” | Another provider error. The response body is not shown; try again or change model. |
 | “Não foi possível falar com a <P>.” | Network failure, or the provider tried to redirect the request (refused, so the key does not follow). |
 | “Tempo esgotado: a <P> demorou mais de 10 minutos.” | The request exceeded the time limit and was cancelled. |
-| “Pedido cancelado.” | The request was cancelled by **Cancelar** in the Monitor or because the client closed the connection. |
+| “Pedido cancelado.” | The request was cancelled by **Cancelar pedido** in the Monitor or because the client closed the connection. |
 | “O modelo de decisão não respondeu a todas as perguntas.” | The cloud Decider returned an incomplete answer. Try again or use another decision model. |
 | “O Decisor de nuvem só atende /v1/systemone.” | The cloud Decider does not answer other routes. |
 | “Chave ausente ou inválida. Use a chave do launcher (Copiar chave).” | The client called the cloud role outside the Local scope without the launcher key. |

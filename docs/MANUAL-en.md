@@ -262,7 +262,7 @@ Each role card (Main, Reviewer and Decider) has an **Origin** selector: **Local*
 - **Clients:** the port and model name do not change (`modelo-local`, `modelo-revisor` and `decisor`). Outside the Local scope, the relay requires the launcher key (**Copy key**); browser pages are refused (403) in every scope. Each request times out after 10 minutes, and closing the client connection cancels the request to the provider.
 - **Decider:** OpenRouter only. The launcher lists only models with decision output and serves `/v1/systemone` through the Decisions API; incomplete answers become an error.
 - **Not available in the cloud:** browser UI, CLI in the terminal, profiles, performance test, and the `/props` and `/slots` routes.
-- **Changing the origin** requires the role to be stopped. In the **Monitor**, the **Funções de nuvem** table lists requests in progress, each with **Cancelar**. The **Windows Firewall** action also creates rules for cloud roles outside the Local scope (launcher program and role port).
+- **Changing the origin** requires the role to be stopped. In the **Monitor**, the **Funções de nuvem** table lists requests in progress, each with **Cancelar pedido**; a line below shows **Último pedido: N+M tokens** (usage of the last finished request, when the provider reports it). The **Windows Firewall** action also creates rules for cloud roles outside the Local scope (launcher program and role port).
 - **Combinations** store each role's origin (provider and model, never the key); old combinations load as Local.
 
 ### What each engine offers

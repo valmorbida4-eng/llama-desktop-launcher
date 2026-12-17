@@ -262,7 +262,7 @@ Cada card de função (Principal, Revisor e Decisor) tem o seletor **Origem**: *
 - **Clientes:** a porta e o nome do modelo não mudam (`modelo-local`, `modelo-revisor` e `decisor`). Fora do escopo Local, o repasse exige a chave do launcher (**Copiar chave**); páginas de navegador são recusadas (403) em qualquer escopo. Cada pedido tem prazo de 10 minutos, e fechar a conexão do cliente cancela o pedido ao provedor.
 - **Decisor:** só o OpenRouter. O launcher lista apenas modelos com saída de decisão e atende `/v1/systemone` pela Decisions API; respostas incompletas viram erro.
 - **Não existe na nuvem:** interface de navegador, CLI no terminal, perfis, teste de desempenho e as rotas `/props` e `/slots`.
-- **Trocar a origem** exige a função parada. No **Monitor**, a tabela **Funções de nuvem** lista os pedidos em curso, cada um com **Cancelar**. A ação **Firewall do Windows** também cria regras para as funções de nuvem fora do escopo Local (programa do launcher e porta da função).
+- **Trocar a origem** exige a função parada. No **Monitor**, a tabela **Funções de nuvem** lista os pedidos em curso, cada um com **Cancelar pedido**; sob a tabela, **Último pedido: N+M tokens** mostra o uso do último pedido concluído, quando o provedor informa. A ação **Firewall do Windows** também cria regras para as funções de nuvem fora do escopo Local (programa do launcher e porta da função).
 - **Combinações** guardam a origem de cada função (provedor e modelo, nunca a chave); combinações antigas carregam como Local.
 
 ### O que cada motor oferece

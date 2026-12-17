@@ -68,6 +68,8 @@ type OriginRole='chat'|'reviewer'|'decider';
 const ORIGIN_ROLES: OriginRole[]=['chat','reviewer','decider'];
 const ORIGIN_LABELS: Record<OriginRole,string>={chat:'Principal',reviewer:'Revisor',decider:'Decisor'};
 const apiOrigins: Record<OriginRole,any>={chat:null,reviewer:null,decider:null};
+// Uso (tokens) do último pedido concluído de cada repasse de nuvem; aparece no Monitor.
+const originUsage: Record<OriginRole,{prompt: number; completion: number}|null>={chat:null,reviewer:null,decider:null};
 // Criado depois do app pronto (safeStorage e userData só existem então).
 let keyStore: any=null;
 const keyArea=(role: OriginRole)=>role==='decider'?'decisor':'funcoes';
@@ -158,7 +160,13 @@ async function refreshDocker() {if(engines.vllmMode()!=='docker')return docker;d
 function requireLlama(model: any,action: string) {if(model.engine!=='llamacpp')throw Error(`${action} está disponível só para modelos GGUF no llama.cpp.`);}
 function requireGenerative(model: any) {if(model.decision)throw Error('Este é um modelo de decisão: ele não gera texto. Inicie-o no card Decisor da tela Llama.');}
 function modelsLoaded() {return !!(server||conversation||deciderProcess||reviewerProcess);}
-function anythingRunning() {return modelsLoaded()||starts.any();}
+// Linux sem chaveiro: o Electron cai em texto simples; trata como "sem cofre" (chave só da sessão).
+function keyCipher() {
+  const basic=typeof safeStorage.getSelectedStorageBackend==='function'&&safeStorage.getSelectedStorageBackend()==='basic_text';
+  if(!basic)return safeStorage;
+  return {isEncryptionAvailable:()=>false,encryptString:(t: string)=>safeStorage.encryptString(t),decryptString:(b: Buffer)=>safeStorage.decryptString(b)};
+}
+function anythingRunning() {return modelsLoaded()||starts.any()||ORIGIN_ROLES.some(r=>!!apiOrigins[r]);}
 function serverBusy() {return !!server||!!apiOrigins.chat||starts.has('chat');}
 function chatBusy() {return !!conversation||!!apiChat||starts.has('conversation');}
 function deciderBusy() {return !!deciderProcess||!!apiOrigins.decider||starts.has('decider');}
@@ -352,7 +360,7 @@ if(!singleInstance)app.quit();
 // Quem inicia o launcher oculto (ex.: windowsHide de outro app) deixa a janela invisível: abrir de novo precisa mostrá-la.
 else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();if(!win.isVisible())win.show();win.focus();}});
 {const libs=core.nvidiaLibraryPath();if(libs)process.env.LD_LIBRARY_PATH=libs;}
-app.whenReady().then(()=>{if(!singleInstance)return;load();keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:safeStorage,env:process.env});createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
+app.whenReady().then(()=>{if(!singleInstance)return;load();keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin') app.quit();});
 app.on('before-quit',()=>{conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});cloudBridge?.close();cloudBridge=null;starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}});
 
@@ -756,7 +764,7 @@ function storeOrigin(role: OriginRole,value: any) {
 function stopApiOrigin(role: OriginRole) {
   const origin=apiOrigins[role];
   if(!origin)return;
-  apiOrigins[role]=null;
+  apiOrigins[role]=null;originUsage[role]=null;
   try{origin.close();}catch{}
   originLog(role)(`\n[launcher] ${ORIGIN_LABELS[role]} de nuvem desligado.\n`);
   roleStopped(role,null);
@@ -812,7 +820,7 @@ async function launchApiOrigin(role: OriginRole,cfg: any,provider: any,providerK
   }
   const exposedModel=role==='chat'?core.apiModelId:role==='reviewer'?review.ALIAS:decisions.ALIAS;
   const origin=apiOrigin.createApiOrigin({role,exposedModel,provider:{id:provider.id,label:provider.label,baseUrl:provider.baseUrl},model:cfg.model,providerKey,launcherKey,
-    onEvent:(ev: any)=>write(`${apiOrigin.originLogLine(ev)}\n`)});
+    onEvent:(ev: any)=>{if(ev.kind==='fim')originUsage[role]=ev.tokens&&(ev.tokens.prompt!==undefined||ev.tokens.completion!==undefined)?{prompt:ev.tokens.prompt??0,completion:ev.tokens.completion??0}:null;write(`${apiOrigin.originLogLine(ev)}\n`);}});
   try{
     // O listen é o "pronto": não há modelo para carregar.
     await origin.listen(port,access.host);
@@ -936,7 +944,7 @@ ipcMain.handle('combinations-save',async(e,name,note,current,replace=false)=>{va
   const exists=comboList().some((c: any)=>c.name===String(name||'').trim());
   if(exists&&!replace)throw Error('Já existe uma combinação com esse nome.');
   const mainApi=originConfig('chat').origin==='api';
-  if(mainApi&&!originConfig('chat').model)throw Error('Escolha o modelo da API.');
+  for(const [r,l] of [['chat',''],['reviewer',' do Revisor'],['decider',' do Decisor']] as [OriginRole,string][]){const c=originConfig(r);if(c.origin==='api'&&!c.model)throw Error(`Escolha o modelo da API${l}.`);}
   const mainModel=mainApi?null:selectedModel(current?.mainPath);const dir=configuration.engineDir;
   const release=installedEngines().find((x: any)=>roleEngines.samePath(x.dir,dir))?.release||configuration.engineVersion||'';
   const roleKey=(role: string)=>{const dir=roleEngineDir(role);return dir&&roleEngines.hasServer(dir)?roleEngines.engineKey(dir):undefined;};
@@ -1367,7 +1375,7 @@ ipcMain.handle('monitor-snapshot',async e=>{
   const processes=sample.processes.map((p: any)=>({...p,role:(owned.get(p.pid) as any)?.role||null,label:(owned.get(p.pid) as any)?.label||'Externo ao launcher'}));
   return {at:new Date(at).toISOString(),platform:process.platform,note,ram:sample.ram,cpu:sample.cpu,adapters:sample.adapters,processes,connections,slots,slotErrors,
     servers:servers.map(({key,...rest})=>rest),cloud:cloudBridge?{endpoint:cloudActive.endpoint,limit:cloudBridge.limit,jobs:cloudBridge.jobs()}:null,conjunto:conjunto?{endpoint:conjuntoActive.endpoint,jobs:conjunto.jobs()}:null,
-    origins:ORIGIN_ROLES.filter(role=>apiOrigins[role]&&activeOf(role)).map(role=>({role,label:ORIGIN_LABELS[role],provider:activeOf(role).providerLabel,model:activeOf(role).apiModel,jobs:apiOrigins[role].jobs()})),proxied:sockets.list(),control:controlServer?{address:`http://${control.HOST}:${control.PORT}`}:null};
+    origins:ORIGIN_ROLES.filter(role=>apiOrigins[role]&&activeOf(role)).map(role=>({role,label:ORIGIN_LABELS[role],provider:activeOf(role).providerLabel,model:activeOf(role).apiModel,jobs:apiOrigins[role].jobs(),lastUsage:originUsage[role]})),proxied:sockets.list(),control:controlServer?{address:`http://${control.HOST}:${control.PORT}`}:null};
 });
 ipcMain.handle('monitor-drop-connection',(e,id)=>{validateSender(e);if(!Number.isSafeInteger(id))throw Error('Conexão inválida.');if(!sockets.drop(id))throw Error('A conexão já foi encerrada.');return true;});
 ipcMain.handle('monitor-erase-slot',async(e,role,id)=>{
