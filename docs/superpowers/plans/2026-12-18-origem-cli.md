@@ -59,7 +59,7 @@
 
 ---
 
-### Tarefa 1: Sondar as quatro CLIs e gravar amostras (etapa 0)
+### Task 1 (Tarefa 1): Sondar as quatro CLIs e gravar amostras (etapa 0)
 
 Quem faz: o orquestrador (precisa das CLIs logadas desta máquina e de julgamento). Nenhum código de produto nesta tarefa.
 
@@ -91,7 +91,7 @@ git commit -m "docs: sondagem das CLIs para a origem CLI (amostras reais)"
 
 As notas são a **fonte dos valores por programa** nas Tarefas 3 e 4 (argumentos, flags exigidas, comando de login, sinais de erro).
 
-### Tarefa 2: Repasse comum com fila (`origin_server`) e API como executor
+### Task 2 (Tarefa 2): Repasse comum com fila (`origin_server`) e API como executor
 
 **Files:**
 - Create: `src/origin_server.ts`
@@ -142,7 +142,7 @@ Regras do servidor comum (o que hoje está no `api_origin`, mais a fila):
 - [ ] **Step 4:** `npm run build; node --test tests/origin_server.test.js tests/api_origin.test.js tests/conjunto.test.js` → tudo passa, e `git diff --stat tests/api_origin.test.js` vazio.
 - [ ] **Step 5: Commit.** `git add src/origin_server.ts src/api_origin.ts tests/origin_server.test.js && git commit -m "refactor: repasse comum com fila; API vira executor"`
 
-### Tarefa 3: Tabela de programas: executável, argumentos, ambiente e isolamento
+### Task 3 (Tarefa 3): Tabela de programas: executável, argumentos, ambiente e isolamento
 
 **Files:**
 - Create: `src/proc.ts` (`killTree`, movida de `src/cloud_bridge.ts`, sem mudança)
@@ -191,7 +191,7 @@ Regras do servidor comum (o que hoje está no `api_origin`, mais a fila):
 - [ ] **Step 4:** `node --test tests/cli_programs.test.js` → passa.
 - [ ] **Step 5: Commit.** `git commit -m "feat: tabela de programas da origem CLI"` (com os três arquivos).
 
-### Tarefa 4: Leitura da saída, erros e lista de modelos
+### Task 4 (Tarefa 4): Leitura da saída, erros e lista de modelos
 
 **Files:**
 - Modify: `src/cli_programs.ts`
@@ -229,7 +229,7 @@ Regras do servidor comum (o que hoje está no `api_origin`, mais a fila):
 - [ ] **Step 4:** `node --test tests/cli_programs.test.js` → passa.
 - [ ] **Step 5: Commit.** `git commit -m "feat: leitura da saída e erros fixos das CLIs"`
 
-### Tarefa 5: Executar um pedido (`runCli`), conferir isolamento e listar modelos
+### Task 5 (Tarefa 5): Executar um pedido (`runCli`), conferir isolamento e listar modelos
 
 **Files:**
 - Create: `src/cli_run.ts`
@@ -273,7 +273,7 @@ Regras do servidor comum (o que hoje está no `api_origin`, mais a fila):
 - [ ] **Step 4:** `node --test tests/cli_run.test.js` → passa no Windows. Depois, a suíte inteira com `npm test`.
 - [ ] **Step 5: Commit.** `git commit -m "feat: execução de um pedido pela CLI, com isolamento conferido"`
 
-### Tarefa 6: Executor CLI do repasse (`createCliOrigin`)
+### Task 6 (Tarefa 6): Executor CLI do repasse (`createCliOrigin`)
 
 **Files:**
 - Create: `src/cli_origin.ts`
@@ -322,7 +322,7 @@ Regras do servidor comum (o que hoje está no `api_origin`, mais a fila):
 - [ ] **Step 4:** `node --test tests/cli_origin.test.js tests/origin_server.test.js tests/api_origin.test.js` → passa.
 - [ ] **Step 5: Commit.** `git commit -m "feat: repasse da origem CLI (chat e decisor)"`
 
-### Tarefa 7: Configuração e combinações com `origin:'cli'`
+### Task 7 (Tarefa 7): Configuração e combinações com `origin:'cli'`
 
 **Files:**
 - Modify: `src/api_providers.ts` (`normalizeOrigin`)
@@ -366,7 +366,7 @@ Regras do servidor comum (o que hoje está no `api_origin`, mais a fila):
 - [ ] **Step 4:** Mesmo comando → passa.
 - [ ] **Step 5: Commit.** `git commit -m "feat: origem CLI na configuração e nas combinações"`
 
-### Tarefa 8: Ligar a origem CLI no processo principal
+### Task 8 (Tarefa 8): Ligar a origem CLI no processo principal
 
 **Files:**
 - Modify: `src/main.ts`, `src/preload.ts`
@@ -400,7 +400,7 @@ Passos de código (sem teste unitário: `main.ts` não tem testes; a verificaç�
 - [ ] **Step 5:** API de controle (`controlCloud`): parte CLI conforme os rulings. Monitor e `activeOf` usam `sourceLabel`/`sourceModel`.
 - [ ] **Step 6:** `npm test` → tudo passa; `git commit -m "feat: liga a origem CLI nas três funções"`.
 
-### Tarefa 9: Remover o cartão *Modelos de nuvem*
+### Task 9 (Tarefa 9): Remover o cartão *Modelos de nuvem*
 
 **Files:**
 - Delete: `src/cloud_bridge.ts`, `tests/cloud_bridge.test.js` (os testes úteis já foram movidos nas Tarefas 3, 4 e 6)
@@ -413,7 +413,7 @@ Passos de código (sem teste unitário: `main.ts` não tem testes; a verificaç�
 - [ ] **Step 3:** `grep -rn "cloud_bridge\|cloudBridge\|cloud-card\|cloudStart\|monitor-cloud" src tests` → nenhum resultado.
 - [ ] **Step 4:** `npm test` → passa; `git rm src/cloud_bridge.ts tests/cloud_bridge.test.js` e `git commit -m "feat: remove o cartão Modelos de nuvem (substituído pela origem CLI)"`.
 
-### Tarefa 10: Cartão CLI na tela
+### Task 10 (Tarefa 10): Cartão CLI na tela
 
 **Files:**
 - Modify: `src/index.html`, `src/renderer.ts` (e o CSS do `index.html`, se precisar)
@@ -442,7 +442,7 @@ Passos de código (sem teste unitário: `main.ts` não tem testes; a verificaç�
   - o Monitor mostra a linha da função CLI como as de API.
 - [ ] **Step 4:** `npm test` → passa; `git commit -m "feat: cartão da origem CLI na tela"`.
 
-### Tarefa 11: Documentação, versão e teste no app
+### Task 11 (Tarefa 11): Documentação, versão e teste no app
 
 **Files:**
 - Modify:
