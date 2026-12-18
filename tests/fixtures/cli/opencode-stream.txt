@@ -1,0 +1,8 @@
+=== stdout ===
+{"type":"step_start","timestamp":1797630896414,"sessionID":"<removido>","part":{"id":"<removido>","sessionID":"<removido>","messageID":"<removido>","type":"step-start"}}
+{"type":"text","timestamp":1797630897003,"sessionID":"<removido>","part":{"id":"<removido>","sessionID":"<removido>","messageID":"<removido>","type":"text","text":"Um, Dois, Três, Quatro, Cinco, Seis, Sete, Oito, Nove, Dez, Onze, Doze, Treze, Quatorze, Quinze, Dezesseis, Dezessete, Dezoito, Dezenove, Vinte.","time":{"start":1797630896419,"end":1797630897003}}}
+{"type":"step_finish","timestamp":1797630897008,"sessionID":"<removido>","part":{"id":"<removido>","sessionID":"<removido>","messageID":"<removido>","type":"step-finish","reason":"stop","cost":0.00095,"tokens":{"input":540,"output":82,"reasoning":0,"cache":{"read":0,"write":0}}}}
+
+=== stderr ===
+
+=== code: 0 ===

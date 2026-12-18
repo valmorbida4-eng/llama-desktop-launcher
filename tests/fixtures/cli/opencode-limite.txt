@@ -1,0 +1,7 @@
+=== stdout ===
+{"type":"step_start","timestamp":1797630483102,"sessionID":"<removido>","part":{"id":"<removido>","sessionID":"<removido>","messageID":"<removido>","type":"step-start"}}
+{"type":"error","timestamp":1797630483138,"sessionID":"<removido>","error":{"type":"provider.free-limit","message":"Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.","status":429,"response":{"body":"{\"type\":\"error\",\"error\":{\"type\":\"FreeUsageLimitError\",\"message\":\"Free usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going: https://opencode.ai/go?utm_source=gateway&utm_medium=refusal&utm_campaign=free-limit\"}}"},"retryAfterMs":4277000}}
+
+=== stderr ===
+
+=== code: 1 ===

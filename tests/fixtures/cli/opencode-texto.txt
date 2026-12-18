@@ -1,0 +1,8 @@
+=== stdout ===
+{"type":"step_start","timestamp":1797630888614,"sessionID":"<removido>","part":{"id":"<removido>","sessionID":"<removido>","messageID":"<removido>","type":"step-start"}}
+{"type":"text","timestamp":1797630888664,"sessionID":"<removido>","part":{"id":"<removido>","sessionID":"<removido>","messageID":"<removido>","type":"text","text":"ok","time":{"start":1797630888618,"end":1797630888664}}}
+{"type":"step_finish","timestamp":1797630888670,"sessionID":"<removido>","part":{"id":"<removido>","sessionID":"<removido>","messageID":"<removido>","type":"step-finish","reason":"stop","cost":0.000545,"tokens":{"input":525,"output":4,"reasoning":0,"cache":{"read":0,"write":0}}}}
+
+=== stderr ===
+
+=== code: 0 ===
