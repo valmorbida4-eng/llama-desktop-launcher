@@ -195,7 +195,7 @@ async function loadGuidance(){if(typeof window.llama.modelGuidance!=='function')
 function updateNetwork(){$('network-controls').hidden=$('access-host').value==='127.0.0.1';$('key-value').hidden=true;$('key-value').textContent='';}
 function updateReplaceNote(){const id=String($('engine-backend').value||''),family=id.replace(/-.*$/,''),root=String(snapshot?.enginesRoot||'').toLowerCase().replace(/[\\/]+$/,'');
   const old=installedEngines().filter(e=>e.key===family&&root&&e.dir.toLowerCase().startsWith(root)&&/^[\\/]/.test(e.dir.slice(root.length)));
-  const note=$('engine-replace-note');note.textContent=old.length?`Substitui ${old.map(e=>e.label).join(', ')}: a pasta antiga é apagada e os perfis continuam valendo.`:'';note.hidden=!old.length;}
+  const note=$('engine-replace-note');note.textContent=old.length?`Se você instalar este motor, ele toma o lugar de ${old.map(e=>e.label).join(' e ')}: a pasta antiga é apagada, e os perfis salvos continuam valendo.`:'';note.hidden=!old.length;}
 function updateBackendHint(){updateReplaceNote();const id=$('engine-backend').value;$('engine-backend-hint').textContent=id.startsWith('cuda-')?'Para placas NVIDIA. O download inclui as bibliotecas CUDA; é necessário um driver NVIDIA compatível.':id.startsWith('rocm-')?'Para placas AMD compatíveis com ROCm; requer driver e runtime compatíveis.':id.startsWith('sycl')?'Para GPUs Intel compatíveis com SYCL; pode exigir runtime Intel.':id==='cpu'?'Executa sem aceleração de GPU.':id==='metal'?'Aceleração Apple Metal.':'Aceleração Vulkan; requer driver compatível.';}
 function fillBackends(s){const select=$('engine-backend'),previous=select.value,options=s.backendOptions||[];select.replaceChildren(...options.map(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.label;return option;}));const desired=options.find(item=>item.id===previous)||options.find(item=>item.id===s.config.engineBackend)||options[0];select.value=desired?.id||'';select.disabled=s.running||s.chatRunning||!options.length;updateBackendHint();}
 // Motores llama.cpp baixados (um por tipo) e o escolhido pelo usuário, com acesso à pasta de cada um.
@@ -293,7 +293,7 @@ $('import-profiles').onclick=()=>profilesAction(async()=>{
         row.missingFiles.length?`falta nesta máquina: ${row.missingFiles.join(', ')} (se marcar, ajuste o caminho em Configurações › 03)`:'',
         row.engineMissing?`motor ${row.engineMissing} não instalado aqui: o perfil fica guardado até você instalá-lo`:''].filter(Boolean).join(' · ');
       checkRow(b,row.id,`${row.file} · ${row.motor}`,note,!row.problem&&!row.same&&!row.missingFiles.length);
-      if(row.problem)(b.querySelector(`input[value="${row.id}"]`) as HTMLInputElement).disabled=true;
+      {const box=b.querySelector(`input[value="${row.id}"]`) as HTMLInputElement;if(row.problem)box.disabled=true;if(row.same)box.dataset.same='1';}
     }
     if(errors.length){const e=document.createElement('small');e.textContent='Ignorados: '+errors.join('; ');b.append(e);}},'Importar');
   if(!body)return;
@@ -478,7 +478,7 @@ function fillOrigin(s: any,card: OriginCard){
 // Origem API: o botão de ligar precisa de chave e de modelo; o texto ao lado diz o que falta (mesma condição que o desabilita).
 function apiStartReason(card: OriginCard){
   const o=originState(snapshot,card);
-  if(!o?.key?.source)return 'Cadastre a chave do provedor';
+  if(!['saved','session','env'].includes(o?.key?.source))return 'Cadastre a chave do provedor';
   return $(`${card}-api-model`).value.trim()?'':'Escolha um modelo';
 }
 function setStartState(card: 'reviewer'|'decider'){
@@ -537,7 +537,7 @@ function fillDecider(s: any){
   for(const id of ['decider-model','decider-device','decider-context','decider-host'])$(id).disabled=running;
   // O processo existe antes de o modelo carregar: até lá não há endereço (active), só "Carregando…".
   const ready=running&&!!d.active;
-  $('start-decider').hidden=running;{const reason=!s.engineReady?'Instale o llama.cpp (Configurações › 01)':!models.length?'Nenhum modelo de decisão nas pastas':'';$('start-decider').disabled=!!reason;if(!isApiOrigin(s,'decider'))$('decider-start-hint').textContent=reason;}$('stop-decider').hidden=!running;$('copy-decider-endpoint').hidden=!ready;$('test-decider').disabled=!ready;
+  $('start-decider').hidden=running;{const reason=!s.engineReady?'Instale o llama.cpp (Configurações › 01)':!models.length?'Nenhum modelo de decisão nas pastas':'';if(isApiOrigin(s,'decider'))setStartState('decider');else{$('start-decider').disabled=!!reason;$('decider-start-hint').textContent=reason;}}$('stop-decider').hidden=!running;$('copy-decider-endpoint').hidden=!ready;$('test-decider').disabled=!ready;
   $('decider-badge').textContent=ready?`Ativo · ${d.active.scope||''}`:running?'Carregando…':'Parado';
   $('decider-endpoint').hidden=!ready;$('decider-endpoint').textContent=ready?`API: ${d.active.endpoint} · ${d.active.name} · dispositivo ${d.active.device==='cpu'?'CPU':d.active.device||'automático'} · contexto ${d.active.context}`:'';
   showVerdict('decider-resources',d.active?.resources);
@@ -573,9 +573,9 @@ async function reviewerAction(fn: () => Promise<any>){try{await fn();}catch(e){r
 function reviewerOptions(){return {device:$('reviewer-device').value,context:$('reviewer-context').value.trim(),host:$('reviewer-host').value||'127.0.0.1',fit:$('reviewer-fit').value||'off',cpuMoe:$('reviewer-cpumoe').value.trim(),moeCacheMib:$('reviewer-moecache').value.trim()};}
 function deviceName(device: string,role: Role='reviewer'){const found=roleDevices[role].list?.find(x=>x.name===device);return device==='cpu'?'CPU':found?`${found.name} (${found.description})`:device||'automático';}
 function updateReviewerStart(){
-  const s=snapshot;if(!s)return;
+  const s=snapshot;if(!s)return;if(isApiOrigin(s,'reviewer')){setStartState('reviewer');return;}
   const reason=!s.engineReady?'Instale o llama.cpp (Configurações › 01)':!$('reviewer-model').value?'Escolha um modelo':reviewerCheck.result?.level==='no'?'Sem memória livre suficiente (veja o aviso acima)':'';
-  $('start-reviewer').disabled=!!reason;if(!isApiOrigin(s,'reviewer'))$('reviewer-start-hint').textContent=reason;
+  $('start-reviewer').disabled=!!reason;$('reviewer-start-hint').textContent=reason;
 }
 // Mede de novo só quando muda o que entra na conta: modelo, dispositivo, contexto ou o que está rodando.
 function scheduleReviewerCheck(){
@@ -1029,11 +1029,11 @@ function comboDialog(title: string,build: (body: HTMLElement)=>void,ok='Confirma
   // Listas de marcar: "Marcar todas"/"Desmarcar todas" a partir de 4 linhas e OK só com algo marcado.
   const boxes=()=>[...body.querySelectorAll<HTMLInputElement>('input[type=checkbox][name=combo-pick]')];
   const markable=boxes().filter(b=>!b.disabled);
-  if(markable.length>=4){
+  if(markable.length>=4&&markable.some(b=>!b.dataset.same)){
     const bar=document.createElement('div');bar.className='pick-tools';
     for(const [text,value] of [['Marcar todas',true],['Desmarcar todas',false]] as [string,boolean][]){
       const b=document.createElement('button');b.type='button';b.className='link-button';b.textContent=text;
-      b.onclick=()=>{for(const box of boxes())if(!box.disabled)box.checked=value;sync();};bar.append(b);
+      b.onclick=()=>{for(const box of boxes())if(!box.disabled&&!(value&&box.dataset.same))box.checked=value;sync();};bar.append(b);
     }
     body.insertBefore(bar,markable[0].closest('label'));
   }

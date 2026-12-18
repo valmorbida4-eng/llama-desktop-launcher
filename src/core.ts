@@ -142,10 +142,15 @@ function walkModels(roots: string[], {hf=false}: {hf?: boolean}={}) {
   return {gguf:gguf.sort((a,b)=>a.name.localeCompare(b.name)),hf:hfModels.sort((a,b)=>a.name.localeCompare(b.name))};
 }
 // Colocação manual de tensores nos argumentos extras (-ncmoe, -cmoe, -ot…): o llama-fit-params recusa ("tensor_buft_overrides already set by user").
-const TENSOR_FLAGS=new Set(['-ncmoe','--n-cpu-moe','--cpu-moe','-cmoe','-ot','--override-tensor']);
+const TENSOR_FLAGS=new Set(['-ncmoe','--n-cpu-moe','--cpu-moe','-cmoe','-ot','--override-tensor','-ncffn']);
 function manualTensorPlacement(extraArgs: any): boolean {
   const tokens=(String(extraArgs||'').match(/"[^"]*"|'[^']*'|\S+/g)||[]).map(t=>t.replace(/^(["'])(.*)\1$/,'$2'));
   return tokens.some(t=>t.startsWith('-')&&TENSOR_FLAGS.has(t.split('=')[0]));
 }
+// Perfil inteiro: os argumentos extras e os campos que viram -ncmoe/-ncffn (Especialistas na CPU, Camadas com FFN na CPU) acima de 0.
+function tensorPlacementSet(settings: any): boolean {
+  const positive=(v: unknown)=>/^\d+$/.test(String(v??'').trim())&&Number(v)>0;
+  return manualTensorPlacement(settings?.extraArgs)||positive(settings?.cpuMoe)||positive(settings?.cpuFfn);
+}
 function scanModels(roots: string[]) { return walkModels(roots).gguf; }
-module.exports={manualTensorPlacement,keepContextIfManual,nvidiaLibraryPath,libcudaHint,apiModelId,defaults,validateSettings,argsForModel,recommend,recommendVllm,detectHardware,isWithin,scanModels,walkModels,hfDisplayName};
+module.exports={manualTensorPlacement,tensorPlacementSet,keepContextIfManual,nvidiaLibraryPath,libcudaHint,apiModelId,defaults,validateSettings,argsForModel,recommend,recommendVllm,detectHardware,isWithin,scanModels,walkModels,hfDisplayName};
