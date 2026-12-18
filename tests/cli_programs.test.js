@@ -78,10 +78,13 @@ test('programEnv do opencode nega permissões e não mexe em XDG', () => {
 });
 
 test('invocation nunca põe o texto nos argumentos', () => {
-  for (const id of ids) {
-    const inv = cli.invocation(id, { model: 'a/b', prompt: 'PROMPT-ÚNICO', stream: false });
-    assert.ok(!inv.args.some(a => a.includes('PROMPT-ÚNICO')), id);
-    assert.ok(inv.stdin.includes('PROMPT-ÚNICO'), id);
+  const schema = { type: 'object', properties: { a: { type: 'string' } } };
+  for (const id of ids) for (const stream of [false, true]) for (const s of [undefined, schema]) {
+    const inv = cli.invocation(id, { model: 'a/b', prompt: 'PROMPT-ÚNICO', schema: s, stream });
+    const tag = `${id} stream=${stream} schema=${!!s}`;
+    assert.ok(!inv.args.some(a => a.includes('PROMPT-ÚNICO')), tag);
+    assert.ok(!Object.values(inv.files).some(v => v.includes('PROMPT-ÚNICO')), tag);
+    assert.ok(inv.stdin.includes('PROMPT-ÚNICO'), tag);
   }
   assert.equal(cli.invocation('claude', { model: '', prompt: 'oi', stream: false }).stdin, 'oi');
   assert.equal(cli.invocation('agy', { model: '', prompt: 'a"b', stream: false }).stdin, '{"event":"user","message":{"content":"a\\"b"}}\n');
