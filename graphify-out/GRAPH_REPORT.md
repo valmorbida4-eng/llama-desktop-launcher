@@ -1,7 +1,7 @@
-# Graph Report - llama-desktop-launcher  (2026-12-17)
+# Graph Report - llama-desktop-launcher  (2026-12-18)
 
 ## Corpus Check
-- 341 files · ~413,798 words
+- 341 files · ~413,948 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 18 file(s) not represented in the graph (top: (none) 9, .toml 1, .css 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `14c328d1`
+- Built from commit: `f63c4a38`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1895,7 +1895,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `tar` connect `package/package.json` to `install.js`, `tar-stream.test.js`?**
   _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Why does `snapshot()` connect `fillReviewer` to `audio.ts`, `updateModelDetail`, `createPlanner`, `fillEngineSelects`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Why does `createPlanner()` connect `createPlanner` to `main.ts`, `params.ts`, `fillReviewer`, `admission.ts`?**
   _High betweenness centrality (0.022) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `XcodeSettings` (e.g. with `TestXcodeSettings` and `GypError`) actually correct?**
