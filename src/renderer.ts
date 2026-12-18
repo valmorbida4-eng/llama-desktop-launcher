@@ -4,6 +4,14 @@ type DomControl = HTMLElement & HTMLInputElement & HTMLSelectElement & HTMLTextA
 const $=(id: string): DomControl => { const element=document.getElementById(id); if(!element) throw Error("Elemento não encontrado: " + id); return element as DomControl; };
 let snapshot,activePath='',currentView=null,guidance=null,updateState=null;
 
+// O cartão do firewall só existe no Windows: renumera os visíveis, na ordem, mantendo "NN · TÍTULO".
+function renumberSettingsCards(){
+  let n=0;
+  for(const e of document.querySelectorAll<HTMLElement>('#settings-view .eyebrow')){
+    if(!/^\d\d · /.test(e.textContent||'')||e.closest('[hidden]'))continue;
+    e.textContent=`${String(++n).padStart(2,'0')} · ${(e.textContent||'').replace(/^\d\d · /,'')}`;
+  }
+}
 function showView(view){
   currentView=view;
   for(const name of ['llama','models','monitor','settings','onboarding'])$(`${name}-view`).hidden=name!==view;
@@ -14,7 +22,7 @@ function showView(view){
   monitorTick();
 }
 function message(text,error=false){const box=currentView==='onboarding'?$('onboarding-message'):currentView==='settings'?$('settings-message'):currentView==='monitor'?$('monitor-message'):$('message');box.textContent=text;box.classList.toggle('error',error);}
-async function action(fn){try{await fn();}catch(e){message(e.message||String(e),true);}}
+async function action(fn){try{await fn();}catch(e){message(plainError(e),true);}}
 // Painel de parâmetros montado a partir do esquema do motor do modelo (params.ts no processo principal).
 // Valor '' = automático. Campos que não se aplicam ficam recolhidos, com o motivo, e vão vazios ao salvar.
 let schema: ParameterSchema | null=null,values: Record<string, string>={},schemaPath='',schemaSeq=0,fitRunning=false;
@@ -110,7 +118,7 @@ async function loadSchema(withFit: boolean){
 async function computeFit(explicit: boolean){
   const m=selectedSettingsModel();if(!m||(m.engine||'llamacpp')!=='llamacpp'||fitRunning)return;
   fitRunning=true;$('fit-values').disabled=true;if(explicit)$('tuning-message').textContent='Calculando os valores automáticos com llama-fit-params…';
-  try{const dir=settingsEngineDir(),next=await window.llama.fitValues(m.path,settings(),dir);if(m.path===selectedSettingsModel()?.path&&dir===settingsEngineDir()){schema=next;renderParams(next);if(explicit)$('tuning-message').textContent='Valores automáticos atualizados: aparecem nos campos marcados como Auto.';}}
+  try{const dir=settingsEngineDir(),next=await window.llama.fitValues(m.path,settings(),dir);if(m.path===selectedSettingsModel()?.path&&dir===settingsEngineDir()){schema=next;renderParams(next);if(explicit)$('tuning-message').textContent=next.notice||'Valores automáticos atualizados: aparecem nos campos marcados como Auto.';}}
   catch(e){if(explicit)throw e;}
   finally{fitRunning=false;updateEngineControls();}
 }
@@ -223,7 +231,7 @@ async function refresh(preferred?: string){snapshot=await window.llama.state();c
   renderOnboarding(s);renderConjunto(s);
   if(currentView===null)showView(s.config.firstRun?'onboarding':(!anyEngineReady(s)||!s.models.length||!s.config.selectedModelPath)?'settings':'llama');
   $('memory').textContent=bytes(s.hardware.memoryBytes);$('cpu').textContent=`${s.hardware.logicalCores} threads`;$('models-memory').textContent=bytes(s.hardware.memoryBytes);$('models-cpu').textContent=`${s.hardware.logicalCores} threads`;$('local-count').textContent=String(s.models.length);
-  $('firewall-rules-card').hidden=s.platform!=='win32';$('platform').textContent=({win32:'Windows',linux:'Linux',darwin:'macOS'})[s.platform]||s.platform;$('engine-status').textContent=s.engineReady?'Pronto':'Pendente';$('settings-engine-status').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('engine-badge').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('settings-engine-badge').textContent=s.engineReady?'Pronto':'Pendente';$('engine-path').textContent=s.config.engineDir||'Nenhuma pasta selecionada';{const llama=s.engines?.find(e=>e.id==='llamacpp');$('engine-build').textContent=llama?.build?`Motor principal: ${llama.version}`:'';$('engine-build').hidden=!llama?.build;}fillBackends(s);fillInstalledEngines(s);$('folder-0').textContent=s.config.modelDirs[0]||'Não configurado';$('folder-1').textContent=s.config.modelDirs[1]||'Não configurado';
+  $('firewall-rules-card').hidden=s.platform!=='win32';renumberSettingsCards();$('platform').textContent=({win32:'Windows',linux:'Linux',darwin:'macOS'})[s.platform]||s.platform;$('engine-status').textContent=s.engineReady?'Pronto':'Pendente';$('settings-engine-status').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('engine-badge').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('settings-engine-badge').textContent=s.engineReady?'Pronto':'Pendente';$('engine-path').textContent=s.config.engineDir||'Nenhuma pasta selecionada';{const llama=s.engines?.find(e=>e.id==='llamacpp');$('engine-build').textContent=llama?.build?`Motor principal: ${llama.version}`:'';$('engine-build').hidden=!llama?.build;}fillBackends(s);fillInstalledEngines(s);$('folder-0').textContent=s.config.modelDirs[0]||'Não configurado';$('folder-1').textContent=s.config.modelDirs[1]||'Não configurado';
   fillModelSelectors(s.models.filter(m=>!m.decision),old,!preferred);$('setup-hint').hidden=anyEngineReady(s)&&s.models.length>0;updateModelDetail();fillEngines(s);
   $('assistant-download').hidden=!s.assistant?.model||!!s.assistant?.modelInstalled;$('stop').hidden=!s.running;$('main-badge').textContent=s.running?'Em execução':'Parado';$('main-badge').classList.toggle('off',!s.running);updateEngineControls();$('save-settings-profile').disabled=!s.models.length;$('stop-chat').hidden=!s.chatRunning;chatBadge(!!s.chatRunning);if(!s.chatRunning)$('stop-chat').disabled=false;$('send-chat').disabled=!s.chatReady;
   // Um refresh no meio (outro modelo iniciando) não apaga o endereço e as sessões escolhidos e ainda não usados.
@@ -254,14 +262,37 @@ $('refresh-engines').onclick=()=>action(async()=>{await window.llama.refreshEngi
 $('vllm-help').onclick=()=>action(()=>window.llama.openEngineLink(snapshot?.platform==='win32'?'docker':'vllm'));
 $('engine-models-link').onclick=()=>{showView('models');$('engine-models').scrollIntoView({behavior:'smooth'});};$('strata-link').onclick=()=>action(()=>window.llama.openEngineLink('strata'));$('polystrata-link').onclick=()=>action(()=>window.llama.openEngineLink('polystrata'));
 $('install-vllm').onclick=()=>action(async()=>{message('Preparando o vLLM. O registro do motor mostra o andamento.');$('install-vllm').disabled=true;$('engine-progress').hidden=false;try{await window.llama.installVllm();message('vLLM pronto.');await refresh();}finally{$('install-vllm').disabled=false;$('engine-progress').hidden=true;}});
-$('export-profiles').onclick=()=>action(async()=>{const file=await window.llama.profilesExport();if(file)message(`Perfis exportados para ${file}.`);});
-$('import-profiles').onclick=()=>action(async()=>{
+// Mensagens de exportar/importar perfis ficam no cartão 04 (a do cartão 03 fica longe dos botões).
+function profilesMessage(text: string,error=false){const box=$('profiles-message');box.textContent=text;box.classList.toggle('error',error);}
+async function profilesAction(fn: ()=>Promise<any>){try{await fn();}catch(e: any){profilesMessage(plainError(e),true);}}
+const plural=(n: number,one: string,many: string)=>n===1?`1 ${one}`:`${n} ${many}`;
+// Contagem por situação, na ordem em que a linha é classificada.
+function importSummary(rows: any[]){
+  const count={novo:0,substitui:0,igual:0,semModelo:0,arquivo:0};
+  for(const row of rows){
+    if(row.problem)count.semModelo++;else if(row.same)count.igual++;else if(row.missingFiles.length)count.arquivo++;else if(row.replaces)count.substitui++;else count.novo++;
+  }
+  const parts=[count.novo&&plural(count.novo,'novo','novos'),count.substitui&&plural(count.substitui,'substitui o salvo','substituem o salvo'),count.igual&&plural(count.igual,'igual ao salvo','iguais aos salvos'),
+    count.semModelo&&`${count.semModelo} sem o modelo aqui`,count.arquivo&&plural(count.arquivo,'com arquivo faltando','com arquivos faltando')].filter(Boolean);
+  const nothing=rows.every(row=>row.problem||row.same);
+  return parts.join(' · ')+(nothing?': nada para importar':'');
+}
+const shortName=(name: string)=>name.length>40?`${name.slice(0,40)}…`:name;
+// O que muda em cada perfil que será substituído (até 4 mudanças, com o rótulo do campo quando a tela o conhece).
+function replaceSummary(rows: any[]){
+  const label=(key: string)=>schema?.fields?.find(f=>f.key===key)?.label||key;
+  return rows.map(row=>{const changes=row.changes||[],shown=changes.slice(0,4).map(c=>`${label(c.key)} ${c.from} → ${c.to}`).join(', ');
+    return `${shortName(row.file)} (${row.motor}): ${shown||'sem diferenças listadas'}${changes.length>4?` e mais ${changes.length-4}`:''}`;}).join('; ');
+}
+$('export-profiles').onclick=()=>profilesAction(async()=>{const file=await window.llama.profilesExport();if(file)profilesMessage(`Perfis exportados para ${file}.`);});
+$('import-profiles').onclick=()=>profilesAction(async()=>{
   const read=await window.llama.profilesImportRead();if(!read)return;
-  if(read.legacy){await refresh();message(`Perfis importados: ${read.legacy.imported}. Sem modelo no local configurado: ${read.legacy.missing}. Já existentes: ${read.legacy.existing}. Linhas inválidas: ${read.legacy.invalid}.`);return;}
+  if(read.legacy){await refresh();profilesMessage(`Perfis importados: ${read.legacy.imported}. Sem modelo no local configurado: ${read.legacy.missing}. Já existentes: ${read.legacy.existing}. Linhas inválidas: ${read.legacy.invalid}.`);return;}
   const rows=read.rows||[],errors=read.errors||[],skipped=errors.length?` Ignorados: ${errors.join('; ')}.`:'';
   if(!rows.length)throw Error(`Nada para importar neste arquivo.${skipped}`);
   const body=await comboDialog('Importar perfis de ajuste',b=>{
     for(const w of read.warnings||[]){const p=document.createElement('p');p.textContent=w;b.append(p);}
+    const sum=document.createElement('p');sum.className='pick-summary';sum.textContent=importSummary(rows);b.append(sum);
     for(const row of rows){
       // Desmarcadas por padrão: com problema, iguais ao salvo ou com arquivo faltando (entraria só com o nome e o servidor não subiria).
       const note=row.problem||[row.same?'igual ao perfil salvo':row.replaces?'substitui o perfil salvo':'novo',
@@ -275,10 +306,10 @@ $('import-profiles').onclick=()=>action(async()=>{
   if(!body)return;
   const ids=picked(body);if(!ids.length)return;
   const replacing=rows.filter(row=>ids.includes(row.id)&&row.replaces&&!row.same);
-  if(replacing.length&&!await askConfirm(`Estes perfis salvos serão substituídos: ${replacing.map(row=>`${row.file} (${row.motor})`).join(', ')}. Continuar?`,'Substituir'))return;
+  if(replacing.length&&!await askConfirm(`Estes perfis salvos serão substituídos — ${replaceSummary(replacing)}. Continuar?`,'Substituir'))return;
   const result=await window.llama.profilesImport(ids);await refresh();
   const names=result.missingFiles.map(m=>`${m.names.join(', ')} (${m.file} · ${m.motor})`);
-  message(`Perfis importados: ${result.imported} (${result.replaced} substituídos).${names.length?` Arquivos não encontrados: ${names.join('; ')} — ajuste em Configurações › 03.`:''}${skipped}`);
+  profilesMessage(`Perfis importados: ${result.imported} (${result.replaced} substituídos).${names.length?` Arquivos não encontrados: ${names.join('; ')} — ajuste em Configurações › 03.`:''}${skipped}`);
 });
 $('engine-backend').onchange=updateBackendHint;
 $('install-engine').onclick=()=>action(async()=>{message('Buscando release oficial do llama.cpp…');$('install-engine').disabled=true;$('engine-backend').disabled=true;$('download-progress').hidden=false;try{const result=await window.llama.installEngine($('engine-backend').value),done=result?.installed;await refresh();
@@ -449,15 +480,24 @@ function fillOrigin(s: any,card: OriginCard){
       const ep=$(`${card}-endpoint`);ep.hidden=!cloudActive;ep.textContent=cloudActive?sum:'';
     }
   }else if(card==='main')$('copy-browser-link').hidden=false;
-  if(card==='reviewer'&&api)$('start-reviewer').disabled=running||!mi.value.trim();
-  if(card==='decider'&&api)$('start-decider').disabled=running||!mi.value.trim();
+  if(card!=='main'&&api)setStartState(card);
+}
+// Origem API: o botão de ligar precisa de chave e de modelo; o texto ao lado diz o que falta (mesma condição que o desabilita).
+function apiStartReason(card: OriginCard){
+  const o=originState(snapshot,card);
+  if(!o?.key?.source)return 'Cadastre a chave do provedor';
+  return $(`${card}-api-model`).value.trim()?'':'Escolha um modelo';
+}
+function setStartState(card: 'reviewer'|'decider'){
+  const running=!!originState(snapshot,card)?.running,reason=running?'':apiStartReason(card);
+  $(`start-${card}`).disabled=running||!!reason;$(`${card}-start-hint`).textContent=reason;
 }
 function fillOrigins(s: any){for(const card of ['main','reviewer','decider'] as OriginCard[])fillOrigin(s,card);}
 function wireOrigin(card: OriginCard){
   const role=ORIGIN_ROLE[card],apply=(v: any)=>originAction(card,async()=>{snapshot=await window.llama.originSet(role,v);fillOrigins(snapshot);await refresh();});
   $(`${card}-origin`).addEventListener('change',()=>apply({origin:$(`${card}-origin`).value}));
   $(`${card}-provider`).addEventListener('change',()=>apply({provider:$(`${card}-provider`).value}));
-  $(`${card}-api-model`).addEventListener('input',()=>{const startId=ORIGIN_START[card][0],st=$(startId);if(isApiOrigin(snapshot,card)&&!originState(snapshot,card)?.running&&!(card==='main'&&(snapshot?.running||snapshot?.chatRunning)))st.disabled=!$(`${card}-api-model`).value.trim();});
+  $(`${card}-api-model`).addEventListener('input',()=>{const startId=ORIGIN_START[card][0],st=$(startId);if(isApiOrigin(snapshot,card)&&!originState(snapshot,card)?.running&&!(card==='main'&&(snapshot?.running||snapshot?.chatRunning))){if(card==='main')st.disabled=!$(`${card}-api-model`).value.trim();else setStartState(card);}});
   $(`${card}-api-model`).addEventListener('change',()=>apply({model:$(`${card}-api-model`).value.trim()}));
   $(`${card}-fetch-models`).onclick=()=>originAction(card,async()=>{
     $(`${card}-fetch-models`).disabled=true;cardMessage(card,'Buscando modelos…');
@@ -504,7 +544,7 @@ function fillDecider(s: any){
   for(const id of ['decider-model','decider-device','decider-context','decider-host'])$(id).disabled=running;
   // O processo existe antes de o modelo carregar: até lá não há endereço (active), só "Carregando…".
   const ready=running&&!!d.active;
-  $('start-decider').hidden=running;$('start-decider').disabled=!models.length||!s.engineReady;$('stop-decider').hidden=!running;$('copy-decider-endpoint').hidden=!ready;$('test-decider').disabled=!ready;
+  $('start-decider').hidden=running;{const reason=!s.engineReady?'Instale o llama.cpp (Configurações › 01)':!models.length?'Nenhum modelo de decisão nas pastas':'';$('start-decider').disabled=!!reason;if(!isApiOrigin(s,'decider'))$('decider-start-hint').textContent=reason;}$('stop-decider').hidden=!running;$('copy-decider-endpoint').hidden=!ready;$('test-decider').disabled=!ready;
   $('decider-badge').textContent=ready?`Ativo · ${d.active.scope||''}`:running?'Carregando…':'Parado';
   $('decider-endpoint').hidden=!ready;$('decider-endpoint').textContent=ready?`API: ${d.active.endpoint} · ${d.active.name} · dispositivo ${d.active.device==='cpu'?'CPU':d.active.device||'automático'} · contexto ${d.active.context}`:'';
   showVerdict('decider-resources',d.active?.resources);
@@ -541,7 +581,8 @@ function reviewerOptions(){return {device:$('reviewer-device').value,context:$('
 function deviceName(device: string,role: Role='reviewer'){const found=roleDevices[role].list?.find(x=>x.name===device);return device==='cpu'?'CPU':found?`${found.name} (${found.description})`:device||'automático';}
 function updateReviewerStart(){
   const s=snapshot;if(!s)return;
-  $('start-reviewer').disabled=!$('reviewer-model').value||!s.engineReady||reviewerCheck.result?.level==='no';
+  const reason=!s.engineReady?'Instale o llama.cpp (Configurações › 01)':!$('reviewer-model').value?'Escolha um modelo':reviewerCheck.result?.level==='no'?'Sem memória livre suficiente (veja o aviso acima)':'';
+  $('start-reviewer').disabled=!!reason;if(!isApiOrigin(s,'reviewer'))$('reviewer-start-hint').textContent=reason;
 }
 // Mede de novo só quando muda o que entra na conta: modelo, dispositivo, contexto ou o que está rodando.
 function scheduleReviewerCheck(){
@@ -828,7 +869,7 @@ function makeCollapsible(cardId: string,opts: {defaultOpen?: boolean; summary?: 
   const chevron=document.createElement('span');chevron.className='chevron';chevron.setAttribute('aria-hidden','true');chevron.textContent='▸';
   const text=document.createElement('span');const descToggle=h2.querySelector('.desc-toggle');text.textContent=[...h2.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim();btn.append(chevron,text);h2.replaceChildren(btn);if(descToggle)h2.append(descToggle);
   const key=`launcher.collapse.${cardId}`;
-  const running=()=>{const t=(badge?.textContent||'').trim();return !!t&&!/^(Parado|Desligada|—)/.test(t);};
+  const running=()=>{const t=(badge?.textContent||'').trim();return !!t&&!/^(Parado|Desligad[oa]|—)/.test(t);};
   const stateKey=()=>running()?`${key}.running`:key;
   const apply=()=>{const on=running(),saved=localStorage.getItem(stateKey());const open=saved?saved==='open':on||!!opts.defaultOpen;
     card.classList.toggle('collapsed',!open);btn.setAttribute('aria-expanded',String(open));btn.title=open?'Recolher':'Abrir';
@@ -988,17 +1029,30 @@ $('download-deptriagem').onclick=openAppLink('deptriagem','control-api-message')
 let comboState: {list: any[]; status: Record<string, any>}={list:[],status:{}};
 const gbText=(bytes: number)=>bytes?`${(bytes/2**30).toFixed(1).replace('.',',')} GB`:'';
 function comboMessage(text: string,error=false){const box=$('combo-status');box.textContent=text;box.classList.toggle('error',error);}
-async function comboAction(fn: ()=>Promise<any>){try{await fn();}catch(e: any){comboMessage(e.message||String(e),true);}}
+async function comboAction(fn: ()=>Promise<any>){try{await fn();}catch(e: any){comboMessage(plainError(e),true);}}
 function comboDialog(title: string,build: (body: HTMLElement)=>void,ok='Confirmar'): Promise<HTMLElement|null>{
-  const dialog=document.getElementById('combo-dialog') as HTMLDialogElement,body=$('combo-dialog-body');
-  $('combo-dialog-title').textContent=title;$('combo-dialog-ok').textContent=ok;body.replaceChildren();build(body);
+  const dialog=document.getElementById('combo-dialog') as HTMLDialogElement,body=$('combo-dialog-body'),okButton=$('combo-dialog-ok');
+  $('combo-dialog-title').textContent=title;okButton.textContent=ok;body.replaceChildren();build(body);
+  // Listas de marcar: "Marcar todas"/"Desmarcar todas" a partir de 4 linhas e OK só com algo marcado.
+  const boxes=()=>[...body.querySelectorAll<HTMLInputElement>('input[type=checkbox][name=combo-pick]')];
+  const markable=boxes().filter(b=>!b.disabled);
+  if(markable.length>=4){
+    const bar=document.createElement('div');bar.className='pick-tools';
+    for(const [text,value] of [['Marcar todas',true],['Desmarcar todas',false]] as [string,boolean][]){
+      const b=document.createElement('button');b.type='button';b.className='link-button';b.textContent=text;
+      b.onclick=()=>{for(const box of boxes())if(!box.disabled)box.checked=value;sync();};bar.append(b);
+    }
+    body.insertBefore(bar,markable[0].closest('label'));
+  }
+  const sync=()=>{const all=boxes();okButton.disabled=all.length>0&&!all.some(b=>b.checked);};
+  body.onchange=sync;sync();
   const {promise,resolve}=Promise.withResolvers<HTMLElement|null>();
   dialog.returnValue='';dialog.addEventListener('close',()=>resolve(dialog.returnValue==='ok'?body:null),{once:true});dialog.showModal();return promise;
 }
 function checkRow(body: HTMLElement,value: string,text: string,detail='',checked=true,type='checkbox',group='combo-pick'){
-  const label=document.createElement('label');const box=document.createElement('input');box.type=type;box.name=group;box.value=value;box.checked=checked;
+  const label=document.createElement('label');label.className='pick-row';const box=document.createElement('input');box.type=type;box.name=group;box.value=value;box.checked=checked;
   const span=document.createElement('span');span.textContent=text;label.append(box,span);
-  if(detail){const small=document.createElement('small');small.textContent=' '+detail;span.append(small);}body.append(label);
+  if(detail){const small=document.createElement('small');small.textContent=' '+detail;span.append(small);}body.append(label);return label;
 }
 const picked=(body: HTMLElement)=>[...body.querySelectorAll<HTMLInputElement>('input[name=combo-pick]:checked')].map(i=>i.value);
 function field(body: HTMLElement,id: string,label: string,type='text',value=''){
@@ -1109,18 +1163,26 @@ $('combo-measure').onclick=()=>comboAction(async()=>{const c=comboSelected();if(
   comboState=await window.llama.combinationsMeasure(c.name,{source:'manual',generationTps:num('m-gen'),promptTps:num('m-prompt'),context:num('m-ctx'),note:(body.querySelector('#m-note') as HTMLInputElement).value});
   renderCombos();comboMessage('Medição anotada.');});
 $('combo-export').onclick=()=>comboAction(async()=>{
-  const body=await comboDialog('Exportar combinações',b=>comboState.list.forEach(c=>checkRow(b,c.name,c.name,c.note||'')),'Exportar');
+  // Marcada só a combinação escolhida na lista; sem seleção, todas.
+  const current=comboSelected()?.name;
+  const body=await comboDialog('Exportar combinações',b=>comboState.list.forEach(c=>checkRow(b,c.name,c.name,c.note||'',!current||c.name===current)),'Exportar');
   if(!body)return;const names=picked(body);if(!names.length)throw Error('Marque ao menos uma combinação.');
   const file=await window.llama.combinationsExport(names);if(file)comboMessage(`${names.length} combinação(ões) exportada(s) para ${file}. O arquivo não leva caminhos nem chaves.`);});
 $('combo-import').onclick=()=>comboAction(async()=>{const read=await window.llama.combinationsImportRead();if(!read)return;
   if(!read.combos.length)throw Error(read.errors.length?`Nada para importar: ${read.errors.join(' ')}`:'O arquivo não tem combinações.');
-  const body=await comboDialog('Importar combinações',b=>{read.combos.forEach(c=>{const st=read.status[c.name];
-    checkRow(b,c.name,c.name,[st?.ok?'modelos encontrados aqui':`faltam: ${st?.missing.join(', ')}`,read.existing.includes(c.name)?'já existe aqui':''].filter(Boolean).join(' · '));});
+  // Nome que já existe aqui: a escolha (copiar ou substituir) fica na própria linha; Cancelar desiste de tudo.
+  const onConflict=new Map<string, HTMLSelectElement>();
+  const body=await comboDialog('Importar combinações',b=>{read.combos.forEach(c=>{const st=read.status[c.name],exists=read.existing.includes(c.name);
+    const row=checkRow(b,c.name,c.name,[st?.ok?'modelos encontrados aqui':`faltam: ${st?.missing.join(', ')}`,exists?'já existe aqui':''].filter(Boolean).join(' · '));
+    if(exists){const sel=document.createElement('select');sel.className='pick-choice';sel.setAttribute('aria-label',`Se "${c.name}" já existe`);
+      sel.append(option('copy','Salvar como cópia'),option('replace','Substituir'));row.querySelector('span')!.append(sel);onConflict.set(c.name,sel);}});
     if(read.errors.length){const e=document.createElement('small');e.textContent='Ignoradas: '+read.errors.join(' ');b.append(e);}},'Importar');
   if(!body)return;const names=picked(body);const chosen=read.combos.filter(c=>names.includes(c.name));if(!chosen.length)return;
   const decisions: Record<string, 'replace'|'copy'>={};
-  for(const c of chosen)if(read.existing.includes(c.name))decisions[c.name]=await askConfirm(`"${c.name}" já existe aqui. Substituir? (Cancelar salva como cópia.)`,'Substituir')?'replace':'copy';
-  comboState=await window.llama.combinationsImport(chosen,decisions);renderCombos();comboMessage(`${chosen.length} combinação(ões) importada(s).`);});
+  for(const c of chosen)if(read.existing.includes(c.name))decisions[c.name]=onConflict.get(c.name)?.value==='replace'?'replace':'copy';
+  const result=await window.llama.combinationsImport(chosen,decisions);comboState=result;renderCombos();
+  const notFound=(result.missing||[]).map(m=>`${m.files.join(', ')} (combinação ${m.name})`);
+  comboMessage(`${result.imported} combinação(ões) importada(s).${notFound.length?` Arquivos não encontrados aqui: ${notFound.join('; ')} — ajuste depois de aplicar, em Configurações › 03.`:''}`);});
 $('combo-delete').onclick=()=>comboAction(async()=>{const c=comboSelected();if(!c)return;
   if(!await askConfirm(`Excluir a combinação "${c.name}"? Os perfis dos modelos não são alterados.`,'Excluir'))return;
   comboState=await window.llama.combinationsDelete(c.name);renderCombos();comboMessage('Combinação excluída.');});
