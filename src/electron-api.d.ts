@@ -36,10 +36,11 @@ interface RendererApi {
   monitorDropConnection(id: number): Promise<boolean>;
   monitorEraseSlot(role: string, id: number): Promise<{ ok: boolean; status: number; text: string }>;
   monitorKill(pid: number): Promise<boolean>;
-  originSet(role: OriginRole, value: { origin?: 'local' | 'api' | 'cli'; provider?: string; model?: string }): Promise<any>;
+  originSet(role: OriginRole, value: { origin?: 'local' | 'api' | 'cli'; provider?: string; model?: string; program?: string; cliModel?: string }): Promise<any>;
   originKeySave(role: OriginRole, provider: string, key: string): Promise<any>;
   originKeyRemove(role: OriginRole, provider: string): Promise<any>;
   originModels(role: OriginRole, provider: string): Promise<{ id: string; context?: number }[]>;
+  originCliModels(role: OriginRole, program: string): Promise<string[]>;
   originStart(role: OriginRole, options: { host: string }): Promise<any>;
   monitorCancelOrigin(role: OriginRole, id: number): Promise<boolean>;
   openInVoz(key: string): Promise<{ engine: string; label: string }>;
