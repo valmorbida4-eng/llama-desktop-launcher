@@ -41,6 +41,9 @@ const apiChatMod=require('./api_chat');
 const apiProviders=require('./api_providers');
 const apiKeys=require('./api_keys');
 const apiOrigin=require('./api_origin');
+const cliOriginMod=require('./cli_origin');
+const cliRun=require('./cli_run');
+const cliPrograms=require('./cli_programs');
 const audio=require('./audio');
 const {createAssistant}=require('./assistant');
 const assistantKnowledge=require('./assistant_knowledge');
@@ -68,7 +71,16 @@ const reviewerLog=diagnostics.createLogBuffer();
 type OriginRole='chat'|'reviewer'|'decider';
 const ORIGIN_ROLES: OriginRole[]=['chat','reviewer','decider'];
 const ORIGIN_LABELS: Record<OriginRole,string>={chat:'Principal',reviewer:'Revisor',decider:'Decisor'};
+// Repasses remotos ligados (API ou CLI): o nome ficou apiOrigins para não renomear dezenas de usos; guarda os dois tipos.
 const apiOrigins: Record<OriginRole,any>={chat:null,reviewer:null,decider:null};
+// A função roda sem modelo local (origem API ou CLI). Quem lê provedor, chave ou apiModel continua testando api.
+const isRemote=(o: any)=>o?.origin==='api'||o?.origin==='cli';
+// Programas da origem CLI e se foram achados nesta máquina: a resolução olha o disco, então fica guardada por 10 s.
+let cliProgramsCache: {at: number; value: {id: string; label: string; found: boolean}[]}|null=null;
+function cliProgramsState() {
+  if(!cliProgramsCache||Date.now()-cliProgramsCache.at>10000)cliProgramsCache={at:Date.now(),value:cliPrograms.PROGRAMS.map((p: any)=>({id:p.id,label:p.label,found:!!cliPrograms.resolveProgram(p.id)}))};
+  return cliProgramsCache.value;
+}
 // Uso (tokens) do último pedido concluído de cada repasse de nuvem; aparece no Monitor.
 const originUsage: Record<OriginRole,{prompt: number; completion: number}|null>={chat:null,reviewer:null,decider:null};
 // Criado depois do app pronto (safeStorage e userData só existem então).
@@ -187,7 +199,7 @@ function deciderState() {return {running:deciderBusy(),active:deciderActive,conf
 function audioState() {const voz=audio.findVoz();return {models:[...audioGguf,...audio.scanHfAudio(audio.hfCacheDir())],voz:!!voz,vozMissing:voz?'':audio.vozNotFoundMessage(),videoReady:!!resolveVideoLocal(configuration.hyperFramesDir),platform:process.platform};}
 // Um modelo de voz salvo como modelo principal (versões antigas) é ignorado aqui, sem reescrever o settings.json.
 function stateConfig(models: any[]) {return models.some((m: any)=>m.path===configuration.selectedModelPath)||!configuration.selectedModelPath?configuration:{...configuration,selectedModelPath:''};}
-function state() {const models=allModels();const s={appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),cloud:cloudState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
+function state() {const models=allModels();const s={appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),cloud:cloudState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
 function freePort(host: string='127.0.0.1',first=0,last=0): Promise<number> {return new Promise<number>((resolve,reject)=>{let port=first;const tryNext=()=>{const s=net.createServer();s.once('error',e=>{if(e.code==='EADDRINUSE'&&port<last){port++;tryNext();}else reject(e);});s.listen(port,host,()=>{const found=s.address().port;s.close(()=>resolve(found));});};tryNext();});}
 // 8081–8089 são do revisor e 8090–8098 do decisor: com a 8080 ocupada, o principal vai para 8100–8180.
 async function mainPort(host: string) {
@@ -363,7 +375,7 @@ else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimize
 {const libs=core.nvidiaLibraryPath();if(libs)process.env.LD_LIBRARY_PATH=libs;}
 app.whenReady().then(()=>{if(!singleInstance)return;load();keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin') app.quit();});
-app.on('before-quit',()=>{conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});cloudBridge?.close();cloudBridge=null;starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}});
+app.on('before-quit',()=>{conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});cloudBridge?.close();cloudBridge=null;starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}cliRun.cleanupLeftovers();});
 
 ipcMain.handle('choose-video-local',async e=>{
   validateSender(e);
@@ -853,7 +865,7 @@ async function apiContext(provider: any,model: string,key: string,signal: AbortS
   return 32768;
 }
 // persist:false (API de controle, combinações) não grava o endereço escolhido.
-async function startApiOrigin(role: OriginRole,host: any,persist=true) {
+async function startOrigin(role: OriginRole,host: any,persist=true) {
   role=originRole(role);
   if(role==='chat'){if(serverBusy()||chatBusy()||tuneAbort||engineBusy)throw Error('Pare a execução atual antes de iniciar outra.');}
   else {
@@ -861,7 +873,18 @@ async function startApiOrigin(role: OriginRole,host: any,persist=true) {
     if(tuneAbort)throw Error('Aguarde o fim do teste de desempenho.');
   }
   const cfg=originConfig(role);
-  if(cfg.origin!=='api')throw Error('Escolha a origem API para esta função primeiro.');
+  if(cfg.origin==='local')throw Error('Escolha a origem API ou CLI para esta função primeiro.');
+  if(cfg.origin==='cli'){
+    const program=cliPrograms.programById(cfg.program);
+    const resolved=cliPrograms.resolveProgram(program.id);
+    if(!resolved)throw Error(`O ${program.label} não foi encontrado nesta máquina.`);
+    if(program.id==='opencode'&&!cfg.cliModel)throw Error('No OpenCode, escreva o modelo como provedor/modelo.');
+    await cliRun.checkIsolation(program,resolved);
+    const access=network.accessOptions().find((item: any)=>item.host===host);
+    if(!access)throw Error('Escolha um endereço de rede disponível.');
+    await starts.run(role,(signal: AbortSignal)=>launchCliOrigin(role,cfg,program,resolved,access,persist,signal));
+    return state();
+  }
   if(role==='decider'&&cfg.provider!==apiProviders.DECISION_PROVIDER)throw Error('O Decisor por API usa só a OpenRouter.');
   if(!cfg.model)throw Error('Escolha o modelo da API.');
   const provider=apiProviders.providerById(cfg.provider);
@@ -900,9 +923,43 @@ async function launchApiOrigin(role: OriginRole,cfg: any,provider: any,providerK
   }
   sockets.watch(origin.server,'origin');
   apiOrigins[role]=origin;
-  const common={origin:'api',provider:provider.id,providerLabel:provider.label,apiModel:cfg.model,name:`${provider.label} · ${cfg.model}`,host:access.host,scope:access.scope,port,
+  const common={origin:'api',provider:provider.id,providerLabel:provider.label,apiModel:cfg.model,sourceLabel:provider.label,sourceModel:cfg.model,name:`${provider.label} · ${cfg.model}`,host:access.host,scope:access.scope,port,
     endpoint:`http://${access.host}:${port}/v1`,resources:null};
   if(role==='chat')active={...common,engine:'api',engineLabel:`API · ${provider.label}`,modelId:core.apiModelId,parallel:4,context,modelPath:'',remoteUrl:null,browserUrl:null,
+    containerName:null,firewallProgram:process.execPath,runtime:{},sharingEndpoint:null};
+  else if(role==='reviewer')reviewerActive={...common,modelId:review.ALIAS};
+  else deciderActive={...common,modelId:decisions.ALIAS,endpoint:`http://${access.host}:${port}/v1/systemone`};
+}
+// Origem CLI: espelha launchApiOrigin; o executor entrega cada pedido ao programa da assinatura (sem chave de provedor).
+async function launchCliOrigin(role: OriginRole,cfg: any,program: any,resolved: any,access: any,persist: boolean,signal: AbortSignal) {
+  const launcherKey=access.scope==='Local'?null:network.ensureKey(apiKeyPath());
+  const port=role==='chat'?await mainPort(access.host):role==='reviewer'?await freePort(access.host,review.PORTS.first,review.PORTS.last):await freePort(access.host,decisions.PORTS.first,decisions.PORTS.last);
+  signal.throwIfAborted();
+  const write=originLog(role),label=ORIGIN_LABELS[role];
+  const sourceModel=cfg.cliModel||'modelo padrão';
+  if(role==='chat'){engineLog.clear();mainFailed=false;}else if(role==='reviewer')reviewerLog.clear();else deciderLog.clear();
+  write(`[launcher] Ligando ${label} por CLI · ${program.label} · ${sourceModel} · ${access.scope} ${access.host}:${port}\n`);
+  if(persist){
+    storeOrigin(role,{...(configuration.origins?.[role]||{}),...cfg,host:access.host});
+    if(role==='chat'){configuration.firstRun=false;configuration.accessHost=access.host;}
+    save();
+  }
+  const exposedModel=role==='chat'?core.apiModelId:role==='reviewer'?review.ALIAS:decisions.ALIAS;
+  const origin=cliOriginMod.createCliOrigin({role,exposedModel,program:program.id,resolved,model:cfg.cliModel,launcherKey,
+    onEvent:(ev: any)=>{if(ev.kind==='fim')originUsage[role]=ev.tokens&&(ev.tokens.prompt!==undefined||ev.tokens.completion!==undefined)?{prompt:ev.tokens.prompt??0,completion:ev.tokens.completion??0}:null;write(`${apiOrigin.originLogLine(ev)}\n`);}});
+  try{
+    await origin.listen(port,access.host);
+    if(signal.aborted)throw Error(`O ${label} de nuvem foi desligado antes de ficar pronto.`);
+  }catch(error){
+    try{origin.close();}catch{}
+    write(`\n[launcher] Falha ao ligar o ${label} por CLI: ${error.message}\n`);
+    throw error;
+  }
+  sockets.watch(origin.server,'origin');
+  apiOrigins[role]=origin;
+  const common={origin:'cli',program:program.id,sourceLabel:program.label,sourceModel,name:`${program.label} · ${sourceModel}`,host:access.host,scope:access.scope,port,
+    endpoint:`http://${access.host}:${port}/v1`,resources:null};
+  if(role==='chat')active={...common,engine:'cli',engineLabel:`CLI · ${program.label}`,modelId:core.apiModelId,parallel:4,context:32768,modelPath:'',remoteUrl:null,browserUrl:null,
     containerName:null,firewallProgram:process.execPath,runtime:{},sharingEndpoint:null};
   else if(role==='reviewer')reviewerActive={...common,modelId:review.ALIAS};
   else deciderActive={...common,modelId:decisions.ALIAS,endpoint:`http://${access.host}:${port}/v1/systemone`};
@@ -910,18 +967,21 @@ async function launchApiOrigin(role: OriginRole,cfg: any,provider: any,providerK
 ipcMain.handle('origin-set',(e,role,value)=>{
   validateSender(e);role=originRole(role);
   const input=value&&typeof value==='object'?value:{};
-  if(input.origin==='cli')throw Error('A origem CLI chega numa próxima versão.');
   const current=originConfig(role);
   const origin=input.origin===undefined?current.origin:input.origin;
-  if(origin!=='local'&&origin!=='api')throw Error('Origem inválida.');
+  if(origin!=='local'&&origin!=='api'&&origin!=='cli')throw Error('Origem inválida.');
   const provider=input.provider===undefined?current.provider:input.provider;
-  if(role==='decider'&&provider!==apiProviders.DECISION_PROVIDER)throw Error('O Decisor por API usa só a OpenRouter.');
+  // A regra "só OpenRouter" vale só para o Decisor por API; o Decisor por CLI aceita qualquer programa.
+  if(origin==='api'&&role==='decider'&&provider!==apiProviders.DECISION_PROVIDER)throw Error('O Decisor por API usa só a OpenRouter.');
   apiProviders.providerById(provider);
   const model=input.model===undefined?current.model:typeof input.model==='string'?input.model.trim():input.model;
   if(model!==''&&(typeof model!=='string'||!apiProviders.MODEL_ID.test(model)))throw Error('ID de modelo inválido.');
-  if(origin===current.origin&&provider===current.provider&&model===current.model)return state();
+  const program=input.program===undefined?current.program:cliPrograms.programById(input.program).id;
+  const cliModel=input.cliModel===undefined?current.cliModel:typeof input.cliModel==='string'?input.cliModel.trim():input.cliModel;
+  if(cliModel!==''&&(typeof cliModel!=='string'||!apiProviders.MODEL_ID.test(cliModel)))throw Error('ID de modelo inválido.');
+  if(origin===current.origin&&provider===current.provider&&model===current.model&&program===current.program&&cliModel===current.cliModel)return state();
   if(roleBusy(role))throw Error('Pare a função antes de trocar a origem.');
-  storeOrigin(role,{origin,provider,model,host:current.host});save();
+  storeOrigin(role,{origin,provider,model,program,cliModel,host:current.host});save();
   return state();
 });
 ipcMain.handle('origin-key-save',(e,role,provider,key)=>{
@@ -938,7 +998,14 @@ ipcMain.handle('origin-models',async(e,role,providerId)=>{
   const key=keyStore.resolve(keyArea(role),provider.id)?.key??null;
   return apiProviders.listModels({provider,key,decisions:role==='decider'});
 });
-ipcMain.handle('origin-start',(e,role,options)=>{validateSender(e);return startApiOrigin(originRole(role),options?.host);});
+ipcMain.handle('origin-cli-models',async(e,role,programId)=>{
+  validateSender(e);originRole(role);
+  const program=cliPrograms.programById(String(programId));
+  const resolved=cliPrograms.resolveProgram(program.id);
+  if(!resolved)throw Error(`O ${program.label} não foi encontrado nesta máquina.`);
+  return cliRun.listCliModels(program,resolved);
+});
+ipcMain.handle('origin-start',(e,role,options)=>{validateSender(e);return startOrigin(originRole(role),options?.host);});
 ipcMain.handle('monitor-cancel-origin',(e,role,id)=>{
   validateSender(e);role=originRole(role);
   const origin=apiOrigins[role as OriginRole];
@@ -971,7 +1038,7 @@ async function comboPlan(combo: any,choices: Record<string, string>={}) {
 }
 function comboStatus(list: any[]) {
   const models=comboModels();
-  return Object.fromEntries(list.map((c: any)=>{const roles=[c.main,c.decider,c.reviewer].filter((r: any)=>r&&r.origin!=='api');
+  return Object.fromEntries(list.map((c: any)=>{const roles=[c.main,c.decider,c.reviewer].filter((r: any)=>r&&!isRemote(r));
     const missing=roles.filter((r: any)=>!combos.findModel(r.model,models).candidates.length).map((r: any)=>r.model.file);
     return [c.name,{ok:!missing.length,missing,sources:roles.filter((r: any)=>missing.includes(r.model.file)&&r.model.source).map((r: any)=>r.model.source)}];}));
 }
@@ -984,7 +1051,7 @@ async function comboApply(name: string,choices: Record<string, string>={},overwr
   if(plan.conflicts.length&&!overwrite)throw Error(`O perfil de ${plan.conflicts.join(', ')} seria substituído.`);
   if(serverBusy()||chatBusy()||tuneAbort||engineBusy||deciderBusy()||reviewerBusy())throw Error('Pare o servidor, a conversa, o decisor, o revisor e o teste antes de aplicar uma combinação.');
   const main=plan.steps.find((s: any)=>s.role==='main');
-  const mainApi=main.origin==='api';
+  const mainApi=isRemote(main);
   // Motor do principal: troca para o da combinação quando ele está instalado aqui.
   const engineOf=(key: string)=>installedEngines().find((x: any)=>x.key===key)?.dir;
   if(!mainApi&&main.familyKey&&combo.main.model.engine==='llamacpp'&&main.familyKey!==mainKey()){const dir=engineOf(main.familyKey);if(dir){useMainEngine(dir);await refreshBuild(true);}}
@@ -994,15 +1061,15 @@ async function comboApply(name: string,choices: Record<string, string>={},overwr
   }
   const role=(r: string)=>plan.steps.find((s: any)=>s.role===r);
   const d=role('decider'),r=role('reviewer');
-  if(d&&d.origin!=='api')configuration.decider={modelPath:d.modelPath,...d.options};else delete configuration.decider;
-  if(r&&r.origin!=='api')configuration.reviewer={modelPath:r.modelPath,...r.options};else delete configuration.reviewer;
-  // Origem de cada função: papel de API grava provedor e modelo (nunca chave); local ou ausente volta a Local.
+  if(d&&!isRemote(d))configuration.decider={modelPath:d.modelPath,...d.options};else delete configuration.decider;
+  if(r&&!isRemote(r))configuration.reviewer={modelPath:r.modelPath,...r.options};else delete configuration.reviewer;
+  // Origem de cada função: API grava provedor e modelo (nunca chave); CLI grava programa e modelo; local ou ausente volta a Local.
   for(const [name,step] of [['main',main],['decider',d],['reviewer',r]] as [string,any][]){
     const originRoleName=(name==='main'?'chat':name) as OriginRole,saved=configuration.origins?.[originRoleName]||{};
-    storeOrigin(originRoleName,step?.origin==='api'?{...saved,origin:'api',provider:step.provider,model:step.model,host:saved.host||''}:{...saved,origin:'local'});
+    storeOrigin(originRoleName,step?.origin==='api'?{...saved,origin:'api',provider:step.provider,model:step.model,host:saved.host||''}:step?.origin==='cli'?{...saved,origin:'cli',program:step.program,cliModel:step.model,host:saved.host||''}:{...saved,origin:'local'});
   }
   // Motor de cada papel: o da combinação, ou o do principal quando a família é a mesma ou não está instalada.
-  for(const step of [d,r].filter((x: any)=>x&&x.origin!=='api')){const dir=step.family?engineOf(step.family):'';
+  for(const step of [d,r].filter((x: any)=>x&&!isRemote(x))){const dir=step.family?engineOf(step.family):'';
     configuration.roleEngines={...roleEngines.normalizeRoles(configuration.roleEngines),[step.role]:dir&&!roleEngines.samePath(dir,configuration.engineDir)?dir:''};}
   comboReplace(combos.touch(combo,'applied',new Date().toISOString()));
   return {plan,main,decider:d,reviewer:r};
@@ -1011,12 +1078,12 @@ ipcMain.handle('combinations-list',e=>{validateSender(e);return comboListState()
 ipcMain.handle('combinations-save',async(e,name,note,current,replace=false)=>{validateSender(e);
   const exists=comboList().some((c: any)=>c.name===String(name||'').trim());
   if(exists&&!replace)throw Error('Já existe uma combinação com esse nome.');
-  const mainApi=originConfig('chat').origin==='api';
-  for(const [r,l] of [['chat',''],['reviewer',' do Revisor'],['decider',' do Decisor']] as [OriginRole,string][]){const c=originConfig(r);if(c.origin==='api'&&!c.model)throw Error(`Escolha o modelo da API${l}.`);}
+  const mainApi=isRemote(originConfig('chat'));
+  for(const [r,l] of [['chat',''],['reviewer',' do Revisor'],['decider',' do Decisor']] as [OriginRole,string][]){const c=originConfig(r);if(c.origin==='api'&&!c.model)throw Error(`Escolha o modelo da API${l}.`);if(c.origin==='cli'&&c.program==='opencode'&&!c.cliModel)throw Error(`No OpenCode, escreva o modelo como provedor/modelo${l}.`);}
   const mainModel=mainApi?null:selectedModel(current?.mainPath);const dir=configuration.engineDir;
   const release=installedEngines().find((x: any)=>roleEngines.samePath(x.dir,dir))?.release||configuration.engineVersion||'';
   const roleKey=(role: string)=>{const dir=roleEngineDir(role);return dir&&roleEngines.hasServer(dir)?roleEngines.engineKey(dir):undefined;};
-  const apiOf=(role: OriginRole)=>{const o=originConfig(role);return o.origin==='api'&&o.model?{provider:o.provider,model:o.model}:undefined;};
+  const apiOf=(role: OriginRole)=>{const o=originConfig(role);return o.origin==='api'&&o.model?{origin:'api',provider:o.provider,model:o.model}:o.origin==='cli'?{origin:'cli',program:o.program,model:o.cliModel}:undefined;};
   const combo=combos.capture(current,comboModels(),core.detectHardware(),await gpuDetails(),profileKey(mainModel),release,String(name||''),String(note||''),mainModel?lastTune.get(mainModel.path):undefined,{decider:roleKey('decider'),reviewer:roleKey('reviewer')},mainModel?lastRun.get(mainModel.path):undefined,{main:apiOf('chat'),decider:apiOf('decider'),reviewer:apiOf('reviewer')});
   const old=comboList().find((c: any)=>c.name===combo.name);
   if(old){combo.usage=old.usage;combo.measurements=[...(old.measurements||[]),...combo.measurements].slice(-50);}
@@ -1030,11 +1097,11 @@ ipcMain.handle('combinations-start',async(e,name,choices={},overwrite=false)=>{v
   const host=network.accessOptions().some((x: any)=>x.host===configuration.accessHost)?configuration.accessHost:'127.0.0.1';
   // Papel de API: liga o repasse no host salvo da função (ou 127.0.0.1) sem gravar o endereço.
   const apiHost=(role: OriginRole)=>{const saved=configuration.origins?.[role]?.host;return network.accessOptions().some((x: any)=>x.host===saved)?saved:'127.0.0.1';};
-  if(applied.main.origin==='api')await step('Principal',()=>startApiOrigin('chat',apiHost('chat'),false));
+  if(isRemote(applied.main))await step('Principal',()=>startOrigin('chat',apiHost('chat'),false));
   else await step('Principal',()=>startServer(applied.main.modelPath,applied.main.settings,{host,parallel:Number(configuration.parallel)||1}));
-  if(applied.decider?.origin==='api')await step('Decisor',()=>startApiOrigin('decider',apiHost('decider'),false));
+  if(isRemote(applied.decider))await step('Decisor',()=>startOrigin('decider',apiHost('decider'),false));
   else if(applied.decider)await step('Decisor',()=>startDecider(applied.decider.modelPath,applied.decider.options,true));
-  if(applied.reviewer?.origin==='api')await step('Revisor',()=>startApiOrigin('reviewer',apiHost('reviewer'),false));
+  if(isRemote(applied.reviewer))await step('Revisor',()=>startOrigin('reviewer',apiHost('reviewer'),false));
   else if(applied.reviewer)await step('Revisor',()=>startReviewer(applied.reviewer.modelPath,applied.reviewer.options,true));
   comboReplace(combos.touch(comboFind(name),'started',new Date().toISOString()));
   return state();});
@@ -1190,10 +1257,10 @@ ipcMain.handle('start-chat',async(e,modelPath,settings)=>{
   });
   configuration.firstRun=false;save();return true;
 });
-const CLOUD_MAIN_NO_CLI='O Principal de nuvem não tem terminal CLI nem interface de navegador.';
+const CLOUD_MAIN_NO_CLI='O Principal remoto (API ou CLI) não tem terminal CLI nem interface de navegador.';
 ipcMain.handle('open-cli-terminal',async(e,modelPath,settings)=>{
   validateSender(e);
-  if(apiOrigins.chat||originConfig('chat').origin==='api')throw Error(CLOUD_MAIN_NO_CLI);
+  if(apiOrigins.chat||isRemote(originConfig('chat')))throw Error(CLOUD_MAIN_NO_CLI);
   if(serverBusy()||chatBusy()||tuneAbort)throw Error('Pare o servidor, a conversa ou o teste antes de abrir o terminal.');
   const model=selectedModel(modelPath);requireLlama(model,'A CLI no terminal');requireGenerative(model);
   settings=settings||savedProfile(model);
@@ -1285,7 +1352,7 @@ ipcMain.handle('copy-conjunto-setup',async(e,application,format)=>{
 ipcMain.handle('copy-shared-link',async(e)=>{validateSender(e);if(!shareProxy)throw Error('Inicie o servidor em LAN ou Tailscale.');await clipboard.writeText(shareProxy.link());return true;});
 ipcMain.handle('revoke-shared-access',e=>{validateSender(e);if(!shareProxy)throw Error('Nenhum acesso compartilhado ativo.');shareProxy.revoke();return true;});
 ipcMain.handle('copy-shared-command',async(e,platform)=>{validateSender(e);if(!shareProxy||!active)throw Error('Inicie o servidor em LAN ou Tailscale.');const command=clientCommands.openCodeCommand({...active,endpoint:shareProxy.endpoint},platform,shareProxy.accessKey());await clipboard.writeText(command);return true;});
-ipcMain.handle('copy-browser-link',e=>{validateSender(e);if(!active)throw Error('Inicie o servidor primeiro.');if(active.origin==='api')throw Error(CLOUD_MAIN_NO_CLI);clipboard.writeText(active.remoteUrl);return active.remoteUrl;});
+ipcMain.handle('copy-browser-link',e=>{validateSender(e);if(!active)throw Error('Inicie o servidor primeiro.');if(isRemote(active))throw Error(CLOUD_MAIN_NO_CLI);clipboard.writeText(active.remoteUrl);return active.remoteUrl;});
 ipcMain.handle('list-firewall-rules',async e=>{validateSender(e);return firewall.listRules();});
 // Remove todas as regras LlamaDesktopLauncher-…; o Windows pede autorização de administrador só se houver alguma.
 ipcMain.handle('remove-firewall-rules',async e=>{validateSender(e);return firewall.removeRules();});
@@ -1293,7 +1360,7 @@ ipcMain.handle('create-firewall-rule',async(e,remoteAddress)=>{
   validateSender(e);
   // Alvos fora do Local: Principal (local ou de nuvem), Revisor e Decisor de nuvem, compartilhamento e conjunto.
   const targets: {host: string; scope: string; rule: any}[]=[];
-  const mainLocal=!!(server&&active&&active.origin!=='api'&&active.scope!=='Local');
+  const mainLocal=!!(server&&active&&!isRemote(active)&&active.scope!=='Local');
   if(mainLocal){
     if(active.containerName)throw Error('O vLLM no Docker escuta pelo Docker Desktop; libere a porta pelo firewall do Windows manualmente, apenas para a faixa de clientes necessária.');
     if(!active.firewallProgram)throw Error(`Não foi possível localizar o Python base do ${active.engineLabel} (pyvenv.cfg). Libere a porta ${active.port} manualmente no firewall do Windows, apenas para a faixa de clientes necessária.`);
@@ -1363,6 +1430,7 @@ async function refreshControlApi() {
 }
 // Função de nuvem: model_id só informativo (api:<provedor>/<modelo>); /v1/control/start continua só para modelos locais.
 function controlCloud(a: any,withApiModel: boolean) {
+  if(a.origin==='cli')return {origin:'cli',program:a.program,model:a.sourceModel==='modelo padrão'?'':a.sourceModel,model_id:`cli:${a.program}/${a.sourceModel==='modelo padrão'?'padrao':a.sourceModel}`,port:a.port,host:a.host,...(withApiModel?{api_model:a.modelId}:{})};
   return {origin:'api',provider:a.provider,model:a.apiModel,model_id:`api:${a.provider}/${a.apiModel}`,port:a.port,host:a.host,...(withApiModel?{api_model:a.modelId}:{})};
 }
 function controlServers() {
@@ -1423,7 +1491,7 @@ function launcherServers() {
   if(reviewerActive&&reviewerProcess)list.push({role:'reviewer',label:'Revisor',pid:reviewerProcess.pid||null,host:reviewerActive.host,port:reviewerActive.port,key:keyFor(reviewerActive.scope),slots:true});
   if(deciderActive&&deciderProcess)list.push({role:'decider',label:'Decisor',pid:deciderProcess.pid||null,host:deciderActive.host,port:deciderActive.port,key:keyFor(deciderActive.scope),slots:true});
   // Funções de nuvem: sem processo, sem /slots e sem a chave do launcher (o Monitor não consulta o repasse).
-  for(const role of ORIGIN_ROLES){const a=activeOf(role);if(apiOrigins[role]&&a)list.push({role,label:`${ORIGIN_LABELS[role]} · API ${a.providerLabel}`,pid:null,host:a.host,port:a.port,key:null,slots:false});}
+  for(const role of ORIGIN_ROLES){const a=activeOf(role);if(apiOrigins[role]&&a)list.push({role,label:`${ORIGIN_LABELS[role]} · ${a.origin==='cli'?'CLI':'API'} ${a.sourceLabel}`,pid:null,host:a.host,port:a.port,key:null,slots:false});}
   return list;
 }
 ipcMain.handle('monitor-snapshot',async e=>{
@@ -1446,7 +1514,7 @@ ipcMain.handle('monitor-snapshot',async e=>{
   const processes=sample.processes.map((p: any)=>({...p,role:(owned.get(p.pid) as any)?.role||null,label:(owned.get(p.pid) as any)?.label||'Externo ao launcher'}));
   return {at:new Date(at).toISOString(),platform:process.platform,note,ram:sample.ram,cpu:sample.cpu,adapters:sample.adapters,processes,connections,slots,slotErrors,
     servers:servers.map(({key,...rest})=>rest),cloud:cloudBridge?{endpoint:cloudActive.endpoint,limit:cloudBridge.limit,jobs:cloudBridge.jobs()}:null,conjunto:conjunto?{endpoint:conjuntoActive.endpoint,jobs:conjunto.jobs()}:null,
-    origins:ORIGIN_ROLES.filter(role=>apiOrigins[role]&&activeOf(role)).map(role=>({role,label:ORIGIN_LABELS[role],provider:activeOf(role).providerLabel,model:activeOf(role).apiModel,jobs:apiOrigins[role].jobs(),lastUsage:originUsage[role]})),proxied:sockets.list(),control:controlServer?{address:`http://${control.HOST}:${control.PORT}`}:null};
+    origins:ORIGIN_ROLES.filter(role=>apiOrigins[role]&&activeOf(role)).map(role=>({role,label:ORIGIN_LABELS[role],provider:activeOf(role).sourceLabel,model:activeOf(role).sourceModel,jobs:apiOrigins[role].jobs(),lastUsage:originUsage[role]})),proxied:sockets.list(),control:controlServer?{address:`http://${control.HOST}:${control.PORT}`}:null};
 });
 ipcMain.handle('monitor-drop-connection',(e,id)=>{validateSender(e);if(!Number.isSafeInteger(id))throw Error('Conexão inválida.');if(!sockets.drop(id))throw Error('A conexão já foi encerrada.');return true;});
 ipcMain.handle('monitor-erase-slot',async(e,role,id)=>{
