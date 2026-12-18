@@ -26,12 +26,24 @@ function rmDir(d: string): void {
 }
 function cleanupLeftovers(): void {for(const d of [...leftovers])rmDir(d);}
 
+// Ao iniciar o app: pastas llama-cli-* com mais de 1 h (sobras de um pedido em curso quando o app fechou). Nunca lança.
+function sweepOldTempDirs(root: string=os.tmpdir(),maxAgeMs: number=3600000,now: number=Date.now()): void {
+  try{
+    for(const e of fs.readdirSync(root,{withFileTypes:true})){
+      if(!e.isDirectory()||!e.name.startsWith('llama-cli-'))continue;
+      const d=path.join(root,e.name);
+      try{if(now-fs.statSync(d).mtimeMs>maxAgeMs)fs.rmSync(d,{recursive:true,force:true});}catch{}
+    }
+  }catch{}
+}
+
 async function runCli(o: {program: string; resolved: {command: string; prefixArgs: string[]}; model: string; prompt: string; schema?: object; stream: boolean;
   signal: AbortSignal; onText?: (t: string)=>void; env?: Record<string,string|undefined>; tmpRoot?: string; spawnFn?: any}): Promise<any> {
   if(o.signal.aborted)throw abortError();
   const inv=cp.invocation(o.program,{model:o.model,prompt:o.prompt,schema:o.schema,stream:o.stream});
   const dir=fs.mkdtempSync(path.join(o.tmpRoot||os.tmpdir(),'llama-cli-'));
   let closed: Promise<void>=Promise.resolve();
+  let sessionOf=()=>'';
   try{
     for(const [n,c] of Object.entries(inv.files))fs.writeFileSync(path.join(dir,n),c as string,'utf8');
     return await new Promise<any>((resolve,reject)=>{
@@ -42,6 +54,7 @@ async function runCli(o: {program: string; resolved: {command: string; prefixArg
       const fail=(e: Error)=>{if(settled)return;settled=true;o.signal.removeEventListener('abort',onAbort);killTree(child);reject(e);};
       o.signal.addEventListener('abort',onAbort,{once:true});
       const reader=cp.createReader(o.program,(t: string)=>{if(o.onText)o.onText(t);});
+      sessionOf=reader.sessionId;
       const dec=new StringDecoder('utf8'),edec=new StringDecoder('utf8');
       let agyDone=false;
       const feed=(s: string)=>{
@@ -68,7 +81,9 @@ async function runCli(o: {program: string; resolved: {command: string; prefixArg
         const rest=dec.end();if(rest)reader.push(rest);
         const read=reader.end(out);
         const empty=!read.text&&read.json===undefined;
-        if(empty||read.error!==undefined&&code!==0){const f=cp.classifyFailure(o.program,code,errTail,read);reject(new CliFailure(f.status,f.message));}
+        // No Claude e no Antigravity o erro só existe em is_error/ERROR: nunca vira resposta, nem com código 0.
+        const programError=read.error!==undefined&&(code!==0||o.program==='claude'||o.program==='agy');
+        if(empty||programError){const f=cp.classifyFailure(o.program,code,errTail,read);reject(new CliFailure(f.status,f.message));}
         else resolve(read);
       });
       if(child.stdin){child.stdin.on('error',()=>{});child.stdin.end(Buffer.from(inv.stdin,'utf8'));}
@@ -76,7 +91,15 @@ async function runCli(o: {program: string; resolved: {command: string; prefixArg
   }finally{
     await Promise.race([closed,delay(GRACE_MS)]);
     rmDir(dir);
+    // O OpenCode grava a sessão mesmo com --archived: apaga em segundo plano (sem atrasar nem falhar o pedido).
+    const sid=sessionOf();
+    if(o.program==='opencode'&&sid)deleteOpencodeSession(sid,o.resolved,o.env||process.env,o.spawnFn);
   }
+}
+function deleteOpencodeSession(id: string,resolved: {command: string; prefixArgs: string[]},env: Record<string,string|undefined>,spawnFn?: any): void {
+  try{
+    runShort({spawnFn,command:resolved.command,args:[...resolved.prefixArgs,'session','delete',id],stdin:'',timeoutMs:SHORT_MS,env:cp.programEnv('opencode',env),cwd:os.tmpdir()}).catch(()=>{});
+  }catch{}
 }
 
 // Roda um programa por pouco tempo e junta o stdout. Com `done`, o stdin fica aberto até done(stdout) ser verdadeiro.
@@ -140,4 +163,4 @@ async function listCliModels(program: string,resolved: {command: string; prefixA
   }finally{rmDir(dir);}
 }
 
-module.exports={CliFailure,runCli,checkIsolation,listCliModels,cleanupLeftovers};
+module.exports={CliFailure,runCli,checkIsolation,listCliModels,cleanupLeftovers,sweepOldTempDirs};

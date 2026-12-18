@@ -6,16 +6,16 @@ const fs=require('node:fs');
 const path=require('node:path');
 
 type ProgramId='claude'|'codex'|'opencode'|'agy';
-type Program={id: ProgramId; label: string; loginCommand: string};
+type Program={id: ProgramId; label: string; loginCommand: string; supported: boolean};
 type Env=Record<string,string|undefined>;
 type Resolved={command: string; prefixArgs: string[]};
 type Invocation={args: string[]; stdin: string; files: Record<string,string>; outFile?: string};
 
 const PROGRAMS: readonly Program[]=Object.freeze([
-  {id:'claude',label:'Claude Code',loginCommand:'claude auth login'},
-  {id:'codex',label:'Codex',loginCommand:'codex login'},
-  {id:'opencode',label:'OpenCode',loginCommand:'opencode auth login'},
-  {id:'agy',label:'Antigravity',loginCommand:'agy login'},
+  {id:'claude',label:'Claude Code',loginCommand:'claude auth login',supported:true},
+  {id:'codex',label:'Codex',loginCommand:'codex login',supported:true},
+  {id:'opencode',label:'OpenCode',loginCommand:'opencode auth login',supported:true},
+  {id:'agy',label:'Antigravity',loginCommand:'agy login',supported:false},
 ] as Program[]);
 const PROGRAM_IDS: readonly ProgramId[]=PROGRAMS.map(p=>p.id);
 
@@ -23,6 +23,13 @@ function programById(id: string): Program {
   const p=PROGRAMS.find(x=>x.id===id);
   if(!p)throw Error(`Programa desconhecido: ${id}.`);
   return p;
+}
+
+// O Antigravity fica fora desta versão: não deu para provar que as ferramentas ficam desligadas (religar numa 0.31.x).
+const UNSUPPORTED_TEXT='O Antigravity ainda não é suportado pela origem CLI: não foi possível confirmar que as ferramentas ficam desligadas.';
+function unsupportedReason(id: string): string|null {
+  const p=PROGRAMS.find(x=>x.id===id);
+  return p&&!p.supported?UNSUPPORTED_TEXT:null;
 }
 
 function envGet(env: Env,name: string,platform: string): string {
@@ -67,7 +74,9 @@ function resolveProgram(id: ProgramId,env: Env=process.env,platform: string=proc
   return one(first(files));
 }
 
-const KEY_VARS=['ANTHROPIC_API_KEY','OPENAI_API_KEY','CODEX_API_KEY','GEMINI_API_KEY','GOOGLE_API_KEY'];
+const KEY_VARS=['ANTHROPIC_API_KEY','OPENAI_API_KEY','CODEX_API_KEY','GEMINI_API_KEY','GOOGLE_API_KEY',
+  // Desviam a cobrança da assinatura para outro endereço ou para a nuvem do usuário (Bedrock, Vertex).
+  'ANTHROPIC_AUTH_TOKEN','ANTHROPIC_BASE_URL','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','OPENAI_BASE_URL'];
 const OPENCODE_ENV: Record<string,string>={
   OPENCODE_PERMISSION:'{"*":"deny"}',
   OPENCODE_DISABLE_PROJECT_CONFIG:'1',OPENCODE_DISABLE_CLAUDE_CODE:'1',OPENCODE_DISABLE_EXTERNAL_SKILLS:'1',OPENCODE_DISABLE_DEFAULT_PLUGINS:'1',
@@ -127,17 +136,18 @@ function missingIsolation(id: ProgramId,helpText: string): string[] {
 
 // ---- Leitura da saída ----
 type Usage={prompt: number; completion: number};
-type ReadResult={text: string; usage?: Usage; json?: any; error?: string};
+type ReadResult={sessionId?: string; text: string; usage?: Usage; json?: any; error?: string};
 const num=(v: any)=>Number(v)||0;
 const obj=(v: any)=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 
 // Lê os pedaços do stdout (NDJSON; o texto do Codex vem do arquivo) e entrega o resultado no fim.
 // `error` serve só para classifyFailure: nunca é mostrado ao usuário.
-function createReader(id: ProgramId,onText: (t: string)=>void): {push(chunk: string): void; end(outFileText?: string): ReadResult} {
-  let buffer='',text='',deltas='',usage: Usage|undefined,json: any,error: string|undefined,agentMsg='',ocIn=0,ocOut=0,ocTok=false;
+function createReader(id: ProgramId,onText: (t: string)=>void): {push(chunk: string): void; end(outFileText?: string): ReadResult; sessionId(): string} {
+  let sessionId='',buffer='',text='',deltas='',usage: Usage|undefined,json: any,error: string|undefined,agentMsg='',ocIn=0,ocOut=0,ocTok=false;
   const line=(raw: string)=>{
     let j: any;try{j=JSON.parse(raw);}catch{return;}
     if(!obj(j))return;
+    if(id==='opencode'&&!sessionId){const sid=j.sessionID||j.part?.sessionID;if(typeof sid==='string'&&sid)sessionId=sid;}
     if(id==='claude'){
       if(j.type==='stream_event'&&j.event?.type==='content_block_delta'&&j.event.delta?.type==='text_delta'&&typeof j.event.delta.text==='string')onText(j.event.delta.text);
       else if(j.type==='result'||typeof j.result==='string'&&'is_error' in j){
@@ -165,6 +175,7 @@ function createReader(id: ProgramId,onText: (t: string)=>void): {push(chunk: str
     }
   };
   return {
+    sessionId:()=>sessionId,
     push(chunk){buffer+=chunk;let i;while((i=buffer.indexOf('\n'))>=0){line(buffer.slice(0,i));buffer=buffer.slice(i+1);}},
     end(outFileText){
       if(buffer.trim())line(buffer);buffer='';
@@ -177,6 +188,7 @@ function createReader(id: ProgramId,onText: (t: string)=>void): {push(chunk: str
       if(usage)r.usage=usage;
       if(json!==undefined)r.json=json;
       if(error!==undefined)r.error=error;
+      if(sessionId)r.sessionId=sessionId;
       return r;
     },
   };
@@ -236,4 +248,4 @@ function parseModelList(id: ProgramId,stdout: string): string[] {
   return out;
 }
 
-module.exports={PROGRAMS,PROGRAM_IDS,programById,resolveProgram,programEnv,invocation,requiredFlags,missingIsolation,createReader,classifyFailure,modelListCall,parseModelList};
+module.exports={PROGRAMS,unsupportedReason,UNSUPPORTED_TEXT,PROGRAM_IDS,programById,resolveProgram,programEnv,invocation,requiredFlags,missingIsolation,createReader,classifyFailure,modelListCall,parseModelList};

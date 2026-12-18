@@ -8,6 +8,7 @@ const {programById}=require('./cli_programs');
 const TOOLS_TEXT='A origem CLI não executa ferramentas. Para o OpenCode com ferramentas, use a origem API ou Local.';
 const IMAGES_TEXT='A origem CLI só lê texto. Para imagens, use Local (modelo com visão) ou API.';
 const KIND_TEXT='A origem CLI do Decisor só responde perguntas de escolha ou de sim/não.';
+const CHOICE_TEXT='A pergunta de escolha precisa de opções (criteria).';
 const MANY_TEXT='Envie no máximo 10 perguntas por pedido.';
 const INCOMPLETE_TEXT='O modelo de decisão não respondeu a todas as perguntas.';
 const MAX_QUESTIONS=10;
@@ -150,6 +151,7 @@ function createCliOrigin(o: CliOptions) {
       const list: any[]=Object.values(q);
       if(list.length>MAX_QUESTIONS)return {status:400,message:MANY_TEXT};
       if(list.some(x=>x?.type!=='choice'&&x?.type!=='noul'))return {status:400,message:KIND_TEXT};
+      if(list.some(x=>x?.type==='choice'&&!Object.keys(x.criteria&&typeof x.criteria==='object'&&!Array.isArray(x.criteria)?x.criteria:{}).length))return {status:400,message:CHOICE_TEXT};
       return null;
     },
     streamOf:(route: 'chat'|'decisions',body: any)=>route==='chat'&&body?.stream===true,

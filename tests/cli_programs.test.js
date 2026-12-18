@@ -272,3 +272,17 @@ test('parseModelList filtra, deduplica e limita', () => {
   assert.deepEqual(cli.parseModelList('codex', codex), ['a', 'b']);
   assert.deepEqual(cli.parseModelList('claude', 'nada'), []);
 });
+
+test('supported: só o Antigravity fica de fora e tem texto fixo de recusa', () => {
+  assert.deepEqual(cli.PROGRAMS.map(p => p.supported), [true, true, true, false]);
+  assert.equal(cli.unsupportedReason('claude'), null);
+  assert.equal(cli.unsupportedReason('agy'), 'O Antigravity ainda não é suportado pela origem CLI: não foi possível confirmar que as ferramentas ficam desligadas.');
+});
+
+test('programEnv também remove token, endereço base e nuvem do Claude/OpenAI', () => {
+  const names = ['ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL', 'CLAUDE_CODE_USE_BEDROCK', 'CLAUDE_CODE_USE_VERTEX', 'OPENAI_BASE_URL'];
+  const lin = cli.programEnv('claude', { ...Object.fromEntries(names.map(n => [n, '1'])), KEEP: 'k' }, 'linux');
+  assert.deepEqual(Object.keys(lin), ['KEEP']);
+  const win = cli.programEnv('claude', { Anthropic_Base_Url: 'u', claude_code_use_vertex: '1', Openai_Base_Url: 'o', KEEP: 'k' }, 'win32');
+  assert.deepEqual(Object.keys(win), ['KEEP']);
+});

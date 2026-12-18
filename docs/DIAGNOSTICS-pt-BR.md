@@ -231,6 +231,8 @@ O vLLM pode levar vários minutos na primeira carga. O launcher espera até 30 m
 | “Tempo esgotado: o <Programa> demorou mais de 10 minutos.” | 504: o pedido passou do prazo (que conta a fila) e foi cancelado. |
 | “A resposta do <Programa> passou de 4 MiB.” | 502: a saída passou do limite. Peça uma resposta menor. |
 | “Esta versão do <Programa> não permite desligar as ferramentas; atualize o programa.” | A função por CLI não inicia: a versão instalada não permite desligar as ferramentas, e o launcher não roda o programa com elas. Atualize o programa. |
+| “O Antigravity ainda não é suportado pela origem CLI: não foi possível confirmar que as ferramentas ficam desligadas.” | O Antigravity está desligado nesta versão: a função por CLI não inicia, a lista de modelos não abre e uma combinação com ele não se aplica. Use Claude Code, Codex ou OpenCode. |
+| “A pergunta de escolha precisa de opções (criteria).” | O Decisor por CLI recebeu uma pergunta do tipo choice sem `criteria` (ou vazio). Envie as opções em `criteria`; nada da cota foi gasto. |
 | “Não foi possível listar os modelos do <Programa>; digite o nome.” | **Buscar modelos** falhou. Digite o nome do modelo (no OpenCode, `provedor/modelo`). |
 
 ## 11. Antes de abrir uma issue

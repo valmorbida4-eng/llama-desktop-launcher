@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { CliFailure, runCli, checkIsolation, listCliModels, cleanupLeftovers } = require('../build/app/cli_run');
+const { CliFailure, runCli, checkIsolation, listCliModels, cleanupLeftovers, sweepOldTempDirs } = require('../build/app/cli_run');
 
 const FAKE = path.join(__dirname, 'fixtures', 'cli', 'fake-cli.js');
 const resolved = { command: process.execPath, prefixArgs: [FAKE] };
@@ -165,4 +165,44 @@ test('listCliModels: prazo, lista vazia e programa ausente viram o texto fixo', 
   await assert.rejects(listCliModels('opencode', resolved, { spawnFn: viaFake({ FAKE_MODE: 'vazio' }) }), e => e.message === msg);
   const command = path.join(os.tmpdir(), 'nao-existe-' + Date.now(), 'x.exe');
   await assert.rejects(listCliModels('opencode', { command, prefixArgs: [] }), e => e.message === msg);
+});
+
+test('erro do programa com código 0 vira falha, não resposta', async () => {
+  const env = { FAKE_MODE: 'fixture', FAKE_FIXTURE: 'claude-erro-codigo0.txt' };
+  await assert.rejects(runCli(base({ spawnFn: viaFake(env) })), e => e instanceof CliFailure && e.status === 429 && !e.message.includes('Usage limit reached'));
+});
+
+test('OpenCode: apaga a sessão pelo id dos eventos depois do pedido', async () => {
+  const calls = [];
+  const spawnFn = (cmd, args, opts) => {
+    calls.push({ cmd, args, cwd: opts.cwd });
+    return spawn(process.execPath, [FAKE, ...args], { ...opts, env: { ...opts.env, FAKE_MODE: 'fixture', FAKE_FIXTURE: 'opencode-sessao.txt' } });
+  };
+  const r = await runCli(base({ program: 'opencode', model: 'p/m', spawnFn }));
+  assert.equal(r.text, 'ola');
+  assert.ok(await until(() => calls.length === 2));
+  assert.deepEqual(calls[1].args.slice(-3), ['session', 'delete', 'ses_abc123']);
+  assert.equal(calls[1].cwd, os.tmpdir());
+});
+
+test('OpenCode: apaga a sessão também quando o pedido falha', async () => {
+  const calls = [];
+  const spawnFn = (cmd, args, opts) => {
+    calls.push(args);
+    return spawn(process.execPath, [FAKE, ...args], { ...opts, env: { ...opts.env, FAKE_MODE: 'fixture', FAKE_FIXTURE: 'opencode-sessao-vazia.txt' } });
+  };
+  await assert.rejects(runCli(base({ program: 'opencode', model: 'p/m', spawnFn })), CliFailure);
+  assert.ok(await until(() => calls.length === 2));
+  assert.equal(calls[1][calls[1].length - 1], 'ses_abc123');
+});
+
+test('sweepOldTempDirs apaga só llama-cli-* com mais de 1 h', () => {
+  const root = tmpRoot(), now = Date.now();
+  const mk = (n, ageMs) => { const d = path.join(root, n); fs.mkdirSync(d); const t = (now - ageMs) / 1000; fs.utimesSync(d, t, t); return d; };
+  const velha = mk('llama-cli-velha', 2 * 3600000), nova = mk('llama-cli-nova', 60000), outra = mk('outra-velha', 2 * 3600000);
+  sweepOldTempDirs(root, 3600000, now);
+  assert.equal(fs.existsSync(velha), false);
+  assert.equal(fs.existsSync(nova), true);
+  assert.equal(fs.existsSync(outra), true);
+  assert.doesNotThrow(() => sweepOldTempDirs(path.join(root, 'nao-existe')));
 });

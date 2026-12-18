@@ -225,7 +225,7 @@ async function refresh(preferred?: string){snapshot=await window.llama.state();c
   if(currentView===null)showView(s.config.firstRun?'onboarding':(!anyEngineReady(s)||!s.models.length||!s.config.selectedModelPath)?'settings':'llama');
   $('memory').textContent=bytes(s.hardware.memoryBytes);$('cpu').textContent=`${s.hardware.logicalCores} threads`;$('models-memory').textContent=bytes(s.hardware.memoryBytes);$('models-cpu').textContent=`${s.hardware.logicalCores} threads`;$('local-count').textContent=String(s.models.length);
   $('firewall-rules-card').hidden=s.platform!=='win32';$('platform').textContent=({win32:'Windows',linux:'Linux',darwin:'macOS'})[s.platform]||s.platform;$('engine-status').textContent=s.engineReady?'Pronto':'Pendente';$('settings-engine-status').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('engine-badge').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('settings-engine-badge').textContent=s.engineReady?'Pronto':'Pendente';$('engine-path').textContent=s.config.engineDir||'Nenhuma pasta selecionada';{const llama=s.engines?.find(e=>e.id==='llamacpp');$('engine-build').textContent=llama?.build?`Motor principal: ${llama.version}`:'';$('engine-build').hidden=!llama?.build;}fillBackends(s);fillInstalledEngines(s);$('folder-0').textContent=s.config.modelDirs[0]||'Não configurado';$('folder-1').textContent=s.config.modelDirs[1]||'Não configurado';
-  fillModelSelectors(s.models.filter(m=>!m.decision),old,!preferred);$('setup-hint').hidden=anyEngineReady(s)&&s.models.length>0;updateModelDetail();fillEngines(s);
+  fillModelSelectors(s.models.filter(m=>!m.decision),old,!preferred);$('setup-hint').hidden=(anyEngineReady(s)&&s.models.length>0)||['api','cli'].includes(s.origins?.chat?.origin);updateModelDetail();fillEngines(s);
   $('assistant-download').hidden=!s.assistant?.model||!!s.assistant?.modelInstalled;$('stop').hidden=!s.running;$('main-badge').textContent=s.running?'Em execução':'Parado';$('main-badge').classList.toggle('off',!s.running);updateEngineControls();$('save-settings-profile').disabled=!s.models.length;$('stop-chat').hidden=!s.chatRunning;chatBadge(!!s.chatRunning);if(!s.chatRunning)$('stop-chat').disabled=false;$('send-chat').disabled=!s.chatReady;
   // Um refresh no meio (outro modelo iniciando) não apaga o endereço e as sessões escolhidos e ainda não usados.
   const access=$('access-host'),typedHost=access.value,savedAccess=`${s.config.accessHost}|${s.config.parallel}`,keepTyped=access.dataset.saved===savedAccess;access.dataset.saved=savedAccess;
@@ -448,7 +448,7 @@ function fillOrigin(s: any,card: OriginCard){
   $(`${card}-card`).dataset.origin=kind;
   const sel=$(`${card}-origin`);sel.value=kind;sel.disabled=busy;
   $(`${card}-api`).hidden=!api;$(`${card}-cli`).hidden=!cli;
-  {const ps=$(`${card}-program`);ps.replaceChildren(...(s.cliPrograms||[]).map((p: any)=>{const op=option(p.id,p.found?p.label:`${p.label} (não encontrado)`);op.disabled=!p.found;return op;}));ps.value=o.program||'claude';ps.disabled=busy;
+  {const ps=$(`${card}-program`);ps.replaceChildren(...(s.cliPrograms||[]).map((p: any)=>{const unsup=p.supported===false,op=option(p.id,unsup?`${p.label} (não suportado nesta versão)`:p.found?p.label:`${p.label} (não encontrado)`);op.disabled=unsup||!p.found;return op;}));ps.value=o.program||'claude';ps.disabled=busy;
     const cm=$(`${card}-cli-model`);if(document.activeElement!==cm)cm.value=o.cliModel||'';cm.disabled=busy;$(`${card}-cli-fetch`).disabled=busy;}
   const providers=(s.apiProviders||[]).filter((p: any)=>card!=='decider'||p.id==='openrouter'),ps=$(`${card}-provider`);
   ps.replaceChildren(...providers.map((p: any)=>option(p.id,p.label)));
@@ -490,6 +490,7 @@ function apiStartReason(card: OriginCard){
 function cliStartReason(card: OriginCard){
   const o=originState(snapshot,card),prog=(snapshot?.cliPrograms||[]).find((p: any)=>p.id===o?.program);
   if(!prog)return 'Escolha o programa';
+  if(prog.supported===false)return prog.unsupportedReason||`O ${prog.label} ainda não é suportado pela origem CLI.`;
   if(!prog.found)return `O ${prog.label} não foi encontrado nesta máquina.`;
   return prog.id==='opencode'&&!$(`${card}-cli-model`).value.trim()?'No OpenCode, escreva o modelo como provedor/modelo.':'';
 }
@@ -506,7 +507,7 @@ function wireOrigin(card: OriginCard){
   $(`${card}-origin`).addEventListener('change',()=>apply({origin:$(`${card}-origin`).value}));
   $(`${card}-provider`).addEventListener('change',()=>apply({provider:$(`${card}-provider`).value}));
   for(const id of [`${card}-api-model`,`${card}-cli-model`])$(id).addEventListener('input',()=>{if(isRemoteOrigin(snapshot,card))setStartState(card);});
-  $(`${card}-program`).addEventListener('change',()=>apply({program:$(`${card}-program`).value}));
+  $(`${card}-program`).addEventListener('change',()=>{$(`${card}-cli-models`).replaceChildren();apply({program:$(`${card}-program`).value});});
   $(`${card}-cli-model`).addEventListener('change',()=>apply({cliModel:$(`${card}-cli-model`).value.trim()}));
   $(`${card}-cli-fetch`).onclick=()=>originAction(card,async()=>{
     $(`${card}-cli-fetch`).disabled=true;cardMessage(card,'Buscando modelos…');
@@ -1098,7 +1099,12 @@ function renderCombos(){queueMicrotask(comboSummary);comboStopState();
 // Sem combinação salva: mostra o que seria salvo agora (papéis escolhidos nos cartões e esta máquina).
 function comboPreview(){if(comboState.list.length)return;
   const file=(id: string)=>($(id) as unknown as HTMLSelectElement).value?pickedText(id):'';
-  const roles=[['Principal','model'],['Decisor','decider-model'],['Revisor','reviewer-model']].map(([l,id])=>{const f=file(id);return f?`${l}: ${f}`:'';}).filter(Boolean);
+  // Papel remoto (API/CLI) mostra o mesmo texto da lista de combinações; os demais, o arquivo escolhido no cartão.
+  const roles=[['Principal','model','main'],['Decisor','decider-model','decider'],['Revisor','reviewer-model','reviewer']].map(([l,id,card])=>{
+    const o=originState(snapshot,card as OriginCard);
+    if(o?.origin==='api')return `${l}: API · ${apiProviderLabel(o.provider)} · ${o.model}`;
+    if(o?.origin==='cli')return `${l}: CLI · ${cliProgramLabel(o.program)} · ${o.cliModel||'modelo padrão'}`;
+    const f=file(id);return f?`${l}: ${f}`:'';}).filter(Boolean);
   const h=snapshot?.hardware||{},g=guidance?.hardware||{};
   $('combo-note').textContent='Configuração atual (ainda não salva):';
   $('combo-roles').textContent=roles.length?roles.join(' · '):'Nenhum modelo escolhido nos cartões abaixo.';

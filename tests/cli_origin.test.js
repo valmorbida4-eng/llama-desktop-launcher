@@ -199,3 +199,14 @@ test('papel de mensagem inválido → 400 sem chamar o run', async (t) => {
   assert.match(JSON.parse(r.text).error.message, /Papel de mensagem inválido: hacker/);
   assert.equal(calls, 0);
 });
+
+test('Decisor: choice sem criteria (ou vazio) → 400 antes de chamar o run', async (t) => {
+  let calls = 0;
+  const { port } = await origin(t, async () => { calls++; return { text: '{}' }; }, 'decider');
+  for (const q of [{ type: 'choice', instructions: 'i' }, { type: 'choice', instructions: 'i', criteria: {} }]) {
+    const r = await post(port, '/v1/systemone', { questions: { q } });
+    assert.equal(r.status, 400);
+    assert.equal(JSON.parse(r.text).error.message, 'A pergunta de escolha precisa de opções (criteria).');
+  }
+  assert.equal(calls, 0);
+});

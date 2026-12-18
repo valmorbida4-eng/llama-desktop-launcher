@@ -43,8 +43,8 @@ const apiOrigin=require('./api_origin');
 const cliOriginMod=require('./cli_origin');
 // Tipos escritos à mão: o require devolve any e o tsc não conferiria o formato das chamadas (checkIsolation e listCliModels pedem o id, não o programa).
 type CliResolved={command: string; prefixArgs: string[]};
-const cliRun: {checkIsolation(program: string,resolved: CliResolved): Promise<void>; listCliModels(program: string,resolved: CliResolved): Promise<string[]>; cleanupLeftovers(): void}=require('./cli_run');
-const cliPrograms: {PROGRAMS: {id: string; label: string}[]; programById(id: string): {id: string; label: string}; resolveProgram(id: string): CliResolved|null}=require('./cli_programs');
+const cliRun: {checkIsolation(program: string,resolved: CliResolved): Promise<void>; listCliModels(program: string,resolved: CliResolved): Promise<string[]>; cleanupLeftovers(): void; sweepOldTempDirs(): void}=require('./cli_run');
+const cliPrograms: {PROGRAMS: {id: string; label: string; supported: boolean}[]; unsupportedReason(id: string): string|null; programById(id: string): {id: string; label: string}; resolveProgram(id: string): CliResolved|null}=require('./cli_programs');
 const audio=require('./audio');
 const {createAssistant}=require('./assistant');
 const assistantKnowledge=require('./assistant_knowledge');
@@ -76,9 +76,9 @@ const apiOrigins: Record<OriginRole,any>={chat:null,reviewer:null,decider:null};
 // A função roda sem modelo local (origem API ou CLI). Quem lê provedor, chave ou apiModel continua testando api.
 const isRemote=(o: any)=>o?.origin==='api'||o?.origin==='cli';
 // Programas da origem CLI e se foram achados nesta máquina: a resolução olha o disco, então fica guardada por 10 s.
-let cliProgramsCache: {at: number; value: {id: string; label: string; found: boolean}[]}|null=null;
+let cliProgramsCache: {at: number; value: {id: string; label: string; found: boolean; supported: boolean; unsupportedReason: string|null}[]}|null=null;
 function cliProgramsState() {
-  if(!cliProgramsCache||Date.now()-cliProgramsCache.at>10000)cliProgramsCache={at:Date.now(),value:cliPrograms.PROGRAMS.map((p: any)=>({id:p.id,label:p.label,found:!!cliPrograms.resolveProgram(p.id)}))};
+  if(!cliProgramsCache||Date.now()-cliProgramsCache.at>10000)cliProgramsCache={at:Date.now(),value:cliPrograms.PROGRAMS.map((p: any)=>({id:p.id,label:p.label,found:!!cliPrograms.resolveProgram(p.id),supported:p.supported,unsupportedReason:cliPrograms.unsupportedReason(p.id)}))};
   return cliProgramsCache.value;
 }
 // Uso (tokens) do último pedido concluído de cada repasse de nuvem; aparece no Monitor.
@@ -373,7 +373,7 @@ if(!singleInstance)app.quit();
 // Quem inicia o launcher oculto (ex.: windowsHide de outro app) deixa a janela invisível: abrir de novo precisa mostrá-la.
 else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();if(!win.isVisible())win.show();win.focus();}});
 {const libs=core.nvidiaLibraryPath();if(libs)process.env.LD_LIBRARY_PATH=libs;}
-app.whenReady().then(()=>{if(!singleInstance)return;load();keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
+app.whenReady().then(()=>{if(!singleInstance)return;cliRun.sweepOldTempDirs();load();keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin') app.quit();});
 app.on('before-quit',()=>{conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}cliRun.cleanupLeftovers();});
 
@@ -846,7 +846,7 @@ function stopApiOrigin(role: OriginRole) {
   if(!origin)return;
   apiOrigins[role]=null;originUsage[role]=null;
   try{origin.close();}catch{}
-  originLog(role)(`\n[launcher] ${ORIGIN_LABELS[role]} de nuvem desligado.\n`);
+  originLog(role)(`\n[launcher] ${ORIGIN_LABELS[role]} remoto desligado.\n`);
   roleStopped(role,null);
 }
 // Um só caminho de parada por função (processo local ou repasse de nuvem): zera o objeto ativo, desliga o que depende dela e avisa a tela.
@@ -876,6 +876,8 @@ async function startOrigin(role: OriginRole,host: any,persist=true) {
   if(cfg.origin==='local')throw Error('Escolha a origem API ou CLI para esta função primeiro.');
   if(cfg.origin==='cli'){
     const program=cliPrograms.programById(cfg.program);
+    const unsupported=cliPrograms.unsupportedReason(program.id);
+    if(unsupported)throw Error(unsupported);
     const resolved=cliPrograms.resolveProgram(program.id);
     if(!resolved)throw Error(`O ${program.label} não foi encontrado nesta máquina.`);
     if(program.id==='opencode'&&!cfg.cliModel)throw Error('No OpenCode, escreva o modelo como provedor/modelo.');
@@ -917,7 +919,7 @@ async function launchOrigin(role: OriginRole,access: any,persist: boolean,signal
   try{
     // O listen é o "pronto": não há modelo para carregar.
     await origin.listen(port,access.host);
-    if(signal.aborted)throw Error(`O ${label} de nuvem foi desligado antes de ficar pronto.`);
+    if(signal.aborted)throw Error(`O ${label} remoto foi desligado antes de ficar pronto.`);
   }catch(error){
     try{origin.close();}catch{}
     write(`\n[launcher] Falha ao ligar o ${label} por ${spec.kind}: ${error.message}\n`);
@@ -981,6 +983,8 @@ ipcMain.handle('origin-models',async(e,role,providerId)=>{
 ipcMain.handle('origin-cli-models',async(e,role,programId)=>{
   validateSender(e);originRole(role);
   const program=cliPrograms.programById(String(programId));
+  const unsupported=cliPrograms.unsupportedReason(program.id);
+  if(unsupported)throw Error(unsupported);
   const resolved=cliPrograms.resolveProgram(program.id);
   if(!resolved)throw Error(`O ${program.label} não foi encontrado nesta máquina.`);
   return cliRun.listCliModels(program.id,resolved);
@@ -989,7 +993,7 @@ ipcMain.handle('origin-start',(e,role,options)=>{validateSender(e);return startO
 ipcMain.handle('monitor-cancel-origin',(e,role,id)=>{
   validateSender(e);role=originRole(role);
   const origin=apiOrigins[role as OriginRole];
-  if(!origin)throw Error('A função de nuvem está desligada.');
+  if(!origin)throw Error('A função remota está desligada.');
   if(!origin.cancel(Number(id)))throw Error('O pedido já terminou.');
   return true;
 });
@@ -1026,6 +1030,7 @@ function comboListState() {const list=comboList();return {list,status:comboStatu
 // Aplica o plano: perfil do Principal, decisor e revisor (papel ausente fica desligado) e o modelo selecionado.
 async function comboApply(name: string,choices: Record<string, string>={},overwrite=false) {
   const combo=comboFind(name),plan=await comboPlan(combo,choices);
+  for(const step of plan.steps)if(step.origin==='cli'){const unsupported=cliPrograms.unsupportedReason(step.program);if(unsupported)throw Error(unsupported);}
   if(plan.missing.length)throw Error(`Faltam nesta máquina: ${plan.missing.join(', ')}.`);
   if(plan.ambiguous.length)throw Error('Escolha qual modelo usar quando há mais de um com o mesmo nome.');
   if(plan.conflicts.length&&!overwrite)throw Error(`O perfil de ${plan.conflicts.join(', ')} seria substituído.`);
