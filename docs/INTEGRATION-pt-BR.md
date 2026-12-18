@@ -217,7 +217,7 @@ A porta compartilhada é liberada para o executável do launcher. Se a porta mud
 
 **As regras continuam no Windows depois que o servidor para.** O launcher não as remove sozinho, porque isso exigiria outra autorização de administrador a cada parada. No llama.cpp, a regra vale só para o `llama-server.exe` daquela pasta. No **Strata/PolyStrata**, porém, o executável é o `python.exe` base instalado no sistema, que todos os programas Python desta máquina usam. Enquanto a regra existir, qualquer script Python que escute naquela porta fica acessível para a faixa indicada. Remova as regras quando não precisar mais delas.
 
-Para removê-las, abra **Configurações > 07 · Firewall do Windows**. **Verificar regras** lista as regras do launcher, e **Remover regras do launcher** apaga todas de uma vez: o Windows pede autorização de administrador só se houver alguma, e regras de outros programas não são tocadas. As regras se chamam `LlamaDesktopLauncher-…` e também aparecem no **Windows Defender Firewall com Segurança Avançada** (`wf.msc`). Para fazer o mesmo pelo terminal, use um PowerShell como administrador:
+Para removê-las, abra **Configurações > 08 · Firewall do Windows**. **Verificar regras** lista as regras do launcher, e **Remover regras do launcher** apaga todas de uma vez: o Windows pede autorização de administrador só se houver alguma, e regras de outros programas não são tocadas. As regras se chamam `LlamaDesktopLauncher-…` e também aparecem no **Windows Defender Firewall com Segurança Avançada** (`wf.msc`). Para fazer o mesmo pelo terminal, use um PowerShell como administrador:
 
 ```powershell
 Get-NetFirewallRule -Name 'LlamaDesktopLauncher-*' | Remove-NetFirewallRule
@@ -263,7 +263,7 @@ A partir da versão 0.12.1, outro programa deste computador (como o DepTriagem, 
 
 ### Ativar
 
-1. Em **Configurações > 08 · API de controle**, marque **Ativar a API de controle local**. O launcher passa a escutar em `http://127.0.0.1:8787` e lembra a escolha nas próximas aberturas.
+1. Em **Configurações > 07 · API de controle**, marque **Ativar a API de controle local**. O launcher passa a escutar em `http://127.0.0.1:8787` e lembra a escolha nas próximas aberturas.
 2. Defina o mesmo token no launcher e no cliente, de um destes jeitos:
    - **Token do launcher:** clique em **Copiar token** e grave-o na variável `DEPTRIAGEM_LAUNCHER_TOKEN` do cliente. O token fica em `control-api-token.txt`, na pasta de dados; **Gerar outro token** invalida o anterior na hora.
    - **Token próprio:** defina `DEPTRIAGEM_LAUNCHER_TOKEN` (de 32 a 256 caracteres, sem espaços) para o seu usuário do Windows, por exemplo com `setx DEPTRIAGEM_LAUNCHER_TOKEN "<token>"`, e reabra o launcher. Quando a variável existe, o launcher usa o valor dela e ignora o arquivo.
