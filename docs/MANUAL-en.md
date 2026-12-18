@@ -224,7 +224,7 @@ Until a combination is saved, the open strip shows the current setup: the models
 - **Save current…** asks for a name and a note. It also stores this machine's resources (OS, CPU, RAM, GPU and VRAM, engine and build) and the best result of the Main model's last autotuning in this session.
 - **Apply** fills the cards. If the model's profile would be replaced, the launcher asks first. A role not in the combination is turned off.
 - **Start all** starts Main, then Decider, then Reviewer, and stops at the first one that fails.
-- **Stop all**, next to **Start all**, stops Reviewer, Decider and Main (local or cloud). It is always visible and enabled only when some role is running.
+- **Stop all**, next to **Start all**, stops Reviewer, Decider and Main (local or remote, by API or CLI). It is always visible and enabled only when some role is running.
 - **Record measurement…** stores generation and prompt tok/s, context and a note (up to 50 per combination).
 - **Speed in use:** while the Main model (llama.cpp) answers, the launcher reads the tok/s the server writes to its log and keeps in memory the highest prompt and generation speed per model (replies under 16 tokens are ignored). **Save current…** stores them in the combination as a test measurement, together with the last autotuning. Closing the launcher before saving loses them.
 - **Export…** and **Import…** move combinations to another machine in a `.json` file (export starts with the selected combination ticked; the suggested file goes to Documents, with the machine and the date). The file carries no paths, keys or this machine's usage; models are matched by file name. On import, files named in it (draft model, LoRA) are replaced with this machine's paths when it is saved, and a combination whose name is already taken gets, right in the list, the choice **Salvar como cópia** (Save as copy, the default) or **Substituir** (Replace). If a model is missing, the combination says which and cannot be applied. Made on CUDA and applied on Vulkan (or another family), the device is cleared with a warning; with less VRAM or RAM than the source, it also warns.
@@ -265,17 +265,32 @@ If a stage fails: the Decider, the check goes ahead anyway; the Reviewer or the 
 
 **Decider and judge question:** both receive the question in English, with the two options described, because 4B decision models (such as lev and Kev-4B) only understand English. The judge only catches simple factual errors; for calculations, code and health the Reviewer is the right choice (Main + Reviewer, or all three).
 
-### Origin of each role (Local or API)
+### Origin of each role (Local, API or CLI)
 
-Each role card (Main, Reviewer and Decider) has an **Origin** selector: **Local** (the model runs on this machine, as before), **API** (a cloud model) and **CLI** (disabled, "coming soon"). Under **API**, the card shows **Provider**, **Model** with **Search models**, the key state and a notice that usage is billed by the provider. Fields that only apply to the local model (model folder and file, engine, device, context, profile) are hidden. **Access address** applies to both.
+Each role card (Main, Reviewer and Decider) has an **Origin** selector: **Local** (the model runs on this machine, as before), **API** (a cloud model, billed by the provider) and **CLI** (a command-line program you already subscribe to: Claude Code, Codex, OpenCode or Antigravity). Fields that only apply to the local model (model folder and file, engine, device, context, profile) are hidden under the remote origins (API or CLI). **Access address** applies to all three.
+
+**API origin.** The card shows **Provider**, **Model** with **Search models**, the key state and a notice that usage is billed by the provider.
 
 - **Providers:** OpenRouter, OpenAI, Gemini, Anthropic, OpenCode Zen, Fireworks, Groq and ZenMux, fixed in the app (no address is typed). Environment variables: `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENCODE_API_KEY`, `FIREWORKS_API_KEY`, `GROQ_API_KEY` and `ZENMUX_API_KEY`.
 - **Key:** **Save key** (or **Change key**) stores the key in `api-keys.json`, in the app's data folder, encrypted by the operating system (DPAPI on Windows). There are two separate areas: one for Main and Reviewer and another for the Decider. **Remove** deletes the saved key. The order of use is saved key, then the provider's environment variable, then an error. Without OS encryption, the key lives only for the session. The card shows the state: `Chave salva neste computador`, `Chave desta sessão (não foi possível cifrar no disco)`, `Chave da variável <VAR>` or `Sem chave`. The key is never shown back and never written to logs.
-- **Clients:** the port and model name do not change (`modelo-local`, `modelo-revisor` and `decisor`). Outside the Local scope, the relay requires the launcher key (**Copy key**); browser pages are refused (403) in every scope. Each request times out after 10 minutes, and closing the client connection cancels the request to the provider.
 - **Decider:** OpenRouter only. The launcher lists only models with decision output and serves `/v1/systemone` through the Decisions API; incomplete answers become an error.
-- **Not available in the cloud:** browser UI, CLI in the terminal, profiles, performance test, and the `/props` and `/slots` routes.
-- **Changing the origin** requires the role to be stopped. In the **Monitor**, the **Funções de nuvem** table lists requests in progress, each with **Cancelar pedido**; a line below shows **Último pedido: N+M tokens** (usage of the last finished request, when the provider reports it). The **Windows Firewall** action also creates rules for cloud roles outside the Local scope (launcher program and role port).
-- **Combinations** store each role's origin (provider and model, never the key); old combinations load as Local.
+
+**CLI origin.** Uses the login of your subscription in the chosen program: no API key is asked for, and API keys (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `CODEX_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_API_KEY`) are removed from the program's environment, so it never bills per token. The card shows **Program** (Claude Code, Codex, OpenCode or Antigravity; a program that is not installed appears as "(não encontrado)") and **Model** (free text, with **Search models**; empty means the program's default model; for OpenCode the model is required and uses the `provider/model` format). The card notes: `Usa o login da sua assinatura nesse programa. Sem ferramentas: só texto.` (on Main, plus ` Para o OpenCode com ferramentas, use a origem API.`).
+
+- **How it runs:** each request runs the program once, in a temporary folder, with tools disabled (no files, no commands, no MCP and no saved history). At start, the launcher checks that the installed version allows disabling tools; if not, the role does not start and shows the isolation text (see the diagnostics guide).
+- **Text only:** requests with tools or images are refused with fixed texts. **Main** by CLI serves conversation clients (integrated terminal, Aider, Joint mode, DepTriagem); for OpenCode with tools, use Main by API. **Reviewer** works with text. **Decider** answers choice and yes/no questions in Jev's format, at most 10 per request.
+- **Queue and deadline:** 2 requests at a time per role and 32 waiting; the 10-minute deadline counts the queue.
+- **Text arrival:** with Claude Code, OpenCode and Antigravity the text arrives in parts; Codex delivers everything at the end.
+- **Tokens:** the Monitor shows tokens only when the program reports them.
+- **Antigravity:** a trivial request costs about 25k input tokens of the subscription quota (the program's system prompt).
+- **"Modelos de nuvem" card (removed in 0.31.0):** the opencode bridge on port 8180 is gone. The equivalent use is **Origin: CLI** with the **OpenCode** program on the role. An old `settings.json` with the bridge opens normally; the setting is ignored. The firewall did not change.
+
+**For both remote origins:**
+
+- **Clients:** the port and model name do not change (`modelo-local`, `modelo-revisor` and `decisor`). Outside the Local scope, the relay requires the launcher key (**Copy key**); browser pages are refused (403) in every scope. Each request times out after 10 minutes, and closing the client connection cancels the request.
+- **Not available under remote origins:** browser UI, CLI in the terminal, profiles, performance test, and the `/props` and `/slots` routes.
+- **Changing the origin** requires the role to be stopped. In the **Monitor**, the **Funções de nuvem** table lists requests in progress (API and CLI), each with **Cancelar pedido**; a line below shows **Último pedido: N+M tokens** (usage of the last finished request, when the provider or program reports it). The **Windows Firewall** action also creates rules for remote roles outside the Local scope (launcher program and role port).
+- **Combinations** store each role's origin (provider and model, or program and model; never the key); old combinations load as Local.
 
 ### What each engine offers
 
