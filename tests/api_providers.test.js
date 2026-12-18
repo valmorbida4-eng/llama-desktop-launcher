@@ -29,8 +29,8 @@ test('erros fixos nunca carregam o corpo do provedor', () => {
 });
 
 test('normalizeOrigin', () => {
-  assert.deepEqual(api.normalizeOrigin(undefined, 'chat'), {origin: 'local', provider: 'openrouter', model: '', host: ''});
-  assert.equal(api.normalizeOrigin({origin: 'cli'}, 'chat').origin, 'local');
+  assert.deepEqual(api.normalizeOrigin(undefined, 'chat'), {origin: 'local', provider: 'openrouter', model: '', program: 'claude', cliModel: '', host: ''});
+  assert.equal(api.normalizeOrigin({origin: 'cli'}, 'chat').origin, 'cli');
   assert.equal(api.normalizeOrigin({origin: 'api', provider: 'openai', model: 'gpt-x'}, 'decider').provider, 'openrouter');
   assert.equal(api.normalizeOrigin({origin: 'api', provider: 'openai', model: 'gpt-x'}, 'chat').provider, 'openai');
   assert.equal(api.normalizeOrigin({origin: 'api', provider: 'nada', model: 'm'}, 'chat').provider, 'openrouter');
@@ -71,4 +71,12 @@ test('listModels', async () => {
     err => err.message === 'A OpenAI recusou a chave.');
   await assert.rejects(api.listModels({provider: api.providerById('openai'), key: 'k', fetchFn: async () => { throw new Error('sk-x'); }}),
     err => err.message === 'Não foi possível falar com a OpenAI.');
+});
+
+test('normalizeOrigin cli: programa desconhecido vira claude; modelo "-x" ou "a b" vira vazio', () => {
+  assert.equal(api.normalizeOrigin({origin: 'cli', program: 'nada'}, 'chat').program, 'claude');
+  assert.equal(api.normalizeOrigin({origin: 'cli', program: 'codex', cliModel: 'gpt-5'}, 'chat').program, 'codex');
+  assert.equal(api.normalizeOrigin({origin: 'cli', program: 'codex', cliModel: 'gpt-5'}, 'chat').cliModel, 'gpt-5');
+  assert.equal(api.normalizeOrigin({origin: 'cli', cliModel: '-x'}, 'chat').cliModel, '');
+  assert.equal(api.normalizeOrigin({origin: 'cli', cliModel: 'a b'}, 'chat').cliModel, '');
 });

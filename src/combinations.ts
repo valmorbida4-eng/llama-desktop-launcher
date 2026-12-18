@@ -8,10 +8,13 @@ const reviewer=require('./reviewer');
 const decider=require('./decider');
 const apiProviders=require('./api_providers');
 const transfer=require('./profile_transfer');
+const cliPrograms=require('./cli_programs');
 
 type ModelRef={file: string; sizeBytes?: number; source?: string; engine: string};
 type Measurement={at: string; source: string; promptTps?: number; generationTps?: number; context?: number; draftAcceptance?: number; note?: string};
 type ApiRole={origin: 'api'; provider: string; model: string};
+type CliRole={origin: 'cli'; program: string; model: string};
+type Remote={origin?: 'api'; provider: string; model: string}|{origin: 'cli'; program: string; model: string};
 type Combination={name: string; note: string; createdAt: string; machine?: any; measurements: Measurement[]; usage?: {applied: number; started: number; lastUsedAt?: string};
   main: any; decider?: any; reviewer?: any};
 
@@ -78,6 +81,18 @@ function normalizeApi(raw: any,role: 'main'|'decider'|'reviewer',label: string):
   return {origin:'api',provider:id,model:raw.model};
 }
 
+const isCli=(part: any): part is CliRole=>!!part&&part.origin==='cli';
+const isRemote=(part: any): part is ApiRole|CliRole=>isApi(part)||isCli(part);
+// Papel por CLI: só programa e modelo. Modelo vazio = padrão do programa (menos no OpenCode, que exige provedor/modelo).
+function normalizeCli(raw: any,label: string): CliRole {
+  const id=typeof raw.program==='string'?raw.program:'';
+  if(!cliPrograms.PROGRAM_IDS.includes(id))throw Error(`Programa desconhecido na combinação: ${id}.`);
+  const model=typeof raw.model==='string'?raw.model:'';
+  if(model&&!apiProviders.MODEL_ID.test(model))throw Error(`Modelo da CLI inválido no ${label}.`);
+  if(id==='opencode'&&!model)throw Error('No OpenCode, escreva o modelo como provedor/modelo.');
+  return {origin:'cli',program:id,model};
+}
+
 function normalize(raw: any): Combination {
   if(!isObject(raw))throw Error('Combinação inválida.');
   const name=typeof raw.name==='string'?raw.name.trim():'';
@@ -86,6 +101,7 @@ function normalize(raw: any): Combination {
   const head={name:name.slice(0,120),note:typeof raw.note==='string'?raw.note.slice(0,500):'',createdAt:typeof raw.createdAt==='string'?raw.createdAt:new Date().toISOString(),measurements:[]};
   let combo: Combination;
   if(raw.main.origin==='api')combo={...head,main:normalizeApi(raw.main,'main','Principal')};
+  else if(raw.main.origin==='cli')combo={...head,main:normalizeCli(raw.main,'Principal')};
   else{
     const mainModel=normalizeRef(raw.main.model,'Principal');
     const settings=isObject(raw.main.settings)?{...raw.main.settings}:{};
@@ -97,8 +113,10 @@ function normalize(raw: any): Combination {
   }
   if(isObject(raw.machine)){const m=Object.fromEntries(MACHINE_KEYS.filter(k=>raw.machine[k]!==undefined&&raw.machine[k]!==null&&raw.machine[k]!=='').map(k=>[k,raw.machine[k]]));if(Object.keys(m).length)combo.machine=m;}
   if(raw.decider?.origin==='api')combo.decider=normalizeApi(raw.decider,'decider','Decisor');
+  else if(raw.decider?.origin==='cli')combo.decider=normalizeCli(raw.decider,'Decisor');
   else if(raw.decider){const options=portableOptions(raw.decider.options);decider.validateOptions(options);combo.decider={model:normalizeRef(raw.decider.model,'Decisor'),options,...(typeof raw.decider.family==='string'&&raw.decider.family?{family:raw.decider.family}:{})};}
   if(raw.reviewer?.origin==='api')combo.reviewer=normalizeApi(raw.reviewer,'reviewer','Revisor');
+  else if(raw.reviewer?.origin==='cli')combo.reviewer=normalizeCli(raw.reviewer,'Revisor');
   else if(raw.reviewer){const options=portableOptions(raw.reviewer.options);reviewer.validateOptions(options);combo.reviewer={model:normalizeRef(raw.reviewer.model,'Revisor'),options,...(typeof raw.reviewer.family==='string'&&raw.reviewer.family?{family:raw.reviewer.family}:{})};}
   if(Array.isArray(raw.measurements))combo.measurements=raw.measurements.map(normalizeMeasurement).slice(-MAX_MEASUREMENTS);
   if(isObject(raw.usage))combo.usage={applied:Math.max(0,Number(raw.usage.applied)||0),started:Math.max(0,Number(raw.usage.started)||0),...(typeof raw.usage.lastUsedAt==='string'?{lastUsedAt:raw.usage.lastUsedAt}:{})};
@@ -126,8 +144,9 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
     if(r.candidates.length)ambiguous.push({role,candidates:r.candidates});else missing.push(ref.file);
     return '';
   };
-  const mainPath=isApi(combo.main)?'':resolve('main',combo.main.model);
+  const mainPath=isRemote(combo.main)?'':resolve('main',combo.main.model);
   if(isApi(combo.main))steps.push({role:'main',origin:'api',provider:combo.main.provider,model:combo.main.model});
+  else if(isCli(combo.main))steps.push({role:'main',origin:'cli',program:combo.main.program,model:combo.main.model});
   else if(mainPath){
     let familyKey: string|undefined,settings={...combo.main.settings};
     if(combo.main.model.engine==='llamacpp'){
@@ -156,6 +175,7 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
   for(const role of ['decider','reviewer'] as const){
     const part=combo[role];if(!part)continue;
     if(isApi(part)){steps.push({role,origin:'api',provider:part.provider,model:part.model});continue;}
+    if(isCli(part)){steps.push({role,origin:'cli',program:part.program,model:part.model});continue;}
     const modelPath=resolve(role,part.model);
     let family=part.family;
     if(family&&!ctx.families.includes(family)){warnings.push(`O ${role==='decider'?'decisor':'revisor'} foi salvo em ${family}, que não está instalado aqui: usa o motor do principal.`);family=undefined;}
@@ -173,7 +193,7 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
 function localizeCombo(combo: Combination,findFile: (name: string)=>string|null): {combo: Combination; missing: string[]} {
   const missing: string[]=[];
   const miss=(name: string)=>{if(!missing.includes(name))missing.push(name);};
-  if(isApi(combo.main)||combo.main.model.engine!=='llamacpp')return {combo,missing};
+  if(isRemote(combo.main)||combo.main.model.engine!=='llamacpp')return {combo,missing};
   const settings={...combo.main.settings};
   if(settings.draftModel&&!ABSOLUTE.test(String(settings.draftModel))){
     const name=baseName(settings.draftModel),local=findFile(name);
@@ -185,7 +205,7 @@ function localizeCombo(combo: Combination,findFile: (name: string)=>string|null)
 
 function exportable(combo: Combination) {
   const {usage,...rest}=combo;
-  if(isApi(rest.main))return rest;
+  if(isRemote(rest.main))return rest;
   const settings={...rest.main.settings};
   if(settings.extraArgs)settings.extraArgs=transfer.portableArgs(settings.extraArgs).args;
   if(settings.draftModel)settings.draftModel=baseName(settings.draftModel);
@@ -231,11 +251,11 @@ function merge(existing: Combination[],incoming: Combination[],decide: (name: st
 
 function capture(current: {mainPath?: string; settings: any; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},
   models: any[],hw: any,gpu: any,family: string,build: string,name: string,note: string,lastTune?: {promptTps?: number; generationTps?: number; draftAcceptance?: number},roleFamilies: {decider?: string; reviewer?: string}={},lastRun?: any,
-  origins: {main?: {provider: string; model: string}; decider?: {provider: string; model: string}; reviewer?: {provider: string; model: string}}={}): Combination {
+  origins: {main?: Remote; decider?: Remote; reviewer?: Remote}={}): Combination {
   const ref=(p: string)=>{const m=models.find(x=>x.path===p);if(!m)throw Error('Modelo não encontrado nas pastas configuradas.');return modelRef(m);};
   const machine={platform:hw?.platform,arch:hw?.arch,cpu:hw?.cpu,physicalCores:hw?.physicalCores,logicalCores:hw?.logicalCores,ramBytes:hw?.memoryBytes,
     gpu:gpu?.name||undefined,vramBytes:gpu?.memoryBytes||undefined,family:family||undefined,build:build||undefined};
-  const api=(o: {provider: string; model: string})=>({origin:'api',provider:o.provider,model:o.model});
+  const api=(o: Remote)=>o.origin==='cli'?{origin:'cli',program:o.program,model:o.model}:{origin:'api',provider:o.provider,model:o.model};
   const raw: any={name,note,createdAt:new Date().toISOString(),machine,main:origins.main?api(origins.main):{model:ref(current.mainPath||''),family,build,settings:current.settings},measurements:[]};
   if(origins.decider)raw.decider=api(origins.decider);
   else if(current.decider?.modelPath)raw.decider={model:ref(current.decider.modelPath),family:roleFamilies.decider,options:current.decider.options};
@@ -263,4 +283,4 @@ function bestOf(best: any,seen: {promptTps?: number; generationTps?: number}[]) 
   return b;
 }
 
-module.exports={FORMAT,VERSION,modelRef,scrubArgs,normalize,findModel,planApply,localizeCombo,toFile,fromFile,addMeasurement,touch,merge,capture,parseTimings,bestOf};
+module.exports={isApi,isCli,isRemote,FORMAT,VERSION,modelRef,scrubArgs,normalize,findModel,planApply,localizeCombo,toFile,fromFile,addMeasurement,touch,merge,capture,parseTimings,bestOf};
