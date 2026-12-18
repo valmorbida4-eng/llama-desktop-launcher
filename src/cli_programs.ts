@@ -125,4 +125,115 @@ function missingIsolation(id: ProgramId,helpText: string): string[] {
   return REQUIRED[id].flags.filter(f=>!String(helpText).includes(f));
 }
 
-module.exports={PROGRAMS,PROGRAM_IDS,programById,resolveProgram,programEnv,invocation,requiredFlags,missingIsolation};
+// ---- Leitura da saída ----
+type Usage={prompt: number; completion: number};
+type ReadResult={text: string; usage?: Usage; json?: any; error?: string};
+const num=(v: any)=>Number(v)||0;
+const obj=(v: any)=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+
+// Lê os pedaços do stdout (NDJSON; o texto do Codex vem do arquivo) e entrega o resultado no fim.
+// `error` serve só para classifyFailure: nunca é mostrado ao usuário.
+function createReader(id: ProgramId,onText: (t: string)=>void): {push(chunk: string): void; end(outFileText?: string): ReadResult} {
+  let buffer='',text='',deltas='',usage: Usage|undefined,json: any,error: string|undefined,agentMsg='',ocIn=0,ocOut=0,ocTok=false;
+  const line=(raw: string)=>{
+    let j: any;try{j=JSON.parse(raw);}catch{return;}
+    if(!obj(j))return;
+    if(id==='claude'){
+      if(j.type==='stream_event'&&j.event?.type==='content_block_delta'&&j.event.delta?.type==='text_delta'&&typeof j.event.delta.text==='string')onText(j.event.delta.text);
+      else if(j.type==='result'||typeof j.result==='string'&&'is_error' in j){
+        text=typeof j.result==='string'?j.result:'';
+        if(j.is_error===true)error=text||'erro';
+        if(j.structured_output!==undefined&&j.structured_output!==null)json=j.structured_output;
+        const u=j.usage;if(obj(u))usage={prompt:num(u.input_tokens)+num(u.cache_creation_input_tokens)+num(u.cache_read_input_tokens),completion:num(u.output_tokens)};
+      }
+    }else if(id==='codex'){
+      if(j.type==='item.completed'&&j.item?.type==='agent_message'&&typeof j.item.text==='string')agentMsg=j.item.text;
+      else if(j.type==='turn.completed'&&obj(j.usage))usage={prompt:num(j.usage.input_tokens),completion:num(j.usage.output_tokens)+num(j.usage.reasoning_output_tokens)};
+    }else if(id==='opencode'){
+      if(j.type==='text'&&typeof j.part?.text==='string'){text+=j.part.text;onText(j.part.text);}
+      else if(j.type==='step_finish'){const t=j.part?.tokens||{};ocTok=true;ocIn+=num(t.input);ocOut+=num(t.output)+num(t.reasoning);}
+      else if(j.type==='error'){const e=j.error||{};error=`${e.type||'-'} ${e.status||'-'} ${e.data?.message||e.message||e.name||''}`;}
+    }else{
+      if(j.event==='step_update'&&j.step_update?.step_type==='agent_response'&&typeof j.step_update.text_delta==='string'){deltas+=j.step_update.text_delta;onText(j.step_update.text_delta);}
+      else if(j.event==='result'&&obj(j.result)){
+        const r=j.result;
+        text=typeof r.response==='string'&&r.response?r.response:deltas;
+        if(obj(r.structured_output))json=r.structured_output;
+        if(r.status==='ERROR')error=String(r.error||'erro');
+        if(obj(r.usage))usage={prompt:num(r.usage.input_tokens),completion:num(r.usage.output_tokens)+num(r.usage.thinking_tokens)};
+      }
+    }
+  };
+  return {
+    push(chunk){buffer+=chunk;let i;while((i=buffer.indexOf('\n'))>=0){line(buffer.slice(0,i));buffer=buffer.slice(i+1);}},
+    end(outFileText){
+      if(buffer.trim())line(buffer);buffer='';
+      if(id==='codex'){
+        text=typeof outFileText==='string'?outFileText.replace(/\r?\n$/,''):agentMsg;
+        if(typeof outFileText==='string'){try{const p=JSON.parse(outFileText);if(obj(p))json=p;}catch{}}
+      }else if(id==='agy'&&!text)text=deltas;
+      if(id==='opencode'&&ocTok)usage={prompt:ocIn,completion:ocOut};
+      const r: ReadResult={text};
+      if(usage)r.usage=usage;
+      if(json!==undefined)r.json=json;
+      if(error!==undefined)r.error=error;
+      return r;
+    },
+  };
+}
+
+// ---- Erros: só textos fixos com o rótulo do programa; nada de stderr/eventos vaza ----
+const LOGIN_SIGNS: Record<ProgramId,RegExp>={
+  claude:/not logged in|\/login/i,
+  codex:/\b401\b|unauthorized/i,
+  opencode:/^\S*no-route\b/i,
+  agy:/sign in|login|unauthenticated|\b401\b/i,
+};
+const LIMIT_SIGNS: Record<ProgramId,RegExp>={
+  claude:/usage limit|limit reached|rate limit|\b429\b/i,
+  codex:/\b429\b|usage limit|rate limit|quota/i,
+  // provider.rate-limit é a trava do provedor de cima (ex.: modelo gratuito da OpenRouter), não a assinatura: vira o 502 genérico.
+  opencode:/^(?!\S*rate-limit)(\S*limit\S* |\S+ 429 )/i,
+  agy:/resource_exhausted|quota|\b429\b/i,
+};
+function classifyFailure(id: ProgramId,code: number|null,stderrTail: string,read: ReadResult): {status: number; message: string} {
+  const p=programById(id),err=String(read?.error||''),hay=id==='opencode'?err:`${err}\n${stderrTail||''}`;
+  if(LOGIN_SIGNS[id].test(hay))return {status:502,message:`Entre na sua conta no ${p.label} (rode \`${p.loginCommand}\` num terminal).`};
+  if(LIMIT_SIGNS[id].test(hay))return {status:429,message:`O ${p.label} atingiu o limite da sua assinatura. Tente mais tarde.`};
+  return {status:502,message:`O ${p.label} falhou ao responder (código ${code===null||code===undefined?'?':code}).`};
+}
+
+// ---- Lista de modelos ----
+type ModelListCall={args: string[]; stdin: string; done?: (stdoutSoFar: string)=>boolean};
+const jsonLines=(out: string): any[]=>String(out).split('\n').map(l=>{try{return JSON.parse(l);}catch{return null;}}).filter(obj);
+function modelListCall(id: ProgramId): ModelListCall|null {
+  if(id==='claude')return {
+    args:[...CLAUDE_BASE,'--input-format','stream-json','--output-format','stream-json','--verbose'],
+    stdin:'{"type":"control_request","request_id":"m","request":{"subtype":"initialize"}}\n',
+    done:out=>jsonLines(out).some(j=>j.type==='control_response'),
+  };
+  if(id==='codex')return {
+    args:['app-server','--stdio','--disable','plugins','--disable','hooks','-c','mcp_servers={}'],
+    stdin:[{id:1,method:'initialize',params:{clientInfo:{name:'llama_launcher',title:'Llama Launcher',version:'0.0.0'}}},{method:'initialized'},{id:2,method:'model/list',params:{limit:100,includeHidden:false}}].map(m=>JSON.stringify(m)).join('\n')+'\n',
+    done:out=>jsonLines(out).some(j=>j.id===2),
+  };
+  if(id==='opencode')return {args:['models','--standalone'],stdin:''};
+  if(id==='agy')return {args:['models'],stdin:''};
+  return null;
+}
+function parseModelList(id: ProgramId,stdout: string): string[] {
+  const MODEL_ID: RegExp=require('./api_providers').MODEL_ID; // lazy: api_providers importa este módulo
+  let raw: any[]=[];
+  if(id==='claude'){const r=jsonLines(stdout).find(j=>j.type==='control_response');const m=r?.response?.response?.models;if(Array.isArray(m))raw=m.map((x: any)=>x?.value);}
+  else if(id==='codex'){const r=jsonLines(stdout).find(j=>j.id===2);const d=r?.result?.data;if(Array.isArray(d))raw=d.filter((x: any)=>x&&!x.hidden).map((x: any)=>x.model);}
+  else if(id==='opencode')raw=String(stdout).split('\n').map(l=>l.trim());
+  else raw=String(stdout).split('\n').map(l=>l.split('\t')[0].trim());
+  const out: string[]=[],seen=new Set<string>();
+  for(const n of raw){
+    if(typeof n!=='string'||n.startsWith('-')||!MODEL_ID.test(n)||seen.has(n))continue;
+    seen.add(n);out.push(n);if(out.length>=2000)break;
+  }
+  return out;
+}
+
+module.exports={PROGRAMS,PROGRAM_IDS,programById,resolveProgram,programEnv,invocation,requiredFlags,missingIsolation,createReader,classifyFailure,modelListCall,parseModelList};

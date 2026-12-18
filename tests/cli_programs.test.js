@@ -151,3 +151,124 @@ test('missingIsolation acusa as flags ausentes', () => {
   assert.deepEqual(cli.missingIsolation('claude', h), ['--strict-mcp-config']);
   for (const id of ids) assert.deepEqual(cli.missingIsolation(id, help(id)), [], id);
 });
+
+// ---- Tarefa 4: leitura da saída, erros e lista de modelos ----
+function sample(name) {
+  const t = fs.readFileSync(path.join(__dirname, 'fixtures', 'cli', `${name}.txt`), 'utf8').replace(/\r\n/g, '\n');
+  const m = t.match(/^=== stdout ===\n([\s\S]*?)\n?=== stderr ===\n([\s\S]*?)\n?=== code: (\d+) ===\n?([\s\S]*)$/);
+  if (!m) return { stdout: t, stderr: '', code: 0, file: undefined }; // amostra só com stdout (lista de modelos)
+  const f = m[4].match(/^=== arquivo [^=]+ ===\n([\s\S]*)$/);
+  return { stdout: m[1] ? m[1] + '\n' : '', stderr: m[2], code: Number(m[3]), file: f ? f[1].replace(/\n$/, '') : undefined };
+}
+function read(id, name, chunk = 0) {
+  const s = sample(name), parts = [], r = cli.createReader(id, t => parts.push(t));
+  if (chunk) for (let i = 0; i < s.stdout.length; i += chunk) r.push(s.stdout.slice(i, i + chunk)); else r.push(s.stdout);
+  return { s, parts, result: r.end(s.file) };
+}
+const clean = t => String(t).trim().replace(/[\s.!]+$/, '').toLowerCase();
+
+for (const id of ids) test(`reader de ${id} lê a amostra texto`, () => {
+  const { result } = read(id, `${id}-texto`);
+  assert.equal(clean(result.text), 'ok');
+  assert.equal(result.error, undefined);
+});
+for (const [id, name] of [['claude', 'claude-stream'], ['agy', 'agy-texto'], ['opencode', 'opencode-stream']]) test(`reader de ${id} com stream chama onText em partes`, () => {
+  const { parts, result } = read(id, name, 37);
+  assert.ok(parts.length >= 1);
+  assert.equal(parts.join(''), result.text);
+});
+test('reader do codex nunca chama onText e lê o stream', () => {
+  const { parts, result } = read('codex', 'codex-stream');
+  assert.equal(parts.length, 0);
+  assert.match(result.text, /^um, dois/);
+  assert.deepEqual(result.usage, { prompt: 12716, completion: 54 });
+});
+for (const id of ['claude', 'codex', 'agy']) test(`reader de ${id} lê o JSON do esquema`, () => {
+  assert.ok(read(id, `${id}-esquema`).result.json.q1);
+});
+test('reader do opencode nunca preenche json', () => assert.equal(read('opencode', 'opencode-texto').result.json, undefined));
+test('usage só existe quando o programa informa', () => {
+  assert.deepEqual(read('claude', 'claude-texto').result.usage, { prompt: 2 + 1950 + 649, completion: 4 });
+  assert.deepEqual(read('opencode', 'opencode-stream').result.usage, { prompt: 540, completion: 82 });
+  assert.deepEqual(read('agy', 'agy-texto').result.usage, { prompt: 25663, completion: 362 });
+  assert.equal(read('codex', 'codex-texto').result.usage, undefined);
+});
+test('reader do codex sem arquivo usa a última agent_message; arquivo que não é objeto não vira json', () => {
+  const r = cli.createReader('codex', () => {});
+  r.push('{"type":"item.completed","item":{"type":"agent_message","text":"a"}}\n{"type":"item.completed","item":{"type":"agent_message","text":"b"}}');
+  assert.equal(r.end().text, 'b');
+  const q = cli.createReader('codex', () => {});
+  assert.equal(q.end('[1]\n').json, undefined);
+  assert.equal(q.end('ok\n').text, 'ok');
+});
+test('createEventReader do OpenCode: eventos soltos, pedaços partidos e erro', () => {
+  const parts = [], r = cli.createReader('opencode', t => parts.push(t));
+  const l1 = JSON.stringify({ type: 'text', part: { text: 'olá ' } }), l2 = JSON.stringify({ type: 'text', part: { text: 'mundo' } });
+  const l3 = JSON.stringify({ type: 'step_finish', part: { tokens: { input: 3, output: 4, reasoning: 1 } } });
+  r.push('lixo\n' + l1.slice(0, 10)); r.push(l1.slice(10) + '\n' + l2 + '\n'); r.push(l3);
+  const res = r.end();
+  assert.deepEqual(parts, ['olá ', 'mundo']);
+  assert.equal(res.text, 'olá mundo');
+  assert.deepEqual(res.usage, { prompt: 3, completion: 5 });
+  const e = cli.createReader('opencode', () => {});
+  e.push(JSON.stringify({ type: 'error', error: { type: 'x.y', status: 500, message: 'boom' } }) + '\n');
+  assert.match(e.end().error, /x\.y/);
+});
+test('reader do claude marca erro com is_error', () => {
+  const { result } = read('claude', 'claude-sem-login');
+  assert.match(result.error, /Not logged in/);
+});
+
+const LOGIN = id => `Entre na sua conta no ${cli.programById(id).label} (rode \`${cli.programById(id).loginCommand}\` num terminal).`;
+for (const id of ['claude', 'codex', 'opencode']) test(`classifyFailure da amostra ${id}-sem-login dá o texto de login`, () => {
+  const { s, result } = read(id, `${id}-sem-login`);
+  const f = cli.classifyFailure(id, s.code, s.stderr, result);
+  assert.deepEqual(f, { status: 502, message: LOGIN(id) });
+});
+for (const id of ['opencode', 'agy']) test(`classifyFailure da amostra ${id}-limite dá 429`, () => {
+  const { s, result } = read(id, `${id}-limite`);
+  assert.deepEqual(cli.classifyFailure(id, s.code, s.stderr, result), { status: 429, message: `O ${cli.programById(id).label} atingiu o limite da sua assinatura. Tente mais tarde.` });
+});
+test('classifyFailure genérico e com código nulo', () => {
+  assert.deepEqual(cli.classifyFailure('codex', 7, 'xx', { text: '' }), { status: 502, message: 'O Codex falhou ao responder (código 7).' });
+  assert.equal(cli.classifyFailure('agy', null, '', { text: '' }).message, 'O Antigravity falhou ao responder (código ?).');
+  assert.equal(cli.classifyFailure('opencode', 1, '', read('opencode', 'opencode-erro-provedor').result).status, 502);
+});
+test('classifyFailure nunca devolve texto do stderr', () => {
+  for (const id of ids) {
+    const f = cli.classifyFailure(id, 1, 'conta x@y.com token sk-abc', { text: '' });
+    assert.ok(!f.message.includes('@') && !f.message.includes('sk-'), id);
+  }
+});
+
+test('modelListCall: argumentos, stdin e done', () => {
+  const c = cli.modelListCall('claude');
+  assert.ok(c.args.includes('--safe-mode') && c.args.includes('--input-format'));
+  assert.equal(JSON.parse(c.stdin).request.subtype, 'initialize');
+  assert.equal(c.done('{"type":"system"}\n'), false);
+  assert.equal(c.done('{"type":"system"}\n{"type":"control_response"}\n'), true);
+  const x = cli.modelListCall('codex');
+  assert.deepEqual(x.args.slice(0, 3), ['app-server', '--stdio', '--disable']);
+  const lines = x.stdin.trim().split('\n').map(l => JSON.parse(l));
+  assert.deepEqual(lines.map(l => l.method), ['initialize', 'initialized', 'model/list']);
+  assert.deepEqual(lines[2].params, { limit: 100, includeHidden: false });
+  assert.equal(x.done('{"id":1,"result":{}}\n'), false);
+  assert.equal(x.done('{"id":1,"result":{}}\n{"id":2,"result":{"data":[]}}\n'), true);
+  assert.deepEqual(cli.modelListCall('opencode'), { args: ['models', '--standalone'], stdin: '' });
+  assert.deepEqual(cli.modelListCall('agy'), { args: ['models'], stdin: '' });
+});
+for (const id of ids) test(`parseModelList da amostra ${id}-lista-modelos`, () => {
+  const names = cli.parseModelList(id, sample(`${id}-lista-modelos`).stdout);
+  assert.ok(names.length >= 1, id);
+  assert.ok(names.every(n => !n.startsWith('-')));
+  assert.equal(new Set(names).size, names.length);
+});
+test('parseModelList filtra, deduplica e limita', () => {
+  assert.deepEqual(cli.parseModelList('opencode', 'a/b\na/b\n-x\nruim nome\n\nc/d\n'), ['a/b', 'c/d']);
+  assert.deepEqual(cli.parseModelList('agy', 'm1\tM um\n--bad\tx\nm1\tdup\n'), ['m1']);
+  const many = Array.from({ length: 2500 }, (_, i) => `p/m${i}`).join('\n');
+  assert.equal(cli.parseModelList('opencode', many).length, 2000);
+  const codex = '{"id":2,"result":{"data":[{"model":"a"},{"model":"h","hidden":true},{"model":"b"}]}}\n';
+  assert.deepEqual(cli.parseModelList('codex', codex), ['a', 'b']);
+  assert.deepEqual(cli.parseModelList('claude', 'nada'), []);
+});
