@@ -69,7 +69,7 @@ function createOriginServer(o: Options) {
   }
 
   // Ciclo de vida comum de um pedido: fila, lista de jobs, prazo, abort, eventos e respostas de erro de texto fixo.
-  function startJob(req: any,res: any,route: Route,stream: boolean,run: (job: Job)=>Promise<void>,internal: ()=>void){
+  function startJob(req: any,res: any,route: Route,stream: boolean,run: (job: Job)=>Promise<void>){
     const id=nextId++,since=now(),ctrl=new AbortController();
     const queued=o.limit!==undefined&&running>=o.limit;
     const entry: any={id,route,model:o.exposedModel,client:`${String(req.socket.remoteAddress||'').replace(/^::ffff:/,'')}:${req.socket.remotePort||0}`,since,stream,state: queued?'queued':'running'};
@@ -100,18 +100,21 @@ function createOriginServer(o: Options) {
       else fail(res,status,message,type);
     };
     job.failure=()=>job.reason==='timeout'?job.refuse(504,o.timeoutText,'timeout'):job.reason==='cancel'?job.refuse(502,'Pedido cancelado.','cancelled'):job.reason==='client'?job.end('Pedido cancelado.'):job.refuse(502,o.failureText,'upstream_error');
-    entry.start=()=>{run(job).catch(internal);};
+    // Falha do executor (rejeição ou throw síncrono): responde 500 de texto fixo e libera a vaga.
+    const crashed=()=>{if(!job.finished)job.refuse(500,'Erro interno do repasse.','server_error');};
+    entry.start=()=>{try{run(job).catch(crashed);}catch{crashed();}};
     if(queued)queue.push(entry);
     else{if(o.limit!==undefined)running++;entry.start();}
   }
 
-  function handle(req: any,res: any,route: Route,body: any,internal: ()=>void){
+  function handle(req: any,res: any,route: Route,body: any){
     const handler=route==='chat'?ex.chat:ex.decide;
+    if(!handler){fail(res,404,route==='chat'?NOT_FOUND:NOT_FOUND_DECIDER);return;}
     const bad=ex.check?.(route,body);
     if(bad){fail(res,bad.status,bad.message);return;}
     if(o.limit!==undefined&&running>=o.limit&&queue.length>=maxQueue){fail(res,429,QUEUE_FULL,'rate_limit_exceeded');return;}
     const stream=ex.streamOf?ex.streamOf(route,body):false;
-    startJob(req,res,route,stream,job=>(handler as any).call(ex,job,req,res,body),internal);
+    startJob(req,res,route,stream,job=>handler.call(ex,job,req,res,body));
   }
 
   const server=http.createServer((req: any,res: any)=>{
@@ -125,11 +128,11 @@ function createOriginServer(o: Options) {
     if(req.method==='GET'&&url==='/v1/models'){send(res,200,{object:'list',data:[{id:o.exposedModel,object:'model',owned_by:o.ownedBy}]});return;}
     const internal=()=>{try{fail(res,500,'Erro interno do repasse.','server_error');}catch{}};
     if(decider){
-      if(req.method==='POST'&&url==='/v1/systemone'){readBody(req,res,body=>{try{handle(req,res,'decisions',body,internal);}catch{internal();}});return;}
+      if(req.method==='POST'&&url==='/v1/systemone'){readBody(req,res,body=>{try{handle(req,res,'decisions',body);}catch{internal();}});return;}
       if(url==='/v1/chat/completions'){fail(res,404,DECIDER_ONLY);return;}
       fail(res,404,NOT_FOUND_DECIDER);return;
     }
-    if(req.method==='POST'&&url==='/v1/chat/completions'){readBody(req,res,body=>{try{handle(req,res,'chat',body,internal);}catch{internal();}});return;}
+    if(req.method==='POST'&&url==='/v1/chat/completions'){readBody(req,res,body=>{try{handle(req,res,'chat',body);}catch{internal();}});return;}
     fail(res,404,NOT_FOUND);
   });
   server.requestTimeout=0;server.headersTimeout=10000;

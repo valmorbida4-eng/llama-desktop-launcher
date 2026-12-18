@@ -145,3 +145,43 @@ test('/v1/models usa ownedBy', async (t) => {
 test('originLogLine continua exportada', () => {
   assert.equal(originLogLine({ id: 3, kind: 'inicio', route: 'chat' }), '[nuvem] pedido 3: início');
 });
+
+test('executor que rejeita: cliente recebe 500 e a vaga é liberada para o próximo da fila', async (t) => {
+  const calls = [];
+  const s = await start(t, { limit: 1, executor: { async chat(job, _q, res, body) {
+    calls.push(body.tag);
+    if (body.tag === 'ruim') throw new Error('quebrou');
+    job.end(); res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}');
+  } } });
+  const ruim = post(s.port, 'ruim'), bom = post(s.port, 'bom');
+  const [r1, r2] = await Promise.all([ruim, bom]);
+  assert.equal(r1.status, 500);
+  assert.equal(r1.body.error.message, 'Erro interno do repasse.');
+  assert.equal(r2.status, 200);
+  assert.deepEqual(calls, ['ruim', 'bom']);
+  assert.equal(s.origin.jobs().length, 0);
+  assert.ok(s.events.some((e) => e.kind === 'erro'));
+});
+
+test('executor que lança de forma síncrona: 500, vaga liberada e o próximo da fila roda', async (t) => {
+  const calls = [];
+  const s = await start(t, { limit: 1, executor: { chat(job, _q, res, body) {
+    calls.push(body.tag);
+    if (body.tag === 'ruim') throw new Error('quebrou');
+    job.end(); res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}');
+    return Promise.resolve();
+  } } });
+  const [r1, r2] = await Promise.all([post(s.port, 'ruim'), post(s.port, 'bom')]);
+  assert.equal(r1.status, 500);
+  assert.equal(r2.status, 200);
+  assert.deepEqual(calls, ['ruim', 'bom']);
+  assert.equal(s.origin.jobs().length, 0);
+});
+
+test('executor sem decide: rota do Decisor responde 404 e não cria job', async (t) => {
+  const s = await start(t, { role: 'decider', executor: { chat: async () => {} } });
+  const r = await post(s.port, 'x', '/v1/systemone', { questions: { a: {} } });
+  assert.equal(r.status, 404);
+  assert.equal(s.events.length, 0);
+  assert.equal(s.origin.jobs().length, 0);
+});
