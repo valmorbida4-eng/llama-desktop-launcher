@@ -124,6 +124,7 @@
       <p data-t="assistantIntro">Pergunte sobre o launcher. O assistente só explica; ele não baixa, inicia nem altera nada.</p>
       <form id="assistant-form" class="assistant-form"><label for="assistant-question" data-t="assistantLabel">Sua pergunta</label><textarea id="assistant-question" rows="2" maxlength="2000"></textarea>
         <div class="actions"><button id="assistant-ask" class="primary small" type="submit" data-t="ask">Perguntar</button><button id="assistant-stop" class="danger small" type="button" hidden data-t="stop">Parar</button><button id="assistant-download" class="secondary small" type="button" hidden>Baixar modelo do assistente</button><span id="assistant-via" class="badge" hidden data-t="viaMain">Respondendo com o modelo principal</span></div></form>
+      <div class="progress-wrap assistant-progress-wrap" hidden><progress class="assistant-progress" max="1" value="0"></progress> <span class="assistant-progress-text"></span></div>
       <div id="assistant-answer" class="assistant-answer" aria-live="polite"></div>
       <div id="assistant-message" class="message" role="status"></div>
     </section>
@@ -155,7 +156,7 @@
   <section id="onboarding-view" class="view" hidden>
     <div class="view-heading"><div><span class="eyebrow" data-t="onbEyebrow">PRIMEIROS PASSOS</span><h1 data-t="onbTitle">Do zero ao primeiro modelo.</h1><p data-t="onbIntro">Siga os passos na ordem. Cada botão leva à tela onde a ação é feita.</p></div><span id="onboarding-count" class="badge"></span></div>
     <ol id="onboarding-steps" class="onboarding-steps"></ol>
-    <div id="assistant-progress-wrap" class="progress-wrap" hidden><progress id="assistant-progress" max="1" value="0"></progress> <span id="assistant-progress-text"></span></div>
+    <div class="progress-wrap assistant-progress-wrap" hidden><progress class="assistant-progress" max="1" value="0"></progress> <span class="assistant-progress-text"></span></div>
     <div id="onboarding-message" class="message" role="status"></div>
     <div class="setup-actions"><button id="onboarding-skip" class="ghost" type="button" data-t="skip">Pular</button><button id="onboarding-finish" class="primary" type="button" data-t="finish">Concluir</button></div>
   </section>
