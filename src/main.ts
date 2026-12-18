@@ -42,8 +42,10 @@ const apiProviders=require('./api_providers');
 const apiKeys=require('./api_keys');
 const apiOrigin=require('./api_origin');
 const cliOriginMod=require('./cli_origin');
-const cliRun=require('./cli_run');
-const cliPrograms=require('./cli_programs');
+// Tipos escritos à mão: o require devolve any e o tsc não conferiria o formato das chamadas (checkIsolation e listCliModels pedem o id, não o programa).
+type CliResolved={command: string; prefixArgs: string[]};
+const cliRun: {checkIsolation(program: string,resolved: CliResolved): Promise<void>; listCliModels(program: string,resolved: CliResolved): Promise<string[]>; cleanupLeftovers(): void}=require('./cli_run');
+const cliPrograms: {PROGRAMS: {id: string; label: string}[]; programById(id: string): {id: string; label: string}; resolveProgram(id: string): CliResolved|null}=require('./cli_programs');
 const audio=require('./audio');
 const {createAssistant}=require('./assistant');
 const assistantKnowledge=require('./assistant_knowledge');
@@ -879,10 +881,10 @@ async function startOrigin(role: OriginRole,host: any,persist=true) {
     const resolved=cliPrograms.resolveProgram(program.id);
     if(!resolved)throw Error(`O ${program.label} não foi encontrado nesta máquina.`);
     if(program.id==='opencode'&&!cfg.cliModel)throw Error('No OpenCode, escreva o modelo como provedor/modelo.');
-    await cliRun.checkIsolation(program,resolved);
     const access=network.accessOptions().find((item: any)=>item.host===host);
     if(!access)throw Error('Escolha um endereço de rede disponível.');
-    await starts.run(role,(signal: AbortSignal)=>launchCliOrigin(role,cfg,program,resolved,access,persist,signal));
+    // A conferência (até 15 s) roda dentro do início pendente: a função fica ocupada e Parar a cancela.
+    await starts.run(role,async(signal: AbortSignal)=>{await untilAborted(cliRun.checkIsolation(program.id,resolved),signal);return launchCliOrigin(role,cfg,program,resolved,access,persist,signal);});
     return state();
   }
   if(role==='decider'&&cfg.provider!==apiProviders.DECISION_PROVIDER)throw Error('O Decisor por API usa só a OpenRouter.');
@@ -896,21 +898,23 @@ async function startOrigin(role: OriginRole,host: any,persist=true) {
   await starts.run(role,(signal: AbortSignal)=>launchApiOrigin(role,cfg,provider,providerKey,access,persist,signal));
   return state();
 }
-async function launchApiOrigin(role: OriginRole,cfg: any,provider: any,providerKey: string,access: any,persist: boolean,signal: AbortSignal) {
+// Lançamento comum do repasse remoto (API ou CLI): porta, log, persistência, servidor e objeto ativo. O que muda entre
+// os dois vem em spec: texto do log, contexto do Principal, fábrica do servidor e identidade do objeto ativo.
+async function launchOrigin(role: OriginRole,access: any,persist: boolean,signal: AbortSignal,cfg: any,spec: {kind: 'API'|'CLI'; logDetail: string; context: number|null;
+  create: (o: {exposedModel: string; launcherKey: string|null; onEvent: (ev: any)=>void})=>any; identity: any; engine: string; engineLabel: string}) {
   const launcherKey=access.scope==='Local'?null:network.ensureKey(apiKeyPath());
-  const context=role==='chat'?await apiContext(provider,cfg.model,providerKey,signal):null;
   const port=role==='chat'?await mainPort(access.host):role==='reviewer'?await freePort(access.host,review.PORTS.first,review.PORTS.last):await freePort(access.host,decisions.PORTS.first,decisions.PORTS.last);
   signal.throwIfAborted();
   const write=originLog(role),label=ORIGIN_LABELS[role];
   if(role==='chat'){engineLog.clear();mainFailed=false;}else if(role==='reviewer')reviewerLog.clear();else deciderLog.clear();
-  write(`[launcher] Ligando ${label} por API · ${provider.label} · ${cfg.model} · ${access.scope} ${access.host}:${port}\n`);
+  write(`[launcher] Ligando ${label} por ${spec.kind} · ${spec.logDetail} · ${access.scope} ${access.host}:${port}\n`);
   if(persist){
     storeOrigin(role,{...(configuration.origins?.[role]||{}),...cfg,host:access.host});
     if(role==='chat'){configuration.firstRun=false;configuration.accessHost=access.host;}
     save();
   }
   const exposedModel=role==='chat'?core.apiModelId:role==='reviewer'?review.ALIAS:decisions.ALIAS;
-  const origin=apiOrigin.createApiOrigin({role,exposedModel,provider:{id:provider.id,label:provider.label,baseUrl:provider.baseUrl},model:cfg.model,providerKey,launcherKey,
+  const origin=spec.create({exposedModel,launcherKey,
     onEvent:(ev: any)=>{if(ev.kind==='fim')originUsage[role]=ev.tokens&&(ev.tokens.prompt!==undefined||ev.tokens.completion!==undefined)?{prompt:ev.tokens.prompt??0,completion:ev.tokens.completion??0}:null;write(`${apiOrigin.originLogLine(ev)}\n`);}});
   try{
     // O listen é o "pronto": não há modelo para carregar.
@@ -918,51 +922,29 @@ async function launchApiOrigin(role: OriginRole,cfg: any,provider: any,providerK
     if(signal.aborted)throw Error(`O ${label} de nuvem foi desligado antes de ficar pronto.`);
   }catch(error){
     try{origin.close();}catch{}
-    write(`\n[launcher] Falha ao ligar o ${label} por API: ${error.message}\n`);
+    write(`\n[launcher] Falha ao ligar o ${label} por ${spec.kind}: ${error.message}\n`);
     throw error;
   }
   sockets.watch(origin.server,'origin');
   apiOrigins[role]=origin;
-  const common={origin:'api',provider:provider.id,providerLabel:provider.label,apiModel:cfg.model,sourceLabel:provider.label,sourceModel:cfg.model,name:`${provider.label} · ${cfg.model}`,host:access.host,scope:access.scope,port,
-    endpoint:`http://${access.host}:${port}/v1`,resources:null};
-  if(role==='chat')active={...common,engine:'api',engineLabel:`API · ${provider.label}`,modelId:core.apiModelId,parallel:4,context,modelPath:'',remoteUrl:null,browserUrl:null,
+  const common={...spec.identity,host:access.host,scope:access.scope,port,endpoint:`http://${access.host}:${port}/v1`,resources:null};
+  if(role==='chat')active={...common,engine:spec.engine,engineLabel:spec.engineLabel,modelId:core.apiModelId,parallel:4,context:spec.context,modelPath:'',remoteUrl:null,browserUrl:null,
     containerName:null,firewallProgram:process.execPath,runtime:{},sharingEndpoint:null};
   else if(role==='reviewer')reviewerActive={...common,modelId:review.ALIAS};
   else deciderActive={...common,modelId:decisions.ALIAS,endpoint:`http://${access.host}:${port}/v1/systemone`};
 }
-// Origem CLI: espelha launchApiOrigin; o executor entrega cada pedido ao programa da assinatura (sem chave de provedor).
-async function launchCliOrigin(role: OriginRole,cfg: any,program: any,resolved: any,access: any,persist: boolean,signal: AbortSignal) {
-  const launcherKey=access.scope==='Local'?null:network.ensureKey(apiKeyPath());
-  const port=role==='chat'?await mainPort(access.host):role==='reviewer'?await freePort(access.host,review.PORTS.first,review.PORTS.last):await freePort(access.host,decisions.PORTS.first,decisions.PORTS.last);
-  signal.throwIfAborted();
-  const write=originLog(role),label=ORIGIN_LABELS[role];
+async function launchApiOrigin(role: OriginRole,cfg: any,provider: any,providerKey: string,access: any,persist: boolean,signal: AbortSignal) {
+  const context=role==='chat'?await apiContext(provider,cfg.model,providerKey,signal):null;
+  return launchOrigin(role,access,persist,signal,cfg,{kind:'API',logDetail:`${provider.label} · ${cfg.model}`,context,engine:'api',engineLabel:`API · ${provider.label}`,
+    identity:{origin:'api',provider:provider.id,providerLabel:provider.label,apiModel:cfg.model,sourceLabel:provider.label,sourceModel:cfg.model,name:`${provider.label} · ${cfg.model}`},
+    create:({exposedModel,launcherKey,onEvent})=>apiOrigin.createApiOrigin({role,exposedModel,provider:{id:provider.id,label:provider.label,baseUrl:provider.baseUrl},model:cfg.model,providerKey,launcherKey,onEvent})});
+}
+// Origem CLI: o executor entrega cada pedido ao programa da assinatura (sem chave de provedor); contexto de reserva 32768.
+async function launchCliOrigin(role: OriginRole,cfg: any,program: {id: string; label: string},resolved: CliResolved,access: any,persist: boolean,signal: AbortSignal) {
   const sourceModel=cfg.cliModel||'modelo padrão';
-  if(role==='chat'){engineLog.clear();mainFailed=false;}else if(role==='reviewer')reviewerLog.clear();else deciderLog.clear();
-  write(`[launcher] Ligando ${label} por CLI · ${program.label} · ${sourceModel} · ${access.scope} ${access.host}:${port}\n`);
-  if(persist){
-    storeOrigin(role,{...(configuration.origins?.[role]||{}),...cfg,host:access.host});
-    if(role==='chat'){configuration.firstRun=false;configuration.accessHost=access.host;}
-    save();
-  }
-  const exposedModel=role==='chat'?core.apiModelId:role==='reviewer'?review.ALIAS:decisions.ALIAS;
-  const origin=cliOriginMod.createCliOrigin({role,exposedModel,program:program.id,resolved,model:cfg.cliModel,launcherKey,
-    onEvent:(ev: any)=>{if(ev.kind==='fim')originUsage[role]=ev.tokens&&(ev.tokens.prompt!==undefined||ev.tokens.completion!==undefined)?{prompt:ev.tokens.prompt??0,completion:ev.tokens.completion??0}:null;write(`${apiOrigin.originLogLine(ev)}\n`);}});
-  try{
-    await origin.listen(port,access.host);
-    if(signal.aborted)throw Error(`O ${label} de nuvem foi desligado antes de ficar pronto.`);
-  }catch(error){
-    try{origin.close();}catch{}
-    write(`\n[launcher] Falha ao ligar o ${label} por CLI: ${error.message}\n`);
-    throw error;
-  }
-  sockets.watch(origin.server,'origin');
-  apiOrigins[role]=origin;
-  const common={origin:'cli',program:program.id,sourceLabel:program.label,sourceModel,name:`${program.label} · ${sourceModel}`,host:access.host,scope:access.scope,port,
-    endpoint:`http://${access.host}:${port}/v1`,resources:null};
-  if(role==='chat')active={...common,engine:'cli',engineLabel:`CLI · ${program.label}`,modelId:core.apiModelId,parallel:4,context:32768,modelPath:'',remoteUrl:null,browserUrl:null,
-    containerName:null,firewallProgram:process.execPath,runtime:{},sharingEndpoint:null};
-  else if(role==='reviewer')reviewerActive={...common,modelId:review.ALIAS};
-  else deciderActive={...common,modelId:decisions.ALIAS,endpoint:`http://${access.host}:${port}/v1/systemone`};
+  return launchOrigin(role,access,persist,signal,cfg,{kind:'CLI',logDetail:`${program.label} · ${sourceModel}`,context:32768,engine:'cli',engineLabel:`CLI · ${program.label}`,
+    identity:{origin:'cli',program:program.id,sourceLabel:program.label,sourceModel,name:`${program.label} · ${sourceModel}`},
+    create:({exposedModel,launcherKey,onEvent})=>cliOriginMod.createCliOrigin({role,exposedModel,program:program.id,resolved,model:cfg.cliModel,launcherKey,onEvent})});
 }
 ipcMain.handle('origin-set',(e,role,value)=>{
   validateSender(e);role=originRole(role);
@@ -1003,7 +985,7 @@ ipcMain.handle('origin-cli-models',async(e,role,programId)=>{
   const program=cliPrograms.programById(String(programId));
   const resolved=cliPrograms.resolveProgram(program.id);
   if(!resolved)throw Error(`O ${program.label} não foi encontrado nesta máquina.`);
-  return cliRun.listCliModels(program,resolved);
+  return cliRun.listCliModels(program.id,resolved);
 });
 ipcMain.handle('origin-start',(e,role,options)=>{validateSender(e);return startOrigin(originRole(role),options?.host);});
 ipcMain.handle('monitor-cancel-origin',(e,role,id)=>{
