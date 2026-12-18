@@ -1,0 +1,149 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const { CliFailure, runCli, checkIsolation, listCliModels, cleanupLeftovers } = require('../build/app/cli_run');
+
+const FAKE = path.join(__dirname, 'fixtures', 'cli', 'fake-cli.js');
+const resolved = { command: process.execPath, prefixArgs: [FAKE] };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const tmpRoot = () => fs.mkdtempSync(path.join(os.tmpdir(), 'llama-test-'));
+const leftover = root => fs.readdirSync(root).filter(n => n.startsWith('llama-cli-'));
+const base = (extra = {}) => ({ program: 'claude', resolved, model: '', prompt: 'oi', stream: false, signal: new AbortController().signal, ...extra });
+const withEnv = (mode, more = {}) => ({ ...process.env, FAKE_MODE: mode, ...more });
+// spawnFn que ignora o comando pedido e roda o fake com o ambiente indicado.
+const viaFake = (env, counter) => (cmd, args, opts) => { if (counter) counter.n++; return spawn(process.execPath, [FAKE, ...args], { ...opts, env: { ...opts.env, ...env } }); };
+async function until(fn, ms = 3000) { const end = Date.now() + ms; while (Date.now() < end) { if (fn()) return true; await sleep(50); } return fn(); }
+const alive = pid => { try { process.kill(pid, 0); return true; } catch { return false; } };
+const pidFile = () => path.join(tmpRoot(), 'pid');
+
+test('devolve o texto e apaga a pasta temporária', async () => {
+  const root = tmpRoot();
+  const r = await runCli(base({ prompt: 'olá', tmpRoot: root }));
+  assert.equal(r.text, 'olá');
+  assert.deepEqual(leftover(root), []);
+});
+
+test('acentos e emoji voltam iguais', async () => {
+  const r = await runCli(base({ prompt: 'ação 🚀' }));
+  assert.ok(r.text.includes('ação 🚀'));
+});
+
+test('conversa de 2 MiB não trava', async () => {
+  const prompt = 'a'.repeat(2 * 1024 * 1024);
+  const t0 = Date.now();
+  const r = await runCli(base({ prompt }));
+  assert.equal(r.text.length, prompt.length);
+  assert.ok(Date.now() - t0 < 10000);
+});
+
+test('código 0 sem texto vira 502 "falhou ao responder (código 0)"', async () => {
+  await assert.rejects(runCli(base({ env: withEnv('vazio') })), e => e instanceof CliFailure && e.status === 502 && /falhou ao responder \(código 0\)/.test(e.message));
+});
+
+test('stderr de 10 MiB não trava e não vaza', async () => {
+  const r = await runCli(base({ env: withEnv('stderr-grande') }));
+  assert.equal(r.text, 'ok');
+});
+
+test('saída acima de 4 MiB vira 502 com o texto fixo e mata o processo', async () => {
+  const pf = pidFile();
+  await assert.rejects(runCli(base({ env: withEnv('saida-grande', { FAKE_PIDFILE: pf }) })),
+    e => e instanceof CliFailure && e.status === 502 && e.message === 'A resposta do Claude Code passou de 4 MiB.');
+  const pid = Number(fs.readFileSync(pf, 'utf8'));
+  assert.ok(await until(() => !alive(pid)), 'processo ainda vivo');
+});
+
+test('abort mata a árvore de processos', async () => {
+  const pf = pidFile(), ac = new AbortController(), root = tmpRoot();
+  const p = runCli(base({ env: withEnv('dorme', { FAKE_PIDFILE: pf }), signal: ac.signal, tmpRoot: root }));
+  const rejected = assert.rejects(p, e => e.name === 'AbortError');
+  assert.ok(await until(() => fs.existsSync(pf) && fs.existsSync(pf + '.pai'), 5000), 'filho não subiu');
+  ac.abort();
+  await rejected;
+  // No Windows o taskkill /T leva os netos; nos outros sistemas o killTree encerra o filho direto.
+  const pid = Number(fs.readFileSync(process.platform === 'win32' ? pf : pf + '.pai', 'utf8'));
+  assert.ok(await until(() => !alive(pid)), 'processo ainda vivo');
+  assert.deepEqual(leftover(root), []);
+});
+
+test('programa inexistente vira 502 "não foi encontrado"', async () => {
+  const command = path.join(os.tmpdir(), 'nao-existe-' + Date.now(), 'x.exe');
+  await assert.rejects(runCli(base({ resolved: { command, prefixArgs: [] } })),
+    e => e instanceof CliFailure && e.status === 502 && e.message === 'O Claude Code não foi encontrado nesta máquina.');
+});
+
+test('variáveis de chave não chegam ao programa', async () => {
+  const r = await runCli(base({ env: withEnv('env', { OPENAI_API_KEY: 'x', ANTHROPIC_API_KEY: 'x', GEMINI_API_KEY: 'x' }) }));
+  assert.ok(r.text.includes('FAKE_MODE'));
+  assert.ok(!/OPENAI_API_KEY|ANTHROPIC_API_KEY|GEMINI_API_KEY/i.test(r.text));
+});
+
+test('agy que termina e deixa um filho: devolve o texto e mata a árvore', async () => {
+  const pf = pidFile();
+  const r = await runCli(base({ program: 'agy', env: withEnv('agy-resultado', { FAKE_PIDFILE: pf }) }));
+  assert.equal(r.text.trim(), 'ok');
+  assert.ok(await until(() => fs.existsSync(pf + '.pai'), 3000));
+  const pid = Number(fs.readFileSync(process.platform === 'win32' ? pf : pf + '.pai', 'utf8'));
+  assert.ok(await until(() => !alive(pid)), 'processo ainda vivo');
+});
+
+test('abort antes de começar rejeita sem criar pasta', async () => {
+  const root = tmpRoot(), ac = new AbortController(); ac.abort();
+  await assert.rejects(runCli(base({ signal: ac.signal, tmpRoot: root })), e => e.name === 'AbortError');
+  assert.deepEqual(leftover(root), []);
+});
+
+test('cleanupLeftovers existe e não falha', () => { cleanupLeftovers(); });
+
+test('checkIsolation recusa ajuda sem as flags e guarda o resultado', async () => {
+  const counter = { n: 0 }, spawnFn = viaFake({ FAKE_MODE: 'ajuda-sem-flags' }, counter), statFn = () => ({ mtimeMs: 111 });
+  const msg = 'Esta versão do Claude Code não permite desligar as ferramentas; atualize o programa.';
+  await assert.rejects(checkIsolation('claude', resolved, { spawnFn, statFn }), e => e.message === msg);
+  await assert.rejects(checkIsolation('claude', resolved, { spawnFn, statFn }), e => e.message === msg);
+  assert.equal(counter.n, 1);
+});
+
+test('checkIsolation aceita a ajuda real e guarda o resultado', async () => {
+  const counter = { n: 0 }, spawnFn = viaFake({ FAKE_MODE: 'ajuda-ok' }, counter), statFn = () => ({ mtimeMs: 222 });
+  await checkIsolation('claude', resolved, { spawnFn, statFn });
+  await checkIsolation('claude', resolved, { spawnFn, statFn });
+  assert.equal(counter.n, 1);
+});
+
+test('checkIsolation: falha da própria ajuda não é guardada', async () => {
+  const counter = { n: 0 }, statFn = () => ({ mtimeMs: 333 });
+  const bad = viaFake({ FAKE_MODE: 'ajuda-falha' }, counter);
+  await assert.rejects(checkIsolation('claude', resolved, { spawnFn: bad, statFn }), /não permite desligar as ferramentas/);
+  await checkIsolation('claude', resolved, { spawnFn: viaFake({ FAKE_MODE: 'ajuda-ok' }, counter), statFn });
+  assert.equal(counter.n, 2);
+});
+
+test('checkIsolation: executável inexistente vira "não encontrado"', async () => {
+  const command = path.join(os.tmpdir(), 'nao-existe-' + Date.now(), 'x.exe');
+  await assert.rejects(checkIsolation('codex', { command, prefixArgs: [] }), e => e.message === 'O Codex não foi encontrado nesta máquina.');
+});
+
+test('listCliModels: lê a saída do programa que termina sozinho', async () => {
+  const r = await listCliModels('opencode', resolved, { spawnFn: viaFake({ FAKE_MODE: 'fixture', FAKE_FIXTURE: 'opencode-lista-modelos.txt' }) });
+  assert.ok(r.includes('anthropic/claude-haiku-4-5'));
+});
+
+test('listCliModels: com done, responde e encerra o programa que fica vivo', async () => {
+  const t0 = Date.now();
+  const r = await listCliModels('claude', resolved, { spawnFn: viaFake({ FAKE_MODE: 'fixture', FAKE_FIXTURE: 'claude-lista-modelos.txt', FAKE_STAY: '1' }) });
+  assert.ok(r.length > 0);
+  assert.ok(Date.now() - t0 < 10000);
+});
+
+test('listCliModels: prazo, lista vazia e programa ausente viram o texto fixo', async () => {
+  const msg = 'Não foi possível listar os modelos do OpenCode; digite o nome.';
+  const pf = pidFile();
+  await assert.rejects(listCliModels('opencode', resolved, { timeoutMs: 400, spawnFn: viaFake({ FAKE_MODE: 'dorme', FAKE_PIDFILE: pf }) }), e => e.message === msg);
+  await assert.rejects(listCliModels('opencode', resolved, { spawnFn: viaFake({ FAKE_MODE: 'vazio' }) }), e => e.message === msg);
+  const command = path.join(os.tmpdir(), 'nao-existe-' + Date.now(), 'x.exe');
+  await assert.rejects(listCliModels('opencode', { command, prefixArgs: [] }), e => e.message === msg);
+});
