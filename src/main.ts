@@ -482,7 +482,8 @@ ipcMain.handle('parameter-schema',async(e,modelPath,settings,dir)=>{validateSend
   const fit=ctx.engine==='llamacpp'&&!params.manualPlacement(settings||{})?fitCache.get(fitKey(model,settings||{},target))||null:null;return params.schemaFor(ctx,fit);});
 ipcMain.handle('fit-values',async(e,modelPath,settings,dir)=>{validateSender(e);const model=selectedModel(modelPath);requireLlama(model,'O cálculo dos valores automáticos');
   if(tuneAbort)throw Error('Aguarde o fim do teste de desempenho.');const target=engineDirFor(dir);if(!roleEngines.hasServer(target))throw Error('Instale o llama.cpp primeiro.');
-  const ctx=await checkSettings(model,settings,target);if(params.manualPlacement(settings))throw Error('Com camadas na GPU, -cmoe ou --lazy-mode definidos, o ajuste automático (-fit) fica desligado e não há valores a calcular.');const fit=await benchmark.fitParams(target,model,settings,{info:ctx.info});
+  const ctx=await checkSettings(model,settings,target);if(params.manualPlacement(settings))throw Error('Com camadas na GPU, -cmoe ou --lazy-mode definidos, o ajuste automático (-fit) fica desligado e não há valores a calcular.');if(core.manualTensorPlacement(settings.extraArgs))return {...params.schemaFor(ctx,null),notice:'Valores automáticos não calculados: este perfil define a colocação dos tensores (-ncmoe/-ot).'};
+  const fit=await benchmark.fitParams(target,model,settings,{info:ctx.info});
   fitCache.set(fitKey(model,settings,target),fit);if(fitCache.size>50)fitCache.delete(fitCache.keys().next().value);return params.schemaFor(ctx,fit);});
 ipcMain.handle('cancel-tune',e=>{validateSender(e);tuneAbort?.abort();return true;});
 // Importação do TSV do launcher anterior: só entram perfis de modelos que existem nas pastas e que ainda não têm perfil.
@@ -1053,9 +1054,12 @@ ipcMain.handle('combinations-import-read',async e=>{validateSender(e);
   const read=combos.fromFile(fs.readFileSync(res.filePaths[0],'utf8'));
   return {...read,status:comboStatus(read.combos),existing:comboList().map((c: any)=>c.name)};});
 ipcMain.handle('combinations-import',(e,list,decisions={})=>{validateSender(e);
-  const incoming=(Array.isArray(list)?list:[]).map((c: any)=>{const n=combos.normalize(c);delete n.usage;return n;});
+  // Nomes de arquivo viram caminhos desta máquina já aqui: aplicar a combinação salva (versões antigas) não resolve nada.
+  const find=localFileFinder(profileModels()),notFound: {name: string; files: string[]}[]=[];
+  const incoming=(Array.isArray(list)?list:[]).map((c: any)=>{const n=combos.normalize(c);delete n.usage;
+    const r=combos.localizeCombo(n,find);if(r.missing.length)notFound.push({name:n.name,files:r.missing});return r.combo;});
   comboStore(combos.merge(comboList(),incoming,(name: string)=>decisions?.[name]==='replace'?'replace':'copy'));
-  return comboListState();});
+  return {...comboListState(),imported:incoming.length,missing:notFound};});
 // Assistente: pergunta vai ao principal quando ativo; senão a um llama-server pequeno na CPU (-ngl 0), só em loopback.
 const ASSISTANT_PORTS=Object.freeze({first:8390,last:8399});
 let assistantProcess: any=null,mainFailed=false,assistantDownload: AbortController | null=null,manualIndex: any[] | null=null;

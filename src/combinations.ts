@@ -167,6 +167,22 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
   return {ok:!missing.length&&!ambiguous.length,missing,ambiguous,warnings,conflicts,steps};
 }
 
+// Troca nomes de arquivo (rascunho, LoRA, gramática…) pelo caminho desta máquina. Usada na importação: sem isso a combinação
+// salva fica só com o nome e o llama-server não acha o arquivo. O ModelRef de cada papel não muda (findModel resolve ao aplicar).
+// Só o Principal (llama.cpp) tem arquivos nos ajustes; Decisor e Revisor guardam opções sem caminhos.
+function localizeCombo(combo: Combination,findFile: (name: string)=>string|null): {combo: Combination; missing: string[]} {
+  const missing: string[]=[];
+  const miss=(name: string)=>{if(!missing.includes(name))missing.push(name);};
+  if(isApi(combo.main)||combo.main.model.engine!=='llamacpp')return {combo,missing};
+  const settings={...combo.main.settings};
+  if(settings.draftModel&&!ABSOLUTE.test(String(settings.draftModel))){
+    const name=baseName(settings.draftModel),local=findFile(name);
+    if(local)settings.draftModel=local;else{settings.draftModel=name;miss(name);}
+  }
+  if(settings.extraArgs){const r=transfer.resolveArgs(settings.extraArgs,findFile);settings.extraArgs=r.args;r.missing.forEach(miss);}
+  return {combo:{...combo,main:{...combo.main,settings}},missing};
+}
+
 function exportable(combo: Combination) {
   const {usage,...rest}=combo;
   if(isApi(rest.main))return rest;
@@ -247,4 +263,4 @@ function bestOf(best: any,seen: {promptTps?: number; generationTps?: number}[]) 
   return b;
 }
 
-module.exports={FORMAT,VERSION,modelRef,scrubArgs,normalize,findModel,planApply,toFile,fromFile,addMeasurement,touch,merge,capture,parseTimings,bestOf};
+module.exports={FORMAT,VERSION,modelRef,scrubArgs,normalize,findModel,planApply,localizeCombo,toFile,fromFile,addMeasurement,touch,merge,capture,parseTimings,bestOf};

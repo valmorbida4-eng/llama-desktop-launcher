@@ -141,5 +141,11 @@ function walkModels(roots: string[], {hf=false}: {hf?: boolean}={}) {
   }
   return {gguf:gguf.sort((a,b)=>a.name.localeCompare(b.name)),hf:hfModels.sort((a,b)=>a.name.localeCompare(b.name))};
 }
+// Colocação manual de tensores nos argumentos extras (-ncmoe, -cmoe, -ot…): o llama-fit-params recusa ("tensor_buft_overrides already set by user").
+const TENSOR_FLAGS=new Set(['-ncmoe','--n-cpu-moe','--cpu-moe','-cmoe','-ot','--override-tensor']);
+function manualTensorPlacement(extraArgs: any): boolean {
+  const tokens=(String(extraArgs||'').match(/"[^"]*"|'[^']*'|\S+/g)||[]).map(t=>t.replace(/^(["'])(.*)\1$/,'$2'));
+  return tokens.some(t=>t.startsWith('-')&&TENSOR_FLAGS.has(t.split('=')[0]));
+}
 function scanModels(roots: string[]) { return walkModels(roots).gguf; }
-module.exports={keepContextIfManual,nvidiaLibraryPath,libcudaHint,apiModelId,defaults,validateSettings,argsForModel,recommend,recommendVllm,detectHardware,isWithin,scanModels,walkModels,hfDisplayName};
+module.exports={manualTensorPlacement,keepContextIfManual,nvidiaLibraryPath,libcudaHint,apiModelId,defaults,validateSettings,argsForModel,recommend,recommendVllm,detectHardware,isWithin,scanModels,walkModels,hfDisplayName};

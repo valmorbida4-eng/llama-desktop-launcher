@@ -241,7 +241,7 @@ async function tune(engineDir: string,model: any,settings: any,onProgress?: (tex
   // 0. Teto de memória pelo -fit.
   onProgress?.('Calculando o teto de memória com llama-fit-params…');
   let fit=null;
-  if(!params.manualPlacement(settings))try{fit=await fitRun(settings);}catch(error){if(signal?.aborted)throw Error('Teste cancelado.');search.results.push({label:'Ajuste automático (fit)',method:'llama-fit-params',error:error.message});}
+  if(!params.manualPlacement(settings)&&!core.manualTensorPlacement(settings.extraArgs))try{fit=await fitRun(settings);}catch(error){if(signal?.aborted)throw Error('Teste cancelado.');search.results.push({label:'Ajuste automático (fit)',method:'llama-fit-params',error:error.message});}
   const auto=(key: string)=>params.isAuto(params.FIELDS.find(f=>f.engine==='llamacpp'&&f.key===key),settings[key]);
   let base={...settings};
   if(gpu&&fit&&auto('gpuLayers')) base.gpuLayers=fit.ngl;

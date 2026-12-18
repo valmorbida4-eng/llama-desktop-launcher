@@ -165,3 +165,21 @@ test('capture com Principal de API guarda também Decisor e Revisor locais',()=>
   assert.equal(combo.decider.model.file,'Qwen.gguf');assert.equal(combo.decider.origin,undefined);
   assert.equal(combo.reviewer.model.file,'Kev-4B.gguf');assert.equal(combo.reviewer.origin,undefined);
 });
+
+test('localizeCombo troca LoRA e rascunho por caminhos locais e não mexe no ModelRef',()=>{
+  const combo=c.normalize({name:'x',main:{model:{file:'a.gguf',sizeBytes:5,engine:'llamacpp'},settings:{specType:'draft-simple',draftModel:'rascunho.gguf',extraArgs:'--lora l.gguf -t 4'}},
+    decider:{model:{file:'d.gguf',engine:'llamacpp'},options:{}}});
+  const files={'rascunho.gguf':'E:/r/rascunho.gguf','l.gguf':'/home/u/l.gguf'};
+  const r=c.localizeCombo(combo,n=>files[n]||null);
+  assert.deepEqual(r.missing,[]);
+  assert.equal(r.combo.main.settings.draftModel,'E:/r/rascunho.gguf');
+  assert.equal(r.combo.main.settings.extraArgs,'--lora /home/u/l.gguf -t 4');
+  assert.deepEqual(r.combo.main.model,combo.main.model);assert.deepEqual(r.combo.decider,combo.decider);
+  assert.equal(combo.main.settings.draftModel,'rascunho.gguf');
+});
+test('localizeCombo: arquivo não achado mantém o nome e vai para missing',()=>{
+  const combo=c.normalize({name:'x',main:{model:{file:'a.gguf',engine:'llamacpp'},settings:{specType:'draft-simple',draftModel:'r.gguf',extraArgs:'--lora l.gguf --lora-scaled m.gguf 0.5'}}});
+  const r=c.localizeCombo(combo,n=>n==='m.gguf'?'/x/m.gguf':null);
+  assert.deepEqual(r.missing,['r.gguf','l.gguf']);
+  assert.equal(r.combo.main.settings.draftModel,'r.gguf');assert.match(r.combo.main.settings.extraArgs,/--lora l\.gguf/);
+});

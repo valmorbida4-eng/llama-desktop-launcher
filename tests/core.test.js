@@ -145,3 +145,9 @@ test('sugestão com distribuição manual mantém o contexto, inclusive com a fl
   assert.equal(keepContextIfManual(s,{context:4096}).context,'');
   assert.equal(keepContextIfManual({context:2048},{cpuMoeAll:'on'}).context,2048);
 });
+
+test('manualTensorPlacement reconhece colocação manual de tensores nos argumentos extras',()=>{
+  const core=require('../build/app/core');
+  for(const a of ['-ncmoe 12','--n-cpu-moe=8','--cpu-moe','-cmoe','-t 4 -ot "blk\\.1\\.ffn=CPU"','--override-tensor exps=CPU','--override-tensor=exps=CPU','--lora x.gguf -ncmoe=3'])assert.equal(core.manualTensorPlacement(a),true,a);
+  for(const a of ['','-t 4 --lora ncmoe.gguf','--lora x.gguf -c 4096',undefined,'-ngl 99'])assert.equal(core.manualTensorPlacement(a),false,String(a));
+});
