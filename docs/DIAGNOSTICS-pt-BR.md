@@ -207,7 +207,6 @@ O vLLM pode levar vários minutos na primeira carga. O launcher espera até 30 m
 | “O vLLM no Docker escuta pelo Docker Desktop…” | A regra automática não vale para o Docker; crie a regra manual. |
 | “Escolha uma pasta fora da instalação do aplicativo…” | A desinstalação apagaria essa pasta. |
 | “Escolha o modelo da API.” | A função está em **API** sem modelo escolhido. Use **Buscar modelos** e escolha um. |
-| “A origem CLI chega numa próxima versão.” | A opção **CLI** está desabilitada por enquanto. |
 | “Pare a função antes de trocar a origem.” | A origem não muda com a função ligada. |
 | “Cadastre a chave da <P> ou defina <VARIÁVEL>.” | Não há chave salva nem variável de ambiente para o provedor. Use **Salvar chave** ou defina a variável. |
 | “A <P> recusou a chave.” | O provedor respondeu 401 ou 403: a chave está errada, revogada ou sem acesso ao modelo. |
@@ -220,6 +219,21 @@ O vLLM pode levar vários minutos na primeira carga. O launcher espera até 30 m
 | “O Decisor de nuvem só atende /v1/systemone.” | O Decisor de nuvem não responde a outras rotas. |
 | “Chave ausente ou inválida. Use a chave do launcher (Copiar chave).” | O cliente chamou a função de nuvem fora do escopo Local sem a chave do launcher. |
 | “Pedido de navegador recusado.” | Uma página web chamou o repasse (403). Use um cliente de API, não o navegador. |
+| “A origem CLI não executa ferramentas. Para o OpenCode com ferramentas, use a origem API ou Local.” | O pedido ao Principal, Revisor ou Decisor por CLI trouxe `tools`. Use a origem API ou Local nesse cliente. |
+| “A origem CLI só lê texto. Para imagens, use Local (modelo com visão) ou API.” | O pedido trouxe imagem. Use Local com modelo de visão ou API. |
+| “A origem CLI do Decisor só responde perguntas de escolha ou de sim/não.” | O Decisor por CLI recebeu outro tipo de pergunta. Envie só perguntas de escolha ou de sim/não. |
+| “Envie no máximo 10 perguntas por pedido.” | O pedido ao Decisor por CLI passou de 10 perguntas. Divida em pedidos menores. |
+| “Fila cheia: espere os pedidos em andamento terminarem.” | 429: já há 2 pedidos em curso e 32 esperando nessa função. Espere ou cancele pedidos no Monitor. |
+| “O <Programa> não foi encontrado nesta máquina.” | O programa (Claude Code, Codex, OpenCode ou Antigravity) não está instalado ou saiu do PATH. Instale-o ou escolha outro. |
+| “Entre na sua conta no <Programa> (rode `<comando de login>` num terminal).” | O programa não está logado. Rode o comando de login mostrado, num terminal, e tente de novo. |
+| “O <Programa> atingiu o limite da sua assinatura. Tente mais tarde.” | 429: a cota da assinatura acabou. Espere a renovação ou troque de programa. |
+| “O <Programa> falhou ao responder (código N).” | 502: o programa terminou com erro (código N). Teste o programa direto num terminal e atualize-o. |
+| “Tempo esgotado: o <Programa> demorou mais de 10 minutos.” | 504: o pedido passou do prazo (que conta a fila) e foi cancelado. |
+| “A resposta do <Programa> passou de 4 MiB.” | 502: a saída passou do limite. Peça uma resposta menor. |
+| “Esta versão do <Programa> não permite desligar as ferramentas; atualize o programa.” | A função por CLI não inicia: a versão instalada não permite desligar as ferramentas, e o launcher não roda o programa com elas. Atualize o programa. |
+| “O Antigravity ainda não é suportado pela origem CLI: não foi possível confirmar que as ferramentas ficam desligadas.” | O Antigravity está desligado nesta versão: a função por CLI não inicia, a lista de modelos não abre e uma combinação com ele não se aplica. Use Claude Code, Codex ou OpenCode. |
+| “A pergunta de escolha precisa de opções (criteria).” | O Decisor por CLI recebeu uma pergunta do tipo choice sem `criteria` (ou vazio). Envie as opções em `criteria`; nada da cota foi gasto. |
+| “Não foi possível listar os modelos do <Programa>; digite o nome.” | **Buscar modelos** falhou. Digite o nome do modelo (no OpenCode, `provedor/modelo`). |
 
 ## 11. Antes de abrir uma issue
 

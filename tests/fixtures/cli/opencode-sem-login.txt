@@ -1,0 +1,6 @@
+=== stdout ===
+{"type":"error","timestamp":1797630494507,"sessionID":"<removido>","error":{"type":"provider.no-route","message":"Model unavailable: anthropic/claude-haiku-4-5"}}
+
+=== stderr ===
+
+=== code: 1 ===

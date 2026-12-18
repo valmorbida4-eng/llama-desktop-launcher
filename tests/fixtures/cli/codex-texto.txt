@@ -1,0 +1,25 @@
+=== stdout ===
+ok
+
+=== stderr ===
+OpenAI Codex v0.169.0
+--------
+workdir: C:\Users\<removido>\AppData\Local\Temp\sonda-N1hPRM
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: none
+reasoning summaries: none
+session id: <removido>
+--------
+user
+Responda só: ok
+codex
+ok
+tokens used
+12.712
+
+=== code: 0 ===
+=== arquivo out.txt ===
+ok

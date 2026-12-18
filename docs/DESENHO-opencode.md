@@ -1,6 +1,8 @@
 # Desenho: modelos de nuvem do opencode como "motor" no launcher
 
-Status: **opção A implementada na v0.18.0** (`src/cloud_bridge.ts`, cartão "Modelos de nuvem" na tela Llama, pedidos visíveis e canceláveis no Monitor). Limite fixo de 2 pedidos ao mesmo tempo; os outros esperam na fila (até 32). Vários clientes podem usar um ou mais modelos cada, sem misturar contexto. Não há envio do mesmo pedido para dois modelos. A integração com os papéis Revisor/Decisor ficou para depois. Opção B não implementada.
+Status: **o cartão "Modelos de nuvem" saiu na v0.31.0**; o uso equivalente é **Origem: CLI → OpenCode** na função (Principal, Revisor ou Decisor). O texto abaixo é histórico.
+
+Status original: **opção A implementada na v0.18.0** (`src/cloud_bridge.ts`, cartão "Modelos de nuvem" na tela Llama, pedidos visíveis e canceláveis no Monitor). Limite fixo de 2 pedidos ao mesmo tempo; os outros esperam na fila (até 32). Vários clientes podem usar um ou mais modelos cada, sem misturar contexto. Não há envio do mesmo pedido para dois modelos. A integração com os papéis Revisor/Decisor ficou para depois. Opção B não implementada.
 
 Teste real (5/12/2026): dois pedidos simultâneos a `openrouter/qwen/qwen4-35b-a3b`, um com streaming, ~7,7 s cada, US$ 0,00002 no total.
 

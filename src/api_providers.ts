@@ -10,6 +10,7 @@
 // OpenCode Zen opencode.ai/zen/v1 (responde ao Bearer em /models e /chat/completions; a página opencode.ai/docs/zen
 // cita também opencode.ai/inference/openai/v1); Fireworks docs.fireworks.ai/api-reference/post-chatcompletions;
 // Groq console.groq.com/docs/api-reference; ZenMux zenmux.ai/docs/api/openai/create-chat-completion.html.
+const {PROGRAM_IDS}=require('./cli_programs');
 const PROVIDERS=Object.freeze([
   Object.freeze({id:'openrouter',label:'OpenRouter',baseUrl:'https://openrouter.ai/api/v1',envVar:'OPENROUTER_API_KEY'}),
   Object.freeze({id:'openai',label:'OpenAI',baseUrl:'https://api.openai.com/v1',envVar:'OPENAI_API_KEY'}),
@@ -43,12 +44,14 @@ const missingKeyMessage=(p: {label: string; envVar: string}): string=>`Cadastre 
 
 function normalizeOrigin(raw: any, role: 'chat'|'reviewer'|'decider') {
   const r=raw&&typeof raw==='object'?raw:{};
-  const origin=r.origin==='api'?'api':'local';
+  const origin=r.origin==='api'||r.origin==='cli'?r.origin:'local';
   let provider=PROVIDERS.some(p=>p.id===r.provider)?String(r.provider):DECISION_PROVIDER;
   if(role==='decider')provider=DECISION_PROVIDER;
   const model=typeof r.model==='string'&&MODEL_ID.test(r.model)?r.model:'';
+  const program: string=(PROGRAM_IDS as readonly string[]).includes(r.program)?r.program:'claude';
+  const cliModel=typeof r.cliModel==='string'&&MODEL_ID.test(r.cliModel)?r.cliModel:'';
   const host=typeof r.host==='string'&&/^[A-Za-z0-9.:\[\]-]{1,255}$/.test(r.host)?r.host:'';
-  return {origin: origin as 'local'|'api',provider,model,host};
+  return {origin: origin as 'local'|'api'|'cli',provider,model,program,cliModel,host};
 }
 
 async function listModels(o: {provider: {id?: string; label: string; baseUrl: string; envVar: string}; key: string|null; decisions?: boolean;

@@ -1,0 +1,11 @@
+=== stdout ===
+{"type":"thread.started","thread_id":"<removido>"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"um, dois, três, quatro, cinco, seis, sete, oito, nove, dez, onze, doze, treze, quatorze, quinze, dezesseis, dezessete, dezoito, dezenove, vinte"}}
+{"type":"turn.completed","usage":{"input_tokens":12716,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":54,"reasoning_output_tokens":0}}
+
+=== stderr ===
+
+=== code: 0 ===
+=== arquivo out.txt ===
+um, dois, três, quatro, cinco, seis, sete, oito, nove, dez, onze, doze, treze, quatorze, quinze, dezesseis, dezessete, dezoito, dezenove, vinte

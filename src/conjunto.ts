@@ -89,7 +89,7 @@ function eventLogLines(ev: {id: number; stage: string; info?: any}, mode: 'trio'
   return lines;
 }
 
-// ---- Servidor: no molde da ponte de nuvem (chave, fila, cancelamento, jobs()); só conhece host:port das funções. ----
+// ---- Servidor: no molde do repasse de origem (chave, fila, cancelamento, jobs()); só conhece host:port das funções. ----
 const http=require('node:http');
 const crypto=require('node:crypto');
 const {once}=require('node:events');

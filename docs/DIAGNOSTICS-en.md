@@ -209,7 +209,6 @@ vLLM can take several minutes on the first load. The launcher waits up to 30 min
 | “O vLLM no Docker escuta pelo Docker Desktop…” | The automatic rule does not cover Docker; create the manual rule. |
 | “Escolha uma pasta fora da instalação do aplicativo…” | Uninstalling would delete that folder. |
 | “Escolha o modelo da API.” | The role is on **API** with no model chosen. Use **Search models** and pick one. |
-| “A origem CLI chega numa próxima versão.” | The **CLI** option is disabled for now. |
 | “Pare a função antes de trocar a origem.” | The origin cannot change while the role is running. |
 | “Cadastre a chave da <P> ou defina <VARIÁVEL>.” | There is no saved key or environment variable for the provider. Use **Save key** or set the variable. |
 | “A <P> recusou a chave.” | The provider answered 401 or 403: the key is wrong, revoked or has no access to the model. |
@@ -222,6 +221,21 @@ vLLM can take several minutes on the first load. The launcher waits up to 30 min
 | “O Decisor de nuvem só atende /v1/systemone.” | The cloud Decider does not answer other routes. |
 | “Chave ausente ou inválida. Use a chave do launcher (Copiar chave).” | The client called the cloud role outside the Local scope without the launcher key. |
 | “Pedido de navegador recusado.” | A web page called the relay (403). Use an API client, not the browser. |
+| “A origem CLI não executa ferramentas. Para o OpenCode com ferramentas, use a origem API ou Local.” | The request to Main, Reviewer or Decider by CLI carried `tools`. Use the API or Local origin for that client. |
+| “A origem CLI só lê texto. Para imagens, use Local (modelo com visão) ou API.” | The request carried an image. Use Local with a vision model, or API. |
+| “A origem CLI do Decisor só responde perguntas de escolha ou de sim/não.” | The Decider by CLI got another kind of question. Send only choice or yes/no questions. |
+| “Envie no máximo 10 perguntas por pedido.” | The request to the Decider by CLI had more than 10 questions. Split it into smaller requests. |
+| “Fila cheia: espere os pedidos em andamento terminarem.” | 429: that role already has 2 requests running and 32 waiting. Wait, or cancel requests in the Monitor. |
+| “O <Programa> não foi encontrado nesta máquina.” | The program (Claude Code, Codex, OpenCode or Antigravity) is not installed or left the PATH. Install it or choose another. |
+| “Entre na sua conta no <Programa> (rode `<comando de login>` num terminal).” | The program is not logged in. Run the login command shown, in a terminal, and try again. |
+| “O <Programa> atingiu o limite da sua assinatura. Tente mais tarde.” | 429: the subscription quota is used up. Wait for renewal or switch program. |
+| “O <Programa> falhou ao responder (código N).” | 502: the program exited with an error (code N). Test the program directly in a terminal and update it. |
+| “Tempo esgotado: o <Programa> demorou mais de 10 minutos.” | 504: the request passed the deadline (which counts the queue) and was cancelled. |
+| “A resposta do <Programa> passou de 4 MiB.” | 502: the output passed the limit. Ask for a shorter answer. |
+| “Esta versão do <Programa> não permite desligar as ferramentas; atualize o programa.” | The CLI role does not start: the installed version cannot disable tools, and the launcher will not run the program with them. Update the program. |
+| “O Antigravity ainda não é suportado pela origem CLI: não foi possível confirmar que as ferramentas ficam desligadas.” | Antigravity is turned off in this version: the CLI role does not start, the model list does not open and a combination using it does not apply. Use Claude Code, Codex or OpenCode. |
+| “A pergunta de escolha precisa de opções (criteria).” | The CLI Decider received a choice question without `criteria` (or empty). Send the options in `criteria`; no quota was spent. |
+| “Não foi possível listar os modelos do <Programa>; digite o nome.” | **Search models** failed. Type the model name (for OpenCode, `provider/model`). |
 
 ## 11. Before opening an issue
 

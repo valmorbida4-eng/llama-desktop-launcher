@@ -183,3 +183,39 @@ test('localizeCombo: arquivo não achado mantém o nome e vai para missing',()=>
   assert.deepEqual(r.missing,['r.gguf','l.gguf']);
   assert.equal(r.combo.main.settings.draftModel,'r.gguf');assert.match(r.combo.main.settings.extraArgs,/--lora l\.gguf/);
 });
+
+const localMain={model:{file:'a.gguf',engine:'llamacpp'},settings:{context:'8192'}};
+test('combinação com Revisor por CLI normaliza, planeja e exporta {origin, program, model}',()=>{
+  const n=c.normalize({name:'x',main:localMain,reviewer:{origin:'cli',program:'claude',model:'sonnet',extra:1}});
+  assert.deepEqual(n.reviewer,{origin:'cli',program:'claude',model:'sonnet'});
+  assert.equal(c.normalize({name:'x',main:localMain,reviewer:{origin:'cli',program:'codex',model:''}}).reviewer.model,'');
+  const plan=c.planApply(n,{models:[{path:'C:/a/a.gguf',engine:'llamacpp'}],families:['cuda'],currentFamily:'cuda',existingProfile:()=>null});
+  assert.deepEqual(plan.steps.find(s=>s.role==='reviewer'),{role:'reviewer',origin:'cli',program:'claude',model:'sonnet'});
+  assert.deepEqual(JSON.parse(c.toFile([n])).combinacoes[0].reviewer,{origin:'cli',program:'claude',model:'sonnet'});
+  assert.equal(c.isCli(n.reviewer),true);assert.equal(c.isRemote(n.reviewer),true);assert.equal(c.isRemote(n.main),false);
+});
+test('programa desconhecido recusa',()=>{
+  assert.throws(()=>c.normalize({name:'x',main:localMain,reviewer:{origin:'cli',program:'zzz',model:'m'}}),/Programa desconhecido na combinação: zzz\./);
+});
+test('OpenCode sem modelo recusa',()=>{
+  assert.throws(()=>c.normalize({name:'x',main:localMain,decider:{origin:'cli',program:'opencode',model:''}}),/No OpenCode, escreva o modelo como provedor\/modelo\./);
+});
+test('modelo "--help" recusa',()=>{
+  assert.throws(()=>c.normalize({name:'x',main:localMain,reviewer:{origin:'cli',program:'claude',model:'--help'}}),/Modelo da CLI inválido no Revisor\./);
+  assert.throws(()=>c.normalize({name:'x',main:{origin:'cli',program:'claude',model:'a b'}}),/Modelo da CLI inválido no Principal\./);
+});
+test('capture com origins.reviewer cli grava a parte CLI',()=>{
+  const combo=c.capture({mainPath:'C:/m/Q.gguf',settings:{context:'8192'}},[{path:'C:/m/Q.gguf',engine:'llamacpp'}],{},{},'cpu','b1','N','',undefined,{},undefined,{reviewer:{origin:'cli',program:'agy',model:'m1'}});
+  assert.deepEqual(combo.reviewer,{origin:'cli',program:'agy',model:'m1'});
+  const m=c.capture({settings:{}},[],{},{},'cpu','b1','N','',undefined,{},undefined,{main:{origin:'cli',program:'codex',model:''}});
+  assert.deepEqual(m.main,{origin:'cli',program:'codex',model:''});
+});
+test('import de arquivo com Decisor por CLI preserva os campos',()=>{
+  const text=JSON.stringify({formato:c.FORMAT,versao:c.VERSION,combinacoes:[{name:'d',main:localMain,decider:{origin:'cli',program:'opencode',model:'anthropic/claude'}}]});
+  const r=c.fromFile(text);
+  assert.deepEqual(r.errors,[]);
+  assert.deepEqual(r.combos[0].decider,{origin:'cli',program:'opencode',model:'anthropic/claude'});
+  const cm=c.normalize({name:'y',main:{origin:'cli',program:'claude',model:''}});
+  assert.equal(c.localizeCombo(cm,()=>null).combo,cm);
+  assert.deepEqual(JSON.parse(c.toFile([cm])).combinacoes[0].main,{origin:'cli',program:'claude',model:''});
+});
