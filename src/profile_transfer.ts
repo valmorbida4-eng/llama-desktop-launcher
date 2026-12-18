@@ -69,6 +69,14 @@ function sameSettings(a: any,b: any) {
   const keys=new Set([...Object.keys(a||{}),...Object.keys(b||{})]);keys.delete('version');
   return [...keys].every(k=>k==='extraArgs'?sameArgs(a?.[k],b?.[k]):String(a?.[k]??'')===String(b?.[k]??''));
 }
+// O que muda entre o perfil salvo e o do arquivo, com a mesma comparação de sameSettings (version fica de fora; extraArgs por tokens, sem aspas).
+// Valor ausente aparece como "—".
+function diffSettings(saved: any,incoming: any): {key: string; from: string; to: string}[] {
+  const keys=new Set([...Object.keys(saved||{}),...Object.keys(incoming||{})]);keys.delete('version');
+  const show=(k: string,v: any)=>{const t=k==='extraArgs'?tokenize(v).join(' '):String(v??'');return t===''?'—':t;};
+  return [...keys].filter(k=>!(k==='extraArgs'?sameArgs(saved?.[k],incoming?.[k]):String(saved?.[k]??'')===String(incoming?.[k]??''))).sort()
+    .map(k=>({key:k,from:show(k,saved?.[k]),to:show(k,incoming?.[k])}));
+}
 // Caminhos absolutos que os perfis salvos já usam (modelo rascunho, LoRA, gramática…): servem para achar nesta
 // máquina um arquivo que está fora das pastas de modelos.
 function pathsInSettings(list: any[]): string[] {
@@ -194,7 +202,7 @@ function fromFile(text: string): {origem: any; perfis: any[]; errors: string[]} 
 }
 
 // same: igual ao perfil salvo; sizeDiffers: mesmo nome, tamanho diferente do exportado (outro quant ou download?).
-type Row={id: string; file: string; motor: string; modelPath: string|null; replaces: boolean; same: boolean; sizeDiffers: boolean; missingFiles: string[]; strata: boolean; problem: string; settings: any};
+type Row={id: string; file: string; motor: string; modelPath: string|null; replaces: boolean; same: boolean; sizeDiffers: boolean; missingFiles: string[]; strata: boolean; problem: string; settings: any; changes?: {key: string; from: string; to: string}[]};
 
 function planImport(read: {origem: any; perfis: any[]},ctx: {models: any[]; existing: (modelPath: string,key: string)=>any; findFile: (name: string)=>string|null;
   machine: {vramBytes?: number; ramBytes?: number; gpu?: string}; sessions: number}): {rows: Row[]; warnings: string[]} {
@@ -211,6 +219,7 @@ function planImport(read: {origem: any; perfis: any[]},ctx: {models: any[]; exis
       if(s.extraArgs){const r=resolveArgs(s.extraArgs,ctx.findFile);s.extraArgs=r.args;r.missing.forEach(miss);}
       const saved=ctx.existing(row.modelPath,entry.motor);
       row.replaces=!!saved;row.same=!!saved&&sameSettings(saved,s);
+      if(saved&&!row.same)row.changes=diffSettings(saved,s);
       const local=ctx.models.find(m=>m.path===row.modelPath),size=local?.sizeBytes??local?.size;
       row.sizeDiffers=positive(entry.modelo.sizeBytes)&&positive(size)&&size!==entry.modelo.sizeBytes;
     }
@@ -227,8 +236,8 @@ function planImport(read: {origem: any; perfis: any[]},ctx: {models: any[]; exis
     if(Number.isFinite(o.sessoes)&&Number.isFinite(ctx.sessions)&&o.sessoes!==ctx.sessions)
       warnings.push(`Exportados com Sessões = ${o.sessoes}; aqui está em ${ctx.sessions}. Perfis com várias conversas ao mesmo tempo dependem desse valor.`);
   }
-  if(rows.some(r=>r.strata))warnings.push('A configuração do Strata/PolyStrata vai no arquivo só para consulta: o launcher não instala o motor. Rode o instalador do Strata aqui.');
+  if(rows.some(r=>r.strata&&!r.modelPath))warnings.push('O motor Strata/PolyStrata não vem no arquivo: os perfis Strata só funcionam se ele estiver instalado nesta máquina (Configurações › 02).');
   return {rows,warnings};
 }
 
-module.exports={FORMAT,VERSION,portableArgs,resolveArgs,portableEnv,sameArgs,sameSettings,pathsInSettings,fileFinder,toFile,fromFile,planImport};
+module.exports={FORMAT,VERSION,portableArgs,resolveArgs,portableEnv,sameArgs,sameSettings,diffSettings,pathsInSettings,fileFinder,toFile,fromFile,planImport};

@@ -105,7 +105,9 @@ test('planImport: avisos de VRAM, RAM, sessões e Strata só quando diferem',()=
   const w=t.planImport({origem,errors:[],perfis},{...ctxBase(),machine:{vramBytes:12*GIB,ramBytes:32*GIB,gpu:'Z'},sessions:1}).warnings;
   assert.equal(w.length,3);assert.match(w[0],/GPU Y com 24,0 GB de VRAM; esta máquina tem 12,0 GB/);assert.match(w[2],/Sessões = 2; aqui está em 1/);
   const s=t.planImport({origem,errors:[],perfis:[{modelo:{file:'strata-teste.json',engine:'strata'},motor:'strata',ajustes:{},arquivos:[],strata:{}}]},ctxBase());
-  assert.equal(s.rows[0].strata,true);assert.match(s.warnings[0],/Strata\/PolyStrata vai no arquivo só para consulta/);
+  assert.equal(s.rows[0].strata,true);assert.deepEqual(s.warnings,[]);
+  const sem=t.planImport({origem,errors:[],perfis:[{modelo:{file:'strata-sumido.json',engine:'strata'},motor:'strata',ajustes:{},arquivos:[],strata:{}}]},ctxBase());
+  assert.equal(sem.warnings.length,1);assert.match(sem.warnings[0],/não vem no arquivo.*Configurações › 02/);
   assert.deepEqual(t.planImport({origem:null,errors:[],perfis},{...ctxBase(),machine:{vramBytes:1,ramBytes:1},sessions:9}).warnings,[]);
 });
 test('combinações: exportação mantém o LoRA e planApply o resolve',()=>{
@@ -156,4 +158,15 @@ test('combinações: planApply acha o LoRA fora das pastas pelo findFile',()=>{
   const back=c.fromFile(c.toFile([c.normalize({name:'x',main:{model:{file:'Qwen4.gguf',engine:'llamacpp'},settings:{extraArgs:'--lora /fora/qwen4-fix.gguf'}}})])).combos[0];
   const p=c.planApply(back,{models,families:['cuda'],currentFamily:'cuda',existingProfile:()=>undefined,findFile:n=>n==='qwen4-fix.gguf'?'/fora/qwen4-fix.gguf':null});
   assert.deepEqual(p.missing,[]);assert.equal(p.steps[0].settings.extraArgs,'--lora /fora/qwen4-fix.gguf');
+});
+
+test('diffSettings: lista só o que muda, ignora version e a forma dos argumentos extras',()=>{
+  const d=t.diffSettings({version:2,context:'8192',extraArgs:'--lora "/a/x.gguf" -t 4',threads:'8'},{context:'16384',extraArgs:'--lora /a/x.gguf -t 4',batch:'512'});
+  assert.deepEqual(d,[{key:'batch',from:'—',to:'512'},{key:'context',from:'8192',to:'16384'},{key:'threads',from:'8',to:'—'}]);
+  assert.deepEqual(t.diffSettings({version:1,a:'1'},{a:'1'}),[]);
+  assert.deepEqual(t.diffSettings({extraArgs:'-t 4'},{extraArgs:'-t 8'}),[{key:'extraArgs',from:'-t 4',to:'-t 8'}]);
+});
+test('planImport: linhas que substituem e diferem trazem changes',()=>{
+  const r=t.planImport({origem:null,errors:[],perfis:[{modelo:{file:'Qwen4.gguf',engine:'llamacpp'},motor:'cuda',ajustes:{context:'16384'},arquivos:[]}]},{...ctxBase(),existing:()=>({version:2,context:'8192'})});
+  assert.equal(r.rows[0].replaces,true);assert.deepEqual(r.rows[0].changes,[{key:'context',from:'8192',to:'16384'}]);
 });
