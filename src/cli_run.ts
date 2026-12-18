@@ -37,7 +37,7 @@ async function runCli(o: {program: string; resolved: {command: string; prefixArg
     return await new Promise<any>((resolve,reject)=>{
       let settled=false,bytes=0,errTail='',lineBuf='';
       let markClosed: ()=>void=()=>{};closed=new Promise<void>(r=>{markClosed=r;});
-      const child=(o.spawnFn||spawn)(o.resolved.command,[...o.resolved.prefixArgs,...inv.args],{cwd:dir,env:cp.programEnv(o.program,o.env||process.env),windowsHide:true,stdio:['pipe','pipe','pipe']});
+      const child=(o.spawnFn||spawn)(o.resolved.command,[...o.resolved.prefixArgs,...inv.args],{cwd:dir,env:cp.programEnv(o.program,o.env||process.env),windowsHide:true,detached:process.platform!=='win32',stdio:['pipe','pipe','pipe']});
       const onAbort=()=>fail(abortError());
       const fail=(e: Error)=>{if(settled)return;settled=true;o.signal.removeEventListener('abort',onAbort);killTree(child);reject(e);};
       o.signal.addEventListener('abort',onAbort,{once:true});
@@ -85,7 +85,7 @@ function runShort(o: {spawnFn?: any; command: string; args: string[]; stdin: str
   return new Promise(resolve=>{
     let out='',err='',finished=false,timedOut=false,ended=false,error: any;
     const dec=new StringDecoder('utf8'),edec=new StringDecoder('utf8');
-    const child=(o.spawnFn||spawn)(o.command,o.args,{cwd:o.cwd,env:o.env,windowsHide:true,stdio:['pipe','pipe','pipe']});
+    const child=(o.spawnFn||spawn)(o.command,o.args,{cwd:o.cwd,env:o.env,windowsHide:true,detached:process.platform!=='win32',stdio:['pipe','pipe','pipe']});
     let timer: any;
     const end=(code: number|null)=>{if(ended)return;ended=true;clearTimeout(timer);resolve({code,out,err,error,timedOut,finished});};
     const stop=()=>{killTree(child);const t: any=setTimeout(()=>end(null),GRACE_MS);t.unref?.();};

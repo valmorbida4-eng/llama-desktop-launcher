@@ -61,12 +61,11 @@ test('abort mata a árvore de processos', async () => {
   const pf = pidFile(), ac = new AbortController(), root = tmpRoot();
   const p = runCli(base({ env: withEnv('dorme', { FAKE_PIDFILE: pf }), signal: ac.signal, tmpRoot: root }));
   const rejected = assert.rejects(p, e => e.name === 'AbortError');
-  assert.ok(await until(() => fs.existsSync(pf) && fs.existsSync(pf + '.pai'), 5000), 'filho não subiu');
+  assert.ok(await until(() => fs.existsSync(pf), 5000), 'filho não subiu');
   ac.abort();
   await rejected;
-  // No Windows o taskkill /T leva os netos; nos outros sistemas o killTree encerra o filho direto.
-  const pid = Number(fs.readFileSync(process.platform === 'win32' ? pf : pf + '.pai', 'utf8'));
-  assert.ok(await until(() => !alive(pid)), 'processo ainda vivo');
+  const pid = Number(fs.readFileSync(pf, 'utf8'));
+  assert.ok(await until(() => !alive(pid)), 'neto ainda vivo');
   assert.deepEqual(leftover(root), []);
 });
 
@@ -86,9 +85,9 @@ test('agy que termina e deixa um filho: devolve o texto e mata a árvore', async
   const pf = pidFile();
   const r = await runCli(base({ program: 'agy', env: withEnv('agy-resultado', { FAKE_PIDFILE: pf }) }));
   assert.equal(r.text.trim(), 'ok');
-  assert.ok(await until(() => fs.existsSync(pf + '.pai'), 3000));
-  const pid = Number(fs.readFileSync(process.platform === 'win32' ? pf : pf + '.pai', 'utf8'));
-  assert.ok(await until(() => !alive(pid)), 'processo ainda vivo');
+  assert.ok(await until(() => fs.existsSync(pf), 3000));
+  const pid = Number(fs.readFileSync(pf, 'utf8'));
+  assert.ok(await until(() => !alive(pid)), 'neto ainda vivo');
 });
 
 test('abort antes de começar rejeita sem criar pasta', async () => {
