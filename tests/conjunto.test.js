@@ -310,14 +310,15 @@ test('cliente fecha a conexão', async (t) => {
   const { cj, base } = await start(t, { principal: target(pri, 'modelo-p'), reviewer: target(rev), useDecider: false, useReviewer: true });
   const ctrl = new AbortController();
   const req = post(base, {}, {}, ctrl.signal).catch((e) => e);
-  await new Promise((r) => setTimeout(r, 100));
+  // espera até o pedido chegar ao principal (máquinas lentas do CI passam de 100 ms); o principal só responde em 2 s
+  for (let t1 = Date.now(); Date.now() - t1 < 1500 && !(cj.jobs().length === 1 && cj.jobs()[0].stage === 'principal');) await new Promise((r) => setTimeout(r, 10));
   assert.equal(cj.jobs().length, 1);
   assert.equal(cj.jobs()[0].stage, 'principal');
   assert.match(cj.jobs()[0].client, /^127\.0\.0\.1:\d+$/);
   ctrl.abort();
   await req;
   const t0 = Date.now();
-  while (Date.now() - t0 < 500 && (cj.jobs().length || !closed)) await new Promise((r) => setTimeout(r, 10));
+  while (Date.now() - t0 < 1500 && (cj.jobs().length || !closed)) await new Promise((r) => setTimeout(r, 10));
   assert.deepEqual(cj.jobs(), []);
   assert.equal(closed, true);
   assert.equal(rev.reqs.length, 0);
