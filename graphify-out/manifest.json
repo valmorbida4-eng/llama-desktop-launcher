@@ -1,8 +1,8 @@
 {
   "package.json": {
-    "mtime": 1797591943.6259944,
-    "seen": 1797592071.8281422,
-    "ast_hash": "5b5ab8d548642af368a78379ff154f86",
+    "mtime": 1797629518.903217,
+    "seen": 1797629584.581053,
+    "ast_hash": "116ab3b34c31299487f6506f924493c0",
     "semantic_hash": ""
   },
   "scripts/build.js": {
@@ -156,9 +156,9 @@
     "semantic_hash": "ecc6e7aad0ce2dd942b233d7d8cae4ce"
   },
   "src/renderer.ts": {
-    "mtime": 1797591936.4631567,
-    "seen": 1797592071.8286617,
-    "ast_hash": "2261f207640e45d523cc436d4d2bfc48",
+    "mtime": 1797629253.3865578,
+    "seen": 1797629584.581053,
+    "ast_hash": "89c07c977fde9f92eaedb6a1d99abe53",
     "semantic_hash": ""
   },
   "src/terminal_cli.ts": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797592005.7172892,
-    "seen": 1797592071.8286617,
-    "ast_hash": "bdcab2ef297673f0703ab6b3d06ac0fa",
+    "mtime": 1797629524.2165687,
+    "seen": 1797629584.581053,
+    "ast_hash": "6853e6598dd4f3cbb19a679cda90088d",
     "semantic_hash": ""
   },
   "docs/MANUAL-en.md": {
@@ -384,9 +384,9 @@
     "semantic_hash": ""
   },
   "src/index.html": {
-    "mtime": 1797591936.461268,
-    "seen": 1797592071.8286617,
-    "ast_hash": "a38e5a8a308b541af62d2760abe8b88a",
+    "mtime": 1797629141.2377045,
+    "seen": 1797629584.581053,
+    "ast_hash": "677cb56f6aea28aaa267c988e1548906",
     "semantic_hash": ""
   },
   "docs/MANUAL-en.pdf": {
@@ -1368,8 +1368,8 @@
     "semantic_hash": ""
   },
   "tests/conjunto.test.js": {
-    "mtime": 1797591937.1758618,
-    "seen": 1797592071.8286617,
+    "mtime": 1797592201.259959,
+    "seen": 1797629584.581053,
     "ast_hash": "836f8232012392e2bddbc2e2785a7b48",
     "semantic_hash": ""
   },

@@ -882,7 +882,7 @@ const TEXTS={
     dlgTitle:'Baixar o modelo do assistente?',dlgName:'Nome',dlgOrigin:'Origem',dlgSize:'Tamanho',cancel:'Cancelar',download:'Baixar',
     count:(d,t)=>`${d} de ${t} concluídos`,done:'Concluído',pending:'Pendente',learnMore:'Saiba mais',
     steps:{engine:['Instale o motor','Baixe o llama.cpp para o seu computador em Configurações.','Abrir motor'],folder:['Escolha a pasta de modelos','Indique onde ficam (ou ficarão) os arquivos GGUF.','Escolher pasta'],model:['Baixe um modelo','Veja sugestões que cabem no seu hardware e baixe um GGUF.','Ver modelos'],start:['Inicie o modelo','Na tela Llama, escolha o modelo e clique em iniciar.','Ir para Llama'],assistant:['Ative o assistente','Um modelo pequeno, na CPU, que responde dúvidas sobre o launcher.','Baixar assistente']},
-    unavailable:'O assistente ainda não está disponível nesta versão.',downloading:(d,t)=>`Baixando… ${gb(d)} de ${gb(t)}`,downloaded:'Modelo do assistente instalado.',
+    unavailable:'O assistente ainda não está disponível nesta versão.',downloading:(d,t)=>`Baixando… ${gb(d)} de ${gb(t)}`,downloadStart:'Baixando o modelo do assistente…',downloaded:'Modelo do assistente instalado.',
     answering:'Respondendo…',idle:'—',running:'Ativo',stopped:'Interrompido.',
     errors:{ASSISTANT_NO_MEMORY:'Memória insuficiente para o assistente agora. Pare outro modelo ou pergunte com o servidor principal ativo.',ASSISTANT_MAIN_GONE:'O servidor principal parou durante a resposta. Inicie-o de novo ou pergunte com ele parado.',ASSISTANT_STOPPED:'Resposta interrompida.',ASSISTANT_BUSY:'Já há uma pergunta em andamento. Aguarde ou clique em Parar.',ASSISTANT_NO_MODEL:'Para responder, o assistente precisa do modelo principal ligado ou do modelo próprio dele. Inicie o modelo principal ou clique em "Baixar modelo do assistente".'},
     yielded:'O assistente parou para liberar memória para outro modelo.',idleStop:'O assistente parou após 10 minutos sem uso.'},
@@ -891,7 +891,7 @@ const TEXTS={
     dlgTitle:'Download the assistant model?',dlgName:'Name',dlgOrigin:'Source',dlgSize:'Size',cancel:'Cancel',download:'Download',
     count:(d,t)=>`${d} of ${t} done`,done:'Done',pending:'Pending',learnMore:'Learn more',
     steps:{engine:['Install the engine','Download llama.cpp for your computer in Settings.','Open engine'],folder:['Choose the models folder','Tell where your GGUF files are (or will be).','Choose folder'],model:['Download a model','See suggestions that fit your hardware and download a GGUF.','See models'],start:['Start the model','On the Llama screen, pick the model and click start.','Go to Llama'],assistant:['Enable the assistant','A small CPU model that answers questions about the launcher.','Download assistant']},
-    unavailable:'The assistant is not available in this version yet.',downloading:(d,t)=>`Downloading… ${gb(d)} of ${gb(t)}`,downloaded:'Assistant model installed.',
+    unavailable:'The assistant is not available in this version yet.',downloading:(d,t)=>`Downloading… ${gb(d)} of ${gb(t)}`,downloadStart:'Downloading the assistant model…',downloaded:'Assistant model installed.',
     answering:'Answering…',idle:'—',running:'Active',stopped:'Stopped.',
     errors:{ASSISTANT_NO_MEMORY:'Not enough memory for the assistant right now. Stop another model or ask while the main server is running.',ASSISTANT_MAIN_GONE:'The main server stopped during the answer. Start it again or ask with it stopped.',ASSISTANT_STOPPED:'Answer stopped.',ASSISTANT_BUSY:'A question is already in progress. Wait or click Stop.',ASSISTANT_NO_MODEL:'To answer, the assistant needs the main model running or its own small model. Start the main model or click "Download the assistant model".'},
     yielded:'The assistant stopped to free memory for another model.',idleStop:'The assistant stopped after 10 minutes without use.'}
@@ -928,20 +928,26 @@ function renderOnboarding(s){
   $('onboarding-count').textContent=TEXTS.count(steps.filter(x=>x.done).length,steps.length);
 }
 let assistantDownloading=false;
-async function downloadAssistant(){
+// A barra aparece no cartão Assistente e em Primeiros passos; o botão fica desligado durante o download.
+function showAssistantProgress(on: boolean){
+  for(const w of document.querySelectorAll<HTMLElement>('.assistant-progress-wrap')){w.hidden=!on;if(on){w.querySelector('progress')?.removeAttribute('value');const t=w.querySelector<HTMLElement>('.assistant-progress-text');if(t)t.textContent=TEXTS.downloadStart;}}
+  $('assistant-download').disabled=on;
+}
+async function downloadAssistant(fromCard=false){
+  const note=(text: string,error=false)=>fromCard?assistantNote(text,error):message(text,error);
   if(assistantDownloading)return;
   const st=await window.llama.state();const chosen=st?.assistant?.model;
-  if(!chosen){message(TEXTS.unavailable,true);return;}
+  if(!chosen){note(TEXTS.unavailable,true);return;}
   const dialog=document.getElementById('assistant-dialog') as HTMLDialogElement;
   $('assistant-dlg-name').textContent=chosen.file||chosen.id;$('assistant-dlg-origin').textContent=chosen.repo?`huggingface.co/${chosen.repo}`:'huggingface.co';$('assistant-dlg-size').textContent=gb(chosen.bytes);
   dialog.returnValue='';const ok=await new Promise<boolean>(resolve=>{dialog.addEventListener('close',()=>{const v=dialog.returnValue==='ok';dialog.returnValue='';resolve(v);},{once:true});dialog.showModal();});
   if(!ok)return;
-  assistantDownloading=true;$('assistant-progress-wrap').hidden=false;($('assistant-progress') as unknown as HTMLProgressElement).removeAttribute('value');
-  try{await window.llama.assistantDownload(chosen.id);message(TEXTS.downloaded);}
-  catch(e){message(assistantError(e),true);}
-  finally{assistantDownloading=false;$('assistant-progress-wrap').hidden=true;await refresh();}
+  assistantDownloading=true;showAssistantProgress(true);if(fromCard)note('');
+  try{await window.llama.assistantDownload(chosen.id);note(TEXTS.downloaded);}
+  catch(e){note(assistantError(e),true);}
+  finally{assistantDownloading=false;showAssistantProgress(false);await refresh();}
 }
-window.llama.onAssistantDownloadProgress(({done,total})=>{const bar=$('assistant-progress') as unknown as HTMLProgressElement;if(total>0){bar.max=total;bar.value=done;}$('assistant-progress-text').textContent=TEXTS.downloading(done,total);});
+window.llama.onAssistantDownloadProgress(({done,total})=>{for(const w of document.querySelectorAll<HTMLElement>('.assistant-progress-wrap')){const bar=w.querySelector('progress');if(bar&&total>0){bar.max=total;bar.value=done;}const t=w.querySelector<HTMLElement>('.assistant-progress-text');if(t)t.textContent=TEXTS.downloading(done,total);}});
 async function closeOnboarding(){await window.llama.completeSetup();await refresh();showView('llama');}
 $('onboarding-skip').onclick=()=>action(closeOnboarding);$('onboarding-finish').onclick=()=>action(closeOnboarding);
 $('open-onboarding').onclick=()=>action(async()=>{await refresh();showView('onboarding');});
@@ -958,7 +964,7 @@ $('assistant-form').addEventListener('submit',ev=>{ev.preventDefault();
   $('assistant-answer').replaceChildren();assistantNote('');assistantGotChunk=false;setAssistantBusy(true);
   window.llama.assistantAsk(question,LANG).then(()=>setAssistantBusy(false)).catch(e=>{const busyErr=String(e?.message||e).includes('ASSISTANT_BUSY');if(!busyErr)setAssistantBusy(false);assistantNote(assistantError(e),!String(e?.message||e).includes('ASSISTANT_STOPPED'));});
 });
-$('assistant-download').onclick=()=>action(downloadAssistant);
+$('assistant-download').onclick=()=>action(()=>downloadAssistant(true));
 $('assistant-stop').onclick=()=>window.llama.assistantStop().then(()=>{setAssistantBusy(false);assistantNote(TEXTS.stopped);}).catch(e=>assistantNote(assistantError(e),true));
 makeCollapsible('combos',{defaultOpen:true,alwaysSummary:true,summary:()=>{const n=pickedText('combo-select');return n?`Selecionada: ${n}`:'Nenhuma combinação salva.';}});
 makeCollapsible('main-card',{defaultOpen:true,summary:()=>`Em execução: ${pickedText('model')} · ${pickedText('main-engine').split(' · ').slice(0,2).join(' · ')}`});
