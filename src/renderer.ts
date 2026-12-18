@@ -5,13 +5,6 @@ const $=(id: string): DomControl => { const element=document.getElementById(id);
 let snapshot,activePath='',currentView=null,guidance=null,updateState=null;
 
 // O cartão do firewall só existe no Windows: renumera os visíveis, na ordem, mantendo "NN · TÍTULO".
-function renumberSettingsCards(){
-  let n=0;
-  for(const e of document.querySelectorAll<HTMLElement>('#settings-view .eyebrow')){
-    if(!/^\d\d · /.test(e.textContent||'')||(e.closest('.card') as HTMLElement|null)?.hidden)continue;
-    e.textContent=`${String(++n).padStart(2,'0')} · ${(e.textContent||'').replace(/^\d\d · /,'')}`;
-  }
-}
 function showView(view){
   currentView=view;
   for(const name of ['llama','models','monitor','settings','onboarding'])$(`${name}-view`).hidden=name!==view;
@@ -231,7 +224,7 @@ async function refresh(preferred?: string){snapshot=await window.llama.state();c
   renderOnboarding(s);renderConjunto(s);
   if(currentView===null)showView(s.config.firstRun?'onboarding':(!anyEngineReady(s)||!s.models.length||!s.config.selectedModelPath)?'settings':'llama');
   $('memory').textContent=bytes(s.hardware.memoryBytes);$('cpu').textContent=`${s.hardware.logicalCores} threads`;$('models-memory').textContent=bytes(s.hardware.memoryBytes);$('models-cpu').textContent=`${s.hardware.logicalCores} threads`;$('local-count').textContent=String(s.models.length);
-  $('firewall-rules-card').hidden=s.platform!=='win32';renumberSettingsCards();$('platform').textContent=({win32:'Windows',linux:'Linux',darwin:'macOS'})[s.platform]||s.platform;$('engine-status').textContent=s.engineReady?'Pronto':'Pendente';$('settings-engine-status').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('engine-badge').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('settings-engine-badge').textContent=s.engineReady?'Pronto':'Pendente';$('engine-path').textContent=s.config.engineDir||'Nenhuma pasta selecionada';{const llama=s.engines?.find(e=>e.id==='llamacpp');$('engine-build').textContent=llama?.build?`Motor principal: ${llama.version}`:'';$('engine-build').hidden=!llama?.build;}fillBackends(s);fillInstalledEngines(s);$('folder-0').textContent=s.config.modelDirs[0]||'Não configurado';$('folder-1').textContent=s.config.modelDirs[1]||'Não configurado';
+  $('firewall-rules-card').hidden=s.platform!=='win32';$('platform').textContent=({win32:'Windows',linux:'Linux',darwin:'macOS'})[s.platform]||s.platform;$('engine-status').textContent=s.engineReady?'Pronto':'Pendente';$('settings-engine-status').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('engine-badge').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('settings-engine-badge').textContent=s.engineReady?'Pronto':'Pendente';$('engine-path').textContent=s.config.engineDir||'Nenhuma pasta selecionada';{const llama=s.engines?.find(e=>e.id==='llamacpp');$('engine-build').textContent=llama?.build?`Motor principal: ${llama.version}`:'';$('engine-build').hidden=!llama?.build;}fillBackends(s);fillInstalledEngines(s);$('folder-0').textContent=s.config.modelDirs[0]||'Não configurado';$('folder-1').textContent=s.config.modelDirs[1]||'Não configurado';
   fillModelSelectors(s.models.filter(m=>!m.decision),old,!preferred);$('setup-hint').hidden=anyEngineReady(s)&&s.models.length>0;updateModelDetail();fillEngines(s);
   $('assistant-download').hidden=!s.assistant?.model||!!s.assistant?.modelInstalled;$('stop').hidden=!s.running;$('main-badge').textContent=s.running?'Em execução':'Parado';$('main-badge').classList.toggle('off',!s.running);updateEngineControls();$('save-settings-profile').disabled=!s.models.length;$('stop-chat').hidden=!s.chatRunning;chatBadge(!!s.chatRunning);if(!s.chatRunning)$('stop-chat').disabled=false;$('send-chat').disabled=!s.chatReady;
   // Um refresh no meio (outro modelo iniciando) não apaga o endereço e as sessões escolhidos e ainda não usados.
