@@ -8,7 +8,7 @@ let snapshot,activePath='',currentView=null,guidance=null,updateState=null;
 function renumberSettingsCards(){
   let n=0;
   for(const e of document.querySelectorAll<HTMLElement>('#settings-view .eyebrow')){
-    if(!/^\d\d · /.test(e.textContent||'')||e.closest('[hidden]'))continue;
+    if(!/^\d\d · /.test(e.textContent||'')||(e.closest('.card') as HTMLElement|null)?.hidden)continue;
     e.textContent=`${String(++n).padStart(2,'0')} · ${(e.textContent||'').replace(/^\d\d · /,'')}`;
   }
 }
