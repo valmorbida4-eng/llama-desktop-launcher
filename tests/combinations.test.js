@@ -81,7 +81,7 @@ test('capture monta a combinação dos papéis em uso',()=>{
 test('exportar: rascunho por nome, sem variáveis de ambiente nem caminhos nos extras',()=>{
   const combo=c.normalize({name:'x',main:{model:{file:'a.gguf',engine:'llamacpp'},settings:{specType:'draft-simple',draftModel:'C:/Modelos/rascunho.gguf',extraEnv:'LLAMA_X=segredo',extraArgs:'--grammar-file C:/g/x.gbnf -t 4 --lora=/home/u/l.gguf'}}});
   const text=c.toFile([combo]);const j=JSON.parse(text).combinacoes[0].main.settings;
-  assert.equal(j.draftModel,'rascunho.gguf');assert.equal(j.extraEnv,undefined);assert.equal(j.extraArgs,'-t 4');assert.ok(!/segredo|[A-Z]:\//.test(text));
+  assert.equal(j.draftModel,'rascunho.gguf');assert.equal(j.extraEnv,undefined);assert.equal(j.extraArgs,'--grammar-file x.gbnf -t 4 --lora=l.gguf');assert.ok(!/segredo|[A-Z]:\//.test(text));
 });
 test('planApply: rascunho achado pelo nome, troca de motor e família de papel ausente',()=>{
   const ms=[...models,{path:'E:/r/rascunho.gguf',engine:'llamacpp'}];
@@ -111,4 +111,75 @@ test('parseTimings lê os tok/s do log do llama-server e bestOf guarda os maiore
   assert.deepEqual(seen, [{ promptTps: 416.7 }, { generationTps: 25 }]);
   const best = c.bestOf({ promptTps: 500, generationTps: 20 }, seen);
   assert.deepEqual(best, { promptTps: 500, generationTps: 25 });
+});
+
+// ---- Origem por papel (API) ----
+const localCombo={name:'Antiga',note:'n',createdAt:'2026-01-01T00:00:00.000Z',measurements:[],
+  main:{model:{file:'a.gguf',engine:'llamacpp'},settings:{context:'8192'}},
+  decider:{model:{file:'d.gguf',engine:'llamacpp'},options:{context:'4096'}},reviewer:{model:{file:'r.gguf',engine:'llamacpp'},options:{}}};
+test('combinação antiga (sem origin) faz ida e volta por toFile/fromFile sem ganhar origin',()=>{
+  const first=c.toFile([c.normalize(localCombo)]);
+  const {combos,errors}=c.fromFile(first);
+  assert.deepEqual(errors,[]);
+  assert.equal(c.toFile(combos),first);
+  assert.ok(!/origin/.test(first));
+  assert.equal(combos[0].main.origin,undefined);
+});
+test('Principal de API normaliza sem settings, família, build nem medições de autotuning',()=>{
+  const n=c.normalize({name:'Nuvem',main:{origin:'api',provider:'openai',model:'gpt-4.1',settings:{context:'9'},family:'x',build:'y'}});
+  assert.deepEqual(n.main,{origin:'api',provider:'openai',model:'gpt-4.1'});
+});
+test('Decisor de API só na OpenRouter; provedor e modelo inválidos recusam',()=>{
+  const base=(role,part)=>({name:'x',main:{model:{file:'a.gguf',engine:'llamacpp'},settings:{}},[role]:part});
+  assert.throws(()=>c.normalize(base('decider',{origin:'api',provider:'openai',model:'m'})),/O Decisor por API usa só a OpenRouter\./);
+  assert.equal(c.normalize(base('decider',{origin:'api',provider:'openrouter',model:'a/b'})).decider.provider,'openrouter');
+  assert.throws(()=>c.normalize(base('reviewer',{origin:'api',provider:'xyz',model:'m'})),/Provedor desconhecido na combinação: xyz\./);
+  assert.throws(()=>c.normalize(base('reviewer',{origin:'api',provider:'openai',model:'ruim modelo!'})),/Modelo da API inválido no Revisor\./);
+  assert.throws(()=>c.normalize({name:'x',main:{origin:'api',provider:'openai',model:''}}),/Modelo da API inválido no Principal\./);
+});
+test('planApply: Revisor de API não acusa falta e devolve o passo de API; findModel/status ignoram',()=>{
+  const combo=c.normalize({name:'x',main:{model:{file:'Kev-4B.gguf',engine:'llamacpp'},settings:{}},reviewer:{origin:'api',provider:'groq',model:'llama-3'}});
+  const plan=c.planApply(combo,{models,families:['cpu'],currentFamily:'cpu',existingProfile:()=>null});
+  assert.equal(plan.ok,true);assert.deepEqual(plan.missing,[]);
+  assert.deepEqual(plan.steps.find(s=>s.role==='reviewer'),{role:'reviewer',origin:'api',provider:'groq',model:'llama-3'});
+  const cloud=c.normalize({name:'y',main:{origin:'api',provider:'openai',model:'gpt'}});
+  const p2=c.planApply(cloud,{models:[],families:[],currentFamily:'cpu',existingProfile:()=>null});
+  assert.equal(p2.ok,true);assert.deepEqual(p2.steps,[{role:'main',origin:'api',provider:'openai',model:'gpt'}]);
+});
+test('capture com origins.main grava o Principal de API e ignora lastTune',()=>{
+  const combo=c.capture({mainPath:'',settings:{context:'8192'}},models,{},{},'cpu','b1','N','',{promptTps:10,generationTps:5},{},undefined,{main:{provider:'openai',model:'gpt-4.1'},reviewer:{provider:'groq',model:'llama-3'}});
+  assert.deepEqual(combo.main,{origin:'api',provider:'openai',model:'gpt-4.1'});
+  assert.deepEqual(combo.measurements,[]);
+  assert.deepEqual(combo.reviewer,{origin:'api',provider:'groq',model:'llama-3'});
+});
+test('toFile de combinação com API não contém chave',()=>{
+  const combo=c.normalize({name:'x',main:{origin:'api',provider:'openai',model:'gpt',key:'sk-1',apiKey:'sk-2'},reviewer:{origin:'api',provider:'groq',model:'m',key:'Bearer z'}});
+  const text=c.toFile([combo]);
+  assert.ok(!/key|apiKey|Bearer|sk-/i.test(text.replace(/"provider"/g,'')));
+});
+
+test('capture com Principal de API guarda também Decisor e Revisor locais',()=>{
+  const combo=c.capture({mainPath:'',settings:{},decider:{modelPath:'C:/a/Qwen.gguf',options:{context:'4096'}},reviewer:{modelPath:'C:/a/Kev-4B.gguf',options:{}}},
+    models,{},{},'cpu','b1','N','',undefined,{},undefined,{main:{provider:'openai',model:'gpt-4.1'}});
+  assert.deepEqual(combo.main,{origin:'api',provider:'openai',model:'gpt-4.1'});
+  assert.equal(combo.decider.model.file,'Qwen.gguf');assert.equal(combo.decider.origin,undefined);
+  assert.equal(combo.reviewer.model.file,'Kev-4B.gguf');assert.equal(combo.reviewer.origin,undefined);
+});
+
+test('localizeCombo troca LoRA e rascunho por caminhos locais e não mexe no ModelRef',()=>{
+  const combo=c.normalize({name:'x',main:{model:{file:'a.gguf',sizeBytes:5,engine:'llamacpp'},settings:{specType:'draft-simple',draftModel:'rascunho.gguf',extraArgs:'--lora l.gguf -t 4'}},
+    decider:{model:{file:'d.gguf',engine:'llamacpp'},options:{}}});
+  const files={'rascunho.gguf':'E:/r/rascunho.gguf','l.gguf':'/home/u/l.gguf'};
+  const r=c.localizeCombo(combo,n=>files[n]||null);
+  assert.deepEqual(r.missing,[]);
+  assert.equal(r.combo.main.settings.draftModel,'E:/r/rascunho.gguf');
+  assert.equal(r.combo.main.settings.extraArgs,'--lora /home/u/l.gguf -t 4');
+  assert.deepEqual(r.combo.main.model,combo.main.model);assert.deepEqual(r.combo.decider,combo.decider);
+  assert.equal(combo.main.settings.draftModel,'rascunho.gguf');
+});
+test('localizeCombo: arquivo não achado mantém o nome e vai para missing',()=>{
+  const combo=c.normalize({name:'x',main:{model:{file:'a.gguf',engine:'llamacpp'},settings:{specType:'draft-simple',draftModel:'r.gguf',extraArgs:'--lora l.gguf --lora-scaled m.gguf 0.5'}}});
+  const r=c.localizeCombo(combo,n=>n==='m.gguf'?'/x/m.gguf':null);
+  assert.deepEqual(r.missing,['r.gguf','l.gguf']);
+  assert.equal(r.combo.main.settings.draftModel,'r.gguf');assert.match(r.combo.main.settings.extraArgs,/--lora l\.gguf/);
 });

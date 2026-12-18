@@ -175,9 +175,9 @@ vLLM can take several minutes on the first load. The launcher waits up to 30 min
 | “O endereço remoto deve ficar dentro de uma rede LAN privada ou Tailscale.” | The rule only accepts `10/8`, `172.16/12`, `192.168/16` or `100.64/10`. |
 | “As regras não foram removidas: a autorização de administrador foi negada…” (rules not removed) | The administrator prompt was denied or closed. Click **Remover regras do launcher** again and accept. |
 | The firewall rule is not created | The administrator prompt was denied or closed. Click again and accept. |
-| Old rules are still open | `LlamaDesktopLauncher-…` rules stay in Windows after the server stops. For Strata/PolyStrata they allow the system-wide `python.exe`, used by every Python program. Use **Settings > 07 · Firewall do Windows > Remover regras do launcher**, `wf.msc` or, in an administrator PowerShell, `Get-NetFirewallRule -Name 'LlamaDesktopLauncher-*' \| Remove-NetFirewallRule`. |
+| Old rules are still open | `LlamaDesktopLauncher-…` rules stay in Windows after the server stops. For Strata/PolyStrata they allow the system-wide `python.exe`, used by every Python program. Use **Settings > 08 · Firewall do Windows > Remover regras do launcher**, `wf.msc` or, in an administrator PowerShell, `Get-NetFirewallRule -Name 'LlamaDesktopLauncher-*' \| Remove-NetFirewallRule`. |
 | “ID de modelo inválido.” when copying | The Strata `model_name` is empty, longer than 128 characters, starts with `-` or contains a line break or another control character. Spaces and symbols are accepted. Fix the name in the `strata-*.json` config. |
-| “A porta 8787 já está em uso por outro programa.” in **08 · API de controle** | Another program holds the control API port. Close it (find it with `Get-NetTCPConnection -LocalPort 8787`), then uncheck and check **Ativar a API de controle local** again. |
+| “A porta 8787 já está em uso por outro programa.” in **07 · API de controle** | Another program holds the control API port. Close it (find it with `Get-NetTCPConnection -LocalPort 8787`), then uncheck and check **Ativar a API de controle local** again. |
 | DepTriagem gets 401 from the control API | The tokens differ. Copy the current one with **Copiar token**, or make sure the variable has the same value for both programs. With `DEPTRIAGEM_LAUNCHER_TOKEN` and `DEVTOOLS_LAUNCHER_TOKEN` both set, the launcher uses the first and clients named DevTools use the second, so keep them equal; the launcher reads the variable only when it opens. |
 | “DEPTRIAGEM_LAUNCHER_TOKEN inválido…” or “DEVTOOLS_LAUNCHER_TOKEN inválido…” | The variable is shorter than 32 characters or has spaces. Generate another value, store it with `setx` and reopen the launcher. |
 
@@ -208,6 +208,20 @@ vLLM can take several minutes on the first load. The launcher waits up to 30 min
 | “Chave de API inválida. Gere uma nova chave.” | `server-api-key.txt` was modified. Use **Nova chave**. |
 | “O vLLM no Docker escuta pelo Docker Desktop…” | The automatic rule does not cover Docker; create the manual rule. |
 | “Escolha uma pasta fora da instalação do aplicativo…” | Uninstalling would delete that folder. |
+| “Escolha o modelo da API.” | The role is on **API** with no model chosen. Use **Search models** and pick one. |
+| “A origem CLI chega numa próxima versão.” | The **CLI** option is disabled for now. |
+| “Pare a função antes de trocar a origem.” | The origin cannot change while the role is running. |
+| “Cadastre a chave da <P> ou defina <VARIÁVEL>.” | There is no saved key or environment variable for the provider. Use **Save key** or set the variable. |
+| “A <P> recusou a chave.” | The provider answered 401 or 403: the key is wrong, revoked or has no access to the model. |
+| “A <P> recusou o pedido por limite de uso ou saldo.” | Answer 402 or 429, or a limit or balance signal: check the plan and balance at the provider. |
+| “A <P> falhou (HTTP <n>).” | Another provider error. The response body is not shown; try again or change model. |
+| “Não foi possível falar com a <P>.” | Network failure, or the provider tried to redirect the request (refused, so the key does not follow). |
+| “Tempo esgotado: a <P> demorou mais de 10 minutos.” | The request exceeded the time limit and was cancelled. |
+| “Pedido cancelado.” | The request was cancelled by **Cancelar pedido** in the Monitor or because the client closed the connection. |
+| “O modelo de decisão não respondeu a todas as perguntas.” | The cloud Decider returned an incomplete answer. Try again or use another decision model. |
+| “O Decisor de nuvem só atende /v1/systemone.” | The cloud Decider does not answer other routes. |
+| “Chave ausente ou inválida. Use a chave do launcher (Copiar chave).” | The client called the cloud role outside the Local scope without the launcher key. |
+| “Pedido de navegador recusado.” | A web page called the relay (403). Use an API client, not the browser. |
 
 ## 11. Before opening an issue
 

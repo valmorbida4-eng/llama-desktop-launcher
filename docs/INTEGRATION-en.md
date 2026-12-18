@@ -219,7 +219,7 @@ The shared port is allowed for the launcher executable. If the port changes, cre
 
 **Rules stay in Windows after the server stops.** The launcher does not remove them by itself, because that would need another administrator prompt on every stop. For llama.cpp, the rule only covers the `llama-server.exe` in that folder. For **Strata/PolyStrata**, however, the executable is the system-wide base `python.exe`, shared by every Python program on this machine. While the rule exists, any Python script listening on that port is reachable from the given range. Remove the rules when you no longer need them.
 
-To remove them, open **Settings > 07 · Firewall do Windows**. **Verificar regras** (Check rules) lists the launcher's rules, and **Remover regras do launcher** (Remove launcher rules) deletes all of them at once: Windows asks for administrator approval only if there is at least one, and other programs' rules are not touched. Rules are named `LlamaDesktopLauncher-…` and also appear in **Windows Defender Firewall with Advanced Security** (`wf.msc`). To do the same from a terminal, use an administrator PowerShell:
+To remove them, open **Settings > 08 · Firewall do Windows**. **Verificar regras** (Check rules) lists the launcher's rules, and **Remover regras do launcher** (Remove launcher rules) deletes all of them at once: Windows asks for administrator approval only if there is at least one, and other programs' rules are not touched. Rules are named `LlamaDesktopLauncher-…` and also appear in **Windows Defender Firewall with Advanced Security** (`wf.msc`). To do the same from a terminal, use an administrator PowerShell:
 
 ```powershell
 Get-NetFirewallRule -Name 'LlamaDesktopLauncher-*' | Remove-NetFirewallRule
@@ -265,7 +265,7 @@ Since version 0.12.1, another program on this computer (such as DepTriagem, form
 
 ### Turn it on
 
-1. In **Configurações > 08 · API de controle**, check **Ativar a API de controle local**. The launcher listens on `http://127.0.0.1:8787` and remembers the choice the next time it opens.
+1. In **Configurações > 07 · API de controle**, check **Ativar a API de controle local**. The launcher listens on `http://127.0.0.1:8787` and remembers the choice the next time it opens.
 2. Give the launcher and the client the same token, in one of two ways:
    - **Launcher token:** click **Copiar token** and store it in the client's `DEPTRIAGEM_LAUNCHER_TOKEN` variable. The token is kept in `control-api-token.txt` in the data folder; **Gerar outro token** invalidates the previous one immediately.
    - **Your own token:** set `DEPTRIAGEM_LAUNCHER_TOKEN` (32 to 256 characters, no spaces) for your Windows user, for example with `setx DEPTRIAGEM_LAUNCHER_TOKEN "<token>"`, and reopen the launcher. When the variable exists, the launcher uses its value and ignores the file.
@@ -301,6 +301,7 @@ State:
 - `role` is `decider` for decision models (GGUF with `decision` metadata) and `chat` for everything else.
 - `reviewer` is a service role, not a model role: in `models`, `role` is still only `chat` or `decider`, and the reviewer accepts any llama.cpp GGUF `chat` model. The contract version is still 1.
 - `servers.chat`, `servers.decider` and `servers.reviewer` are `null` while the service is stopped or still loading. `api_model` is the ID for the `model` field of requests (`modelo-local`, or the model name on Strata). `host` is an extra field: services started from the window may be on the network.
+- A role served by a cloud API: `servers.<role>` may carry `"origin": "api"` and `"model_id": "api:<provider>/<model>"` (for example `api:openrouter/openai/gpt-4o`), with `port` and `host`; Main and Reviewer also carry `api_model` (the Decider does not). `POST /v1/control/start` remains local only: it never starts a cloud role.
 - Services started through the API listen only on `127.0.0.1`, without a key. The main server uses the model's saved profile (or the automatic values) and the session count from Settings; the decider uses the device and context saved in the Decider card, and the reviewer those of the Reviewer card. Starts go through the memory check and happen one at a time: a request waits for the previous start to finish, so use a timeout of a few minutes. The API never writes to Settings.
 - The contract has no effort field: the main server and the reviewer use the one in the model's profile. The chat request wins over the server: `chat_template_kwargs` with `enable_thinking` turns thinking on or off. DepTriagem sends `enable_thinking:false` unless the model's effort there is set to the server's. With thinking on, leave `max_tokens` room for it: a short limit returns an empty answer.
 - The API has no memory pre-check: the client learns that a model does not fit from the `409` of `start`.

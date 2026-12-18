@@ -5,6 +5,7 @@ const fs=require('node:fs');
 const benchmark=require('./benchmark');
 const hardware=require('./hardware');
 const params=require('./params');
+const core=require('./core');
 const resources=require('./resources');
 const decisions=require('./decider');
 const review=require('./reviewer');
@@ -56,7 +57,8 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
     const layers=String(settings.gpuLayers||'');
     if(params.manualPlacement(settings,mode)){const typed=mode==='server'?params.typedPlacement(settings):{cmoe:false,lazy:false} as any;const ngl=typed.ngl??(!layers||layers==='auto'||layers==='all'?'999':layers);
       plan=['-c',String(settings.context||0),'-ngl',ngl,...(settings.tensorSplit?['-ts',String(settings.tensorSplit)]:[]),...(typed.cmoe&&settings.cpuMoeAll!=='on'?['-cmoe']:[])];}
-    else try{
+    // Colocação manual de tensores (-ncmoe/-ot): o llama-fit-params recusa; segue como se o fit não tivesse resultado.
+    else if(!core.tensorPlacementSet(settings))try{
       const fit=await benchmark.fitParams(engineDir(),model,effective,{run,signal});
       plan=['-c',String(fit.ctx),'-ngl',fit.ngl==='all'?'999':fit.ngl,...(fit.ts?['-ts',fit.ts]:[]),...(fit.ot?['-ot',fit.ot]:[])];
     }catch(error){if(signal?.aborted)throw error;}

@@ -4,6 +4,7 @@ type DomControl = HTMLElement & HTMLInputElement & HTMLSelectElement & HTMLTextA
 const $=(id: string): DomControl => { const element=document.getElementById(id); if(!element) throw Error("Elemento não encontrado: " + id); return element as DomControl; };
 let snapshot,activePath='',currentView=null,guidance=null,updateState=null;
 
+// O cartão do firewall só existe no Windows: renumera os visíveis, na ordem, mantendo "NN · TÍTULO".
 function showView(view){
   currentView=view;
   for(const name of ['llama','models','monitor','settings','onboarding'])$(`${name}-view`).hidden=name!==view;
@@ -14,7 +15,7 @@ function showView(view){
   monitorTick();
 }
 function message(text,error=false){const box=currentView==='onboarding'?$('onboarding-message'):currentView==='settings'?$('settings-message'):currentView==='monitor'?$('monitor-message'):$('message');box.textContent=text;box.classList.toggle('error',error);}
-async function action(fn){try{await fn();}catch(e){message(e.message||String(e),true);}}
+async function action(fn){try{await fn();}catch(e){message(plainError(e),true);}}
 // Painel de parâmetros montado a partir do esquema do motor do modelo (params.ts no processo principal).
 // Valor '' = automático. Campos que não se aplicam ficam recolhidos, com o motivo, e vão vazios ao salvar.
 let schema: ParameterSchema | null=null,values: Record<string, string>={},schemaPath='',schemaSeq=0,fitRunning=false;
@@ -110,7 +111,7 @@ async function loadSchema(withFit: boolean){
 async function computeFit(explicit: boolean){
   const m=selectedSettingsModel();if(!m||(m.engine||'llamacpp')!=='llamacpp'||fitRunning)return;
   fitRunning=true;$('fit-values').disabled=true;if(explicit)$('tuning-message').textContent='Calculando os valores automáticos com llama-fit-params…';
-  try{const dir=settingsEngineDir(),next=await window.llama.fitValues(m.path,settings(),dir);if(m.path===selectedSettingsModel()?.path&&dir===settingsEngineDir()){schema=next;renderParams(next);if(explicit)$('tuning-message').textContent='Valores automáticos atualizados: aparecem nos campos marcados como Auto.';}}
+  try{const dir=settingsEngineDir(),next=await window.llama.fitValues(m.path,settings(),dir);if(m.path===selectedSettingsModel()?.path&&dir===settingsEngineDir()){schema=next;renderParams(next);if(explicit)$('tuning-message').textContent=next.notice||'Valores automáticos atualizados: aparecem nos campos marcados como Auto.';}}
   catch(e){if(explicit)throw e;}
   finally{fitRunning=false;updateEngineControls();}
 }
@@ -129,6 +130,7 @@ function updateEngineControls(){
   $('recommend').disabled=!sm||engineId==='strata';$('tune').disabled=!sm||engineId==='strata'||tuning||busy||beside||!readyFor(sm);$('fit-values').disabled=!sm||engineId!=='llamacpp'||!s.engineReady||fitRunning||tuning;
   $('tune-description').textContent=beside&&engineId!=='strata'?'Pare o revisor e o decisor antes do autotuning: modelos ao lado falseiam a medição e podem derrubar os dois.':engineId==='strata'?'O Strata e o PolyStrata não têm autotuning: quantização, contexto e GPU vêm da configuração do instalador deles.':engineId==='vllm'?'Sobe o vLLM várias vezes com valores diferentes e mede tokens/s. Cada tentativa recarrega o modelo: leva vários minutos.':'Mede com llama-bench e, se sobrar tempo, com um llama-server curto (especulativa, threads de prompt, cache MoE).';
   $('fit-values-card').hidden=engineId!=='llamacpp';
+  if(isApiOrigin(s,'main')){$('start-server').disabled=!!s.running||!!s.chatRunning||!$('main-api-model').value.trim();$('open-cli-terminal').disabled=true;$('start-chat').disabled=chatTarget()==='conjunto'?!!s.chatRunning:!s.running||!!s.chatRunning;}
 }
 function fillModelSelectors(models,preferred,keepSettings=false){for(const id of ['model','settings-model']){const select=$(id),own=id==='settings-model'&&keepSettings&&dirty?select.value:'',previous=own||preferred||$('model').value;const empty=document.createElement('option');empty.value='';empty.textContent=models.length?'Selecione um modelo':'Nenhum modelo instalado';select.replaceChildren(empty,...models.map(m=>{const o=document.createElement('option');o.value=m.path;o.textContent=m.name;return o;}));if(models.some(m=>m.path===previous))select.value=previous;else select.value='';}}
 function updateModelDetail(){const m=selected();if(!m){const count=snapshot?.models?.length||0;const hint=count?`Escolha um dos ${count} modelos encontrados na lista acima.`:'Nenhum GGUF encontrado. Configure uma pasta ou veja as sugestões compatíveis.';$('model-detail').textContent=hint;$('settings-model-detail').textContent=hint;activePath='';schemaPath='';schema=null;values={};dirty=false;editing='';rememberPicks();loadSchema(false).catch(()=>{});updateEngineControls();return;}
@@ -193,7 +195,7 @@ async function loadGuidance(){if(typeof window.llama.modelGuidance!=='function')
 function updateNetwork(){$('network-controls').hidden=$('access-host').value==='127.0.0.1';$('key-value').hidden=true;$('key-value').textContent='';}
 function updateReplaceNote(){const id=String($('engine-backend').value||''),family=id.replace(/-.*$/,''),root=String(snapshot?.enginesRoot||'').toLowerCase().replace(/[\\/]+$/,'');
   const old=installedEngines().filter(e=>e.key===family&&root&&e.dir.toLowerCase().startsWith(root)&&/^[\\/]/.test(e.dir.slice(root.length)));
-  const note=$('engine-replace-note');note.textContent=old.length?`Substitui ${old.map(e=>e.label).join(', ')}: a pasta antiga é apagada e os perfis continuam valendo.`:'';note.hidden=!old.length;}
+  const note=$('engine-replace-note');note.textContent=old.length?`Se você instalar este motor, ele toma o lugar de ${old.map(e=>e.label).join(' e ')}: a pasta antiga é apagada, e os perfis salvos continuam valendo.`:'';note.hidden=!old.length;}
 function updateBackendHint(){updateReplaceNote();const id=$('engine-backend').value;$('engine-backend-hint').textContent=id.startsWith('cuda-')?'Para placas NVIDIA. O download inclui as bibliotecas CUDA; é necessário um driver NVIDIA compatível.':id.startsWith('rocm-')?'Para placas AMD compatíveis com ROCm; requer driver e runtime compatíveis.':id.startsWith('sycl')?'Para GPUs Intel compatíveis com SYCL; pode exigir runtime Intel.':id==='cpu'?'Executa sem aceleração de GPU.':id==='metal'?'Aceleração Apple Metal.':'Aceleração Vulkan; requer driver compatível.';}
 function fillBackends(s){const select=$('engine-backend'),previous=select.value,options=s.backendOptions||[];select.replaceChildren(...options.map(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.label;return option;}));const desired=options.find(item=>item.id===previous)||options.find(item=>item.id===s.config.engineBackend)||options[0];select.value=desired?.id||'';select.disabled=s.running||s.chatRunning||!options.length;updateBackendHint();}
 // Motores llama.cpp baixados (um por tipo) e o escolhido pelo usuário, com acesso à pasta de cada um.
@@ -215,8 +217,9 @@ function fillEngines(s){
   if(strata){$('strata-badge').textContent=!strata.supported?'Indisponível':strata.ready?'Pronto':'Pendente';$('strata-detail').textContent=strata.detail||'Nenhuma pasta selecionada';
     $('strata-hint').textContent=strata.supported?'Instale pelo instalador oficial (START-HERE.bat ou setup.sh), configure um modelo e depois escolha a pasta aqui.':strata.unsupportedReason;$('select-strata').hidden=!strata.supported;$('select-strata').disabled=busy;}
 }
-function showConnection(result){$('sharing-controls').hidden=!result?.sharingEndpoint;$('sharing-endpoint').textContent=result?.sharingEndpoint?'API compartilhada: '+result.sharingEndpoint:'';$('connection').hidden=!result;$('firewall-controls').hidden=snapshot?.platform!=='win32'||!result||result.scope==='Local';$('runtime-values').hidden=!result?.runtime||!Object.keys(result.runtime).length;if(result?.runtime){const r=result.runtime,parts=[r.context?`contexto ${r.context}`:'',r.gpuLayers?`camadas na GPU ${r.gpuLayers}`:'',r.slots?`sessões ${r.slots}`:'',r.ubatch?`microbatch ${r.ubatch}`:'',r.kvTokens?`cache KV ${r.kvTokens} tokens`:'',r.concurrency?`concorrência máxima ${r.concurrency}x`:''].filter(Boolean);$('runtime-values').textContent=parts.length?`Em uso: ${parts.join(' · ')}`:'';}
-  if(result){$('endpoint').textContent=`API: ${result.endpoint} · Modelo API: ${result.modelId} · Interface: ${result.remoteUrl}`;if(result.scope!=='Local')$('firewall-range').value=result.scope==='Tailscale'?'100.64.0.0/10':result.host.split('.').slice(0,3).join('.')+'.0/24';}}
+function showConnection(result){$('sharing-controls').hidden=!result?.sharingEndpoint;$('sharing-endpoint').textContent=result?.sharingEndpoint?'API compartilhada: '+result.sharingEndpoint:'';$('connection').hidden=!result;const cloudRole=['reviewer','decider'].map(k=>snapshot?.[k]?.active).find(a=>a?.origin==='api'&&a.scope&&a.scope!=='Local'),fwSource=result&&result.scope!=='Local'?result:cloudRole;$('firewall-controls').hidden=snapshot?.platform!=='win32'||!fwSource;$('runtime-values').hidden=!result?.runtime||!Object.keys(result.runtime).length;if(result?.runtime){const r=result.runtime,parts=[r.context?`contexto ${r.context}`:'',r.gpuLayers?`camadas na GPU ${r.gpuLayers}`:'',r.slots?`sessões ${r.slots}`:'',r.ubatch?`microbatch ${r.ubatch}`:'',r.kvTokens?`cache KV ${r.kvTokens} tokens`:'',r.concurrency?`concorrência máxima ${r.concurrency}x`:''].filter(Boolean);$('runtime-values').textContent=parts.length?`Em uso: ${parts.join(' · ')}`:'';}
+  if(result){$('endpoint').textContent=`API: ${result.endpoint} · Modelo API: ${result.modelId} · Interface: ${result.remoteUrl}`;}
+  if(fwSource)$('firewall-range').value=fwSource.scope==='Tailscale'?'100.64.0.0/10':fwSource.host.split('.').slice(0,3).join('.')+'.0/24';}
 async function refresh(preferred?: string){snapshot=await window.llama.state();const s=snapshot;renderAudio(s);$('app-version').textContent='· v'+s.appVersion;$('update-check').checked=s.config.updateCheck!==false;showUpdate(s.update);const old=preferred||s.config.selectedModelPath||$('model').value;
   renderOnboarding(s);renderConjunto(s);
   if(currentView===null)showView(s.config.firstRun?'onboarding':(!anyEngineReady(s)||!s.models.length||!s.config.selectedModelPath)?'settings':'llama');
@@ -227,7 +230,7 @@ async function refresh(preferred?: string){snapshot=await window.llama.state();c
   // Um refresh no meio (outro modelo iniciando) não apaga o endereço e as sessões escolhidos e ainda não usados.
   const access=$('access-host'),typedHost=access.value,savedAccess=`${s.config.accessHost}|${s.config.parallel}`,keepTyped=access.dataset.saved===savedAccess;access.dataset.saved=savedAccess;
   const wantedHost=keepTyped?typedHost:s.config.accessHost;
-  $('access-host').replaceChildren(...s.accessOptions.map(item=>{const o=document.createElement('option');o.value=item.host;o.textContent=item.name;return o;}));$('access-host').value=s.accessOptions.some(x=>x.host===wantedHost)?wantedHost:'127.0.0.1';if(!keepTyped)$('parallel').value=s.config.parallel||1;$('access-host').disabled=s.running;$('parallel').disabled=s.running;$('rotate-key').disabled=s.running;updateNetwork();showConnection(s.active);showVerdict('main-resources',s.active?.resources);fillReviewer(s);fillDecider(s);fillControlApi(s);
+  $('access-host').replaceChildren(...s.accessOptions.map(item=>{const o=document.createElement('option');o.value=item.host;o.textContent=item.name;return o;}));$('access-host').value=s.accessOptions.some(x=>x.host===wantedHost)?wantedHost:'127.0.0.1';if(!keepTyped)$('parallel').value=s.config.parallel||1;$('access-host').disabled=s.running;$('parallel').disabled=s.running;$('rotate-key').disabled=s.running;updateNetwork();showConnection(s.active);showVerdict('main-resources',s.active?.resources);fillReviewer(s);fillDecider(s);fillOrigins(s);fillControlApi(s);comboStopState();
   await loadGuidance();comboPreview();
 }
 
@@ -252,7 +255,55 @@ $('refresh-engines').onclick=()=>action(async()=>{await window.llama.refreshEngi
 $('vllm-help').onclick=()=>action(()=>window.llama.openEngineLink(snapshot?.platform==='win32'?'docker':'vllm'));
 $('engine-models-link').onclick=()=>{showView('models');$('engine-models').scrollIntoView({behavior:'smooth'});};$('strata-link').onclick=()=>action(()=>window.llama.openEngineLink('strata'));$('polystrata-link').onclick=()=>action(()=>window.llama.openEngineLink('polystrata'));
 $('install-vllm').onclick=()=>action(async()=>{message('Preparando o vLLM. O registro do motor mostra o andamento.');$('install-vllm').disabled=true;$('engine-progress').hidden=false;try{await window.llama.installVllm();message('vLLM pronto.');await refresh();}finally{$('install-vllm').disabled=false;$('engine-progress').hidden=true;}});
-$('import-profiles').onclick=()=>action(async()=>{const result=await window.llama.importLegacyProfiles();if(!result)return;await refresh();message(`Perfis importados: ${result.imported}. Sem modelo no local configurado: ${result.missing}. Já existentes: ${result.existing}. Linhas inválidas: ${result.invalid}.`);});
+// Mensagens de exportar/importar perfis ficam no cartão 04 (a do cartão 03 fica longe dos botões).
+function profilesMessage(text: string,error=false){const box=$('profiles-message');box.textContent=text;box.classList.toggle('error',error);}
+async function profilesAction(fn: ()=>Promise<any>){try{await fn();}catch(e: any){profilesMessage(plainError(e),true);}}
+const plural=(n: number,one: string,many: string)=>n===1?`1 ${one}`:`${n} ${many}`;
+// Contagem por situação, na ordem em que a linha é classificada.
+function importSummary(rows: any[]){
+  const count={novo:0,substitui:0,igual:0,semModelo:0,arquivo:0};
+  for(const row of rows){
+    if(row.problem)count.semModelo++;else if(row.same)count.igual++;else if(row.missingFiles.length)count.arquivo++;else if(row.replaces)count.substitui++;else count.novo++;
+  }
+  const parts=[count.novo&&plural(count.novo,'novo','novos'),count.substitui&&plural(count.substitui,'substitui o salvo','substituem o salvo'),count.igual&&plural(count.igual,'igual ao salvo','iguais aos salvos'),
+    count.semModelo&&`${count.semModelo} sem o modelo aqui`,count.arquivo&&plural(count.arquivo,'com arquivo faltando','com arquivos faltando')].filter(Boolean);
+  const nothing=rows.every(row=>row.problem||row.same);
+  return parts.join(' · ')+(nothing?': nada para importar':'');
+}
+const shortName=(name: string)=>name.length>40?`${name.slice(0,40)}…`:name;
+// O que muda em cada perfil que será substituído (até 4 mudanças, com o rótulo do campo quando a tela o conhece).
+function replaceSummary(rows: any[]){
+  const label=(key: string)=>schema?.fields?.find(f=>f.key===key)?.label||key;
+  return rows.map(row=>{const changes=row.changes||[],shown=changes.slice(0,4).map(c=>`${label(c.key)} ${c.from} → ${c.to}`).join(', ');
+    return `${shortName(row.file)} (${row.motor}): ${shown||'sem diferenças listadas'}${changes.length>4?` e mais ${changes.length-4}`:''}`;}).join('; ');
+}
+$('export-profiles').onclick=()=>profilesAction(async()=>{const file=await window.llama.profilesExport();if(file)profilesMessage(`Perfis exportados para ${file}.`);});
+$('import-profiles').onclick=()=>profilesAction(async()=>{
+  const read=await window.llama.profilesImportRead();if(!read)return;
+  if(read.legacy){await refresh();profilesMessage(`Perfis importados: ${read.legacy.imported}. Sem modelo no local configurado: ${read.legacy.missing}. Já existentes: ${read.legacy.existing}. Linhas inválidas: ${read.legacy.invalid}.`);return;}
+  const rows=read.rows||[],errors=read.errors||[],skipped=errors.length?` Ignorados: ${errors.join('; ')}.`:'';
+  if(!rows.length)throw Error(`Nada para importar neste arquivo.${skipped}`);
+  const body=await comboDialog('Importar perfis de ajuste',b=>{
+    for(const w of read.warnings||[]){const p=document.createElement('p');p.textContent=w;b.append(p);}
+    const sum=document.createElement('p');sum.className='pick-summary';sum.textContent=importSummary(rows);b.append(sum);
+    for(const row of rows){
+      // Desmarcadas por padrão: com problema, iguais ao salvo ou com arquivo faltando (entraria só com o nome e o servidor não subiria).
+      const note=row.problem||[row.same?'igual ao perfil salvo':row.replaces?'substitui o perfil salvo':'novo',
+        row.sizeDiffers?'mesmo nome, tamanho diferente: confira se é o mesmo arquivo':'',
+        row.missingFiles.length?`falta nesta máquina: ${row.missingFiles.join(', ')} (se marcar, ajuste o caminho em Configurações › 03)`:'',
+        row.engineMissing?`motor ${row.engineMissing} não instalado aqui: o perfil fica guardado até você instalá-lo`:''].filter(Boolean).join(' · ');
+      checkRow(b,row.id,`${row.file} · ${row.motor}`,note,!row.problem&&!row.same&&!row.missingFiles.length);
+      {const box=b.querySelector(`input[value="${row.id}"]`) as HTMLInputElement;if(row.problem)box.disabled=true;if(row.same)box.dataset.same='1';}
+    }
+    if(errors.length){const e=document.createElement('small');e.textContent='Ignorados: '+errors.join('; ');b.append(e);}},'Importar');
+  if(!body)return;
+  const ids=picked(body);if(!ids.length)return;
+  const replacing=rows.filter(row=>ids.includes(row.id)&&row.replaces&&!row.same);
+  if(replacing.length&&!await askConfirm(`Estes perfis salvos serão substituídos — ${replaceSummary(replacing)}. Continuar?`,'Substituir'))return;
+  const result=await window.llama.profilesImport(ids);await refresh();
+  const names=result.missingFiles.map(m=>`${m.names.join(', ')} (${m.file} · ${m.motor})`);
+  profilesMessage(`Perfis importados: ${result.imported} (${result.replaced} substituídos).${names.length?` Arquivos não encontrados: ${names.join('; ')} — ajuste em Configurações › 03.`:''}${skipped}`);
+});
 $('engine-backend').onchange=updateBackendHint;
 $('install-engine').onclick=()=>action(async()=>{message('Buscando release oficial do llama.cpp…');$('install-engine').disabled=true;$('engine-backend').disabled=true;$('download-progress').hidden=false;try{const result=await window.llama.installEngine($('engine-backend').value),done=result?.installed;await refresh();
     message(!done?'Motor instalado.':`Motor ${done.label} instalado${done.replaced?'; o anterior do mesmo tipo foi substituído e os perfis continuam valendo':''}.${done.main?'':' Ele ficou disponível: escolha-o em Motor, na tela Llama, ou no revisor e no decisor.'}${done.failed?.length?` Não foi possível apagar a pasta antiga (${done.failed.join(', ')}); apague-a pelo botão Abrir pasta dos motores.`:''}`,!!done?.failed?.length);}finally{$('install-engine').disabled=false;$('engine-backend').disabled=false;$('download-progress').hidden=true;}});
@@ -309,6 +360,7 @@ $('copy-endpoint').onclick=()=>action(async()=>{await window.llama.copyEndpoint(
 $('create-firewall').onclick=()=>action(async()=>{$('create-firewall').disabled=true;try{await window.llama.createFirewallRule($('firewall-range').value.trim());message(snapshot?.active?.engine==='strata'?'Regras criadas. Atenção: no Strata a regra libera o python.exe do sistema nessa porta e faixa, e continua depois que o servidor para. Remova-a quando não precisar mais em Configurações > 07 · Firewall do Windows.':'Regras de firewall criadas para a API e o compartilhamento na faixa informada. Elas continuam no Windows depois que o servidor para; remova em Configurações > 07.');}finally{$('create-firewall').disabled=false;}});
 async function launchServer(openBrowser: boolean){
   await action(async()=>{
+    if(isApiOrigin(snapshot,'main')){$('start-server').disabled=true;message('Ligando o principal de nuvem…');try{await window.llama.originStart('chat',{host:$('access-host').value});message('Principal de nuvem ligado. Use o link da API para conectar seu cliente.');}finally{await refresh();}return;}
     const m=selected();if(!m&&!snapshot?.active)throw Error('Escolha um modelo.');
     for(const id of ['start-server','launch','start-chat','open-cli-terminal'])$(id).disabled=true;
     const wasRunning=!!snapshot?.active;
@@ -376,6 +428,85 @@ function fillRoleEngine(s: any,role: Role,running: boolean){
 }
 // Campo desativado não mostra a dica ao passar o mouse: a etiqueta em volta dele repete o motivo.
 function explainDisabled(select: HTMLElement){const label=select.closest('label');if(label)label.title=(select as HTMLSelectElement).disabled?select.title:'';}
+// Origem por função: Local, API (repasse para a nuvem) ou CLI (em breve). Cartões: main (role chat), reviewer, decider.
+type OriginCard='main'|'reviewer'|'decider';
+const ORIGIN_ROLE: Record<OriginCard,'chat'|'reviewer'|'decider'>={main:'chat',reviewer:'reviewer',decider:'decider'};
+const ORIGIN_START: Record<OriginCard,[string,string,string]>={main:['start-server','Iniciar servidor','Ligar principal'],reviewer:['start-reviewer','Iniciar revisor','Ligar revisor'],decider:['start-decider','Iniciar decisor','Ligar decisor']};
+const originState=(s: any,card: OriginCard)=>s?.origins?.[ORIGIN_ROLE[card]];
+const isApiOrigin=(s: any,card: OriginCard)=>originState(s,card)?.origin==='api';
+function cardMessage(card: OriginCard,text: string,error=false){if(card==='main')message(text,error);else if(card==='reviewer')reviewerMessage(text,error);else deciderMessage(text,error);}
+async function originAction(card: OriginCard,fn: () => Promise<any>){try{await fn();}catch(e){cardMessage(card,plainError(e),true);try{await refresh();}catch{}}}
+function keyStateText(k: any){return k?.source==='saved'?'Chave salva neste computador':k?.source==='session'?'Chave desta sessão (não foi possível cifrar no disco)':k?.source==='env'?`Chave da variável ${k.envVar}`:'Sem chave';}
+function fillOrigin(s: any,card: OriginCard){
+  const o=originState(s,card);if(!o)return;
+  const api=o.origin==='api',running=!!o.running,active=card==='main'?s.active:card==='reviewer'?s.reviewer?.active:s.decider?.active;
+  // Ocupado: a função roda (local ou nuvem); main recusa trocar a origem nesse caso.
+  const busy=running||!!(card==='main'?s.running:card==='reviewer'?s.reviewer?.running:s.decider?.running);
+  $(`${card}-card`).dataset.origin=api?'api':'local';
+  const sel=$(`${card}-origin`);sel.value=api?'api':'local';sel.disabled=busy;
+  $(`${card}-api`).hidden=!api;
+  const providers=(s.apiProviders||[]).filter((p: any)=>card!=='decider'||p.id==='openrouter'),ps=$(`${card}-provider`);
+  ps.replaceChildren(...providers.map((p: any)=>option(p.id,p.label)));
+  ps.value=providers.some((p: any)=>p.id===o.provider)?o.provider:(providers[0]?.id||'');ps.disabled=busy||card==='decider';
+  const mi=$(`${card}-api-model`);if(document.activeElement!==mi)mi.value=o.model||'';mi.disabled=busy;
+  $(`${card}-fetch-models`).disabled=busy;
+  const label=providers.find((p: any)=>p.id===ps.value)?.label||'provedor',saved=o.key?.source==='saved';
+  $(`${card}-key-state`).textContent=keyStateText(o.key);
+  const reveal=$(`${card}-key-save`).dataset.reveal==='1'||!saved;
+  $(`${card}-key-field`).hidden=!reveal;$(`${card}-key-save`).textContent=saved&&!reveal?'Trocar chave':'Salvar chave';
+  $(`${card}-key-remove`).hidden=!(saved||o.key?.source==='session');
+  const hostId=card==='main'?'access-host':`${card}-host`,host=active?.host||$(hostId).value||o.host||'127.0.0.1',local=host==='127.0.0.1';
+  $(`${card}-api-cost`).textContent=(local?'':'Acessível pela rede com a chave do launcher. ')+`Cada pedido consome o seu saldo na ${label}.`;
+  const [startId,localText,apiText]=ORIGIN_START[card];$(startId).textContent=api?apiText:localText;
+  const cloudActive=api&&running&&active?.origin==='api';
+  const fw=$(`${card}-firewall`),needsRule=card!=='main'&&cloudActive&&active.scope&&active.scope!=='Local'&&s.platform==='win32';
+  fw.hidden=!needsRule;fw.textContent=needsRule?`Fora deste computador, crie a regra de firewall (Firewall do Windows, nesta tela) para liberar a porta ${active.port}.`:'';
+  if(api){
+    const sum=`API: ${active?.endpoint} · ${active?.providerLabel} · ${active?.apiModel}`;
+    const localActive=!!active&&active.origin!=='api';// servidor local no ar (ex.: /v1/control/start): o preenchimento local vale
+    if(card==='main'){
+      if(!localActive){$('main-badge').textContent=cloudActive?`Ativo · API · ${active.scope||'Local'}`:running?'Carregando…':'Parado';$('main-badge').classList.toggle('off',!running);}
+      if(cloudActive)$('endpoint').textContent=sum;$('copy-browser-link').hidden=true;
+      $('start-server').disabled=running||!!s.chatRunning||!mi.value.trim();$('open-cli-terminal').disabled=true;
+    }else if(!localActive){
+      const b=$(`${card}-badge`);b.textContent=cloudActive?`Ativo · API · ${active.scope||'Local'}`:running?'Carregando…':'Parado';
+      const ep=$(`${card}-endpoint`);ep.hidden=!cloudActive;ep.textContent=cloudActive?sum:'';
+    }
+  }else if(card==='main')$('copy-browser-link').hidden=false;
+  if(card!=='main'&&api)setStartState(card);
+}
+// Origem API: o botão de ligar precisa de chave e de modelo; o texto ao lado diz o que falta (mesma condição que o desabilita).
+function apiStartReason(card: OriginCard){
+  const o=originState(snapshot,card);
+  if(!['saved','session','env'].includes(o?.key?.source))return 'Cadastre a chave do provedor';
+  return $(`${card}-api-model`).value.trim()?'':'Escolha um modelo';
+}
+function setStartState(card: 'reviewer'|'decider'){
+  const running=!!originState(snapshot,card)?.running,reason=running?'':apiStartReason(card);
+  $(`start-${card}`).disabled=running||!!reason;$(`${card}-start-hint`).textContent=reason;
+}
+function fillOrigins(s: any){for(const card of ['main','reviewer','decider'] as OriginCard[])fillOrigin(s,card);}
+function wireOrigin(card: OriginCard){
+  const role=ORIGIN_ROLE[card],apply=(v: any)=>originAction(card,async()=>{snapshot=await window.llama.originSet(role,v);fillOrigins(snapshot);await refresh();});
+  $(`${card}-origin`).addEventListener('change',()=>apply({origin:$(`${card}-origin`).value}));
+  $(`${card}-provider`).addEventListener('change',()=>apply({provider:$(`${card}-provider`).value}));
+  $(`${card}-api-model`).addEventListener('input',()=>{const startId=ORIGIN_START[card][0],st=$(startId);if(isApiOrigin(snapshot,card)&&!originState(snapshot,card)?.running&&!(card==='main'&&(snapshot?.running||snapshot?.chatRunning))){if(card==='main')st.disabled=!$(`${card}-api-model`).value.trim();else setStartState(card);}});
+  $(`${card}-api-model`).addEventListener('change',()=>apply({model:$(`${card}-api-model`).value.trim()}));
+  $(`${card}-fetch-models`).onclick=()=>originAction(card,async()=>{
+    $(`${card}-fetch-models`).disabled=true;cardMessage(card,'Buscando modelos…');
+    try{const list=await window.llama.originModels(role,$(`${card}-provider`).value);
+      $(`${card}-api-models`).replaceChildren(...list.map(m=>option(m.id,m.context?`${m.id} · contexto ${m.context}`:m.id)));
+      cardMessage(card,list.length?`${list.length} modelos encontrados.`:'Nenhum modelo encontrado.');}
+    finally{$(`${card}-fetch-models`).disabled=!!originState(snapshot,card)?.running;}});
+  $(`${card}-key-save`).onclick=()=>originAction(card,async()=>{
+    const save=$(`${card}-key-save`),input=$(`${card}-key-input`),saved=originState(snapshot,card)?.key?.source==='saved';
+    if(saved&&save.dataset.reveal!=='1'){save.dataset.reveal='1';fillOrigin(snapshot,card);input.focus();return;}
+    const key=input.value;
+    try{snapshot=await window.llama.originKeySave(role,$(`${card}-provider`).value,key);cardMessage(card,'Chave salva.');}
+    finally{input.value='';save.dataset.reveal='';}
+    fillOrigins(snapshot);});
+  $(`${card}-key-remove`).onclick=()=>originAction(card,async()=>{snapshot=await window.llama.originKeyRemove(role,$(`${card}-provider`).value);$(`${card}-key-save`).dataset.reveal='';cardMessage(card,'Chave removida.');fillOrigins(snapshot);});
+}
 function deciderMessage(text: string,error=false){const box=$('decider-message');box.textContent=text;box.classList.toggle('error',error);}
 async function deciderAction(fn: () => Promise<any>){try{await fn();}catch(e){deciderMessage(e.message||String(e),true);}}
 function option(value: string,text: string){const o=document.createElement('option');o.value=value;o.textContent=text;return o;}
@@ -406,7 +537,7 @@ function fillDecider(s: any){
   for(const id of ['decider-model','decider-device','decider-context','decider-host'])$(id).disabled=running;
   // O processo existe antes de o modelo carregar: até lá não há endereço (active), só "Carregando…".
   const ready=running&&!!d.active;
-  $('start-decider').hidden=running;$('start-decider').disabled=!models.length||!s.engineReady;$('stop-decider').hidden=!running;$('copy-decider-endpoint').hidden=!ready;$('test-decider').disabled=!ready;
+  $('start-decider').hidden=running;{const reason=!s.engineReady?'Instale o llama.cpp (Configurações › 01)':!models.length?'Nenhum modelo de decisão nas pastas':'';if(isApiOrigin(s,'decider'))setStartState('decider');else{$('start-decider').disabled=!!reason;$('decider-start-hint').textContent=reason;}}$('stop-decider').hidden=!running;$('copy-decider-endpoint').hidden=!ready;$('test-decider').disabled=!ready;
   $('decider-badge').textContent=ready?`Ativo · ${d.active.scope||''}`:running?'Carregando…':'Parado';
   $('decider-endpoint').hidden=!ready;$('decider-endpoint').textContent=ready?`API: ${d.active.endpoint} · ${d.active.name} · dispositivo ${d.active.device==='cpu'?'CPU':d.active.device||'automático'} · contexto ${d.active.context}`:'';
   showVerdict('decider-resources',d.active?.resources);
@@ -420,7 +551,7 @@ function fillDecider(s: any){
 for(const id of ['decider-model','decider-device'])$(id).addEventListener('change',()=>{if(snapshot)fillDecider(snapshot);});
 // Na mesma GPU, a ordem que funcionou nos testes (T4 e L4) é Principal, Decisor, Revisor.
 function roleOrderHint(){return snapshot?.active?'':' Dica: com tudo na mesma GPU, suba na ordem Principal, Decisor, Revisor; o principal ainda não está rodando.';}
-$('start-decider').onclick=()=>deciderAction(async()=>{const path=$('decider-model').value;if(!path)throw Error('Escolha um modelo de decisão.');
+$('start-decider').onclick=()=>deciderAction(async()=>{if(isApiOrigin(snapshot,'decider')){$('start-decider').disabled=true;deciderMessage('Ligando o decisor de nuvem…');try{await window.llama.originStart('decider',{host:$('decider-host').value});deciderMessage('Decisor de nuvem ligado. Use o link da API ou teste uma decisão abaixo.');}finally{await refresh();}return;}const path=$('decider-model').value;if(!path)throw Error('Escolha um modelo de decisão.');
   $('start-decider').disabled=true;deciderMessage('Carregando o modelo de decisão…');$('decider-log').textContent='';
   try{await window.llama.startDecider(path,{device:$('decider-device').value,context:$('decider-context').value.trim(),host:$('decider-host').value});deciderMessage('Decisor pronto. Use o link da API ou teste uma decisão abaixo.'+roleOrderHint());$('decider-test-box').open=true;}
   finally{await refresh();}});
@@ -433,6 +564,7 @@ $('test-decider').onclick=()=>deciderAction(async()=>{$('test-decider').disabled
     deciderMessage(`Resposta em ${r.ms} ms.`);}
   finally{$('test-decider').disabled=!snapshot?.decider?.active;}});
 window.llama.onDeciderLog(line=>{const box=$('decider-log');const current=box.textContent.startsWith('Nenhum registro ainda')?'':box.textContent;box.textContent=(current+line).slice(-30000);box.scrollTop=box.scrollHeight;});
+for(const card of ['main','reviewer','decider'] as OriginCard[])wireOrigin(card);
 // Revisor: segundo modelo que gera texto, com a conta de memória antes de iniciar.
 let reviewerCheck: {key: string; result: {level: string; text: string} | null}={key:'',result:null},reviewerTimer: any=null,trio: any=null,trioLoading=false;
 function plainError(e: any){return String(e?.message||e).replace(/^Error invoking remote method '[^']+': (?:Error: )?/,'');}
@@ -441,12 +573,14 @@ async function reviewerAction(fn: () => Promise<any>){try{await fn();}catch(e){r
 function reviewerOptions(){return {device:$('reviewer-device').value,context:$('reviewer-context').value.trim(),host:$('reviewer-host').value||'127.0.0.1',fit:$('reviewer-fit').value||'off',cpuMoe:$('reviewer-cpumoe').value.trim(),moeCacheMib:$('reviewer-moecache').value.trim()};}
 function deviceName(device: string,role: Role='reviewer'){const found=roleDevices[role].list?.find(x=>x.name===device);return device==='cpu'?'CPU':found?`${found.name} (${found.description})`:device||'automático';}
 function updateReviewerStart(){
-  const s=snapshot;if(!s)return;
-  $('start-reviewer').disabled=!$('reviewer-model').value||!s.engineReady||reviewerCheck.result?.level==='no';
+  const s=snapshot;if(!s)return;if(isApiOrigin(s,'reviewer')){setStartState('reviewer');return;}
+  const reason=!s.engineReady?'Instale o llama.cpp (Configurações › 01)':!$('reviewer-model').value?'Escolha um modelo':reviewerCheck.result?.level==='no'?'Sem memória livre suficiente (veja o aviso acima)':'';
+  $('start-reviewer').disabled=!!reason;$('reviewer-start-hint').textContent=reason;
 }
 // Mede de novo só quando muda o que entra na conta: modelo, dispositivo, contexto ou o que está rodando.
 function scheduleReviewerCheck(){
   const s=snapshot;if(!s)return;
+  if(isApiOrigin(s,'reviewer')){clearTimeout(reviewerTimer);reviewerCheck={key:'',result:null};showVerdict('reviewer-resources',null);return;}
   if(s.reviewer?.running){clearTimeout(reviewerTimer);reviewerCheck={key:'',result:null};showVerdict('reviewer-resources',s.reviewer.active?.resources);updateReviewerStart();return;}
   const path=$('reviewer-model').value,options=reviewerOptions();
   const key=JSON.stringify([path,options,s.engineReady,s.running,s.active?.modelPath,s.chatRunning,s.decider?.running,s.decider?.active?.modelPath,s.config?.engineDir,roleEngineDir(s,'reviewer')]);
@@ -537,7 +671,7 @@ for(const id of ['reviewer-fit','reviewer-cpumoe','reviewer-moecache'])$(id).oni
 $('check-reviewer').onclick=()=>{reviewerCheck.key='';scheduleReviewerCheck();};
 $('reviewer-host').onchange=()=>{$('reviewer-network').hidden=$('reviewer-host').value==='127.0.0.1';};
 $('copy-reviewer-key').onclick=()=>reviewerAction(async()=>{await window.llama.copyKey();reviewerMessage('Chave copiada.');});
-$('start-reviewer').onclick=()=>reviewerAction(async()=>{const path=$('reviewer-model').value;if(!path)throw Error('Escolha o modelo revisor.');
+$('start-reviewer').onclick=()=>reviewerAction(async()=>{if(isApiOrigin(snapshot,'reviewer')){$('start-reviewer').disabled=true;reviewerMessage('Ligando o revisor de nuvem…');try{await window.llama.originStart('reviewer',{host:$('reviewer-host').value||'127.0.0.1'});reviewerMessage('Revisor de nuvem ligado. Use o link da API no seu cliente.');}finally{await refresh();}return;}const path=$('reviewer-model').value;if(!path)throw Error('Escolha o modelo revisor.');
   $('start-reviewer').disabled=true;reviewerMessage('Conferindo a memória e carregando o revisor…');$('reviewer-log').textContent='';
   try{await window.llama.startReviewer(path,reviewerOptions());reviewerMessage('Revisor pronto. Use o link da API no seu cliente (no DepTriagem, campo Revisor local).'+roleOrderHint());}
   finally{reviewerCheck.key='';await refresh();}});
@@ -626,12 +760,16 @@ function renderMonitor(m){renderCloud({cloud:{...(snapshotCloud||{}),running:!!m
   for(const e of m.slotErrors)emptyRow(sb,8,`${label(e.role)}: ${e.error}`);
   if(!m.slots.length&&!m.slotErrors.length)emptyRow(sb,8,'Nenhum servidor do launcher com /slots em execução.');
   const cb=$('monitor-connections');cb.replaceChildren();
-  const kinds={control:'API de controle',proxy:'Proxy de rede',share:'Acesso compartilhado',cloud:'Ponte de nuvem'};
+  const kinds={control:'API de controle',proxy:'Proxy de rede',share:'Acesso compartilhado',cloud:'Ponte de nuvem',origin:'Função de nuvem'};
   for(const c of m.proxied){const r=document.createElement('tr');cell(r,`${kinds[c.kind]||c.kind} · porta ${c.localPort}`);cell(r,`${c.remoteAddress}:${c.remotePort}`);cell(r,when(c.since));const td=cell(r,'');button(td,'Derrubar conexão','danger',async()=>{if(!confirm(`Derrubar a conexão de ${c.remoteAddress}:${c.remotePort}? O pedido em andamento será interrompido.`))return;await window.llama.monitorDropConnection(c.id);message('Conexão derrubada.');monitorTick(true);});cb.appendChild(r);}
   for(const c of m.connections){const r=document.createElement('tr');cell(r,`${c.label} · porta ${c.localPort}`);cell(r,`${c.remoteAddress}:${c.remotePort}`);cell(r,when(c.since));cell(r,'direta');cb.appendChild(r);}
   if(!m.proxied.length&&!m.connections.length)emptyRow(cb,4,'Nenhuma conexão ativa.');
   const qb=$('monitor-cloud');qb.replaceChildren();$('monitor-cloud-info').textContent=m.cloud?`${m.cloud.endpoint} · até ${m.cloud.limit} ao mesmo tempo`:'Ponte desligada';
   for(const j of m.cloud?.jobs||[]){const r=document.createElement('tr');cell(r,String(j.id));cell(r,j.model);cell(r,j.client);cell(r,j.state==='running'?'Em andamento':'Na fila');cell(r,j.pid?String(j.pid):'—');cell(r,when(j.since));const td=cell(r,'');button(td,'Cancelar pedido','danger',async()=>{if(!confirm(`Cancelar o pedido ${j.id} (${j.model}) de ${j.client}?`))return;await window.llama.monitorCancelCloud(j.id);message('Pedido cancelado.');monitorTick(true);});qb.appendChild(r);}
+  const ob=$('monitor-origins');ob.replaceChildren();
+  for(const o of m.origins||[])for(const j of o.jobs||[]){const r=document.createElement('tr');cell(r,`${o.label} · ${o.provider}`);cell(r,j.model||o.model);cell(r,j.client);cell(r,j.route==='decisions'?'Decisões':'Conversa');cell(r,when(j.since));const td=cell(r,'');button(td,'Cancelar pedido','danger',async()=>{if(!confirm(`Cancelar o pedido ${j.id} (${j.model||o.model}) de ${j.client}?`))return;await window.llama.monitorCancelOrigin(o.role,j.id);message('Pedido cancelado.');monitorTick(true);});ob.appendChild(r);}
+  if(!ob.children.length)emptyRow(ob,6,(m.origins||[]).length?'Nenhum pedido em andamento.':'Nenhuma função de nuvem ligada.');
+  for(const o of m.origins||[])if(o.lastUsage){const r=document.createElement('tr');cell(r,`${o.label} · ${o.provider}`);const td=cell(r,`Último pedido: ${o.lastUsage.prompt}+${o.lastUsage.completion} tokens`);td.colSpan=5;td.style.textAlign='left';ob.appendChild(r);}
   const jb=$('monitor-conjunto');jb.replaceChildren();$('monitor-conjunto-info').textContent=m.conjunto?m.conjunto.endpoint:'Conjunto desligado';
   for(const j of m.conjunto?.jobs||[]){const r=document.createElement('tr');cell(r,String(j.id));cell(r,j.client);cell(r,j.stage);cell(r,when(j.since));const td=cell(r,'');button(td,'Cancelar pedido','danger',async()=>{if(!confirm(`Cancelar o pedido ${j.id} de ${j.client}?`))return;await window.llama.monitorCancelConjunto(j.id);message('Pedido cancelado.');monitorTick(true);});jb.appendChild(r);}
   if(!(m.conjunto?.jobs||[]).length)emptyRow(jb,5,m.conjunto?'Nenhum pedido em andamento.':'Ligue o modo conjunto na tela Llama.');
@@ -724,7 +862,7 @@ function makeCollapsible(cardId: string,opts: {defaultOpen?: boolean; summary?: 
   const chevron=document.createElement('span');chevron.className='chevron';chevron.setAttribute('aria-hidden','true');chevron.textContent='▸';
   const text=document.createElement('span');const descToggle=h2.querySelector('.desc-toggle');text.textContent=[...h2.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim();btn.append(chevron,text);h2.replaceChildren(btn);if(descToggle)h2.append(descToggle);
   const key=`launcher.collapse.${cardId}`;
-  const running=()=>{const t=(badge?.textContent||'').trim();return !!t&&!/^(Parado|Desligada|—)/.test(t);};
+  const running=()=>{const t=(badge?.textContent||'').trim();return !!t&&!/^(Parado|Desligad[oa]|—)/.test(t);};
   const stateKey=()=>running()?`${key}.running`:key;
   const apply=()=>{const on=running(),saved=localStorage.getItem(stateKey());const open=saved?saved==='open':on||!!opts.defaultOpen;
     card.classList.toggle('collapsed',!open);btn.setAttribute('aria-expanded',String(open));btn.title=open?'Recolher':'Abrir';
@@ -884,31 +1022,47 @@ $('download-deptriagem').onclick=openAppLink('deptriagem','control-api-message')
 let comboState: {list: any[]; status: Record<string, any>}={list:[],status:{}};
 const gbText=(bytes: number)=>bytes?`${(bytes/2**30).toFixed(1).replace('.',',')} GB`:'';
 function comboMessage(text: string,error=false){const box=$('combo-status');box.textContent=text;box.classList.toggle('error',error);}
-async function comboAction(fn: ()=>Promise<any>){try{await fn();}catch(e: any){comboMessage(e.message||String(e),true);}}
+async function comboAction(fn: ()=>Promise<any>){try{await fn();}catch(e: any){comboMessage(plainError(e),true);}}
 function comboDialog(title: string,build: (body: HTMLElement)=>void,ok='Confirmar'): Promise<HTMLElement|null>{
-  const dialog=document.getElementById('combo-dialog') as HTMLDialogElement,body=$('combo-dialog-body');
-  $('combo-dialog-title').textContent=title;$('combo-dialog-ok').textContent=ok;body.replaceChildren();build(body);
+  const dialog=document.getElementById('combo-dialog') as HTMLDialogElement,body=$('combo-dialog-body'),okButton=$('combo-dialog-ok');
+  $('combo-dialog-title').textContent=title;okButton.textContent=ok;body.replaceChildren();build(body);
+  // Listas de marcar: "Marcar todas"/"Desmarcar todas" a partir de 4 linhas e OK só com algo marcado.
+  const boxes=()=>[...body.querySelectorAll<HTMLInputElement>('input[type=checkbox][name=combo-pick]')];
+  const markable=boxes().filter(b=>!b.disabled);
+  if(markable.length>=4&&markable.some(b=>!b.dataset.same)){
+    const bar=document.createElement('div');bar.className='pick-tools';
+    for(const [text,value] of [['Marcar todas',true],['Desmarcar todas',false]] as [string,boolean][]){
+      const b=document.createElement('button');b.type='button';b.className='link-button';b.textContent=text;
+      b.onclick=()=>{for(const box of boxes())if(!box.disabled&&!(value&&box.dataset.same))box.checked=value;sync();};bar.append(b);
+    }
+    body.insertBefore(bar,markable[0].closest('label'));
+  }
+  const sync=()=>{const all=boxes();okButton.disabled=all.length>0&&!all.some(b=>b.checked);};
+  body.onchange=sync;sync();
   const {promise,resolve}=Promise.withResolvers<HTMLElement|null>();
   dialog.returnValue='';dialog.addEventListener('close',()=>resolve(dialog.returnValue==='ok'?body:null),{once:true});dialog.showModal();return promise;
 }
 function checkRow(body: HTMLElement,value: string,text: string,detail='',checked=true,type='checkbox',group='combo-pick'){
-  const label=document.createElement('label');const box=document.createElement('input');box.type=type;box.name=group;box.value=value;box.checked=checked;
+  const label=document.createElement('label');label.className='pick-row';const box=document.createElement('input');box.type=type;box.name=group;box.value=value;box.checked=checked;
   const span=document.createElement('span');span.textContent=text;label.append(box,span);
-  if(detail){const small=document.createElement('small');small.textContent=' '+detail;span.append(small);}body.append(label);
+  if(detail){const small=document.createElement('small');small.textContent=' '+detail;span.append(small);}body.append(label);return label;
 }
 const picked=(body: HTMLElement)=>[...body.querySelectorAll<HTMLInputElement>('input[name=combo-pick]:checked')].map(i=>i.value);
 function field(body: HTMLElement,id: string,label: string,type='text',value=''){
   const l=document.createElement('label');l.className='stack';l.textContent=label;const i=document.createElement('input');i.id=id;i.type=type;i.value=value;if(type==='number'){i.min='0';i.step='0.1';}l.append(i);body.append(l);return i;
 }
+// Parar tudo vale para o que está ligado, qualquer que seja a combinação escolhida.
+function comboStopState(){const s=snapshot,btn=document.getElementById('combo-stop') as HTMLButtonElement|null;if(btn)btn.disabled=!(s?.running||s?.reviewer?.running||s?.decider?.running);}
 function comboSelected(){return comboState.list.find(c=>c.name===($('combo-select')).value);}
 function missingText(name: string){const st=comboState.status[name];return st&&!st.ok?`faltam: ${st.missing.join(', ')}`:'';}
 function comboSummary(){const card=$('combos'),line=card.querySelector('.collapse-summary') as HTMLElement|null;if(!line||!card.classList.contains('collapsed'))return;const n=pickedText('combo-select');line.textContent=n?`Selecionada: ${n}`:'Nenhuma combinação salva.';line.hidden=false;}
-function renderCombos(){queueMicrotask(comboSummary);
+function apiProviderLabel(id: string){return snapshot?.apiProviders?.find((p: any)=>p.id===id)?.label||id;}
+function renderCombos(){queueMicrotask(comboSummary);comboStopState();
   const select=$('combo-select'),previous=select.value;select.replaceChildren();
   if(!comboState.list.length){const o=document.createElement('option');o.value='';o.textContent='Nenhuma combinação salva';select.append(o);}
   for(const c of comboState.list){const o=document.createElement('option');o.value=c.name;const miss=missingText(c.name);o.textContent=c.name+(miss?` · ${miss}`:'');select.append(o);}
   if(comboState.list.some(c=>c.name===previous))select.value=previous;
-  const empty=!comboState.list.length;$('combo-empty').hidden=!empty;$('combo-pick').hidden=empty;
+  const empty=!comboState.list.length;$('combo-empty').hidden=!empty;$('combo-pick').hidden=empty;for(const id of ['combo-apply','combo-start'])$(id).hidden=empty;
   for(const id of ['combo-measure','combo-export','combo-delete'])$(id).hidden=empty;
   const c=comboSelected(),ok=!!c&&comboState.status[c.name]?.ok;
   for(const id of ['combo-apply','combo-start'])($(id)).disabled=!ok;
@@ -916,7 +1070,7 @@ function renderCombos(){queueMicrotask(comboSummary);
   if(empty){comboPreview();return;}
   $('combo-info').hidden=!c;if(!c)return;
   $('combo-note').textContent=c.note||'';
-  const role=(label: string,part: any)=>part?`${label}: ${part.model.file}`:'';
+  const role=(label: string,part: any)=>part?`${label}: ${part.origin==='api'?`API · ${apiProviderLabel(part.provider)} · ${part.model}`:part.model.file}`:'';
   $('combo-roles').textContent=[role('Principal',c.main),role('Decisor',c.decider),role('Revisor',c.reviewer)].filter(Boolean).join(' · ');
   const m=c.machine||{};
   $('combo-machine').textContent='Máquina de origem: '+[m.gpu&&`${m.gpu}${m.vramBytes?` (${gbText(m.vramBytes)})`:''}`,m.cpu&&`${m.cpu}${m.physicalCores?` · ${m.physicalCores}/${m.logicalCores} núcleos`:''}`,
@@ -946,10 +1100,18 @@ function resetRoleCards(){
   $('decider-model').value='';$('decider-context').value='';$('reviewer-context').value='';
 }
 function currentRoles(){
-  const m=selected();if(!m)throw Error('Escolha o modelo Principal primeiro.');
-  const dir=($('main-engine')).value;
-  const settings={...(snapshot?.profileDefaults?.[m.engine||'llamacpp']||{}),...(savedProfileFor(m,dir)||{})};
-  const current: any={mainPath:m.path,settings};
+  // Principal de API: sem modelo local nem perfil; Decisor e Revisor locais continuam valendo.
+  const mainOrigin=originState(snapshot,'main'),mainApi=mainOrigin?.origin==='api';
+  if(mainApi&&!mainOrigin.model)throw Error('Escolha o modelo da API.');
+  for(const [card,nome] of [['reviewer','do Revisor'],['decider','do Decisor']] as [OriginCard,string][]){const o=originState(snapshot,card);if(o?.origin==='api'&&!o.model)throw Error(`Escolha o modelo da API ${nome}.`);}
+  let current: any;
+  if(mainApi)current={mainPath:'',settings:{}};
+  else{
+    const m=selected();if(!m)throw Error('Escolha o modelo Principal primeiro.');
+    const dir=($('main-engine')).value;
+    const settings={...(snapshot?.profileDefaults?.[m.engine||'llamacpp']||{}),...(savedProfileFor(m,dir)||{})};
+    current={mainPath:m.path,settings};
+  }
   const d=($('decider-model')).value;if(d)current.decider={modelPath:d,options:{device:$('decider-device').value,context:$('decider-context').value.trim(),host:$('decider-host').value}};
   const r=($('reviewer-model')).value;if(r)current.reviewer={modelPath:r,options:reviewerOptions()};
   return current;
@@ -975,6 +1137,10 @@ $('combo-start').onclick=()=>comboAction(async()=>{const c=comboSelected();if(!c
   ($('combo-start')).disabled=true;comboMessage('Subindo Principal, depois Decisor, depois Revisor…');
   try{await window.llama.combinationsStart(c.name,p.choices,p.overwrite);comboMessage(['Combinação em execução.',...p.warnings].join(' '));}
   finally{resetRoleCards();await refresh();await loadCombos();}});
+$('combo-stop').onclick=()=>comboAction(async()=>{
+  ($('combo-stop')).disabled=true;comboMessage('Parando Revisor, Decisor e Principal…');
+  try{await window.llama.combinationsStop();comboMessage('Funções paradas.');}
+  finally{await refresh();await loadCombos();}});
 $('combo-save').onclick=()=>comboAction(async()=>{const current=currentRoles();
   const body=await comboDialog('Salvar a configuração atual',b=>{field(b,'combo-name','Nome','text','').required=true;field(b,'combo-note-input','Nota (máquina, contexto, tok/s…)','text','');
     const hint=document.createElement('small');hint.textContent='Guarda o Principal com o perfil atual e, se escolhidos, o Decisor e o Revisor. Entram também os recursos desta máquina e o último autotuning do Principal.';b.append(hint);},'Salvar');
@@ -990,18 +1156,26 @@ $('combo-measure').onclick=()=>comboAction(async()=>{const c=comboSelected();if(
   comboState=await window.llama.combinationsMeasure(c.name,{source:'manual',generationTps:num('m-gen'),promptTps:num('m-prompt'),context:num('m-ctx'),note:(body.querySelector('#m-note') as HTMLInputElement).value});
   renderCombos();comboMessage('Medição anotada.');});
 $('combo-export').onclick=()=>comboAction(async()=>{
-  const body=await comboDialog('Exportar combinações',b=>comboState.list.forEach(c=>checkRow(b,c.name,c.name,c.note||'')),'Exportar');
+  // Marcada só a combinação escolhida na lista; sem seleção, todas.
+  const current=comboSelected()?.name;
+  const body=await comboDialog('Exportar combinações',b=>comboState.list.forEach(c=>checkRow(b,c.name,c.name,c.note||'',!current||c.name===current)),'Exportar');
   if(!body)return;const names=picked(body);if(!names.length)throw Error('Marque ao menos uma combinação.');
   const file=await window.llama.combinationsExport(names);if(file)comboMessage(`${names.length} combinação(ões) exportada(s) para ${file}. O arquivo não leva caminhos nem chaves.`);});
 $('combo-import').onclick=()=>comboAction(async()=>{const read=await window.llama.combinationsImportRead();if(!read)return;
   if(!read.combos.length)throw Error(read.errors.length?`Nada para importar: ${read.errors.join(' ')}`:'O arquivo não tem combinações.');
-  const body=await comboDialog('Importar combinações',b=>{read.combos.forEach(c=>{const st=read.status[c.name];
-    checkRow(b,c.name,c.name,[st?.ok?'modelos encontrados aqui':`faltam: ${st?.missing.join(', ')}`,read.existing.includes(c.name)?'já existe aqui':''].filter(Boolean).join(' · '));});
+  // Nome que já existe aqui: a escolha (copiar ou substituir) fica na própria linha; Cancelar desiste de tudo.
+  const onConflict=new Map<string, HTMLSelectElement>();
+  const body=await comboDialog('Importar combinações',b=>{read.combos.forEach(c=>{const st=read.status[c.name],exists=read.existing.includes(c.name);
+    const row=checkRow(b,c.name,c.name,[st?.ok?'modelos encontrados aqui':`faltam: ${st?.missing.join(', ')}`,exists?'já existe aqui':''].filter(Boolean).join(' · '));
+    if(exists){const sel=document.createElement('select');sel.className='pick-choice';sel.setAttribute('aria-label',`Se "${c.name}" já existe`);
+      sel.append(option('copy','Salvar como cópia'),option('replace','Substituir'));row.querySelector('span')!.append(sel);onConflict.set(c.name,sel);}});
     if(read.errors.length){const e=document.createElement('small');e.textContent='Ignoradas: '+read.errors.join(' ');b.append(e);}},'Importar');
   if(!body)return;const names=picked(body);const chosen=read.combos.filter(c=>names.includes(c.name));if(!chosen.length)return;
   const decisions: Record<string, 'replace'|'copy'>={};
-  for(const c of chosen)if(read.existing.includes(c.name))decisions[c.name]=await askConfirm(`"${c.name}" já existe aqui. Substituir? (Cancelar salva como cópia.)`,'Substituir')?'replace':'copy';
-  comboState=await window.llama.combinationsImport(chosen,decisions);renderCombos();comboMessage(`${chosen.length} combinação(ões) importada(s).`);});
+  for(const c of chosen)if(read.existing.includes(c.name))decisions[c.name]=onConflict.get(c.name)?.value==='replace'?'replace':'copy';
+  const result=await window.llama.combinationsImport(chosen,decisions);comboState=result;renderCombos();
+  const notFound=(result.missing||[]).map(m=>`${m.files.join(', ')} (combinação ${m.name})`);
+  comboMessage(`${result.imported} combinação(ões) importada(s).${notFound.length?` Arquivos não encontrados aqui: ${notFound.join('; ')} — ajuste depois de aplicar, em Configurações › 03.`:''}`);});
 $('combo-delete').onclick=()=>comboAction(async()=>{const c=comboSelected();if(!c)return;
   if(!await askConfirm(`Excluir a combinação "${c.name}"? Os perfis dos modelos não são alterados.`,'Excluir'))return;
   comboState=await window.llama.combinationsDelete(c.name);renderCombos();comboMessage('Combinação excluída.');});

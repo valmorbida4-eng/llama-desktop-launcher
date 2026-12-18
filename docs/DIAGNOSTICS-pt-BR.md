@@ -173,9 +173,9 @@ O vLLM pode levar vários minutos na primeira carga. O launcher espera até 30 m
 | “O endereço remoto deve ficar dentro de uma rede LAN privada ou Tailscale.” | A regra só aceita `10/8`, `172.16/12`, `192.168/16` ou `100.64/10`. |
 | “As regras não foram removidas: a autorização de administrador foi negada…” | O pedido de administrador foi negado ou fechado. Clique de novo em **Remover regras do launcher** e confirme. |
 | A regra de firewall não é criada | O pedido de administrador foi negado ou fechado. Clique de novo e confirme. |
-| Regras antigas continuam liberadas | As regras `LlamaDesktopLauncher-…` ficam no Windows depois que o servidor para. No Strata/PolyStrata elas liberam o `python.exe` do sistema, usado por qualquer programa Python. Use **Configurações > 07 · Firewall do Windows > Remover regras do launcher**, o `wf.msc` ou, em um PowerShell como administrador, `Get-NetFirewallRule -Name 'LlamaDesktopLauncher-*' \| Remove-NetFirewallRule`. |
+| Regras antigas continuam liberadas | As regras `LlamaDesktopLauncher-…` ficam no Windows depois que o servidor para. No Strata/PolyStrata elas liberam o `python.exe` do sistema, usado por qualquer programa Python. Use **Configurações > 08 · Firewall do Windows > Remover regras do launcher**, o `wf.msc` ou, em um PowerShell como administrador, `Get-NetFirewallRule -Name 'LlamaDesktopLauncher-*' \| Remove-NetFirewallRule`. |
 | “ID de modelo inválido.” ao copiar | O `model_name` do Strata está vazio, tem mais de 128 caracteres, começa com `-` ou contém quebra de linha ou outro caractere de controle. Espaços e símbolos são aceitos. Corrija o nome na configuração `strata-*.json`. |
-| “A porta 8787 já está em uso por outro programa.” em **08 · API de controle** | Outro programa ocupa a porta da API de controle. Feche-o (veja qual com `Get-NetTCPConnection -LocalPort 8787`) e desmarque e marque de novo **Ativar a API de controle local**. |
+| “A porta 8787 já está em uso por outro programa.” em **07 · API de controle** | Outro programa ocupa a porta da API de controle. Feche-o (veja qual com `Get-NetTCPConnection -LocalPort 8787`) e desmarque e marque de novo **Ativar a API de controle local**. |
 | O DepTriagem recebe 401 da API de controle | Tokens diferentes. Copie o atual com **Copiar token** ou confira se a variável tem o mesmo valor nos dois programas. Com `DEPTRIAGEM_LAUNCHER_TOKEN` e `DEVTOOLS_LAUNCHER_TOKEN` definidas, o launcher usa a primeira, e clientes com o nome DevTools, a segunda: deixe as duas iguais; o launcher lê a variável só ao abrir. |
 | “DEPTRIAGEM_LAUNCHER_TOKEN inválido…” ou “DEVTOOLS_LAUNCHER_TOKEN inválido…” | A variável tem menos de 32 caracteres ou espaços. Gere outro valor, grave com `setx` e reabra o launcher. |
 
@@ -206,6 +206,20 @@ O vLLM pode levar vários minutos na primeira carga. O launcher espera até 30 m
 | “Chave de API inválida. Gere uma nova chave.” | O `server-api-key.txt` foi alterado. Use **Nova chave**. |
 | “O vLLM no Docker escuta pelo Docker Desktop…” | A regra automática não vale para o Docker; crie a regra manual. |
 | “Escolha uma pasta fora da instalação do aplicativo…” | A desinstalação apagaria essa pasta. |
+| “Escolha o modelo da API.” | A função está em **API** sem modelo escolhido. Use **Buscar modelos** e escolha um. |
+| “A origem CLI chega numa próxima versão.” | A opção **CLI** está desabilitada por enquanto. |
+| “Pare a função antes de trocar a origem.” | A origem não muda com a função ligada. |
+| “Cadastre a chave da <P> ou defina <VARIÁVEL>.” | Não há chave salva nem variável de ambiente para o provedor. Use **Salvar chave** ou defina a variável. |
+| “A <P> recusou a chave.” | O provedor respondeu 401 ou 403: a chave está errada, revogada ou sem acesso ao modelo. |
+| “A <P> recusou o pedido por limite de uso ou saldo.” | Resposta 402 ou 429, ou sinal de limite ou saldo: confira o plano e o saldo no provedor. |
+| “A <P> falhou (HTTP <n>).” | Outro erro do provedor. O corpo da resposta não é mostrado; tente de novo ou troque de modelo. |
+| “Não foi possível falar com a <P>.” | Falha de rede, ou o provedor tentou redirecionar o pedido (recusado, para a chave não seguir). |
+| “Tempo esgotado: a <P> demorou mais de 10 minutos.” | O pedido passou do prazo e foi cancelado. |
+| “Pedido cancelado.” | O pedido foi cancelado pelo **Cancelar pedido** do Monitor ou porque o cliente fechou a conexão. |
+| “O modelo de decisão não respondeu a todas as perguntas.” | O Decisor de nuvem devolveu uma resposta incompleta. Tente de novo ou use outro modelo de decisão. |
+| “O Decisor de nuvem só atende /v1/systemone.” | O Decisor de nuvem não responde a outras rotas. |
+| “Chave ausente ou inválida. Use a chave do launcher (Copiar chave).” | O cliente chamou a função de nuvem fora do escopo Local sem a chave do launcher. |
+| “Pedido de navegador recusado.” | Uma página web chamou o repasse (403). Use um cliente de API, não o navegador. |
 
 ## 11. Antes de abrir uma issue
 

@@ -6,11 +6,14 @@ const path=require('node:path');
 const {validateSettings}=require('./core');
 const reviewer=require('./reviewer');
 const decider=require('./decider');
+const apiProviders=require('./api_providers');
+const transfer=require('./profile_transfer');
 
 type ModelRef={file: string; sizeBytes?: number; source?: string; engine: string};
 type Measurement={at: string; source: string; promptTps?: number; generationTps?: number; context?: number; draftAcceptance?: number; note?: string};
+type ApiRole={origin: 'api'; provider: string; model: string};
 type Combination={name: string; note: string; createdAt: string; machine?: any; measurements: Measurement[]; usage?: {applied: number; started: number; lastUsedAt?: string};
-  main: {model: ModelRef; family?: string; build?: string; settings: any}; decider?: {model: ModelRef; family?: string; options: any}; reviewer?: {model: ModelRef; family?: string; options: any}};
+  main: any; decider?: any; reviewer?: any};
 
 const FORMAT='llama-launcher-combinacoes',VERSION=1,MAX_MEASUREMENTS=50;
 const ENGINES=['llamacpp','vllm','strata'],SOURCES=['autotuning','teste','manual'];
@@ -30,7 +33,7 @@ function modelRef(model: {path: string; engine?: string; sizeBytes?: number; sou
   return {file:ref.file,...(ref.sizeBytes?{sizeBytes:ref.sizeBytes}:{}),...(ref.source?{source:ref.source}:{}),engine:ref.engine};
 }
 
-// Tira chaves e tokens dos argumentos extras (forma "--flag valor" e "--flag=valor").
+// Tira chaves e tokens dos argumentos extras e apaga os que têm caminho absoluto (a exportação usa portableArgs, que mantém o nome do arquivo) (forma "--flag valor" e "--flag=valor").
 function scrubArgs(extraArgs: string): string {
   // Tokenizador próprio: o de params recusa --api-key (que o launcher controla) e aqui só queremos removê-lo.
   const tokens: string[]=(String(extraArgs||'').match(/"[^"]*"|'[^']*'|\S+/g)||[]).map(t=>t.replace(/^(["'])(.*)\1$/,'$2'));
@@ -65,21 +68,38 @@ function normalizeMeasurement(m: any): Measurement {
   return out;
 }
 
+const isApi=(part: any): part is ApiRole=>!!part&&part.origin==='api';
+// Papel de nuvem: só provedor e modelo; nunca chave. Provedor desconhecido recusa.
+function normalizeApi(raw: any,role: 'main'|'decider'|'reviewer',label: string): ApiRole {
+  const id=typeof raw.provider==='string'?raw.provider:'';
+  if(!apiProviders.PROVIDERS.some((p: any)=>p.id===id))throw Error(`Provedor desconhecido na combinação: ${id}.`);
+  if(role==='decider'&&id!==apiProviders.DECISION_PROVIDER)throw Error('O Decisor por API usa só a OpenRouter.');
+  if(typeof raw.model!=='string'||!apiProviders.MODEL_ID.test(raw.model))throw Error(`Modelo da API inválido no ${label}.`);
+  return {origin:'api',provider:id,model:raw.model};
+}
+
 function normalize(raw: any): Combination {
   if(!isObject(raw))throw Error('Combinação inválida.');
   const name=typeof raw.name==='string'?raw.name.trim():'';
   if(!name)throw Error('Dê um nome à combinação.');
   if(!isObject(raw.main))throw Error('A combinação precisa do modelo Principal.');
-  const mainModel=normalizeRef(raw.main.model,'Principal');
-  const settings=isObject(raw.main.settings)?{...raw.main.settings}:{};
-  validateSettings(settings,mainModel.engine);
-  const combo: Combination={name:name.slice(0,120),note:typeof raw.note==='string'?raw.note.slice(0,500):'',createdAt:typeof raw.createdAt==='string'?raw.createdAt:new Date().toISOString(),
-    measurements:[],main:{model:mainModel,settings}};
-  if(typeof raw.main.family==='string'&&raw.main.family)combo.main.family=raw.main.family;
-  if(typeof raw.main.build==='string'&&raw.main.build)combo.main.build=raw.main.build;
+  const head={name:name.slice(0,120),note:typeof raw.note==='string'?raw.note.slice(0,500):'',createdAt:typeof raw.createdAt==='string'?raw.createdAt:new Date().toISOString(),measurements:[]};
+  let combo: Combination;
+  if(raw.main.origin==='api')combo={...head,main:normalizeApi(raw.main,'main','Principal')};
+  else{
+    const mainModel=normalizeRef(raw.main.model,'Principal');
+    const settings=isObject(raw.main.settings)?{...raw.main.settings}:{};
+    validateSettings(settings,mainModel.engine);
+    const main: any={model:mainModel,settings};
+    combo={...head,main};
+    if(typeof raw.main.family==='string'&&raw.main.family)main.family=raw.main.family;
+    if(typeof raw.main.build==='string'&&raw.main.build)main.build=raw.main.build;
+  }
   if(isObject(raw.machine)){const m=Object.fromEntries(MACHINE_KEYS.filter(k=>raw.machine[k]!==undefined&&raw.machine[k]!==null&&raw.machine[k]!=='').map(k=>[k,raw.machine[k]]));if(Object.keys(m).length)combo.machine=m;}
-  if(raw.decider){const options=portableOptions(raw.decider.options);decider.validateOptions(options);combo.decider={model:normalizeRef(raw.decider.model,'Decisor'),options,...(typeof raw.decider.family==='string'&&raw.decider.family?{family:raw.decider.family}:{})};}
-  if(raw.reviewer){const options=portableOptions(raw.reviewer.options);reviewer.validateOptions(options);combo.reviewer={model:normalizeRef(raw.reviewer.model,'Revisor'),options,...(typeof raw.reviewer.family==='string'&&raw.reviewer.family?{family:raw.reviewer.family}:{})};}
+  if(raw.decider?.origin==='api')combo.decider=normalizeApi(raw.decider,'decider','Decisor');
+  else if(raw.decider){const options=portableOptions(raw.decider.options);decider.validateOptions(options);combo.decider={model:normalizeRef(raw.decider.model,'Decisor'),options,...(typeof raw.decider.family==='string'&&raw.decider.family?{family:raw.decider.family}:{})};}
+  if(raw.reviewer?.origin==='api')combo.reviewer=normalizeApi(raw.reviewer,'reviewer','Revisor');
+  else if(raw.reviewer){const options=portableOptions(raw.reviewer.options);reviewer.validateOptions(options);combo.reviewer={model:normalizeRef(raw.reviewer.model,'Revisor'),options,...(typeof raw.reviewer.family==='string'&&raw.reviewer.family?{family:raw.reviewer.family}:{})};}
   if(Array.isArray(raw.measurements))combo.measurements=raw.measurements.map(normalizeMeasurement).slice(-MAX_MEASUREMENTS);
   if(isObject(raw.usage))combo.usage={applied:Math.max(0,Number(raw.usage.applied)||0),started:Math.max(0,Number(raw.usage.started)||0),...(typeof raw.usage.lastUsedAt==='string'?{lastUsedAt:raw.usage.lastUsedAt}:{})};
   return combo;
@@ -93,13 +113,11 @@ function findModel(ref: ModelRef,models: {path: string; engine?: string; sizeByt
   return candidates.length===1?{match:candidates[0],candidates}:{candidates};
 }
 
-function sameSettings(a: any,b: any) {
-  const keys=new Set([...Object.keys(a||{}),...Object.keys(b||{})]);
-  return [...keys].every(k=>String(a?.[k]??'')===String(b?.[k]??''));
-}
+// Ignora version e a forma de escrever os argumentos extras (aspas), ver profile_transfer.sameSettings.
+function sameSettings(a: any,b: any) {return transfer.sameSettings(a,b);}
 
 function planApply(combo: Combination,ctx: {models: any[]; families: string[]; currentFamily: string; vramBytes?: number; ramBytes?: number;
-  existingProfile: (modelPath: string,familyKey: string)=>any; choices?: Record<string, string>}) {
+  existingProfile: (modelPath: string,familyKey: string)=>any; choices?: Record<string, string>; findFile?: (name: string)=>string|null}) {
   const missing: string[]=[],warnings: string[]=[],conflicts: string[]=[],ambiguous: {role: string; candidates: string[]}[]=[],steps: any[]=[];
   const resolve=(role: string,ref: ModelRef)=>{
     const r=findModel(ref,ctx.models);const chosen=ctx.choices?.[role];
@@ -108,8 +126,9 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
     if(r.candidates.length)ambiguous.push({role,candidates:r.candidates});else missing.push(ref.file);
     return '';
   };
-  const mainPath=resolve('main',combo.main.model);
-  if(mainPath){
+  const mainPath=isApi(combo.main)?'':resolve('main',combo.main.model);
+  if(isApi(combo.main))steps.push({role:'main',origin:'api',provider:combo.main.provider,model:combo.main.model});
+  else if(mainPath){
     let familyKey: string|undefined,settings={...combo.main.settings};
     if(combo.main.model.engine==='llamacpp'){
       familyKey=combo.main.family&&ctx.families.includes(combo.main.family)?combo.main.family:ctx.currentFamily;
@@ -119,7 +138,15 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
       if(settings.draftModel){
         const draft=findModel({file:baseName(settings.draftModel),engine:'llamacpp'},ctx.models);
         const local=ctx.models.some(m=>m.path===settings.draftModel);
-        if(!local){if(draft.match)settings.draftModel=draft.match;else missing.push(baseName(settings.draftModel));}
+        const elsewhere=!local&&!draft.match?ctx.findFile?.(baseName(settings.draftModel)):null;
+        if(!local){if(draft.match)settings.draftModel=draft.match;else if(elsewhere)settings.draftModel=elsewhere;else missing.push(baseName(settings.draftModel));}
+      }
+      // Arquivos nos argumentos extras (LoRA, gramática…) viajam só pelo nome: aqui viram o caminho desta máquina.
+      if(settings.extraArgs){
+        // Fora das pastas de modelos (ex.: LoRA baixado em outra pasta), ctx.findFile procura nos caminhos que os perfis já usam.
+        const byName=(name: string)=>ctx.models.find(m=>(m.engine||'llamacpp')==='llamacpp'&&baseName(m.path).toLowerCase()===name.toLowerCase())?.path||ctx.findFile?.(name)||null;
+        const r=transfer.resolveArgs(settings.extraArgs,byName);
+        settings.extraArgs=r.args;for(const name of r.missing)if(!missing.includes(name))missing.push(name);
       }
     } else familyKey=combo.main.model.engine;
     const existing=ctx.existingProfile(mainPath,familyKey||'');
@@ -128,6 +155,7 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
   }
   for(const role of ['decider','reviewer'] as const){
     const part=combo[role];if(!part)continue;
+    if(isApi(part)){steps.push({role,origin:'api',provider:part.provider,model:part.model});continue;}
     const modelPath=resolve(role,part.model);
     let family=part.family;
     if(family&&!ctx.families.includes(family)){warnings.push(`O ${role==='decider'?'decisor':'revisor'} foi salvo em ${family}, que não está instalado aqui: usa o motor do principal.`);family=undefined;}
@@ -139,10 +167,27 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
   return {ok:!missing.length&&!ambiguous.length,missing,ambiguous,warnings,conflicts,steps};
 }
 
+// Troca nomes de arquivo (rascunho, LoRA, gramática…) pelo caminho desta máquina. Usada na importação: sem isso a combinação
+// salva fica só com o nome e o llama-server não acha o arquivo. O ModelRef de cada papel não muda (findModel resolve ao aplicar).
+// Só o Principal (llama.cpp) tem arquivos nos ajustes; Decisor e Revisor guardam opções sem caminhos.
+function localizeCombo(combo: Combination,findFile: (name: string)=>string|null): {combo: Combination; missing: string[]} {
+  const missing: string[]=[];
+  const miss=(name: string)=>{if(!missing.includes(name))missing.push(name);};
+  if(isApi(combo.main)||combo.main.model.engine!=='llamacpp')return {combo,missing};
+  const settings={...combo.main.settings};
+  if(settings.draftModel&&!ABSOLUTE.test(String(settings.draftModel))){
+    const name=baseName(settings.draftModel),local=findFile(name);
+    if(local)settings.draftModel=local;else{settings.draftModel=name;miss(name);}
+  }
+  if(settings.extraArgs){const r=transfer.resolveArgs(settings.extraArgs,findFile);settings.extraArgs=r.args;r.missing.forEach(miss);}
+  return {combo:{...combo,main:{...combo.main,settings}},missing};
+}
+
 function exportable(combo: Combination) {
   const {usage,...rest}=combo;
+  if(isApi(rest.main))return rest;
   const settings={...rest.main.settings};
-  if(settings.extraArgs)settings.extraArgs=scrubArgs(settings.extraArgs);
+  if(settings.extraArgs)settings.extraArgs=transfer.portableArgs(settings.extraArgs).args;
   if(settings.draftModel)settings.draftModel=baseName(settings.draftModel);
   delete settings.extraEnv;
   return {...rest,main:{...rest.main,settings}};
@@ -184,17 +229,21 @@ function merge(existing: Combination[],incoming: Combination[],decide: (name: st
   return out;
 }
 
-function capture(current: {mainPath: string; settings: any; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},
-  models: any[],hw: any,gpu: any,family: string,build: string,name: string,note: string,lastTune?: {promptTps?: number; generationTps?: number; draftAcceptance?: number},roleFamilies: {decider?: string; reviewer?: string}={},lastRun?: any): Combination {
+function capture(current: {mainPath?: string; settings: any; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},
+  models: any[],hw: any,gpu: any,family: string,build: string,name: string,note: string,lastTune?: {promptTps?: number; generationTps?: number; draftAcceptance?: number},roleFamilies: {decider?: string; reviewer?: string}={},lastRun?: any,
+  origins: {main?: {provider: string; model: string}; decider?: {provider: string; model: string}; reviewer?: {provider: string; model: string}}={}): Combination {
   const ref=(p: string)=>{const m=models.find(x=>x.path===p);if(!m)throw Error('Modelo não encontrado nas pastas configuradas.');return modelRef(m);};
   const machine={platform:hw?.platform,arch:hw?.arch,cpu:hw?.cpu,physicalCores:hw?.physicalCores,logicalCores:hw?.logicalCores,ramBytes:hw?.memoryBytes,
     gpu:gpu?.name||undefined,vramBytes:gpu?.memoryBytes||undefined,family:family||undefined,build:build||undefined};
-  const raw: any={name,note,createdAt:new Date().toISOString(),machine,main:{model:ref(current.mainPath),family,build,settings:current.settings},measurements:[]};
-  if(current.decider?.modelPath)raw.decider={model:ref(current.decider.modelPath),family:roleFamilies.decider,options:current.decider.options};
-  if(current.reviewer?.modelPath)raw.reviewer={model:ref(current.reviewer.modelPath),family:roleFamilies.reviewer,options:current.reviewer.options};
-  if(lastTune&&(positive(lastTune.promptTps)||positive(lastTune.generationTps)))
+  const api=(o: {provider: string; model: string})=>({origin:'api',provider:o.provider,model:o.model});
+  const raw: any={name,note,createdAt:new Date().toISOString(),machine,main:origins.main?api(origins.main):{model:ref(current.mainPath||''),family,build,settings:current.settings},measurements:[]};
+  if(origins.decider)raw.decider=api(origins.decider);
+  else if(current.decider?.modelPath)raw.decider={model:ref(current.decider.modelPath),family:roleFamilies.decider,options:current.decider.options};
+  if(origins.reviewer)raw.reviewer=api(origins.reviewer);
+  else if(current.reviewer?.modelPath)raw.reviewer={model:ref(current.reviewer.modelPath),family:roleFamilies.reviewer,options:current.reviewer.options};
+  if(!origins.main&&lastTune&&(positive(lastTune.promptTps)||positive(lastTune.generationTps)))
     raw.measurements.push({source:'autotuning',promptTps:lastTune.promptTps,generationTps:lastTune.generationTps,draftAcceptance:lastTune.draftAcceptance,context:Number(current.settings?.context)||undefined});
-  if(lastRun&&(positive(lastRun.promptTps)||positive(lastRun.generationTps)))raw.measurements.push({...lastRun,source:'teste'});
+  if(!origins.main&&lastRun&&(positive(lastRun.promptTps)||positive(lastRun.generationTps)))raw.measurements.push({...lastRun,source:'teste'});
   return normalize(raw);
 }
 
@@ -214,4 +263,4 @@ function bestOf(best: any,seen: {promptTps?: number; generationTps?: number}[]) 
   return b;
 }
 
-module.exports={FORMAT,VERSION,modelRef,scrubArgs,normalize,findModel,planApply,toFile,fromFile,addMeasurement,touch,merge,capture,parseTimings,bestOf};
+module.exports={FORMAT,VERSION,modelRef,scrubArgs,normalize,findModel,planApply,localizeCombo,toFile,fromFile,addMeasurement,touch,merge,capture,parseTimings,bestOf};

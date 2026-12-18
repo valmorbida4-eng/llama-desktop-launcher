@@ -125,9 +125,21 @@ What the launcher does with a fork folder:
 - Fork-only options go in **Extra llama-server arguments**; variables such as `GGML_CUDA_MOE_TAIL_SKIP=0` in **Environment variables** (Advanced group).
 - The launcher does not download, build or redistribute the forks, and does not run their scripts.
 
+### Export and import tuning profiles
+
+In **Settings > 04 · Perfis de ajuste**, **Exportar perfis…** (Export profiles) writes every saved profile, for all models and all engines (one model can have separate Vulkan, CUDA, etc. profiles), to a JSON file. The file carries the model file name (never the folder), the settings, the draft model name and the files mentioned in extra arguments (such as a LoRA), plus a summary of the source machine (GPU, VRAM, RAM and the Sessions value). The suggested file goes to the Documents folder and carries the machine and the date, such as `perfis-ajuste-PC01-2026-12-17.json`.
+
+What is **not** in the file: paths from this machine (only file names are kept), API keys, tokens, and environment variables with TOKEN, KEY, SECRET or PASSWORD in the name. For Strata/PolyStrata models the file also holds a configuration summary (name, architecture, sessions, executable and arguments) **for reference only**: the engine is not in the file, and Strata profiles only work if it is installed on the new machine (the import warns when it is missing).
+
+**Importar perfis…** (Import profiles) accepts that file or the old launcher's `launcher-profiles.tsv`. For JSON, the launcher looks up each model by file name in your model folders (size only breaks a tie between two files with the same name; for split models the size of the first part is used) and shows a list: tick what you want to import. At the top, a summary counts the rows (new, replacing, same, model not here, file missing) and says when there is nothing to import; **Importar** (Import) is only enabled with at least one row ticked. Each row says whether the profile is new, **replaces the saved profile** (before replacing, the launcher shows what changes in each profile, such as "Contexto 8192 → 16384", and asks you to confirm) or is **the same as the saved profile**, or why it cannot be imported (model not found, or more than one file with that name). A row also warns when the local file has the same name but a different size (maybe another quantization or download) and when the profile's engine (for example CUDA) is not installed here: the profile is kept until you install it.
+
+Files named in the profile (draft model, LoRA) are searched by name in the model folders and in the paths your saved profiles and combinations already use (that is how a LoRA outside the model folders is found). Rows with a file missing on this machine, and rows equal to the saved profile, start unticked: if you tick one with a missing file, it is imported with the bare file name and you fix the path in Settings > 03 before starting the server.
+
+Warnings at the top of the list: if the source machine's VRAM or RAM differs from this one, review context, expert layers on the CPU (`-ncmoe`) and the expert cache; if the Sessions value differs, remember that profiles serving several conversations at once depend on it.
+
 ### Import profiles from the previous launcher
 
-If you used the WinForms launcher, set up the folder with your GGUF files first. Then, in **Settings > 04 · Importação**, click **Importar perfis TSV** and choose `launcher-profiles.tsv`. Profiles are matched by the model's full path; profiles already saved are not overwritten. The result shows how many were imported, not found, already present or invalid.
+If you used the WinForms launcher, set up the folder with your GGUF files first. Then, in **Settings > 04 · Perfis de ajuste**, click **Importar perfis…** and choose `launcher-profiles.tsv`. Profiles are matched by the model's full path; profiles already saved are not overwritten. The result shows how many were imported, not found, already present or invalid.
 
 ## 6. vLLM engine
 
@@ -212,9 +224,10 @@ Until a combination is saved, the open strip shows the current setup: the models
 - **Save current…** asks for a name and a note. It also stores this machine's resources (OS, CPU, RAM, GPU and VRAM, engine and build) and the best result of the Main model's last autotuning in this session.
 - **Apply** fills the cards. If the model's profile would be replaced, the launcher asks first. A role not in the combination is turned off.
 - **Start all** starts Main, then Decider, then Reviewer, and stops at the first one that fails.
+- **Stop all**, next to **Start all**, stops Reviewer, Decider and Main (local or cloud). It is always visible and enabled only when some role is running.
 - **Record measurement…** stores generation and prompt tok/s, context and a note (up to 50 per combination).
 - **Speed in use:** while the Main model (llama.cpp) answers, the launcher reads the tok/s the server writes to its log and keeps in memory the highest prompt and generation speed per model (replies under 16 tokens are ignored). **Save current…** stores them in the combination as a test measurement, together with the last autotuning. Closing the launcher before saving loses them.
-- **Export…** and **Import…** move combinations to another machine in a `.json` file. The file carries no paths, keys or this machine's usage; models are matched by file name. If a model is missing, the combination says which and cannot be applied. Made on CUDA and applied on Vulkan (or another family), the device is cleared with a warning; with less VRAM or RAM than the source, it also warns.
+- **Export…** and **Import…** move combinations to another machine in a `.json` file (export starts with the selected combination ticked; the suggested file goes to Documents, with the machine and the date). The file carries no paths, keys or this machine's usage; models are matched by file name. On import, files named in it (draft model, LoRA) are replaced with this machine's paths when it is saved, and a combination whose name is already taken gets, right in the list, the choice **Salvar como cópia** (Save as copy, the default) or **Substituir** (Replace). If a model is missing, the combination says which and cannot be applied. Made on CUDA and applied on Vulkan (or another family), the device is cleared with a warning; with less VRAM or RAM than the source, it also warns.
 
 ### Reviewer: a second model
 
@@ -251,6 +264,18 @@ If a stage fails: the Decider, the check goes ahead anyway; the Reviewer or the 
 **Integrated terminal:** the **Conversar com** (Chat with) selector picks **Principal** or **Conjunto**. With the Main server running, **Principal** chats through the API; stopped, it uses `llama-cli` as before. **Conjunto** chats through the joint mode API and shows the stage: `[Decisor: conferir (NN%)]` or `[Decisor: direto (NN%)]`, `[Principal respondendo]`, `[Revisor conferindo]` or `[Juiz conferindo]`, and `[refazendo]`. With the joint mode off, it shows "Ligue o modo conjunto primeiro.". History stays in the window's memory only.
 
 **Decider and judge question:** both receive the question in English, with the two options described, because 4B decision models (such as lev and Kev-4B) only understand English. The judge only catches simple factual errors; for calculations, code and health the Reviewer is the right choice (Main + Reviewer, or all three).
+
+### Origin of each role (Local or API)
+
+Each role card (Main, Reviewer and Decider) has an **Origin** selector: **Local** (the model runs on this machine, as before), **API** (a cloud model) and **CLI** (disabled, "coming soon"). Under **API**, the card shows **Provider**, **Model** with **Search models**, the key state and a notice that usage is billed by the provider. Fields that only apply to the local model (model folder and file, engine, device, context, profile) are hidden. **Access address** applies to both.
+
+- **Providers:** OpenRouter, OpenAI, Gemini, Anthropic, OpenCode Zen, Fireworks, Groq and ZenMux, fixed in the app (no address is typed). Environment variables: `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENCODE_API_KEY`, `FIREWORKS_API_KEY`, `GROQ_API_KEY` and `ZENMUX_API_KEY`.
+- **Key:** **Save key** (or **Change key**) stores the key in `api-keys.json`, in the app's data folder, encrypted by the operating system (DPAPI on Windows). There are two separate areas: one for Main and Reviewer and another for the Decider. **Remove** deletes the saved key. The order of use is saved key, then the provider's environment variable, then an error. Without OS encryption, the key lives only for the session. The card shows the state: `Chave salva neste computador`, `Chave desta sessão (não foi possível cifrar no disco)`, `Chave da variável <VAR>` or `Sem chave`. The key is never shown back and never written to logs.
+- **Clients:** the port and model name do not change (`modelo-local`, `modelo-revisor` and `decisor`). Outside the Local scope, the relay requires the launcher key (**Copy key**); browser pages are refused (403) in every scope. Each request times out after 10 minutes, and closing the client connection cancels the request to the provider.
+- **Decider:** OpenRouter only. The launcher lists only models with decision output and serves `/v1/systemone` through the Decisions API; incomplete answers become an error.
+- **Not available in the cloud:** browser UI, CLI in the terminal, profiles, performance test, and the `/props` and `/slots` routes.
+- **Changing the origin** requires the role to be stopped. In the **Monitor**, the **Funções de nuvem** table lists requests in progress, each with **Cancelar pedido**; a line below shows **Último pedido: N+M tokens** (usage of the last finished request, when the provider reports it). The **Windows Firewall** action also creates rules for cloud roles outside the Local scope (launcher program and role port).
+- **Combinations** store each role's origin (provider and model, never the key); old combinations load as Local.
 
 ### What each engine offers
 
@@ -366,11 +391,11 @@ On the network, use **Mostrar chave** (Show key), **Copiar chave** (Copy key) or
 - **Copiar Bash/PowerShell com acesso** and **Copiar configuração com acesso:** carry a temporary credential.
 - **Revogar acesso compartilhado:** invalidates everything shared and drops open connections. Stopping the server or closing the launcher also ends sharing.
 
-Whoever receives a link or command with access can use the model, but cannot reach the files on your computer. On Windows, the **Firewall do Windows** section creates the inbound rule for the active port. The rule stays after the server stops; remove it in **Settings > 07 · Firewall do Windows**. Ports, keys, clients and firewall details are in the **Integration guide**.
+Whoever receives a link or command with access can use the model, but cannot reach the files on your computer. On Windows, the **Firewall do Windows** section creates the inbound rule for the active port. The rule stays after the server stops; remove it in **Settings > 08 · Firewall do Windows**. Ports, keys, clients and firewall details are in the **Integration guide**.
 
 ### Local control API
 
-In **Settings > 08 · API de controle**, the **Ativar a API de controle local** box lets another program on this computer (such as DepTriagem, formerly DevTools) list models, start and stop the main server, the reviewer and the decider, and close the launcher through `http://127.0.0.1:8787`. Requests need the control token: copy it with **Copiar token** or set the `DEPTRIAGEM_LAUNCHER_TOKEN` variable (the old name, `DEVTOOLS_LAUNCHER_TOKEN`, is still accepted). Services started this way listen only on `127.0.0.1` and use the saved profile. The full contract is in section 11 of the **Integration guide**.
+In **Settings > 07 · API de controle**, the **Ativar a API de controle local** box lets another program on this computer (such as DepTriagem, formerly DevTools) list models, start and stop the main server, the reviewer and the decider, and close the launcher through `http://127.0.0.1:8787`. Requests need the control token: copy it with **Copiar token** or set the `DEPTRIAGEM_LAUNCHER_TOKEN` variable (the old name, `DEVTOOLS_LAUNCHER_TOKEN`, is still accepted). Services started this way listen only on `127.0.0.1` and use the saved profile. The full contract is in section 11 of the **Integration guide**.
 
 ## 12. Data, updates and uninstalling
 

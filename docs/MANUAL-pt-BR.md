@@ -20,7 +20,7 @@ A interface tem três telas, acessíveis pela navegação no topo:
 
 - **Llama:** escolher o modelo, iniciar o servidor, o revisor e o decisor, conversar e copiar as configurações dos clientes.
 - **Modelos:** recomendações pelo seu hardware e links para encontrar modelos de cada motor.
-- **Configurações:** motores, pastas de modelos, perfis, importação, atualizações, diagnóstico e, no Windows, as regras de firewall criadas pelo launcher.
+- **Configurações:** motores, pastas de modelos, perfis (exportar e importar), atualizações, diagnóstico e, no Windows, as regras de firewall criadas pelo launcher.
 
 A versão do launcher aparece no cabeçalho, ao lado de “llama.cpp no seu computador”. A versão de cada motor é independente.
 
@@ -125,9 +125,21 @@ O que o launcher faz com a pasta de um fork:
 - Opções exclusivas do fork vão em **Argumentos extras do llama-server**; variáveis como `GGML_CUDA_MOE_TAIL_SKIP=0` em **Variáveis de ambiente** (grupo Avançado).
 - O launcher não baixa, não compila e não redistribui os forks, e não roda os scripts deles.
 
+### Exportar e importar perfis de ajuste
+
+Em **Configurações > 04 · Perfis de ajuste**, **Exportar perfis…** grava em um arquivo JSON todos os perfis salvos, de todos os modelos e de todos os motores (um mesmo modelo pode ter perfis para Vulkan, CUDA etc.). O arquivo leva o nome do modelo (nunca a pasta), os ajustes, o nome do modelo rascunho e dos arquivos citados nos argumentos extras (como um LoRA), e um resumo da máquina de origem (GPU, VRAM, RAM e o valor de Sessões). O nome sugerido fica na pasta Documentos e leva a máquina e a data, como `perfis-ajuste-PC01-2026-12-17.json`.
+
+O que **não** vai no arquivo: caminhos desta máquina (ficam só os nomes dos arquivos), chaves de API, tokens e variáveis de ambiente com TOKEN, KEY, SECRET ou PASSWORD no nome. Para modelos Strata/PolyStrata o arquivo traz também um resumo da configuração (nome, arquitetura, sessões, executável e argumentos) **só para consulta**: o motor não vem no arquivo, e os perfis Strata só funcionam se ele estiver instalado na máquina nova (o aviso aparece na importação quando falta).
+
+**Importar perfis…** aceita esse arquivo ou o `launcher-profiles.tsv` do launcher antigo. Para o JSON, o launcher procura cada modelo pelo nome do arquivo nas suas pastas de modelos (o tamanho só desempata quando há dois arquivos com o mesmo nome; em modelos de várias partes vale o tamanho da primeira parte) e mostra uma lista: marque o que quer importar. No topo, um resumo conta as linhas (novas, que substituem, iguais, sem o modelo aqui, com arquivo faltando) e diz quando não há nada para importar; o botão **Importar** só fica ativo com alguma linha marcada. Cada linha indica se o perfil é novo, **substitui o perfil salvo** (antes de substituir, o launcher mostra o que muda em cada perfil, como "Contexto 8192 → 16384", e pede confirmação) ou é **igual ao perfil salvo**, ou o motivo de não poder entrar (modelo não encontrado ou com mais de um arquivo de mesmo nome). A linha também avisa quando o arquivo daqui tem o mesmo nome mas outro tamanho (pode ser outra quantização ou outro download) e quando o motor do perfil (por exemplo CUDA) não está instalado aqui: nesse caso o perfil fica guardado até você instalá-lo.
+
+Arquivos citados no perfil (rascunho, LoRA) são procurados pelo nome nas pastas de modelos e nos caminhos que os seus perfis e combinações salvos já usam (um LoRA fora das pastas de modelos é achado assim). Linhas com arquivo que falta nesta máquina, e as iguais ao perfil salvo, vêm desmarcadas: se marcar uma com arquivo faltando, ela entra só com o nome do arquivo e você ajusta o caminho em Configurações > 03 antes de iniciar o servidor.
+
+Avisos no topo da lista: se a VRAM ou a RAM da máquina de origem for diferente da desta, confira contexto, camadas de especialistas na CPU (`-ncmoe`) e o cache de especialistas; se o valor de Sessões for diferente, lembre que perfis com várias conversas ao mesmo tempo dependem dele.
+
 ### Importar perfis do launcher anterior
 
-Se você usava o launcher WinForms, configure primeiro a pasta dos seus GGUF. Depois, em **Configurações > 04 · Importação**, clique em **Importar perfis TSV** e escolha `launcher-profiles.tsv`. Os perfis são associados pelo caminho completo do modelo; perfis já salvos não são sobrescritos. O resultado mostra quantos foram importados, não localizados, já existentes ou inválidos.
+Se você usava o launcher WinForms, configure primeiro a pasta dos seus GGUF. Depois, em **Configurações > 04 · Perfis de ajuste**, clique em **Importar perfis…** e escolha `launcher-profiles.tsv`. Os perfis são associados pelo caminho completo do modelo; perfis já salvos não são sobrescritos. O resultado mostra quantos foram importados, não localizados, já existentes ou inválidos.
 
 ## 6. Motor vLLM
 
@@ -212,9 +224,10 @@ Enquanto nenhuma combinação foi salva, a faixa aberta mostra a configuração 
 - **Salvar atual…** pede nome e nota. Junto vão os recursos desta máquina (sistema, CPU, RAM, GPU e VRAM, motor e build) e o melhor resultado do último autotuning do Principal feito nesta sessão.
 - **Aplicar** preenche os cartões. Se o perfil do modelo seria substituído, o launcher pergunta antes. Papel que não está na combinação fica desligado.
 - **Iniciar tudo** sobe Principal, depois Decisor, depois Revisor, e para no primeiro que falhar.
+- **Parar tudo**, ao lado de **Iniciar tudo**, para Revisor, Decisor e Principal (locais ou de nuvem). Fica sempre visível e só habilita quando alguma função está ligada.
 - **Anotar medição…** registra tok/s de geração e de prompt, contexto e uma nota (até 50 por combinação).
 - **Velocidade em uso:** enquanto o Principal (llama.cpp) responde, o launcher lê os tok/s que o servidor escreve no registro e guarda na memória a maior velocidade de prompt e de geração por modelo (respostas com menos de 16 tokens ficam de fora). Ao **Salvar atual…**, elas entram na combinação como medição de teste, junto com o último autotuning. Fechar o launcher antes de salvar perde esses valores.
-- **Exportar…** e **Importar…** levam combinações para outra máquina num arquivo `.json`. O arquivo não leva caminhos, chaves nem o uso desta máquina; o modelo é achado pelo nome do arquivo. Se faltar um modelo, a combinação mostra qual e não pode ser aplicada. Feita em CUDA e aplicada em Vulkan (ou noutra família), o dispositivo é limpo e o launcher avisa; com menos VRAM ou RAM que a origem, também avisa.
+- **Exportar…** e **Importar…** levam combinações para outra máquina num arquivo `.json` (a exportação já vem marcada com a combinação selecionada; o nome sugerido fica em Documentos, com a máquina e a data). O arquivo não leva caminhos, chaves nem o uso desta máquina; o modelo é achado pelo nome do arquivo. Na importação, arquivos citados (rascunho, LoRA) são trocados pelo caminho desta máquina já ao salvar, e uma combinação com o mesmo nome de outra já salva tem, na própria lista, a escolha **Salvar como cópia** (padrão) ou **Substituir**. Se faltar um modelo, a combinação mostra qual e não pode ser aplicada. Feita em CUDA e aplicada em Vulkan (ou noutra família), o dispositivo é limpo e o launcher avisa; com menos VRAM ou RAM que a origem, também avisa.
 
 ### Revisor: um segundo modelo
 
@@ -251,6 +264,18 @@ Se uma etapa falha: o Decisor, a conferência segue mesmo assim; o Revisor ou o 
 **Terminal integrado:** o seletor **Conversar com** escolhe **Principal** ou **Conjunto**. Com o servidor do Principal rodando, **Principal** conversa pela API; parado, usa o `llama-cli` como antes. **Conjunto** conversa pela API do modo conjunto e mostra a etapa: `[Decisor: conferir (NN%)]` ou `[Decisor: direto (NN%)]`, `[Principal respondendo]`, `[Revisor conferindo]` ou `[Juiz conferindo]` e `[refazendo]`. Com o conjunto desligado, aparece “Ligue o modo conjunto primeiro.”. O histórico fica só na memória da janela.
 
 **Pergunta do Decisor e do juiz:** os dois recebem a pergunta em inglês, com as duas opções descritas, porque os modelos de decisão de 4B (como lev e Kev-4B) só entendem inglês. O juiz só pega erros de fato simples; para contas, código e saúde o indicado é o Revisor (Principal + Revisor ou os três).
+
+### Origem de cada função (Local ou API)
+
+Cada card de função (Principal, Revisor e Decisor) tem o seletor **Origem**: **Local** (o modelo roda nesta máquina, como sempre), **API** (um modelo de nuvem) e **CLI** (desabilitada, "em breve"). Em **API**, o card mostra **Provedor**, **Modelo** com **Buscar modelos**, o estado da chave e o aviso de que o uso é cobrado pelo provedor. Os campos que só valem para o modelo local (pasta e arquivo do modelo, motor, dispositivo, contexto, perfil) ficam ocultos. O **Endereço de acesso** vale para os dois casos.
+
+- **Provedores:** OpenRouter, OpenAI, Gemini, Anthropic, OpenCode Zen, Fireworks, Groq e ZenMux, fixos no aplicativo (nenhum endereço é digitado). Variáveis de ambiente: `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENCODE_API_KEY`, `FIREWORKS_API_KEY`, `GROQ_API_KEY` e `ZENMUX_API_KEY`.
+- **Chave:** **Salvar chave** (ou **Trocar chave**) guarda a chave no arquivo `api-keys.json`, na pasta de dados do aplicativo, cifrada pelo sistema (DPAPI no Windows). Há duas áreas separadas: uma para Principal e Revisor e outra para o Decisor. **Remover** apaga a chave salva. A ordem de uso é chave salva, depois a variável de ambiente do provedor, depois erro. Sem cifragem do sistema, a chave vale só durante a sessão. O estado aparece no card: `Chave salva neste computador`, `Chave desta sessão (não foi possível cifrar no disco)`, `Chave da variável <VAR>` ou `Sem chave`. A chave nunca volta para a tela nem entra nos registros.
+- **Clientes:** a porta e o nome do modelo não mudam (`modelo-local`, `modelo-revisor` e `decisor`). Fora do escopo Local, o repasse exige a chave do launcher (**Copiar chave**); páginas de navegador são recusadas (403) em qualquer escopo. Cada pedido tem prazo de 10 minutos, e fechar a conexão do cliente cancela o pedido ao provedor.
+- **Decisor:** só o OpenRouter. O launcher lista apenas modelos com saída de decisão e atende `/v1/systemone` pela Decisions API; respostas incompletas viram erro.
+- **Não existe na nuvem:** interface de navegador, CLI no terminal, perfis, teste de desempenho e as rotas `/props` e `/slots`.
+- **Trocar a origem** exige a função parada. No **Monitor**, a tabela **Funções de nuvem** lista os pedidos em curso, cada um com **Cancelar pedido**; sob a tabela, **Último pedido: N+M tokens** mostra o uso do último pedido concluído, quando o provedor informa. A ação **Firewall do Windows** também cria regras para as funções de nuvem fora do escopo Local (programa do launcher e porta da função).
+- **Combinações** guardam a origem de cada função (provedor e modelo, nunca a chave); combinações antigas carregam como Local.
 
 ### O que cada motor oferece
 
@@ -366,11 +391,11 @@ Na rede, use **Mostrar chave**, **Copiar chave** ou **Nova chave** (pare o servi
 - **Copiar Bash/PowerShell com acesso** e **Copiar configuração com acesso:** levam uma credencial temporária.
 - **Revogar acesso compartilhado:** invalida tudo o que foi compartilhado e derruba as conexões abertas. Parar o servidor ou fechar o launcher também encerra o compartilhamento.
 
-Quem recebe um link ou comando com acesso pode usar o modelo, mas não acessa os arquivos do seu computador. No Windows, a seção **Firewall do Windows** cria a regra de entrada para a porta ativa. A regra continua depois que o servidor para; remova-a em **Configurações > 07 · Firewall do Windows**. Detalhes de portas, chaves, clientes e firewall estão no **Guia de integração**.
+Quem recebe um link ou comando com acesso pode usar o modelo, mas não acessa os arquivos do seu computador. No Windows, a seção **Firewall do Windows** cria a regra de entrada para a porta ativa. A regra continua depois que o servidor para; remova-a em **Configurações > 08 · Firewall do Windows**. Detalhes de portas, chaves, clientes e firewall estão no **Guia de integração**.
 
 ### API de controle local
 
-Em **Configurações > 08 · API de controle**, a caixa **Ativar a API de controle local** deixa outro programa deste computador (como o DepTriagem, antigo DevTools) listar os modelos, iniciar e parar o servidor principal, o revisor e o decisor e fechar o launcher, por `http://127.0.0.1:8787`. Os pedidos precisam do token de controle: copie-o com **Copiar token** ou defina a variável `DEPTRIAGEM_LAUNCHER_TOKEN` (o nome antigo, `DEVTOOLS_LAUNCHER_TOKEN`, ainda é aceito). Os serviços iniciados assim escutam só em `127.0.0.1` e usam o perfil salvo. O contrato completo está na seção 11 do **Guia de integração**.
+Em **Configurações > 07 · API de controle**, a caixa **Ativar a API de controle local** deixa outro programa deste computador (como o DepTriagem, antigo DevTools) listar os modelos, iniciar e parar o servidor principal, o revisor e o decisor e fechar o launcher, por `http://127.0.0.1:8787`. Os pedidos precisam do token de controle: copie-o com **Copiar token** ou defina a variável `DEPTRIAGEM_LAUNCHER_TOKEN` (o nome antigo, `DEVTOOLS_LAUNCHER_TOKEN`, ainda é aceito). Os serviços iniciados assim escutam só em `127.0.0.1` e usam o perfil salvo. O contrato completo está na seção 11 do **Guia de integração**.
 
 ## 12. Dados, atualização e desinstalação
 

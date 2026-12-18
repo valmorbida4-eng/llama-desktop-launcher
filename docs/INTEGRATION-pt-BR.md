@@ -217,7 +217,7 @@ A porta compartilhada é liberada para o executável do launcher. Se a porta mud
 
 **As regras continuam no Windows depois que o servidor para.** O launcher não as remove sozinho, porque isso exigiria outra autorização de administrador a cada parada. No llama.cpp, a regra vale só para o `llama-server.exe` daquela pasta. No **Strata/PolyStrata**, porém, o executável é o `python.exe` base instalado no sistema, que todos os programas Python desta máquina usam. Enquanto a regra existir, qualquer script Python que escute naquela porta fica acessível para a faixa indicada. Remova as regras quando não precisar mais delas.
 
-Para removê-las, abra **Configurações > 07 · Firewall do Windows**. **Verificar regras** lista as regras do launcher, e **Remover regras do launcher** apaga todas de uma vez: o Windows pede autorização de administrador só se houver alguma, e regras de outros programas não são tocadas. As regras se chamam `LlamaDesktopLauncher-…` e também aparecem no **Windows Defender Firewall com Segurança Avançada** (`wf.msc`). Para fazer o mesmo pelo terminal, use um PowerShell como administrador:
+Para removê-las, abra **Configurações > 08 · Firewall do Windows**. **Verificar regras** lista as regras do launcher, e **Remover regras do launcher** apaga todas de uma vez: o Windows pede autorização de administrador só se houver alguma, e regras de outros programas não são tocadas. As regras se chamam `LlamaDesktopLauncher-…` e também aparecem no **Windows Defender Firewall com Segurança Avançada** (`wf.msc`). Para fazer o mesmo pelo terminal, use um PowerShell como administrador:
 
 ```powershell
 Get-NetFirewallRule -Name 'LlamaDesktopLauncher-*' | Remove-NetFirewallRule
@@ -263,7 +263,7 @@ A partir da versão 0.12.1, outro programa deste computador (como o DepTriagem, 
 
 ### Ativar
 
-1. Em **Configurações > 08 · API de controle**, marque **Ativar a API de controle local**. O launcher passa a escutar em `http://127.0.0.1:8787` e lembra a escolha nas próximas aberturas.
+1. Em **Configurações > 07 · API de controle**, marque **Ativar a API de controle local**. O launcher passa a escutar em `http://127.0.0.1:8787` e lembra a escolha nas próximas aberturas.
 2. Defina o mesmo token no launcher e no cliente, de um destes jeitos:
    - **Token do launcher:** clique em **Copiar token** e grave-o na variável `DEPTRIAGEM_LAUNCHER_TOKEN` do cliente. O token fica em `control-api-token.txt`, na pasta de dados; **Gerar outro token** invalida o anterior na hora.
    - **Token próprio:** defina `DEPTRIAGEM_LAUNCHER_TOKEN` (de 32 a 256 caracteres, sem espaços) para o seu usuário do Windows, por exemplo com `setx DEPTRIAGEM_LAUNCHER_TOKEN "<token>"`, e reabra o launcher. Quando a variável existe, o launcher usa o valor dela e ignora o arquivo.
@@ -299,6 +299,7 @@ Estado:
 - `role` é `decider` para os modelos de decisão (GGUF com metadados `decision`) e `chat` para os demais.
 - `reviewer` é um papel de serviço, não de modelo: em `models` o `role` continua só `chat` ou `decider`, e o revisor aceita qualquer modelo `chat` GGUF do llama.cpp. A versão do contrato continua 1.
 - `servers.chat`, `servers.decider` e `servers.reviewer` ficam `null` enquanto o serviço está parado ou ainda carregando. `api_model` é o ID a usar no campo `model` dos pedidos (`modelo-local`, ou o nome do modelo no Strata). `host` é um campo extra: serviços iniciados pela tela podem estar na rede.
+- Função servida por API de nuvem: `servers.<função>` pode trazer `"origin": "api"` e `"model_id": "api:<provedor>/<modelo>"` (por exemplo `api:openrouter/openai/gpt-4o`), com `port` e `host`; Principal e Revisor trazem também `api_model` (o Decisor não). `POST /v1/control/start` continua só local: ele nunca liga uma função de nuvem.
 - Os serviços iniciados pela API escutam só em `127.0.0.1`, sem chave. O servidor principal usa o perfil salvo do modelo (ou os valores automáticos) e o número de sessões das Configurações; o decisor usa o dispositivo e o contexto salvos no card Decisor, e o revisor, os do card Revisor. Os inícios passam pela checagem de memória e acontecem um de cada vez: o pedido espera o início anterior terminar, então use um tempo limite de alguns minutos. A API não grava nada nas Configurações.
 - O contrato não tem campo de esforço: o principal e o revisor usam o do perfil do modelo. O pedido de chat vale mais que o servidor: `chat_template_kwargs` com `enable_thinking` liga ou desliga o raciocínio. O DepTriagem envia `enable_thinking:false`, a menos que o esforço do modelo lá seja o do servidor. Com raciocínio ligado, reserve `max_tokens` para ele: um limite curto devolve resposta vazia.
 - Não há consulta prévia de memória na API: o cliente sabe que não cabe ao receber o `409` do `start`.

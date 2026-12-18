@@ -1,13 +1,17 @@
 interface ModelSettings { [key: string]: string | number }
 
+type OriginRole = 'chat' | 'reviewer' | 'decider';
 interface ProgressUpdate { percent: number; label: string }
 interface ChatOutput { stream: 'stdout' | 'stderr'; text: string }
 interface ProcessExit { code: number | null; signal: string | null }
 interface UpdateInfo { currentVersion: string; version: string; available: boolean; notes: string; url: string; publishedAt: string | null; asset: { name: string; size: number } | null }
 interface UpdateResult { action: 'installer' | 'opened' | 'appimage' | 'package' | 'cancelled'; file: string; command?: string | null }
 interface ParameterField { key: string; group: string; label: string; flag: string; kind: 'int' | 'float' | 'select' | 'toggle' | 'text' | 'model' | 'info'; min?: number; max?: number; step?: number; options: string[] | null; hint: string | null; applicable: boolean; reason: string | null; auto: { value: string; source: string } | null; serverOnly: boolean }
-interface ParameterSchema { engine: string; version: number; fields: ParameterField[]; info: any; readOnly: { label: string; value: string }[] }
+interface ParameterSchema { engine: string; version: number; fields: ParameterField[]; info: any; readOnly: { label: string; value: string }[]; notice?: string }
 interface TuneOptions { budgetMinutes: number; priority: 'generation' | 'prompt' | 'balanced'; engineDir?: string }
+interface ProfileRow { id: string; file: string; motor: string; modelPath: string | null; replaces: boolean; same: boolean; sizeDiffers: boolean; missingFiles: string[]; strata: boolean; problem: string; engineMissing?: string; changes?: { key: string; from: string; to: string }[] }
+interface ProfileImportRead { legacy?: ImportedProfiles; rows?: ProfileRow[]; warnings?: string[]; errors?: string[]; origem?: any }
+interface ProfileImportResult { imported: number; replaced: number; missingFiles: { file: string; motor: string; names: string[] }[]; state: any }
 interface ImportedProfiles { imported: number; missing: number; existing: number; invalid: number }
 interface MemoryVerdict { level: 'ok' | 'tight' | 'unknown' | 'no'; label: string; text: string }
 interface TrioSuggestion { main: { path: string; name: string }; reviewer: { path: string; name: string; device: string; context: string }; decider: { path: string; name: string; device: string; context: string; small: boolean } | null;
@@ -33,6 +37,12 @@ interface RendererApi {
   monitorEraseSlot(role: string, id: number): Promise<{ ok: boolean; status: number; text: string }>;
   monitorKill(pid: number): Promise<boolean>;
   monitorCancelCloud(id: number): Promise<boolean>;
+  originSet(role: OriginRole, value: { origin?: 'local' | 'api' | 'cli'; provider?: string; model?: string }): Promise<any>;
+  originKeySave(role: OriginRole, provider: string, key: string): Promise<any>;
+  originKeyRemove(role: OriginRole, provider: string): Promise<any>;
+  originModels(role: OriginRole, provider: string): Promise<{ id: string; context?: number }[]>;
+  originStart(role: OriginRole, options: { host: string }): Promise<any>;
+  monitorCancelOrigin(role: OriginRole, id: number): Promise<boolean>;
   cloudStart(models: string): Promise<any>;
   openInVoz(key: string): Promise<{ engine: string; label: string }>;
   cloudStop(): Promise<any>;
@@ -61,17 +71,21 @@ interface RendererApi {
   onEnginesChanged(callback: () => void): void;
   saveProfile(modelPath: string, settings: ModelSettings, engineDir?: string): Promise<any>;
   importLegacyProfiles(): Promise<ImportedProfiles | null>;
+  profilesExport(): Promise<string | null>;
+  profilesImportRead(): Promise<ProfileImportRead | null>;
+  profilesImport(ids: string[]): Promise<ProfileImportResult>;
   recommend(modelPath: string,current?: ModelSettings): Promise<ModelSettings>;
   combinationsList(): Promise<{list: any[]; status: Record<string, {ok: boolean; missing: string[]; sources: string[]}>}>;
   combinationsSave(name: string,note: string,current: {mainPath: string; settings: any; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},replace?: boolean): Promise<{list: any[]; status: Record<string, any>}>;
   combinationsPlan(name: string,choices?: Record<string, string>): Promise<{ok: boolean; missing: string[]; ambiguous: {role: string; candidates: string[]}[]; warnings: string[]; conflicts: string[]; steps: any[]}>;
   combinationsApply(name: string,choices?: Record<string, string>,overwrite?: boolean): Promise<any>;
   combinationsStart(name: string,choices?: Record<string, string>,overwrite?: boolean): Promise<any>;
+  combinationsStop(): Promise<any>;
   combinationsMeasure(name: string,m: {source: string; promptTps?: number; generationTps?: number; context?: number; note?: string}): Promise<{list: any[]; status: Record<string, any>}>;
   combinationsDelete(name: string): Promise<{list: any[]; status: Record<string, any>}>;
   combinationsExport(names: string[]): Promise<string|null>;
   combinationsImportRead(): Promise<{combos: any[]; errors: string[]; status: Record<string, any>; existing: string[]}|null>;
-  combinationsImport(list: any[],decisions: Record<string, 'replace'|'copy'>): Promise<{list: any[]; status: Record<string, any>}>;
+  combinationsImport(list: any[],decisions: Record<string, 'replace'|'copy'>): Promise<{list: any[]; status: Record<string, any>; imported: number; missing: {name: string; files: string[]}[]}>;
   modelGuidance(): Promise<any>;
   copyGuidancePrompt(): Promise<string>;
   analyzeWithModel(modelPath: string, settings: ModelSettings | null): Promise<{ prompt: string }>;
@@ -132,7 +146,7 @@ interface RendererApi {
 declare global {
   interface ModelSettings { [key: string]: string | number }
   interface ParameterField { key: string; group: string; label: string; flag: string; kind: 'int' | 'float' | 'select' | 'toggle' | 'text' | 'model' | 'info'; min?: number; max?: number; step?: number; options: string[] | null; hint: string | null; applicable: boolean; reason: string | null; auto: { value: string; source: string } | null; serverOnly: boolean }
-  interface ParameterSchema { engine: string; version: number; fields: ParameterField[]; info: any; readOnly: { label: string; value: string }[] }
+  interface ParameterSchema { engine: string; version: number; fields: ParameterField[]; info: any; readOnly: { label: string; value: string }[]; notice?: string }
   interface TuneOptions { budgetMinutes: number; priority: 'generation' | 'prompt' | 'balanced'; engineDir?: string }
   interface Window { llama: RendererApi }
 }

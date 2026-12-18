@@ -57,11 +57,14 @@ function validateRuleOptions(options) {
   if (typeof options.program !== 'string' || !path.win32.isAbsolute(options.program)) throw Error('O caminho do executável precisa ser absoluto.');
   const program = path.win32.normalize(options.program);
   const sharing=options.sharing===true;
+  const origin=options.origin===true;
+  if (origin&&sharing) throw Error('Regra de firewall inválida.');
   const name=path.win32.basename(program).toLowerCase();
-  if (sharing?!SHARING_PROGRAMS.includes(name):!SERVER_PROGRAMS.includes(name)) throw Error(sharing?'A regra de compartilhamento só pode liberar o launcher.':'A regra só pode liberar llama-server.exe ou o python.exe base do Strata/PolyStrata.');
+  if (origin&&!SHARING_PROGRAMS.includes(name)) throw Error('A regra da função de nuvem só pode liberar o launcher.');
+  if (!origin&&(sharing?!SHARING_PROGRAMS.includes(name):!SERVER_PROGRAMS.includes(name))) throw Error(sharing?'A regra de compartilhamento só pode liberar o launcher.':'A regra só pode liberar llama-server.exe ou o python.exe base do Strata/PolyStrata.');
   const port = Number(options.port);
   if (!Number.isInteger(port) || port < (sharing?8181:PORT_MIN) || port > (sharing?8280:PORT_MAX)) throw Error(`A porta deve estar entre ${PORT_MIN} e ${PORT_MAX}.`);
-  return { program, port, remoteAddress: validateRemoteAddress(options.remoteAddress),...(sharing?{sharing:true}:{}) };
+  return { program, port, remoteAddress: validateRemoteAddress(options.remoteAddress),...(sharing?{sharing:true}:{}),...(origin?{origin:true}:{}) };
 }
 
 function psQuote(value) {
