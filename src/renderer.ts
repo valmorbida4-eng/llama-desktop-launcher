@@ -745,7 +745,7 @@ function cell(row,text){const td=document.createElement('td');td.textContent=tex
 function button(td,label,cls,fn){const b=document.createElement('button');b.className=`${cls} small`;b.textContent=label;b.onclick=()=>action(fn);td.appendChild(b);}
 function tile(title,value,detail,ratio){const box=document.createElement('div');const t=document.createElement('small');t.textContent=title;const v=document.createElement('b');v.textContent=value;box.append(t,v);if(detail){const d=document.createElement('small');d.textContent=detail;box.appendChild(d);}if(ratio!=null){const m=document.createElement('div');m.className='meter';const i=document.createElement('i');i.style.width=`${Math.min(100,Math.max(0,ratio*100)).toFixed(0)}%`;m.appendChild(i);box.appendChild(m);}return box;}
 function emptyRow(body,cols,text){const r=document.createElement('tr');const td=cell(r,text);td.colSpan=cols;td.style.textAlign='left';body.appendChild(r);}
-function renderMonitor(m){renderCloud({cloud:{...(snapshotCloud||{}),running:!!m.cloud,endpoint:m.cloud?.endpoint||null}});
+function renderMonitor(m){
   $('monitor-time').textContent=`Lido às ${new Date(m.at).toLocaleTimeString()}`;$('monitor-note').textContent=m.note||'';
   const res=$('monitor-resources');res.replaceChildren();
   if(m.ram)res.appendChild(tile('RAM',`${mb(m.ram.used)} de ${mb(m.ram.total)}`,null,m.ram.used/m.ram.total));
@@ -760,12 +760,10 @@ function renderMonitor(m){renderCloud({cloud:{...(snapshotCloud||{}),running:!!m
   for(const e of m.slotErrors)emptyRow(sb,8,`${label(e.role)}: ${e.error}`);
   if(!m.slots.length&&!m.slotErrors.length)emptyRow(sb,8,'Nenhum servidor do launcher com /slots em execução.');
   const cb=$('monitor-connections');cb.replaceChildren();
-  const kinds={control:'API de controle',proxy:'Proxy de rede',share:'Acesso compartilhado',cloud:'Ponte de nuvem',origin:'Função de nuvem'};
+  const kinds={control:'API de controle',proxy:'Proxy de rede',share:'Acesso compartilhado',origin:'Função de nuvem'};
   for(const c of m.proxied){const r=document.createElement('tr');cell(r,`${kinds[c.kind]||c.kind} · porta ${c.localPort}`);cell(r,`${c.remoteAddress}:${c.remotePort}`);cell(r,when(c.since));const td=cell(r,'');button(td,'Derrubar conexão','danger',async()=>{if(!confirm(`Derrubar a conexão de ${c.remoteAddress}:${c.remotePort}? O pedido em andamento será interrompido.`))return;await window.llama.monitorDropConnection(c.id);message('Conexão derrubada.');monitorTick(true);});cb.appendChild(r);}
   for(const c of m.connections){const r=document.createElement('tr');cell(r,`${c.label} · porta ${c.localPort}`);cell(r,`${c.remoteAddress}:${c.remotePort}`);cell(r,when(c.since));cell(r,'direta');cb.appendChild(r);}
   if(!m.proxied.length&&!m.connections.length)emptyRow(cb,4,'Nenhuma conexão ativa.');
-  const qb=$('monitor-cloud');qb.replaceChildren();$('monitor-cloud-info').textContent=m.cloud?`${m.cloud.endpoint} · até ${m.cloud.limit} ao mesmo tempo`:'Ponte desligada';
-  for(const j of m.cloud?.jobs||[]){const r=document.createElement('tr');cell(r,String(j.id));cell(r,j.model);cell(r,j.client);cell(r,j.state==='running'?'Em andamento':'Na fila');cell(r,j.pid?String(j.pid):'—');cell(r,when(j.since));const td=cell(r,'');button(td,'Cancelar pedido','danger',async()=>{if(!confirm(`Cancelar o pedido ${j.id} (${j.model}) de ${j.client}?`))return;await window.llama.monitorCancelCloud(j.id);message('Pedido cancelado.');monitorTick(true);});qb.appendChild(r);}
   const ob=$('monitor-origins');ob.replaceChildren();
   for(const o of m.origins||[])for(const j of o.jobs||[]){const r=document.createElement('tr');cell(r,`${o.label} · ${o.provider}`);cell(r,j.model||o.model);cell(r,j.client);cell(r,j.route==='decisions'?'Decisões':'Conversa');cell(r,when(j.since));const td=cell(r,'');button(td,'Cancelar pedido','danger',async()=>{if(!confirm(`Cancelar o pedido ${j.id} (${j.model||o.model}) de ${j.client}?`))return;await window.llama.monitorCancelOrigin(o.role,j.id);message('Pedido cancelado.');monitorTick(true);});ob.appendChild(r);}
   if(!ob.children.length)emptyRow(ob,6,(m.origins||[]).length?'Nenhum pedido em andamento.':'Nenhuma função de nuvem ligada.');
@@ -773,7 +771,6 @@ function renderMonitor(m){renderCloud({cloud:{...(snapshotCloud||{}),running:!!m
   const jb=$('monitor-conjunto');jb.replaceChildren();$('monitor-conjunto-info').textContent=m.conjunto?m.conjunto.endpoint:'Conjunto desligado';
   for(const j of m.conjunto?.jobs||[]){const r=document.createElement('tr');cell(r,String(j.id));cell(r,j.client);cell(r,j.stage);cell(r,when(j.since));const td=cell(r,'');button(td,'Cancelar pedido','danger',async()=>{if(!confirm(`Cancelar o pedido ${j.id} de ${j.client}?`))return;await window.llama.monitorCancelConjunto(j.id);message('Pedido cancelado.');monitorTick(true);});jb.appendChild(r);}
   if(!(m.conjunto?.jobs||[]).length)emptyRow(jb,5,m.conjunto?'Nenhum pedido em andamento.':'Ligue o modo conjunto na tela Llama.');
-  if(!(m.cloud?.jobs||[]).length)emptyRow(qb,7,m.cloud?'Nenhum pedido em andamento.':'Ligue a ponte na tela Llama.');
 }
 async function monitorTick(force=false){
   clearTimeout(monitorTimer);monitorTimer=null;
@@ -782,17 +779,6 @@ async function monitorTick(force=false){
   if(currentView==='monitor'&&$('monitor-auto').checked)monitorTimer=setTimeout(()=>monitorTick(),3000);
 }
 $('monitor-refresh').onclick=()=>monitorTick(true);$('monitor-auto').onchange=()=>monitorTick(true);
-// Cartão da ponte de nuvem (opencode).
-let snapshotCloud=null;
-function cloudMessage(text,error=false){const box=$('cloud-message');box.textContent=text;box.classList.toggle('error',error);}
-function renderCloud(st){const c=st?.cloud;if(!c)return;if('models' in c)snapshotCloud=c;$('cloud-badge').textContent=c.running?'Ligada':'Desligada';$('cloud-start').hidden=c.running;$('cloud-stop').hidden=!c.running;$('cloud-copy-endpoint').hidden=!c.running;$('cloud-endpoint').hidden=!c.running;$('cloud-endpoint').textContent=c.endpoint?`API: ${c.endpoint}`:'';$('cloud-models').disabled=c.running;if(document.activeElement!==$('cloud-models')&&!$('cloud-models').value)$('cloud-models').value=c.models||'';if(c.opencode===false&&!c.running)cloudMessage('opencode não encontrado no PATH.',true);}
-const cloudAction=fn=>async()=>{try{await fn();}catch(e){cloudMessage(plainError(e),true);}};
-$('cloud-start').onclick=cloudAction(async()=>{const field=$('cloud-models') as HTMLTextAreaElement;if(!field.value.trim()){field.focus();throw Error('Escreva ao menos um modelo no campo, um por linha, como openrouter/qwen/qwen4-35b-a3b. O texto em cinza é só um exemplo.');}
-  renderCloud(await window.llama.cloudStart($('cloud-models').value));cloudMessage('Ponte ligada. No cliente, use o link da API e a chave do launcher.');});
-$('cloud-stop').onclick=cloudAction(async()=>{renderCloud(await window.llama.cloudStop());cloudMessage('Ponte desligada; pedidos em andamento foram cancelados.');});
-$('cloud-copy-endpoint').onclick=cloudAction(async()=>{await window.llama.cloudCopyEndpoint();cloudMessage('Link da API copiado.');});
-$('cloud-copy-key').onclick=cloudAction(async()=>{await window.llama.copyKey();cloudMessage('Chave copiada.');});
-window.llama.state().then(renderCloud).catch(()=>{});
 // ---- Modo conjunto ----
 function conjuntoMessage(text: string,error=false){const box=$('conjunto-message');box.textContent=text;box.classList.toggle('error',error);}
 function renderConjunto(st: any){const c=st?.conjunto;if(!c)return;
@@ -849,7 +835,7 @@ function renderAudio(st){
   $('audio-download').hidden=a.voz;
   if(!a.voz){$('audio-message').textContent=a.vozMissing||'App Voz não encontrado.';}
 }
-// Cartões recolhíveis. Parados: Revisor, Decisor, Nuvem e Assistente começam recolhidos; o Principal começa aberto.
+// Cartões recolhíveis. Parados: Revisor, Decisor e Assistente começam recolhidos; o Principal começa aberto.
 // Rodando: começam abertos, mas podem ser recolhidos; recolhidos mostram uma linha com o modelo em execução.
 // A escolha de cada estado (parado/rodando) fica no localStorage.
 function makeCollapsible(cardId: string,opts: {defaultOpen?: boolean; summary?: ()=>string; alwaysSummary?: boolean}={}){
@@ -970,7 +956,6 @@ makeCollapsible('combos',{defaultOpen:true,alwaysSummary:true,summary:()=>{const
 makeCollapsible('main-card',{defaultOpen:true,summary:()=>`Em execução: ${pickedText('model')} · ${pickedText('main-engine').split(' · ').slice(0,2).join(' · ')}`});
 makeCollapsible('reviewer-card',{summary:()=>`Em execução: ${pickedText('reviewer-model')}`});
 makeCollapsible('decider-card',{summary:()=>`Em execução: ${pickedText('decider-model')}`});
-makeCollapsible('cloud-card',{summary:()=>`Conectada: ${($('cloud-badge').textContent||'').trim()}`});
 makeCollapsible('conjunto-card',{summary:()=>{const d=($('conjunto-decider') as HTMLInputElement).checked,r=($('conjunto-reviewer') as HTMLInputElement).checked;return `Em execução: conjunto · ${[d&&'Decisor','Principal',r&&'Revisor'].filter(Boolean).join(' + ')}`;}});
 makeCollapsible('assistant-card');
 makeCollapsible('chat-card',{summary:()=>`Em conversa: ${pickedText('model')}`});

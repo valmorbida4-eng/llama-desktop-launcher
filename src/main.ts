@@ -35,7 +35,6 @@ const decisions=require('./decider');
 const control=require('./control_api');
 const monitor=require('./monitor');
 const monitorLinux=require('./monitor_linux');
-const cloud=require('./cloud_bridge');
 const conjuntoMod=require('./conjunto');
 const apiChatMod=require('./api_chat');
 const apiProviders=require('./api_providers');
@@ -53,7 +52,6 @@ const assistantPrompt=require('./assistant_prompt');
 const assistantModel=require('./assistant_model');
 const {onboardingSteps}=require('./onboarding');
 let audioGguf: any[]=[];
-let cloudBridge: any=null,cloudActive: any=null;
 let conjunto: any=null,conjuntoActive: any=null,conjuntoStarting=false,conjuntoCounts={direto:0,conferido:0,refeito:0};
 const sockets=monitor.createSocketTracker();
 const review=require('./reviewer');
@@ -107,7 +105,7 @@ function validateSender(event: any) {
 
 function defaultConfig() {return {modelDirs:[path.join(app.getPath('home'),'Models','GGUF'),''],engineDir:'',vllmDir:'',strataDir:'',profiles:{},selectedModelPath:'',firstRun:true,accessHost:'127.0.0.1',parallel:1,updateCheck:true};}
 function save() {fs.mkdirSync(path.dirname(configPath),{recursive:true});fs.writeFileSync(configPath,JSON.stringify(configuration,null,2));}
-function load() {configPath=path.join(app.getPath('userData'),'settings.json');try {configuration={...defaultConfig(),...JSON.parse(fs.readFileSync(configPath,'utf8'))};}catch{configuration=defaultConfig();save();}configuration.roleEngines=roleEngines.normalizeRoles(configuration.roleEngines);rememberExternal(configuration.engineDir);migrateProfiles();}
+function load() {configPath=path.join(app.getPath('userData'),'settings.json');try {configuration={...defaultConfig(),...JSON.parse(fs.readFileSync(configPath,'utf8'))};}catch{configuration=defaultConfig();save();}delete configuration.cloudBridge;configuration.roleEngines=roleEngines.normalizeRoles(configuration.roleEngines);rememberExternal(configuration.engineDir);migrateProfiles();}
 // Pastas de motor escolhidas pelo usuário (fora de <userData>/engines): ficam na lista mesmo quando o principal muda.
 function rememberExternal(dir: string) {
   const list=(Array.isArray(configuration.externalEngines)?configuration.externalEngines:[]).filter((item: any)=>typeof item==='string'&&item);
@@ -201,7 +199,7 @@ function deciderState() {return {running:deciderBusy(),active:deciderActive,conf
 function audioState() {const voz=audio.findVoz();return {models:[...audioGguf,...audio.scanHfAudio(audio.hfCacheDir())],voz:!!voz,vozMissing:voz?'':audio.vozNotFoundMessage(),videoReady:!!resolveVideoLocal(configuration.hyperFramesDir),platform:process.platform};}
 // Um modelo de voz salvo como modelo principal (versões antigas) é ignorado aqui, sem reescrever o settings.json.
 function stateConfig(models: any[]) {return models.some((m: any)=>m.path===configuration.selectedModelPath)||!configuration.selectedModelPath?configuration:{...configuration,selectedModelPath:''};}
-function state() {const models=allModels();const s={appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),cloud:cloudState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
+function state() {const models=allModels();const s={appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
 function freePort(host: string='127.0.0.1',first=0,last=0): Promise<number> {return new Promise<number>((resolve,reject)=>{let port=first;const tryNext=()=>{const s=net.createServer();s.once('error',e=>{if(e.code==='EADDRINUSE'&&port<last){port++;tryNext();}else reject(e);});s.listen(port,host,()=>{const found=s.address().port;s.close(()=>resolve(found));});};tryNext();});}
 // 8081–8089 são do revisor e 8090–8098 do decisor: com a 8080 ocupada, o principal vai para 8100–8180.
 async function mainPort(host: string) {
@@ -377,7 +375,7 @@ else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimize
 {const libs=core.nvidiaLibraryPath();if(libs)process.env.LD_LIBRARY_PATH=libs;}
 app.whenReady().then(()=>{if(!singleInstance)return;load();keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin') app.quit();});
-app.on('before-quit',()=>{conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});cloudBridge?.close();cloudBridge=null;starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}cliRun.cleanupLeftovers();});
+app.on('before-quit',()=>{conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}cliRun.cleanupLeftovers();});
 
 ipcMain.handle('choose-video-local',async e=>{
   validateSender(e);
@@ -1495,7 +1493,7 @@ ipcMain.handle('monitor-snapshot',async e=>{
   const connections=sample.connections.map((c: any)=>({...c,role:byPort.get(c.localPort)?.role||null,label:byPort.get(c.localPort)?.label||`porta ${c.localPort}`}));
   const processes=sample.processes.map((p: any)=>({...p,role:(owned.get(p.pid) as any)?.role||null,label:(owned.get(p.pid) as any)?.label||'Externo ao launcher'}));
   return {at:new Date(at).toISOString(),platform:process.platform,note,ram:sample.ram,cpu:sample.cpu,adapters:sample.adapters,processes,connections,slots,slotErrors,
-    servers:servers.map(({key,...rest})=>rest),cloud:cloudBridge?{endpoint:cloudActive.endpoint,limit:cloudBridge.limit,jobs:cloudBridge.jobs()}:null,conjunto:conjunto?{endpoint:conjuntoActive.endpoint,jobs:conjunto.jobs()}:null,
+    servers:servers.map(({key,...rest})=>rest),conjunto:conjunto?{endpoint:conjuntoActive.endpoint,jobs:conjunto.jobs()}:null,
     origins:ORIGIN_ROLES.filter(role=>apiOrigins[role]&&activeOf(role)).map(role=>({role,label:ORIGIN_LABELS[role],provider:activeOf(role).sourceLabel,model:activeOf(role).sourceModel,jobs:apiOrigins[role].jobs(),lastUsage:originUsage[role]})),proxied:sockets.list(),control:controlServer?{address:`http://${control.HOST}:${control.PORT}`}:null};
 });
 ipcMain.handle('monitor-drop-connection',(e,id)=>{validateSender(e);if(!Number.isSafeInteger(id))throw Error('Conexão inválida.');if(!sockets.drop(id))throw Error('A conexão já foi encerrada.');return true;});
@@ -1514,30 +1512,6 @@ ipcMain.handle('monitor-kill',async(e,pid)=>{
   await controlStop(target.role);
   return true;
 });
-
-// Ponte de nuvem pelo opencode (motor "Nuvem via opencode"). Escuta só em 127.0.0.1 e exige a chave do launcher.
-function cloudState() {
-  const saved=configuration?.cloudBridge||{};
-  return {running:!!cloudBridge,models:typeof saved.models==='string'?saved.models:'',limit:2,endpoint:cloudActive?.endpoint||null,opencode:cloud.resolveOpencode()?true:false};
-}
-ipcMain.handle('cloud-start',async(e,modelsText)=>{
-  validateSender(e);
-  if(cloudBridge)throw Error('A ponte já está ligada.');
-  const models=cloud.parseModels(modelsText);
-  if(!models.length)throw Error('Informe ao menos um modelo, como openrouter/qwen/qwen4-35b-a3b.');
-  const opencode=cloud.resolveOpencode();
-  if(!opencode)throw Error('opencode não encontrado no PATH. Instale e configure o opencode primeiro.');
-  configuration.cloudBridge={models:models.join('\n')};save();
-  const bridge=cloud.createBridge({opencode,workDir:path.join(app.getPath('userData'),'opencode-bridge'),models,key:network.ensureKey(apiKeyPath()),limit:2});
-  const port=await freePort(cloud.HOST,cloud.PORTS.first,cloud.PORTS.last);
-  await bridge.listen(port);
-  sockets.watch(bridge.server,'cloud');
-  cloudBridge=bridge;cloudActive={port,endpoint:`http://${cloud.HOST}:${port}/v1`};
-  return state();
-});
-ipcMain.handle('cloud-stop',e=>{validateSender(e);cloudBridge?.close();cloudBridge=null;cloudActive=null;return state();});
-ipcMain.handle('cloud-copy-endpoint',e=>{validateSender(e);if(!cloudActive)throw Error('Ligue a ponte primeiro.');clipboard.writeText(cloudActive.endpoint);return cloudActive.endpoint;});
-ipcMain.handle('monitor-cancel-cloud',(e,id)=>{validateSender(e);if(!cloudBridge)throw Error('A ponte está desligada.');if(!cloudBridge.cancel(Number(id)))throw Error('O pedido já terminou.');return true;});
 
 // Modo conjunto: servidor sem modelo que passa cada pedido pelo Decisor, Principal e Revisor já iniciados.
 function conjuntoState() {
