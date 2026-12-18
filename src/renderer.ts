@@ -491,10 +491,12 @@ function cliStartReason(card: OriginCard){
   const o=originState(snapshot,card),prog=(snapshot?.cliPrograms||[]).find((p: any)=>p.id===o?.program);
   if(!prog)return 'Escolha o programa';
   if(!prog.found)return `O ${prog.label} não foi encontrado nesta máquina.`;
-  return prog.id==='opencode'&&!$(`${card}-cli-model`).value.trim()?'Escolha um modelo para o OpenCode':'';
+  return prog.id==='opencode'&&!$(`${card}-cli-model`).value.trim()?'No OpenCode, escreva o modelo como provedor/modelo.':'';
 }
 function setStartState(card: OriginCard){
   const running=!!originState(snapshot,card)?.running||(card==='main'&&!!(snapshot?.running||snapshot?.chatRunning));
+  // Principal por API: regra de sempre (modelo preenchido), sem exigir chave nem mostrar dica.
+  if(card==='main'&&isApiOrigin(snapshot,card)){$('start-server').disabled=running||!$('main-api-model').value.trim();$('main-start-hint').textContent='';return;}
   const reason=running?'':isCliOrigin(snapshot,card)?cliStartReason(card):apiStartReason(card);
   $(ORIGIN_START[card][0]).disabled=running||!!reason;$(`${card}-start-hint`).textContent=reason;
 }
@@ -1116,8 +1118,8 @@ function currentRoles(){
   // Principal de API: sem modelo local nem perfil; Decisor e Revisor locais continuam valendo.
   const mainOrigin=originState(snapshot,'main'),mainApi=mainOrigin?.origin==='api',mainRemote=mainApi||mainOrigin?.origin==='cli';
   if(mainApi&&!mainOrigin.model)throw Error('Escolha o modelo da API.');
-  if(mainOrigin?.origin==='cli'&&mainOrigin.program==='opencode'&&!mainOrigin.cliModel)throw Error('Escolha o modelo do OpenCode.');
-  for(const [card,nome] of [['reviewer','do Revisor'],['decider','do Decisor']] as [OriginCard,string][]){const o=originState(snapshot,card);if(o?.origin==='api'&&!o.model)throw Error(`Escolha o modelo da API ${nome}.`);if(o?.origin==='cli'&&o.program==='opencode'&&!o.cliModel)throw Error(`Escolha o modelo do OpenCode ${nome}.`);}
+  if(mainOrigin?.origin==='cli'&&mainOrigin.program==='opencode'&&!mainOrigin.cliModel)throw Error('No OpenCode, escreva o modelo como provedor/modelo.');
+  for(const [card,nome] of [['reviewer','do Revisor'],['decider','do Decisor']] as [OriginCard,string][]){const o=originState(snapshot,card);if(o?.origin==='api'&&!o.model)throw Error(`Escolha o modelo da API ${nome}.`);if(o?.origin==='cli'&&o.program==='opencode'&&!o.cliModel)throw Error(`No OpenCode, escreva o modelo como provedor/modelo ${nome}.`);}
   let current: any;
   if(mainRemote)current={mainPath:'',settings:{}};
   else{
