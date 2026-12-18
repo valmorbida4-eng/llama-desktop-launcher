@@ -90,7 +90,8 @@ test('stream com partes manda um chunk por parte e termina com [DONE]', async (t
   const ev = events(r.text);
   assert.equal(ev.at(-1), 'data: [DONE]');
   const js = ev.slice(0, -1).map((e) => JSON.parse(e.slice(6)));
-  assert.deepEqual(js.slice(0, -1).map((j) => j.choices[0].delta.content), ['a', 'b']);
+  assert.equal(js[0].choices[0].delta.role, 'assistant');
+  assert.deepEqual(js.slice(1, -1).map((j) => j.choices[0].delta.content), ['a', 'b']);
   const last = js.at(-1);
   assert.equal(last.choices[0].finish_reason, 'stop');
   assert.deepEqual(last.usage, { prompt_tokens: 1, completion_tokens: 2, total_tokens: 3 });
@@ -104,9 +105,10 @@ test('stream sem partes manda um pedaço só e [DONE]', async (t) => {
   const ev = events(r.text);
   assert.equal(ev.at(-1), 'data: [DONE]');
   const js = ev.slice(0, -1).map((e) => JSON.parse(e.slice(6)));
-  assert.equal(js.length, 2);
-  assert.equal(js[0].choices[0].delta.content, 'tudo');
-  assert.equal('usage' in js[1], false);
+  assert.equal(js.length, 3);
+  assert.equal(js[0].choices[0].delta.role, 'assistant');
+  assert.equal(js[1].choices[0].delta.content, 'tudo');
+  assert.equal('usage' in js[2], false);
 });
 
 test('CliFailure 429 vira 429 rate_limit_exceeded com a mensagem do erro; depois do stream iniciado vai por SSE', async (t) => {
@@ -187,4 +189,13 @@ test('fila: três pedidos simultâneos → dois running e um queued em jobs()', 
   release();
   const rs = await Promise.all(reqs);
   assert.deepEqual(rs.map((r) => r.status), [200, 200, 200]);
+});
+
+test('papel de mensagem inválido → 400 sem chamar o run', async (t) => {
+  let calls = 0;
+  const { port } = await origin(t, async () => { calls++; return { text: 'x' }; });
+  const r = await post(port, '/v1/chat/completions', { messages: [{ role: 'hacker', content: 'x' }] });
+  assert.equal(r.status, 400);
+  assert.match(JSON.parse(r.text).error.message, /Papel de mensagem inválido: hacker/);
+  assert.equal(calls, 0);
 });

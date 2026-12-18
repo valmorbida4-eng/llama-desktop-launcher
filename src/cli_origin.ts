@@ -107,7 +107,7 @@ function createCliOrigin(o: CliOptions) {
     const stream=body.stream===true,cid=`chatcmpl-cli-${job.id}`,created=Math.floor((o.now||Date.now)()/1000);
     const chunk=(delta: any,finish: string|null=null,extra: any={})=>`data: ${JSON.stringify({id:cid,object:'chat.completion.chunk',created,model:o.exposedModel,choices:[{index:0,delta,finish_reason:finish}],...extra})}\n\n`;
     let opened=false;
-    const open=()=>{if(opened)return;opened=true;res.writeHead(200,{'content-type':'text/event-stream; charset=utf-8','cache-control':'no-store',connection:'keep-alive'});};
+    const open=()=>{if(opened)return;opened=true;res.writeHead(200,{'content-type':'text/event-stream; charset=utf-8','cache-control':'no-store',connection:'keep-alive'});res.write(chunk({role:'assistant',content:''}));};
     try{
       const r=await run({program:o.program,resolved:o.resolved,model:o.model,prompt:promptFromMessages(body.messages),stream,signal:job.signal,
         ...(stream?{onText:(t: string)=>{if(job.finished||res.destroyed||!t)return;open();res.write(chunk({content:t}));}}:{})});
@@ -141,7 +141,9 @@ function createCliOrigin(o: CliOptions) {
       if(route==='chat'){
         if(!Array.isArray(body?.messages)||!body.messages.length)return {status:400,message:'messages precisa ser uma lista não vazia.'};
         const refusal=chatRefusal(body);
-        return refusal?{status:400,message:refusal}:null;
+        if(refusal)return {status:400,message:refusal};
+        try{promptFromMessages(body.messages);}catch(e: any){return {status:400,message:e.message};}
+        return null;
       }
       const q=body?.questions;
       if(!q||typeof q!=='object'||Array.isArray(q)||!Object.keys(q).length)return {status:400,message:'questions precisa ser um objeto com ao menos uma pergunta.'};
