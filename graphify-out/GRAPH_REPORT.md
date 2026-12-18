@@ -1,17 +1,17 @@
 # Graph Report - llama-desktop-launcher  (2026-12-17)
 
 ## Corpus Check
-- 341 files · ~413,720 words
+- 341 files · ~413,798 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 18 file(s) not represented in the graph (top: (none) 9, .toml 1, .css 1)
 
 ## Summary
-- 5801 nodes · 8841 edges · 621 communities (305 shown, 310 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 463 edges (avg confidence: 0.86)
+- 5802 nodes · 8845 edges · 620 communities (306 shown, 308 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 464 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a0bc9bbb`
+- Built from commit: `14c328d1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -204,7 +204,7 @@
 - c_users_celio_onedrive_app_e_projetos_launcher_llama_cpp_llama_desktop_launcher_build_app_terminal_cli_terminalcommand
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_manuais_uso_integracao_diagnostico_b0a445_build_app_hardware_detectgpu
 - MarshalAs
-- comboPlan
+- guidance.ts
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_manuais_uso_integracao_diagnostico_b0a445_build_app_network_createproxy
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_manuais_uso_integracao_diagnostico_b0a445_build_app_network_upstreamrequestdetails
 - cmake.py
@@ -317,7 +317,7 @@
 - reviewer-and-memory.md
 - profile_transfer.ts
 - AndroidMkWriter
-- check-engine-release.js
+- decider.ts
 - Desenho: modelos de nuvem do opencode como "motor" no launcher
 - reviewer.ts
 - engine-install.test.js
@@ -366,7 +366,7 @@
 - msvs_emulation.py
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_nervous_booth_9e6922_build_app_starts_createstarts
 - GypError
-- NinjaWriter
+- .ExpandSpecial
 - WinTool
 - xcode_emulation.py
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_nervous_booth_9e6922_build_app_profile_import_parselegacyprofiles
@@ -425,7 +425,7 @@
 - MSVSUserFile.py
 - conjunto.test.js
 - _EscapeCppDefineForMSBuild
-- .WriteLinkForArch
+- NinjaWriter
 - MSVSUtil.py
 - XcodeVersion
 - Assistente de primeira instalação — design
@@ -435,14 +435,14 @@
 - docs/README.md
 - profile_transfer.test.js
 - Review Focus
-- assistant_model.ts
+- assistantFits
 - fillReviewer
 - gyp/__init__.py
 - _Translate
 - TestGetFlavor
 - lib/node-gyp.js
 - smoke-engine.js
-- verify.js
+- reviewer.test.js
 - api_origin.test.js
 - Detailed Design
 - Target
@@ -465,11 +465,11 @@
 - .__init__
 - Origens por função: Principal, Revisor e Decisor por API
 - bin/node-gyp.js
-- snapshot
+- plainError
 - FlockTool
-- video_local.test.js
+- .WriteMacInfoPlist
 - _Enumeration
-- control_api.test.js
+- engines.test.js
 - dependencies
 - Review Focus
 - Review Focus
@@ -484,12 +484,12 @@
 - MacTool
 - _String
 - MSVSToolFile.py
-- cloud_bridge.test.js
+- node-gyp-installed.test.js
 - XmlFix
 - Tag
 - PythonFinder
 - Foco de revisão
-- .GetInstallName
+- firewall.test.js
 - api_chat.ts
 - AllTargets
 - [9.4.0](https://www.github.com/nodejs/node-gyp/compare/v9.3.1...v9.4.0) (2023-06-12)
@@ -503,25 +503,25 @@
 - ._GetIOSPostbuilds
 - _musllinux.py
 - 9. Firewall
-- client_commands.test.js
+- api_keys.test.js
 - [10.0.0](https://www.github.com/nodejs/node-gyp/compare/v9.4.0...v10.0.0) (2023-10-28)
 - [10.1.0](https://github.com/nodejs/node-gyp/compare/v10.0.1...v10.1.0) (2024-03-13)
 - Variables and Conditionals
 - CycleError
 - memoize
-- .WriteSpec
+- .WriteActionsRulesCopies
 - .ExecCopyBundleResource
 - PBXTargetDependency
 - ELFFile
 - Logger
 - Auditoria de interface com práticas do Impeccable
 - Seção Áudio e cartões recolhidos (v0.19.0) — desenho curto
-- .__init__
+- diagnostics.test.js
 - WriteOnDiff
 - compile_commands_json.py
 - starts.test.js
 - mac_tool.py
-- .GetCflagsObjCC
+- ._Test
 - TestXcodeSettings
 - XCBuildConfiguration
 - test_gyp.py
@@ -537,7 +537,7 @@
 - .DirectAndImportedDependencies
 - Filter
 - ._InstallProvisioningProfile
-- assistant_knowledge.test.js
+- normalize
 - _Boolean
 - mac_platforms
 - [10.2.0](https://github.com/nodejs/node-gyp/compare/v10.1.0...v10.2.0) (2024-07-09)
@@ -554,7 +554,7 @@
 - .ExecCopyInfoPlist
 - winstaller-temp/package.json
 - load_exe_hook
-- .GetPostbuildCommand
+- ._WinIdlRule
 - linux
 - [10.3.0](https://github.com/nodejs/node-gyp/compare/v10.2.0...v10.3.0) (2024-11-29)
 - [11.0.0](https://github.com/nodejs/node-gyp/compare/v10.3.1...v11.0.0) (2024-12-03)
@@ -570,7 +570,6 @@
 - Timing of Variable Expansion and Conditional Evaluation
 - EncodePOSIXShellArgument
 - msvs_test.py
-- gguf
 - RemoveDuplicateDependencies
 - TurnIntIntoStrInDict
 - ._CommandifyName
@@ -653,13 +652,13 @@
   src/renderer.ts → src/admission.ts
 - `launchServer()` --indirect_call--> `snapshot()`  [INFERRED]
   src/renderer.ts → src/admission.ts
-- `loadRoleDevices()` --indirect_call--> `snapshot()`  [INFERRED]
-  src/renderer.ts → src/admission.ts
+- `fitParams()` --calls--> `parseFitOutput()`  [EXTRACTED]
+  src/benchmark.ts → src/params.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (621 total, 310 thin omitted)
+## Communities (620 total, 308 thin omitted)
 
 ### Community 2 - "main.ts"
 Cohesion: 0.02
@@ -711,7 +710,7 @@ Nodes (18): {execFile}, findTool(), fs, hexAddress(), Io, linuxSample(), num(), 
 
 ### Community 15 - "role_engines.ts"
 Cohesion: 0.11
-Nodes (31): isWithin(), defaultConfig(), engineDirFor(), enginesRoot(), installedEngines(), load(), log(), rememberExternal() (+23 more)
+Nodes (34): comboApply(), comboPlan(), defaultConfig(), engineDirFor(), enginesRoot(), installedEngines(), load(), mainKey() (+26 more)
 
 ### Community 16 - "compilerOptions"
 Cohesion: 0.13
@@ -722,12 +721,12 @@ Cohesion: 0.25
 Nodes (13): detectGpu(), detectNvidiaGpus(), { execFile }, NULL_GPU, parseLspci(), parseNvidiaGpus(), parseNvidiaSmi(), parsePowerShell() (+5 more)
 
 ### Community 20 - "smoke-network.js"
-Cohesion: 0.05
-Nodes (36): build_app_monitor, build_app_network, build_app_share_proxy, ref_node_http, ref_node_net, check(), crypto, {defaults,argsForModel} (+28 more)
+Cohesion: 0.04
+Nodes (49): build_app_control_api, build_app_monitor, build_app_network, build_app_share_proxy, ref_node_http, ref_node_net, check(), crypto (+41 more)
 
 ### Community 21 - "network.ts"
-Cohesion: 0.11
-Nodes (15): allowLocalRequest(), BROWSERS, createProxy(), crypto, fs, hasBrowser(), http, net (+7 more)
+Cohesion: 0.18
+Nodes (11): allowLocalRequest(), BROWSERS, createProxy(), crypto, fs, hasBrowser(), http, net (+3 more)
 
 ### Community 22 - "Manual de uso — Llama Desktop Launcher"
 Cohesion: 0.05
@@ -747,7 +746,7 @@ Nodes (20): 10. Verificação rápida, 11. API de controle local (DepTriagem), 1
 
 ### Community 26 - "ref_node_os"
 Cohesion: 0.06
-Nodes (28): build_app_terminal_cli, ref_node_events, ref_node_os, assert, { defaults }, fs, { openExternalCli, shQuote }, os (+20 more)
+Nodes (30): build_app_audio, build_app_terminal_cli, ref_node_events, ref_node_os, assert, { defaults }, fs, { openExternalCli, shQuote } (+22 more)
 
 ### Community 27 - "graphify reference: extra exports and benchmark"
 Cohesion: 0.22
@@ -758,8 +757,8 @@ Cohesion: 0.11
 Nodes (19): assess(), bindDevices(), Device, {execFile}, family(), gb(), LEVELS, measure() (+11 more)
 
 ### Community 30 - "launchMain"
-Cohesion: 0.14
-Nodes (29): originLogLine(), activeOf(), admit(), admitMain(), apiKeyPath(), assistantMainEndpoint(), assistantPost(), freePort() (+21 more)
+Cohesion: 0.12
+Nodes (33): originLogLine(), activeOf(), admit(), admitMain(), apiKeyPath(), assistantMainEndpoint(), assistantPost(), diagnosticData() (+25 more)
 
 ### Community 31 - "Integration guide — Llama Desktop Launcher"
 Cohesion: 0.10
@@ -770,8 +769,8 @@ Cohesion: 0.29
 Nodes (6): ai-memory routing install, Managed instruction marker, Managed skill marker, Refresh guidance, Skill install targets, Tools in this cluster
 
 ### Community 33 - "audio.ts"
-Cohesion: 0.07
-Nodes (32): ref_node_util, APP_LINKS, AudioModel, ENGINES, findVoz(), fs, ggufAudio(), HF_PATTERNS (+24 more)
+Cohesion: 0.10
+Nodes (24): APP_LINKS, AudioModel, ENGINES, findVoz(), fs, ggufAudio(), HF_PATTERNS, hfCacheDir() (+16 more)
 
 ### Community 35 - "nsis"
 Cohesion: 0.29
@@ -779,7 +778,7 @@ Nodes (7): nsis, allowToChangeInstallationDirectory, createDesktopShortcut, dele
 
 ### Community 36 - "ref_node_test"
 Cohesion: 0.03
-Nodes (40): build_app_diagnostics, build_app_guidance, build_app_monitor_linux, build_app_profile_import, ref_node_test, api, assert, IDS (+32 more)
+Nodes (44): build_app_client_commands, build_app_guidance, build_app_monitor_linux, build_app_profile_import, ref_node_test, api, assert, IDS (+36 more)
 
 ### Community 37 - "Plano simples da interface"
 Cohesion: 0.29
@@ -842,28 +841,28 @@ Cohesion: 0.17
 Nodes (17): cache, cached(), EFFORT_LEVELS, FileReader, fs, ggufInfo(), hfInfo(), modelInfo() (+9 more)
 
 ### Community 92 - "params.ts"
-Cohesion: 0.09
-Nodes (37): benchArgs(), fitKey(), autoMoeCpuShare(), autoValues(), CACHE_TYPES, Ctx, DRAFT_SPEC, EFFORT_FLAGS (+29 more)
+Cohesion: 0.08
+Nodes (39): keepContextIfManual(), fitKey(), autoMoeCpuShare(), autoValues(), CACHE_TYPES, Ctx, DRAFT_SPEC, EFFORT_FLAGS (+31 more)
 
 ### Community 95 - "send"
 Cohesion: 0.10
-Nodes (26): stopCommand(), anythingRunning(), checkUpdates(), confirmInstall(), controlStop(), createWindow(), deciderLogText(), endApiChat() (+18 more)
+Nodes (27): stopCommand(), anythingRunning(), checkUpdates(), confirmInstall(), controlStop(), createWindow(), deciderLogText(), endApiChat() (+19 more)
 
 ### Community 96 - "params.test.js"
-Cohesion: 0.06
-Nodes (29): build_app_engines, build_app_hardware, assert, core, engines, {EventEmitter}, fs, os (+21 more)
+Cohesion: 0.08
+Nodes (23): build_app_hardware, assert, { detectGpu }, test, assert, benchmark, core, engines (+15 more)
 
 ### Community 97 - "profiles.ts"
-Cohesion: 0.26
-Nodes (13): DEFAULTS, defaultsFor(), flatten(), get(), isObject(), keys(), legacyKind(), migrate() (+5 more)
+Cohesion: 0.24
+Nodes (14): migrateProfile(), DEFAULTS, defaultsFor(), flatten(), get(), isObject(), keys(), legacyKind() (+6 more)
 
 ### Community 99 - "package.json"
 Cohesion: 0.14
 Nodes (13): author, description, homepage, license, main, name, private, version (+5 more)
 
 ### Community 100 - "engines.ts"
-Cohesion: 0.12
-Nodes (29): {apiModelId,isWithin,walkModels}, contextFromArgs(), detectStrata(), dockerModelMount(), dockerStatus(), ENGINE_IDS, engineCatalog(), engineInfo() (+21 more)
+Cohesion: 0.11
+Nodes (32): isWithin(), describeBuild(), {apiModelId,isWithin,walkModels}, contextFromArgs(), detectStrata(), dockerModelMount(), dockerStatus(), ENGINE_IDS (+24 more)
 
 ### Community 101 - "createPlanner"
 Cohesion: 0.42
@@ -878,12 +877,12 @@ Cohesion: 0.18
 Nodes (10): 1. Esquema de parâmetros por motor, 2. Detecção do que o modelo suporta, 3. Interface, 4. Autotuning, 5. Ajustes pedidos na aprovação, Correções ao pedido original, achadas nas fontes, llama.cpp (GGUF), Parâmetros por motor, detecção por modelo e autotuning (proposta para a v0.9.0) (+2 more)
 
 ### Community 105 - "engine_build.ts"
-Cohesion: 0.15
-Nodes (16): describeBuild(), exe(), findMtpHead(), FORKS, fs, identifyBuild(), links, parseVersion() (+8 more)
+Cohesion: 0.17
+Nodes (14): exe(), findMtpHead(), FORKS, fs, identifyBuild(), links, parseVersion(), path (+6 more)
 
 ### Community 138 - "updater.test.js"
-Cohesion: 0.13
-Nodes (11): build_app_updater, assert, crypto, {EventEmitter}, fs, https, os, path (+3 more)
+Cohesion: 0.08
+Nodes (23): build_app_updater, ref_node_stream, assert, crypto, {EventEmitter}, fs, https, os (+15 more)
 
 ### Community 139 - "analyzer.py"
 Cohesion: 0.05
@@ -938,8 +937,8 @@ Cohesion: 0.25
 Nodes (8): Compilar a partir do código-fonte, Criadores e créditos, Desinstalação segura, Empacotamento e limites atuais, Funcionalidades, Histórico de versões, Llama Desktop Launcher, Obter o aplicativo sem o código-fonte
 
 ### Community 154 - "benchmark.ts"
-Cohesion: 0.10
-Nodes (34): core, createSearch(), measure(), stage(), exe(), fitParams(), freePort(), fs (+26 more)
+Cohesion: 0.11
+Nodes (33): benchArgs(), core, createSearch(), measure(), stage(), exe(), execute(), fitParams() (+25 more)
 
 ### Community 155 - "cloud_bridge.ts"
 Cohesion: 0.15
@@ -953,17 +952,17 @@ Nodes (4): ADR: motores vLLM, Strata e PolyStrata ao lado do llama.cpp, ADR: avi
 Cohesion: 0.06
 Nodes (20): VisualStudioConfiguration, FILETIME, MarshalAs, IEnumSetupInstances, InstanceState, Complete, Local, NoErrors (+12 more)
 
-### Community 189 - "comboPlan"
-Cohesion: 0.21
-Nodes (12): detectHardware(), buildGuidance(), engineAdvice(), engineLinks, gpuVendor(), links, tier(), availableModelDiskBytes() (+4 more)
+### Community 189 - "guidance.ts"
+Cohesion: 0.24
+Nodes (10): detectHardware(), buildGuidance(), engineAdvice(), engineLinks, gpuVendor(), links, tier(), availableModelDiskBytes() (+2 more)
 
 ### Community 192 - "cmake.py"
 Cohesion: 0.06
 Nodes (52): CalculateVariables(), CallGenerateOutputForConfig(), CMakeNamer, CMakeStringEscape(), CMakeTargetType, Compilable(), CreateCMakeTargetBaseName(), CreateCMakeTargetFullName() (+44 more)
 
 ### Community 233 - "state"
-Cohesion: 0.11
-Nodes (36): normalizeOrigin(), providerById(), chatBusy(), cloudState(), comboApply(), conjuntoState(), controlConflict(), controlStart() (+28 more)
+Cohesion: 0.15
+Nodes (27): normalizeOrigin(), providerById(), chatBusy(), cloudState(), conjuntoState(), controlConflict(), controlStart(), deciderBusy() (+19 more)
 
 ### Community 234 - "terminal_cli.ts"
 Cohesion: 0.11
@@ -979,7 +978,7 @@ Nodes (7): devDependencies, electron, electron-builder, node-gyp, temp, @types/n
 
 ### Community 237 - "ref_node_fs"
 Cohesion: 0.05
-Nodes (37): build_app_audio, build_app_engine_build, ref_node_fs, ref_node_path, fs, path, root, cwd (+29 more)
+Nodes (38): build_app_engine_build, ref_node_fs, ref_node_path, compiler, fs, fs, path, root (+30 more)
 
 ### Community 238 - "smoke-engines-ui.js"
 Cohesion: 0.17
@@ -994,20 +993,20 @@ Cohesion: 0.40
 Nodes (4): ADR: forks compatíveis do llama.cpp (Avalon, tandem.cpp), Consequências, Contexto, Decisão
 
 ### Community 279 - "tar-stream.test.js"
-Cohesion: 0.08
-Nodes (19): ref_node_stream, assert, { createHash }, { createRequire }, fs, os, path, { Readable } (+11 more)
+Cohesion: 0.14
+Nodes (10): assert, { createHash }, extractStream, fs, os, path, { pipeline }, { Readable, Transform } (+2 more)
 
 ### Community 280 - "rodar-todos.js"
-Cohesion: 0.05
-Nodes (39): config, core, data, engines, fs, outDir, params, path (+31 more)
+Cohesion: 0.11
+Nodes (19): config, core, data, engines, fs, outDir, params, path (+11 more)
 
 ### Community 281 - "monitor.ts"
 Cohesion: 0.12
 Nodes (10): Adapter, Conn, {execFile}, http, intList(), luidOf(), monitorScript(), os (+2 more)
 
 ### Community 282 - "ref_node_child_process"
-Cohesion: 0.06
-Nodes (32): fs, head, [model,out], path, repo, {spawn}, src, {TESTS} (+24 more)
+Cohesion: 0.05
+Nodes (29): fs, head, [model,out], path, repo, {spawn}, src, {TESTS} (+21 more)
 
 ### Community 283 - "eclipse.py"
 Cohesion: 0.06
@@ -1034,8 +1033,8 @@ Cohesion: 0.05
 Nodes (44): [10.3.1](https://github.com/nodejs/node-gyp/compare/v10.3.0...v10.3.1) (2024-12-02), 2.0.0 / 2015-05-24, 2.0.1 / 2015-05-28, 2.0.2 / 2015-07-14, [8.4.0](https://www.github.com/nodejs/node-gyp/compare/v8.3.0...v8.4.0) (2021-11-05), Changelog, Features, Miscellaneous (+36 more)
 
 ### Community 290 - "XcodeSettings"
-Cohesion: 0.09
-Nodes (20): A class that understands the gyp 'xcode_settings' object., Returns the framework version of the current target. Only valid for bundles., Returns FULL_PRODUCT_NAME., Returns the directory name of the bundle represented by this target. Only valid…, Returns the qualified path to the bundle's contents folder. E.g.…, Returns the qualified path to the bundle's resource folder. E.g.…, Returns the qualified path to the bundle's executables folder. E.g.…, Returns the qualified path to the bundle's Java resource folder. E.g.… (+12 more)
+Cohesion: 0.07
+Nodes (25): Tries to get xcode_settings.setting from spec. Assumes that the setting has the…, A class that understands the gyp 'xcode_settings' object., Returns the framework version of the current target. Only valid for bundles., Returns PRODUCT_NAME., Returns FULL_PRODUCT_NAME., Returns the directory name of the bundle represented by this target. Only valid…, Returns the qualified path to the bundle's contents folder. E.g.…, Returns the qualified path to the bundle's resource folder. E.g.… (+17 more)
 
 ### Community 291 - "api_origin.ts"
 Cohesion: 0.08
@@ -1058,8 +1057,8 @@ Cohesion: 0.25
 Nodes (7): agent, bateria, description, mode, prompt, tools, $schema
 
 ### Community 297 - "core.test.js"
-Cohesion: 0.07
-Nodes (26): build_app_benchmark, build_app_cli, build_app_core, {defaults}, fs, {tune}, cli, {defaults} (+18 more)
+Cohesion: 0.05
+Nodes (34): build_app_benchmark, build_app_cli, build_app_core, build_app_params, {defaults}, fs, {tune}, cli (+26 more)
 
 ### Community 298 - "version.py"
 Cohesion: 0.06
@@ -1073,9 +1072,9 @@ Nodes (26): localFileFinder(), baseName(), combos(), diffSettings(), engineOf(),
 Cohesion: 0.07
 Nodes (28): AndroidMkWriter, GenerateOutput(), IsCPPExtension(), AndroidMkWriter packages up the writing of one target-specific Android.mk. Its…, # TODO: search for the first non-'Default' target. This can go, The main entry point: writes a .mk file for a single target. Arguments:…, # TODO: doesn't pull in things through transitive link deps; needed?, Write Makefile code for any 'actions' from the gyp input. extra_sources: a list… (+20 more)
 
-### Community 302 - "check-engine-release.js"
-Cohesion: 0.38
-Nodes (6): ARCHES, engine, fetchRelease(), main(), missingAssets(), PLATFORMS
+### Community 302 - "decider.ts"
+Cohesion: 0.12
+Nodes (12): batchArgs(), DEFAULTS, deviceArgs(), links, memoryArgs(), MODELS, network, PORTS (+4 more)
 
 ### Community 303 - "Desenho: modelos de nuvem do opencode como "motor" no launcher"
 Cohesion: 0.29
@@ -1086,8 +1085,8 @@ Cohesion: 0.29
 Nodes (9): DEFAULTS, memoryArgs(), network, params, PORTS, PROFILE_FLAGS, requireModel(), serverArgs() (+1 more)
 
 ### Community 305 - "engine-install.test.js"
-Cohesion: 0.10
-Nodes (17): build_app_engine, ref_node_https, assert, crypto, engine, {EventEmitter}, {execFileSync}, fs (+9 more)
+Cohesion: 0.08
+Nodes (23): build_app_engine, ref_node_https, ARCHES, engine, fetchRelease(), main(), missingAssets(), PLATFORMS (+15 more)
 
 ### Community 349 - "msvs_emulation.py"
 Cohesion: 0.07
@@ -1097,9 +1096,9 @@ Nodes (35): _AddPrefix(), _AppendOrReturn(), _DoRemapping(), EncodeRspFileList()
 Cohesion: 0.08
 Nodes (30): GypError, Error class representing an error, which is to be presented to the user. The…, AdjustStaticLibraryDependencies(), BuildDependencyList(), BuildTargetsDict(), CircularException, DependencyGraphNode, ExpandWildcardDependencies() (+22 more)
 
-### Community 352 - "NinjaWriter"
-Cohesion: 0.11
-Nodes (17): NinjaWriter, fix_path(), Returns the variables toolchain would set for build steps., Returns the variables Visual Studio would set for build steps., Returns the variables Xcode would set for build steps., Given an environment, returns a string looking like 'export FOO=foo; export…, Write out a new ninja "rule" statement for a given command. Returns the name of…, Expand specials like $!PRODUCT_DIR in |path|. If |product_dir| is None, assumes… (+9 more)
+### Community 352 - ".ExpandSpecial"
+Cohesion: 0.19
+Nodes (6): Returns the variables toolchain would set for build steps., Returns the variables Visual Studio would set for build steps., Write out a new ninja "rule" statement for a given command. Returns the name of…, Expand specials like $!PRODUCT_DIR in |path|. If |product_dir| is None, assumes…, Translate a gyp path to a ninja path, optionally expanding environment variable…, Generate and return a description of a build step. |verb| is the short summary,…
 
 ### Community 353 - "WinTool"
 Cohesion: 0.07
@@ -1123,7 +1122,7 @@ Nodes (5): 7. Examples, Linux/macOS with Bash and curl, Python (standard library
 
 ### Community 359 - "ninja.py"
 Cohesion: 0.09
-Nodes (29): CalculateGeneratorInputInfo(), _AddWinLinkRules(), CalculateGeneratorInputInfo(), CallGenerateOutputForConfig(), CommandWithWrapper(), ComputeOutputDir(), Define(), GenerateCompileDBWithNinja() (+21 more)
+Nodes (27): CalculateGeneratorInputInfo(), _AddWinLinkRules(), CalculateGeneratorInputInfo(), CalculateVariables(), CallGenerateOutputForConfig(), CommandWithWrapper(), ComputeOutputDir(), GenerateCompileDBWithNinja() (+19 more)
 
 ### Community 360 - "conjunto.ts"
 Cohesion: 0.11
@@ -1134,8 +1133,8 @@ Cohesion: 0.15
 Nodes (28): PythonVersion, _abi3_applies(), compatible_tags(), _cpython_abis(), cpython_tags(), _generic_abi(), _generic_platforms(), generic_tags() (+20 more)
 
 ### Community 362 - "combinations.ts"
-Cohesion: 0.06
-Nodes (43): addMeasurement(), apiProviders, ApiRole, baseName(), capture(), Combination, decider, ENGINES (+35 more)
+Cohesion: 0.10
+Nodes (25): apiProviders, ApiRole, baseName(), capture(), Combination, decider, ENGINES, exportable() (+17 more)
 
 ### Community 363 - "markers.py"
 Cohesion: 0.10
@@ -1254,8 +1253,8 @@ Cohesion: 0.10
 Nodes (26): action(), anyEngineReady(), assistantAvailable(), assistantError(), chatBadge(), closeOnboarding(), downloadAssistant(), fillBackends() (+18 more)
 
 ### Community 393 - "common.py"
-Cohesion: 0.12
-Nodes (13): CopyTool(), EnsureDirExists(), ExceptionAppend(), GetCompilerPredefines(), GetFlavor(), GetFlavorByPlatform(), Append a message to the given exception's message., # NOTE: on windows (but not cygwin) rename will not replace an (+5 more)
+Cohesion: 0.10
+Nodes (17): CopyTool(), EnsureDirExists(), ExceptionAppend(), FindQualifiedTargets(), GetCompilerPredefines(), GetFlavor(), GetFlavorByPlatform(), ParseQualifiedTarget() (+9 more)
 
 ### Community 394 - "_FixPath"
 Cohesion: 0.15
@@ -1286,8 +1285,8 @@ Cohesion: 0.11
 Nodes (18): Build for Third Party Node.js Runtimes, Command Options, Commands, Configuration, Configuring Python Dependency, Environment variables, Features, Further reading (+10 more)
 
 ### Community 401 - "core.ts"
-Cohesion: 0.13
-Nodes (13): execute(), defaults, fs, hfDisplayName(), libcudaHint(), NVIDIA_LIB_DIRS, os, params (+5 more)
+Cohesion: 0.09
+Nodes (24): ref_node_util, defaults, fs, hfDisplayName(), manualTensorPlacement(), NVIDIA_LIB_DIRS, os, params (+16 more)
 
 ### Community 402 - "Use Cases"
 Cohesion: 0.11
@@ -1325,9 +1324,9 @@ Nodes (12): assert, c, completion(), decider(), http, json(), KEY, principalText
 Cohesion: 0.14
 Nodes (14): _EscapeCommandLineArgumentForMSBuild(), _EscapeCommandLineArgumentForMSVS(), _Replace(), _EscapeCppDefineForMSBuild(), _EscapeCppDefineForMSVS(), _EscapeEnvironmentVariableExpansion(), _EscapeMSBuildSpecialCharacters(), _EscapeVCProjCommandLineArgListItem() (+6 more)
 
-### Community 411 - ".WriteLinkForArch"
-Cohesion: 0.17
-Nodes (9): CalculateVariables(), Write out a link step. Fills out target.binary., Write out a link step. Fills out target.binary., Adds a 'postbuild' variable if there is a postbuild for |output|., Compute the filename of the final output for the current target., Compute the path for the final output of the spec., Calculate additional variables for use in the build (called by gyp)., Translate a gyp path to a ninja path for writing output. If qualified is True,… (+1 more)
+### Community 411 - "NinjaWriter"
+Cohesion: 0.15
+Nodes (11): NinjaWriter, Write out a link step. Fills out target.binary., Write out a link step. Fills out target.binary., Returns the variables Xcode would set for postbuild steps., Adds a 'postbuild' variable if there is a postbuild for |output|., Returns a shell command that runs all the postbuilds, and removes |output| if…, Return the 'output' (full output path) to a bundle output directory., Compute the filename of the final output for the current target. (+3 more)
 
 ### Community 412 - "MSVSUtil.py"
 Cohesion: 0.17
@@ -1365,13 +1364,13 @@ Nodes (9): assert, c, exportText(), machine, models, store, strataCfg(), t (+1 m
 Cohesion: 0.14
 Nodes (13): Depois do plano (fora das tarefas), Global Constraints, Origens por função (etapa API) — Plano de implementação, Review Focus, Task 1: Provedores, erros fixos e lista de modelos, Task 2: Cofre de chaves por área, Task 3: Repasse de chat (`api_origin.ts`), Task 4: Repasse do Decisor (`/v1/systemone`) (+5 more)
 
-### Community 421 - "assistant_model.ts"
-Cohesion: 0.18
-Nodes (11): AssistantModel, CANDIDATES, CHOSEN, modelPath(), smallRequestExtra(), assistant, assistantChosen(), assistantFits() (+3 more)
+### Community 421 - "assistantFits"
+Cohesion: 0.32
+Nodes (8): modelPath(), smallRequestExtra(), assistant, assistantChosen(), assistantFits(), assistantInstalled(), assistantModelFile(), assistantState()
 
 ### Community 422 - "fillReviewer"
-Cohesion: 0.29
-Nodes (13): deviceName(), deviceOptions(), fillDecider(), fillReviewer(), fillReviewerEffort(), fillRoleEngine(), fillTrio(), loadRoleDevices() (+5 more)
+Cohesion: 0.20
+Nodes (20): snapshot(), apiStartReason(), deviceName(), deviceOptions(), fillDecider(), fillOrigin(), fillOrigins(), fillReviewer() (+12 more)
 
 ### Community 423 - "gyp/__init__.py"
 Cohesion: 0.23
@@ -1393,9 +1392,9 @@ Nodes (8): nopt, childProcess, commands, { EventEmitter }, Gyp, log, nopt, path
 Cohesion: 0.24
 Nodes (9): check(), {defaults,argsForModel}, freePort(), fs, http, main(), net, path (+1 more)
 
-### Community 428 - "verify.js"
-Cohesion: 0.22
-Nodes (11): assert, checkPackage(), checkPath(), copyTree(), { createHash }, { createRequire }, fs, path (+3 more)
+### Community 428 - "reviewer.test.js"
+Cohesion: 0.14
+Nodes (12): build_app_decider, build_app_model_info, build_app_reviewer, assert, decider, { ggufInfo }, test, assert (+4 more)
 
 ### Community 429 - "api_origin.test.js"
 Cohesion: 0.22
@@ -1447,7 +1446,7 @@ Nodes (4): IO, Unit tests for the easy_xml.py file., TestSequenceFunctions, Unit
 
 ### Community 441 - "ref_node_crypto"
 Cohesion: 0.07
-Nodes (24): ref_node_crypto, crypto, http, net, network, assert, crypto, DATA (+16 more)
+Nodes (23): ref_node_crypto, AssistantModel, CANDIDATES, CHOSEN, assert, crypto, DATA, { downloadVerified, modelPath, smallRequestExtra, CANDIDATES, CHOSEN } (+15 more)
 
 ### Community 442 - "createAssistant"
 Cohesion: 0.24
@@ -1481,25 +1480,25 @@ Nodes (10): Abordagens consideradas, Anti-objetivos (falha mesmo que funcione), 
 Cohesion: 0.24
 Nodes (10): env-paths, envPaths, errorMessage(), gyp, homeDir, issueMessage(), log, os (+2 more)
 
-### Community 451 - "snapshot"
-Cohesion: 0.17
-Nodes (16): snapshot(), apiStartReason(), cardMessage(), deciderAction(), deciderMessage(), fillOrigin(), fillOrigins(), keyStateText() (+8 more)
+### Community 451 - "plainError"
+Cohesion: 0.25
+Nodes (9): cardMessage(), deciderAction(), deciderMessage(), originAction(), plainError(), profilesAction(), profilesMessage(), reviewerAction() (+1 more)
 
 ### Community 452 - "FlockTool"
 Cohesion: 0.22
 Nodes (7): FlockTool, main(), This class emulates the 'flock' command., Dispatches a string command to a method., Transforms a tool name like copy-info-plist to CopyInfoPlist, Emulates the most basic behavior of Linux's flock(1)., These functions are executed via gyp-flock-tool when using the Makefile…
 
-### Community 453 - "video_local.test.js"
-Cohesion: 0.25
-Nodes (6): assert, fs, os, path, {resolveVideoLocal}, test
+### Community 453 - ".WriteMacInfoPlist"
+Cohesion: 0.19
+Nodes (9): Define(), QuoteShellArgument(), Returns the variables Xcode would set for build steps., Given an environment, returns a string looking like 'export FOO=foo; export…, Quote a string such that it will be interpreted as a single argument by the…, Takes a preprocessor define and returns a -D parameter that's ninja- and shell-…, Writes ninja edges for 'mac_bundle_resources'., Writes ninja edges for 'mac_bundle_resources' .xcassets files. This add an… (+1 more)
 
 ### Community 454 - "_Enumeration"
 Cohesion: 0.20
 Nodes (3): _Enumeration, _Integer, Type of settings that is an enumeration. In MSVS, the values are indexes like…
 
-### Community 455 - "control_api.test.js"
+### Community 455 - "engines.test.js"
 Cohesion: 0.17
-Nodes (9): build_app_control_api, assert, control, fs, http, MODELS, os, path (+1 more)
+Nodes (11): build_app_engines, assert, core, engines, {EventEmitter}, fs, os, path (+3 more)
 
 ### Community 456 - "dependencies"
 Cohesion: 0.18
@@ -1557,9 +1556,9 @@ Nodes (6): ConvertVCMacrosToMSBuild(), FixVCMacroSlashes(), A setting that's jus
 Cohesion: 0.20
 Nodes (6): Visual Studio XML tool file writer., Initializes the tool file. Args: tool_file_path: Path to the tool file. name:…, Adds a rule to the tool file. Args: name: Name of the rule. description:…, Visual Studio project reader/writer., Writes the tool file., Writer
 
-### Community 470 - "cloud_bridge.test.js"
-Cohesion: 0.18
-Nodes (8): build_app_cloud_bridge, assert, cloud, fs, os, path, { spawn }, test
+### Community 470 - "node-gyp-installed.test.js"
+Cohesion: 0.20
+Nodes (8): assert, { createHash }, { createRequire }, fs, os, path, { Readable }, test
 
 ### Community 471 - "XmlFix"
 Cohesion: 0.29
@@ -1569,17 +1568,17 @@ Nodes (6): Writes datachars to writer., Object to manage temporary patching of x
 Cohesion: 0.22
 Nodes (8): Foco de revisão, Restrições globais, Seção Áudio e cartões recolhidos — plano, Tarefa 1: `src/audio.ts`, Tarefa 2: `main.ts`, preload e tipos, Tarefa 3: cartão Áudio (tela Modelos), Tarefa 4: cartões recolhíveis, Tarefa 5: versão e verificação
 
-### Community 475 - ".GetInstallName"
-Cohesion: 0.20
-Nodes (5): Tries to get xcode_settings.setting from spec. Assumes that the setting has the…, Returns PRODUCT_NAME., Return DYLIB_INSTALL_NAME_BASE for this target., Do :standardizepath processing for path., Return LD_DYLIB_INSTALL_NAME for this target.
+### Community 475 - "firewall.test.js"
+Cohesion: 0.25
+Nodes (8): build_app_firewall, assert, decode(), fakePowerShell(), firewall, { PORT_MIN, PORT_MAX, validateRemoteAddress, validateRuleOptions, buildFirewallScript, createRule }, test, valid
 
 ### Community 476 - "api_chat.ts"
 Cohesion: 0.25
 Nodes (5): ApiChat, CONVERSATION_TAG_HEADER, createApiChat(), send(), errorMessage()
 
 ### Community 477 - "AllTargets"
-Cohesion: 0.20
-Nodes (10): AllTargets(), BuildFile(), BuildFileTargets(), DeepDependencyTargets(), FindQualifiedTargets(), ParseQualifiedTarget(), Returns the recursive list of target dependencies., From a target_list, returns the subset from the specified build_file. (+2 more)
+Cohesion: 0.29
+Nodes (7): AllTargets(), BuildFile(), BuildFileTargets(), DeepDependencyTargets(), Returns the recursive list of target dependencies., From a target_list, returns the subset from the specified build_file., Returns all targets (direct and dependencies) for the specified build_file.
 
 ### Community 478 - "[9.4.0](https://www.github.com/nodejs/node-gyp/compare/v9.3.1...v9.4.0) (2023-06-12)"
 Cohesion: 0.22
@@ -1594,7 +1593,7 @@ Cohesion: 0.22
 Nodes (6): CalculateVariables(), Compilable(), Write a variable definition that is a list of values. E.g. WriteList(['a','b'],…, Write a set of LOCAL_XXX definitions for Android NDK. These variable…, Calculate additional variables for use in the build (called by gyp)., Return true if the file is compilable (should be in OBJS).
 
 ### Community 481 - ".WriteSourcesForArch"
-Cohesion: 0.22
+Cohesion: 0.25
 Nodes (5): AddArch(), Write build rules to compile all of |sources|., Write build rules to compile all of |sources|., Writes ninja rules to compile prefix headers., Adds an arch string to an output path.
 
 ### Community 482 - "MergeDicts"
@@ -1610,7 +1609,7 @@ Cohesion: 0.28
 Nodes (7): deepcopy(), _deepcopy_dict(), _deepcopy_list(), Error, Exception, Deep copy operation on gyp objects such as strings, ints, dicts and lists. More…, A clone of the default copy.deepcopy that doesn't handle cyclic structures or…
 
 ### Community 485 - "._GetStripPostbuilds"
-Cohesion: 0.25
+Cohesion: 0.22
 Nodes (3): Returns a list of shell commands that contain the shell commands necessary to…, Returns the bundle extension (.app, .framework, .plugin, etc). Only valid for…, Returns the PRODUCT_TYPE of this target.
 
 ### Community 486 - "._GetIOSPostbuilds"
@@ -1625,9 +1624,9 @@ Nodes (8): _get_musl_version(), _MuslVersion, _parse_musl_version(), platform_ta
 Cohesion: 0.50
 Nodes (4): 9. Firewall, Linux, macOS, Windows
 
-### Community 489 - "client_commands.test.js"
-Cohesion: 0.25
-Nodes (5): build_app_client_commands, assert, connection, {openCodeCommand}, test
+### Community 489 - "api_keys.test.js"
+Cohesion: 0.22
+Nodes (6): assert, { createKeyStore }, fs, os, path, test
 
 ### Community 490 - "[10.0.0](https://www.github.com/nodejs/node-gyp/compare/v9.4.0...v10.0.0) (2023-10-28)"
 Cohesion: 0.25
@@ -1646,12 +1645,12 @@ Cohesion: 0.29
 Nodes (6): CycleError, Exception, An exception raised when an unexpected cycle is detected., r"""Topologically sort based on a user provided edge definition. Args: graph: A…, TopologicallySorted(), Visit()
 
 ### Community 494 - "memoize"
-Cohesion: 0.29
-Nodes (6): FixIfRelativePath(), InvertRelativePath(), memoize, Given a path like foo/bar that is relative to toplevel_dir, return the inverse…, RelativePath(), ResolveTarget()
+Cohesion: 0.33
+Nodes (5): FixIfRelativePath(), InvertRelativePath(), memoize, Given a path like foo/bar that is relative to toplevel_dir, return the inverse…, RelativePath()
 
-### Community 495 - ".WriteSpec"
-Cohesion: 0.25
-Nodes (3): Return the 'output' (full output path) to a bundle output directory., The main entry point for NinjaWriter: write the build rules for a spec. Returns…, Prebuild steps to generate hmap files and copy headers to destination.
+### Community 495 - ".WriteActionsRulesCopies"
+Cohesion: 0.24
+Nodes (5): Translate a gyp path to a ninja path for writing output. If qualified is True,…, Given a list of targets, return a path for a single file representing the…, The main entry point for NinjaWriter: write the build rules for a spec. Returns…, Write out the Actions, Rules, and Copies steps. Return a path representing the…, Prebuild steps to generate hmap files and copy headers to destination.
 
 ### Community 496 - ".ExecCopyBundleResource"
 Cohesion: 0.25
@@ -1668,6 +1667,10 @@ Nodes (6): Auditoria de interface com práticas do Impeccable, Evidências atuai
 ### Community 501 - "Seção Áudio e cartões recolhidos (v0.19.0) — desenho curto"
 Cohesion: 0.29
 Nodes (6): Abordagens consideradas (Áudio), Desenho — cartões recolhidos, Desenho — Áudio, Fica com o construtor, Por quê, Seção Áudio e cartões recolhidos (v0.19.0) — desenho curto
+
+### Community 502 - "diagnostics.test.js"
+Cohesion: 0.25
+Nodes (6): build_app_diagnostics, assert, key, {redact,buildReport,createLogBuffer,REDACTED}, share, test
 
 ### Community 503 - "WriteOnDiff"
 Cohesion: 0.29
@@ -1737,9 +1740,9 @@ Nodes (6): Filter(), Removes item from items., Remove self dependencies from tar
 Cohesion: 0.33
 Nodes (3): Installs embedded.mobileprovision into the bundle. Args: profile: string,…, Finds the .mobileprovision file to use for signing the bundle. Checks all the…, Constructs a dictionary of variable substitutions for Entitlements.plist. Args:…
 
-### Community 523 - "assistant_knowledge.test.js"
-Cohesion: 0.33
-Nodes (5): assert, path, sections, { splitSections, loadIndex, search }, test
+### Community 523 - "normalize"
+Cohesion: 0.39
+Nodes (8): addMeasurement(), fromFile(), isObject(), normalize(), normalizeApi(), normalizeMeasurement(), normalizeRef(), portableOptions()
 
 ### Community 525 - "mac_platforms"
 Cohesion: 0.50
@@ -1792,6 +1795,10 @@ Nodes (4): main, name, private, version
 ### Community 539 - "load_exe_hook"
 Cohesion: 0.50
 Nodes (3): DelayLoadInfo, FARPROC, load_exe_hook()
+
+### Community 540 - "._WinIdlRule"
+Cohesion: 0.33
+Nodes (3): fix_path(), Handle the implicit VS .idl rule for one source file. Fills |outputs| with…, Writes rules to match MSVS's implicit idl handling.
 
 ### Community 541 - "linux"
 Cohesion: 0.50
@@ -1849,10 +1856,6 @@ Nodes (4): Early and Late Phases, Example, Expansion and Evaluation Performed Si
 Cohesion: 0.50
 Nodes (4): EncodePOSIXShellArgument(), EncodePOSIXShellList(), Encodes |argument| suitably for consumption by POSIX shells. argument may be…, Encodes |list| suitably for consumption by POSIX shells. Returns…
 
-### Community 556 - "gguf"
-Cohesion: 0.80
-Nodes (5): gguf(), encode(), str(), u32(), u64()
-
 ### Community 557 - "RemoveDuplicateDependencies"
 Cohesion: 0.50
 Nodes (4): Removes duplicate elements from items, keeping the first element., Makes sure every dependency appears only once in all targets's dependency lists., RemoveDuplicateDependencies(), Unify()
@@ -1884,16 +1887,16 @@ Nodes (3): isRunnable(), onboardingSteps(), Step
 ## Knowledge Gaps
 - **1589 isolated node(s):** `fs`, `path`, `os`, `http`, `{spawnSync}` (+1584 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3280 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **310 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **308 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `tar` connect `package/package.json` to `install.js`, `tar-stream.test.js`?**
   _High betweenness centrality (0.030) - this node is a cross-community bridge._
-- **Why does `snapshot()` connect `snapshot` to `audio.ts`, `createPlanner`, `fillReviewer`, `updateModelDetail`, `fillEngineSelects`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
-- **Why does `createPlanner()` connect `createPlanner` to `main.ts`, `snapshot`, `params.ts`, `admission.ts`?**
+- **Why does `snapshot()` connect `fillReviewer` to `audio.ts`, `updateModelDetail`, `createPlanner`, `fillEngineSelects`?**
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+- **Why does `createPlanner()` connect `createPlanner` to `main.ts`, `params.ts`, `fillReviewer`, `admission.ts`?**
   _High betweenness centrality (0.022) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `XcodeSettings` (e.g. with `TestXcodeSettings` and `GypError`) actually correct?**
   _`XcodeSettings` has 2 INFERRED edges - model-reasoned connections that need verification._

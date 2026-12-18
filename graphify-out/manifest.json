@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "src/benchmark.ts": {
-    "mtime": 1797560131.8238947,
-    "seen": 1797560501.940774,
-    "ast_hash": "f970c52e539329ddf6b6897c59dfb624",
+    "mtime": 1797562645.7691245,
+    "seen": 1797562709.838685,
+    "ast_hash": "d9be31f9863e1c38cef07f416947a5e5",
     "semantic_hash": ""
   },
   "src/cli.ts": {
@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "src/core.ts": {
-    "mtime": 1797560131.8222876,
-    "seen": 1797560501.940774,
-    "ast_hash": "a693c2bbb81f59a7fa3d4260977ed7ea",
+    "mtime": 1797562645.7653089,
+    "seen": 1797562709.838685,
+    "ast_hash": "d451f62fcf67412be254af7e162c3f4d",
     "semantic_hash": ""
   },
   "src/electron-api.d.ts": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "src/main.ts": {
-    "mtime": 1797560196.5564833,
-    "seen": 1797560501.940774,
-    "ast_hash": "b99ac099367f3566239d180a08f61977",
+    "mtime": 1797562645.7653089,
+    "seen": 1797562709.838685,
+    "ast_hash": "1543f4d5a897c7acd1810c0be9cf5a63",
     "semantic_hash": ""
   },
   "src/network.ts": {
@@ -156,9 +156,9 @@
     "semantic_hash": "ecc6e7aad0ce2dd942b233d7d8cae4ce"
   },
   "src/renderer.ts": {
-    "mtime": 1797560400.7731905,
-    "seen": 1797560501.940774,
-    "ast_hash": "c78b86040ee80f81f3cc28818b1e54d0",
+    "mtime": 1797562645.7691245,
+    "seen": 1797562709.838685,
+    "ast_hash": "2261f207640e45d523cc436d4d2bfc48",
     "semantic_hash": ""
   },
   "src/terminal_cli.ts": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "tests/core.test.js": {
-    "mtime": 1797560137.9610007,
-    "seen": 1797560501.940774,
-    "ast_hash": "9bd793c6a8b2a948e376e4f5b1be90b4",
+    "mtime": 1797562668.17183,
+    "seen": 1797562709.838685,
+    "ast_hash": "a89288e73538bdd90dc05255dff091ff",
     "semantic_hash": ""
   },
   "tests/engine.test.js": {
@@ -750,9 +750,9 @@
     "semantic_hash": ""
   },
   "src/admission.ts": {
-    "mtime": 1797560131.8232923,
-    "seen": 1797560501.940774,
-    "ast_hash": "59d57b217807ae2057f7a538b7d8d704",
+    "mtime": 1797562645.7680938,
+    "seen": 1797562709.838685,
+    "ast_hash": "6a5cbbd0d137660f2ddb35ebe35ffe87",
     "semantic_hash": ""
   },
   "src/resources.ts": {
