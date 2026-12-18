@@ -506,6 +506,11 @@ ipcMain.handle('import-legacy-profiles',async(e)=>{
   return importLegacyFile(result.filePaths[0]);
 });
 // Exportar e importar todos os perfis de ajuste (todos os modelos e motores) em JSON, sem caminhos nem chaves.
+// Sugestão de arquivo: pasta Documentos, nome com a máquina e a data local (vários PCs exportam sem sobrescrever um ao outro).
+function exportDefaultPath(prefix: string) {
+  const host=os.hostname().replace(/[^A-Za-z0-9._-]/g,'-')||'pc',now=new Date(),pad=(n: number)=>String(n).padStart(2,'0');
+  return path.join(app.getPath('documents'),`${prefix}-${host}-${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}.json`);
+}
 function profileModels() {return allModels().map((m: any)=>({path:m.path,engine:m.engine||'llamacpp',sizeBytes:m.size}));}
 // Acha um arquivo (LoRA, rascunho…) pelo nome: nas pastas de modelos ou num caminho que um perfil ou combinação salvos já usam.
 function localFileFinder(models: any[]) {
@@ -523,7 +528,7 @@ function strataConfigOf(modelPath: string) {
 ipcMain.handle('profiles-export',async(e)=>{validateSender(e);
   const store=profileStore.normalize(configuration.engineProfiles);
   if(!Object.keys(store).length)throw Error('Nenhum perfil salvo para exportar.');
-  const res=await dialog.showSaveDialog(win,{title:'Exportar perfis de ajuste',defaultPath:'perfis-ajuste.json',filters:[{name:'JSON',extensions:['json']}]});
+  const res=await dialog.showSaveDialog(win,{title:'Exportar perfis de ajuste',defaultPath:exportDefaultPath('perfis-ajuste'),filters:[{name:'JSON',extensions:['json']}]});
   if(res.canceled||!res.filePath)return null;
   const hw=core.detectHardware(),gpu=await gpuDetails();
   const text=profileTransfer.toFile({store,models:profileModels(),machine:{platform:hw.platform,cpu:hw.cpu,ramBytes:hw.memoryBytes,gpu:gpu.name||undefined,vramBytes:gpu.memoryBytes||undefined},
@@ -1044,7 +1049,7 @@ ipcMain.handle('combinations-delete',(e,name)=>{validateSender(e);comboFind(name
 ipcMain.handle('combinations-export',async(e,names)=>{validateSender(e);
   const chosen=comboList().filter((c: any)=>Array.isArray(names)&&names.includes(c.name)).map(combos.normalize);
   if(!chosen.length)throw Error('Marque ao menos uma combinação.');
-  const res=await dialog.showSaveDialog(win,{title:'Exportar combinações',defaultPath:'combinacoes.json',filters:[{name:'JSON',extensions:['json']}]});
+  const res=await dialog.showSaveDialog(win,{title:'Exportar combinações',defaultPath:exportDefaultPath('combinacoes'),filters:[{name:'JSON',extensions:['json']}]});
   if(res.canceled||!res.filePath)return null;
   fs.writeFileSync(res.filePath,combos.toFile(chosen));return res.filePath;});
 ipcMain.handle('combinations-import-read',async e=>{validateSender(e);

@@ -85,7 +85,7 @@ interface RendererApi {
   combinationsDelete(name: string): Promise<{list: any[]; status: Record<string, any>}>;
   combinationsExport(names: string[]): Promise<string|null>;
   combinationsImportRead(): Promise<{combos: any[]; errors: string[]; status: Record<string, any>; existing: string[]}|null>;
-  combinationsImport(list: any[],decisions: Record<string, 'replace'|'copy'>): Promise<{list: any[]; status: Record<string, any>}>;
+  combinationsImport(list: any[],decisions: Record<string, 'replace'|'copy'>): Promise<{list: any[]; status: Record<string, any>; imported: number; missing: {name: string; files: string[]}[]}>;
   modelGuidance(): Promise<any>;
   copyGuidancePrompt(): Promise<string>;
   analyzeWithModel(modelPath: string, settings: ModelSettings | null): Promise<{ prompt: string }>;
