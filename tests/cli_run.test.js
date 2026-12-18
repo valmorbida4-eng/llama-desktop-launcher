@@ -90,6 +90,14 @@ test('agy que termina e deixa um filho: devolve o texto e mata a árvore', async
   assert.ok(await until(() => !alive(pid)), 'neto ainda vivo');
 });
 
+test('agy: o líder sai com o resultado e o neto segura o stdout; devolve o texto e mata o grupo', { skip: process.platform === 'win32' && 'no Windows o taskkill /T não alcança o neto depois que o líder saiu' }, async () => {
+  const pf = pidFile();
+  const r = await runCli(base({ program: 'agy', env: withEnv('agy-lider-sai', { FAKE_PIDFILE: pf }) }));
+  assert.equal(r.text.trim(), 'ok');
+  const pid = Number(fs.readFileSync(pf, 'utf8'));
+  assert.ok(await until(() => !alive(pid)), 'neto ainda vivo');
+});
+
 test('abort antes de começar rejeita sem criar pasta', async () => {
   const root = tmpRoot(), ac = new AbortController(); ac.abort();
   await assert.rejects(runCli(base({ signal: ac.signal, tmpRoot: root })), e => e.name === 'AbortError');
@@ -111,6 +119,18 @@ test('checkIsolation aceita a ajuda real e guarda o resultado', async () => {
   await checkIsolation('claude', resolved, { spawnFn, statFn });
   await checkIsolation('claude', resolved, { spawnFn, statFn });
   assert.equal(counter.n, 1);
+});
+
+test('checkIsolation: trocar só o script (prefixArgs[0]) refaz a conferência', async () => {
+  const counter = { n: 0 }, spawnFn = viaFake({ FAKE_MODE: 'ajuda-sem-flags' }, counter);
+  let scriptMtime = 5;
+  const statFn = f => ({ mtimeMs: f === FAKE ? scriptMtime : 444 });
+  await assert.rejects(checkIsolation('codex', resolved, { spawnFn, statFn }), /não permite desligar/);
+  await assert.rejects(checkIsolation('codex', resolved, { spawnFn, statFn }), /não permite desligar/);
+  assert.equal(counter.n, 1);
+  scriptMtime = 6;
+  await assert.rejects(checkIsolation('codex', resolved, { spawnFn, statFn }), /não permite desligar/);
+  assert.equal(counter.n, 2);
 });
 
 test('checkIsolation: falha da própria ajuda não é guardada', async () => {

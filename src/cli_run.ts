@@ -109,7 +109,11 @@ async function checkIsolation(program: string,resolved: {command: string; prefix
   const notInstalled=()=>new Error(`O ${label} não foi encontrado nesta máquina.`);
   const isolation=()=>new Error(`Esta versão do ${label} não permite desligar as ferramentas; atualize o programa.`);
   let key: string;
-  try{key=resolved.command+':'+(o.statFn||fs.statSync)(resolved.command).mtimeMs;}catch{throw notInstalled();}
+  try{
+    const st=o.statFn||fs.statSync,script=resolved.prefixArgs[0];
+    // O Codex no Windows é node.exe + .js: o script também entra na chave.
+    key=`${program}:${resolved.command}:${st(resolved.command).mtimeMs}:${script?`${script}:${st(script).mtimeMs}`:''}`;
+  }catch{throw notInstalled();}
   let missing=isoCache.get(key);
   if(!missing){
     const {helpArgs}=cp.requiredFlags(program);

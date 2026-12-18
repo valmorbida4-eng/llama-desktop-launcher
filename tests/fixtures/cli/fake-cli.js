@@ -8,10 +8,11 @@ const mode = process.env.FAKE_MODE || '';
 const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8').replace(/\r\n/g, '\n');
 const stdoutOf = f => { const t = read(f); const m = t.split('=== stdout ===\n')[1]; return m === undefined ? t : m.split('\n=== stderr ===')[0]; };
 const stay = () => setInterval(() => {}, 1000);
-const sleeper = () => {
+// Neto que dorme; o pai grava o PID dele de forma síncrona, antes de escrever qualquer saída.
+const sleeper = (inheritStdout) => {
   const file = process.env.FAKE_PIDFILE;
-  const code = `require('fs').writeFileSync(${JSON.stringify(file)},String(process.pid));setInterval(()=>{},1000)`;
-  spawn(process.execPath, ['-e', code], { stdio: 'ignore' });
+  const child = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { stdio: ['ignore', inheritStdout ? 'inherit' : 'ignore', 'ignore'] });
+  fs.writeFileSync(file, String(child.pid));
   fs.writeFileSync(file + '.pai', String(process.pid));
 };
 // Escreve em pedaços respeitando o backpressure.
@@ -40,6 +41,7 @@ if (mode === 'fixture') { // imprime o stdout de um arquivo de amostra; FAKE_STA
     else if (mode === 'saida-grande') { fs.writeFileSync(process.env.FAKE_PIDFILE, String(process.pid)); flood(process.stdout, 5 * 1024 * 1024, stay); }
     else if (mode === 'dorme') { sleeper(); stay(); }
     else if (mode === 'env') process.stdout.write(reply(Object.keys(process.env).join(',')), () => process.exit(0));
+    else if (mode === 'agy-lider-sai') { sleeper(true); process.stdout.write(stdoutOf('agy-texto.txt'), () => process.exit(0)); }
     else if (mode === 'agy-resultado') { sleeper(); process.stdout.write(stdoutOf('agy-texto.txt')); stay(); }
     else process.stdout.write(reply(input), () => process.exit(0));
   });
