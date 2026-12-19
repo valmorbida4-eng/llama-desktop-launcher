@@ -1,5 +1,7 @@
 # Resumo: RX 6600 (Windows, Strata 0.2.20 e llama.cpp Vulkan b13002)
 
+> **Atualização de 19/12/2026:** o Gemma 4 26B e o Qwen3-Coder 30B foram removidos desta máquina depois dos testes. O Gemma corta o raciocínio no Strata e só tem ~16K de contexto útil no Vulkan; o Qwen3-Coder é lento e fraco na v2 longa. Os resultados deles continuam abaixo como referência. O Gemma 4 E4B fica, como revisor dos conjuntos. Na RX 6600 ficam: **Tiel Coder** (código), **Qwen4** (o mais preciso), **Qwen3.6** e **Ornith** (uso geral), **LFM2.5**, **Inkling 2** e **Gemma 4 E4B**.
+
 As velocidades são de geração com o modelo já aquecido, sem contar as duas primeiras respostas. O "texto longo" tem ~7K tokens. A RAM livre foi medida antes de carregar e com o modelo carregado: sem nada carregado, ficam ~24 GB livres.
 
 ## Principal sozinho, com a configuração final
@@ -15,7 +17,7 @@ A configuração final usa 8 threads (10 no Inkling), janela 6, `--vram-reserve-
 | Qwen4 35B-A3B | IQ4_XS | 37–43 | ~610 | 151–163 | 512K (1M) |
 | Gemma 4 26B-A4B | QAT q4_0 | 29–30 | ~612 | 134–136 | 256K (256K) |
 | Inkling 2 Mini | UD-Q4_K_M | 26–27 | ~383 | 100–102 | 512K (1M) |
-| Qwen3-Coder 30B-A3B (llama.cpp) | Q4_K_M | 15–18 | 47–87 | — | 32K |
+| Qwen3-Coder 30B-A3B (llama.cpp) | Q4_K_M | 15–18 | 47–87 | — | 32K (removido) |
 
 - **Contexto:** os 7 modelos carregaram com 128K, 256K, 512K e 1M, e a velocidade não mudou entre esses tamanhos. Só que, de 512K para 1M, a RAM ocupada ficou a mesma: o Strata só reserva o cache de contexto conforme ele é usado. Por isso, o teste prova que o modelo carrega, não que aguenta o contexto cheio. Ficou valendo o contexto nativo de cada modelo, com teto de 512K.
 - **Strata contra llama.cpp, mesma pergunta:**
@@ -52,9 +54,9 @@ O decisor é o Kev-4B Q8_0 e o revisor é o gemma-4-E4B Q4_K_M. Os dois rodam na
 | Ornith 1.5 | 34–38 | 39–42 | 32–36 | 8,1 GB |
 | Qwen4 | 29–37 | 30–35 | 24–30 | 7,3 GB |
 | LFM2.5 | 27–30 | 26–29 | 26–30 | 9,2 GB |
-| Gemma 4 26B | 26–30 | 25–30 | 24–26 | 6,7 GB |
+| Gemma 4 26B | 26–30 | 25–30 | 24–26 | 6,7 GB  (removido) |
 | Inkling 2 | 25–26 | 25–26 | 24–25 | 8,1 GB |
-| Qwen3-Coder 32K (llama.cpp) | 15–18 | 16 | 16 | 6,6 GB |
+| Qwen3-Coder 32K (llama.cpp) | 15–18 | 16 | 16 | 6,6 GB  (removido) |
 
 - O decisor responde em 85–117 ms, e o revisor gera 10,3–11,6 tok/s.
 - **O decisor na GPU** derruba o Strata para 2,7 tok/s: ele precisa ficar na CPU.
