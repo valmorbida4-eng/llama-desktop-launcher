@@ -1,0 +1,345 @@
+{
+  "formato": "llama-launcher-perfis",
+  "versao": 1,
+  "exportadoEm": "2026-12-16T11:11:26.230Z",
+  "origem": {
+    "plataforma": "linux",
+    "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+    "ramBytes": 16685948928,
+    "gpu": "NVIDIA GeForce RTX 2070",
+    "vramBytes": 8589934592,
+    "sessoes": 1
+  },
+  "perfis": [
+    {
+      "modelo": {
+        "file": "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf",
+        "sizeBytes": 4683074336,
+        "engine": "llamacpp"
+      },
+      "motor": "cuda",
+      "ajustes": {
+        "context": "8192",
+        "cacheK": "q8_0",
+        "cacheV": "q8_0",
+        "flash": "on"
+      },
+      "arquivos": []
+    },
+    {
+      "modelo": {
+        "file": "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf",
+        "sizeBytes": 4683074336,
+        "engine": "llamacpp"
+      },
+      "motor": "vulkan",
+      "ajustes": {
+        "context": "24576",
+        "gpuLayers": "99",
+        "cacheK": "q8_0",
+        "cacheV": "q8_0",
+        "flash": "on"
+      },
+      "arquivos": []
+    },
+    {
+      "modelo": {
+        "file": "Qwen3-4B-Q4_K_M.gguf",
+        "sizeBytes": 2497280256,
+        "engine": "llamacpp"
+      },
+      "motor": "cuda",
+      "ajustes": {
+        "context": "4096",
+        "gpuLayers": "",
+        "fitCtx": "",
+        "fitTarget": "",
+        "device": "",
+        "splitMode": "",
+        "tensorSplit": "",
+        "noKvOffload": "",
+        "loadMode": "",
+        "cpuMoe": "",
+        "cpuMoeAll": "",
+        "moeCacheMib": "",
+        "moeCacheCpuShare": "",
+        "cpuFfn": "",
+        "threads": "",
+        "threadsBatch": "",
+        "batch": "",
+        "ubatch": "",
+        "cacheK": "q8_0",
+        "cacheV": "q8_0",
+        "flash": "on",
+        "swaFull": "",
+        "ctxCheckpoints": "",
+        "cacheReuse": "",
+        "kvUnified": "",
+        "effort": "",
+        "specType": "",
+        "draftModel": "",
+        "draftMax": "",
+        "extraArgs": "",
+        "lazyMode": "",
+        "extraEnv": ""
+      },
+      "arquivos": []
+    },
+    {
+      "modelo": {
+        "file": "Qwen3-Coder-30B-A3B-Instruct-Q2_K.gguf",
+        "sizeBytes": 11258611392,
+        "engine": "llamacpp"
+      },
+      "motor": "cuda",
+      "ajustes": {
+        "context": "65536",
+        "cpuMoe": "25",
+        "device": "CUDA0",
+        "gpuLayers": "",
+        "cacheK": "q4_0",
+        "cacheV": "q4_0",
+        "kvUnified": "",
+        "specType": "none",
+        "draftModel": "",
+        "draftMax": "",
+        "extraArgs": "",
+        "flash": "on",
+        "moeCacheMib": "",
+        "moeCacheCpuShare": "",
+        "ubatch": "768"
+      },
+      "arquivos": []
+    },
+    {
+      "modelo": {
+        "file": "Qwen3-Coder-30B-A3B-Instruct-Q2_K.gguf",
+        "sizeBytes": 11258611392,
+        "engine": "llamacpp"
+      },
+      "motor": "vulkan",
+      "ajustes": {
+        "context": "12288",
+        "cpuMoe": "24",
+        "device": "Vulkan0",
+        "gpuLayers": "",
+        "cacheK": "f16",
+        "cacheV": "f16",
+        "specType": "none",
+        "draftMax": ""
+      },
+      "arquivos": []
+    },
+    {
+      "modelo": {
+        "file": "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf",
+        "engine": "llamacpp"
+      },
+      "motor": "vulkan",
+      "ajustes": {
+        "context": "8192",
+        "cpuMoe": "36",
+        "device": "Vulkan0",
+        "gpuLayers": "",
+        "cacheK": "f16",
+        "cacheV": "f16",
+        "specType": "none",
+        "draftMax": ""
+      },
+      "arquivos": []
+    },
+    {
+      "modelo": {
+        "file": "Qwen3-MOE-2x4B-8B-Jan-Nano-Instruct-II.Q4_K_M.gguf",
+        "sizeBytes": 4126490208,
+        "engine": "llamacpp"
+      },
+      "motor": "vulkan",
+      "ajustes": {
+        "context": "8192",
+        "gpuLayers": "",
+        "fitCtx": "",
+        "fitTarget": "",
+        "device": "",
+        "splitMode": "",
+        "tensorSplit": "",
+        "noKvOffload": "",
+        "loadMode": "",
+        "cpuMoe": "",
+        "moeCacheMib": "",
+        "moeCacheCpuShare": "",
+        "cpuFfn": "",
+        "threads": "",
+        "threadsBatch": "",
+        "batch": "",
+        "ubatch": "",
+        "cacheK": "",
+        "cacheV": "",
+        "flash": "",
+        "swaFull": "",
+        "ctxCheckpoints": "",
+        "cacheReuse": "",
+        "kvUnified": "",
+        "effort": "",
+        "specType": "",
+        "draftModel": "",
+        "draftMax": "",
+        "extraArgs": "",
+        "extraEnv": ""
+      },
+      "arquivos": []
+    },
+    {
+      "modelo": {
+        "file": "Qwen4-35B-A3B-IQ4_XS.gguf",
+        "engine": "llamacpp"
+      },
+      "motor": "vulkan",
+      "ajustes": {
+        "context": "16384",
+        "cpuMoe": "32",
+        "device": "Vulkan0",
+        "gpuLayers": "",
+        "cacheK": "f16",
+        "cacheV": "f16",
+        "specType": "none",
+        "draftMax": ""
+      },
+      "arquivos": []
+    },
+    {
+      "modelo": {
+        "file": "Qwen4-35B-A3B-Q4_K_M.gguf",
+        "sizeBytes": 37308182816,
+        "engine": "llamacpp"
+      },
+      "motor": "vulkan",
+      "ajustes": {
+        "context": "12288",
+        "cpuMoe": "32",
+        "device": "Vulkan0",
+        "gpuLayers": "",
+        "cacheK": "f16",
+        "cacheV": "f16",
+        "specType": "none"
+      },
+      "arquivos": []
+    },
+    {
+      "modelo": {
+        "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-1-sessao-MTP-LoRA-00001-of-00002.gguf",
+        "sizeBytes": 20516282464,
+        "engine": "llamacpp"
+      },
+      "motor": "cuda",
+      "ajustes": {
+        "context": "131072",
+        "cpuMoe": "38",
+        "device": "CUDA0",
+        "gpuLayers": "",
+        "cacheK": "q4_0",
+        "cacheV": "q4_0",
+        "kvUnified": "off",
+        "specType": "none",
+        "draftModel": "",
+        "draftMax": "",
+        "extraArgs": "--lora qwen4-35b-a3b-multilingual-fix.gguf",
+        "flash": "on",
+        "moeCacheMib": "2700",
+        "moeCacheCpuShare": "0.95",
+        "ubatch": "512"
+      },
+      "arquivos": [
+        "qwen4-35b-a3b-multilingual-fix.gguf"
+      ]
+    },
+    {
+      "modelo": {
+        "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+        "sizeBytes": 20516282464,
+        "engine": "llamacpp"
+      },
+      "motor": "cuda",
+      "ajustes": {
+        "context": "32768",
+        "cpuMoe": "40",
+        "device": "CUDA0",
+        "gpuLayers": "",
+        "cacheK": "q8_0",
+        "cacheV": "q8_0",
+        "kvUnified": "off",
+        "specType": "none",
+        "draftModel": "",
+        "draftMax": "",
+        "extraArgs": "",
+        "flash": "on",
+        "moeCacheMib": "1000",
+        "moeCacheCpuShare": "0.95",
+        "ubatch": "1024"
+      },
+      "arquivos": []
+    },
+    {
+      "modelo": {
+        "file": "strata-inkling-2-mini-poly.json",
+        "engine": "strata"
+      },
+      "motor": "strata",
+      "ajustes": {},
+      "arquivos": [],
+      "strata": {
+        "model_name": "inkling-2-mini-poly",
+        "arch": "inkling2_loop",
+        "parallel": 1,
+        "exe": "strata-poly-wrap",
+        "args": [
+          "--model",
+          "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+          "--max-context",
+          "32768"
+        ]
+      }
+    },
+    {
+      "modelo": {
+        "file": "Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf",
+        "sizeBytes": 7912178944,
+        "engine": "llamacpp"
+      },
+      "motor": "vulkan",
+      "ajustes": {
+        "context": "8192",
+        "gpuLayers": "66",
+        "fitCtx": "",
+        "fitTarget": "400",
+        "device": "",
+        "splitMode": "",
+        "tensorSplit": "",
+        "noKvOffload": "",
+        "loadMode": "",
+        "cpuMoe": "",
+        "moeCacheMib": "",
+        "moeCacheCpuShare": "",
+        "cpuFfn": "",
+        "threads": "2",
+        "threadsBatch": "",
+        "batch": "",
+        "ubatch": "",
+        "cacheK": "q8_0",
+        "cacheV": "q8_0",
+        "flash": "on",
+        "swaFull": "",
+        "ctxCheckpoints": "",
+        "cacheReuse": "",
+        "kvUnified": "",
+        "effort": "",
+        "specType": "none",
+        "draftModel": "",
+        "draftMax": "",
+        "extraArgs": "",
+        "extraEnv": ""
+      },
+      "arquivos": []
+    }
+  ]
+}

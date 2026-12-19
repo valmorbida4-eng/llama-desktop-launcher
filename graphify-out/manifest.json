@@ -1,8 +1,8 @@
 {
   "package.json": {
-    "mtime": 1797646518.4915764,
-    "seen": 1797646563.8522575,
-    "ast_hash": "cd3378b36d722d3df4eb3881d07aa48f",
+    "mtime": 1797652193.5038245,
+    "seen": 1797652230.2238493,
+    "ast_hash": "7e9873c4d62638c0479e7918f10a4b17",
     "semantic_hash": ""
   },
   "scripts/build.js": {
@@ -102,8 +102,8 @@
     "semantic_hash": ""
   },
   "src/electron-api.d.ts": {
-    "mtime": 1797646343.6641028,
-    "seen": 1797646563.852567,
+    "mtime": 1797646731.8539033,
+    "seen": 1797652230.2238493,
     "ast_hash": "f047c3bdc8c35584c16d4183f6aac8bc",
     "semantic_hash": ""
   },
@@ -132,8 +132,8 @@
     "semantic_hash": ""
   },
   "src/main.ts": {
-    "mtime": 1797646359.279878,
-    "seen": 1797646563.852567,
+    "mtime": 1797646731.8539033,
+    "seen": 1797652230.2238493,
     "ast_hash": "ea85e5485362601d27ff4184544009ff",
     "semantic_hash": ""
   },
@@ -156,8 +156,8 @@
     "semantic_hash": "ecc6e7aad0ce2dd942b233d7d8cae4ce"
   },
   "src/renderer.ts": {
-    "mtime": 1797646343.672136,
-    "seen": 1797646563.852567,
+    "mtime": 1797646731.8560586,
+    "seen": 1797652230.2238493,
     "ast_hash": "f3676d9ec0c5bdd16d8621cf6c026575",
     "semantic_hash": ""
   },
@@ -366,20 +366,20 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797646529.120356,
-    "seen": 1797646563.852567,
-    "ast_hash": "eb63fcb4525cbdeb694467f8cae2d6ce",
+    "mtime": 1797652193.655633,
+    "seen": 1797652230.2238493,
+    "ast_hash": "0b93c2bb2bbd4666e5604b156ec30be8",
     "semantic_hash": ""
   },
   "docs/MANUAL-en.md": {
-    "mtime": 1797646529.120356,
-    "seen": 1797646563.852567,
+    "mtime": 1797646731.8236606,
+    "seen": 1797652230.2238493,
     "ast_hash": "f66592c6fddbfb10f5ec9e7119f61183",
     "semantic_hash": ""
   },
   "docs/MANUAL-pt-BR.md": {
-    "mtime": 1797646529.120356,
-    "seen": 1797646563.852567,
+    "mtime": 1797646731.830361,
+    "seen": 1797652230.2238493,
     "ast_hash": "d6e6d8f7dd12b822f0fbdda4c0d3fa3c",
     "semantic_hash": ""
   },
@@ -390,14 +390,14 @@
     "semantic_hash": ""
   },
   "docs/MANUAL-en.pdf": {
-    "mtime": 1797646535.374533,
-    "seen": 1797646563.852996,
+    "mtime": 1797646731.8236606,
+    "seen": 1797652230.2238493,
     "ast_hash": "c192dd15d7a056450d0f5ac09a39c0b9",
     "semantic_hash": ""
   },
   "docs/MANUAL-pt-BR.pdf": {
-    "mtime": 1797646535.131864,
-    "seen": 1797646563.852996,
+    "mtime": 1797646731.8313866,
+    "seen": 1797652230.2238493,
     "ast_hash": "e2623e247dcd007f1fe70f165919394b",
     "semantic_hash": ""
   },
@@ -558,14 +558,14 @@
     "semantic_hash": ""
   },
   "src/updater.ts": {
-    "mtime": 1797646343.6553063,
-    "seen": 1797646563.852567,
+    "mtime": 1797646731.8560586,
+    "seen": 1797652230.2238493,
     "ast_hash": "382f6e3f5383e90590847dd72538f2cf",
     "semantic_hash": ""
   },
   "tests/updater.test.js": {
-    "mtime": 1797646319.2761161,
-    "seen": 1797646563.852567,
+    "mtime": 1797646731.8560586,
+    "seen": 1797652230.2238493,
     "ast_hash": "284a2d96db173f35cece2760fc8d86b8",
     "semantic_hash": ""
   },
@@ -642,26 +642,26 @@
     "semantic_hash": ""
   },
   "docs/DIAGNOSTICS-en.pdf": {
-    "mtime": 1797646535.9038253,
-    "seen": 1797646563.852996,
+    "mtime": 1797646731.8208282,
+    "seen": 1797652230.2238493,
     "ast_hash": "dc778ca534bf8f81f4d18ee614851aac",
     "semantic_hash": ""
   },
   "docs/DIAGNOSTICS-pt-BR.pdf": {
-    "mtime": 1797646535.755117,
-    "seen": 1797646563.852996,
+    "mtime": 1797646731.8236606,
+    "seen": 1797652230.2238493,
     "ast_hash": "5f2d5adce40289d770d3aa9aa6c4fee7",
     "semantic_hash": ""
   },
   "docs/INTEGRATION-en.pdf": {
-    "mtime": 1797646535.6153336,
-    "seen": 1797646563.852996,
+    "mtime": 1797646731.8236606,
+    "seen": 1797652230.2238493,
     "ast_hash": "ae2abf36c6cbdeb6e448fddfc9db919a",
     "semantic_hash": ""
   },
   "docs/INTEGRATION-pt-BR.pdf": {
-    "mtime": 1797646535.49738,
-    "seen": 1797646563.852996,
+    "mtime": 1797646731.8236606,
+    "seen": 1797652230.2238493,
     "ast_hash": "3829d4d3f8e675f65dc106ff656fbcad",
     "semantic_hash": ""
   },
@@ -1956,15 +1956,15 @@
     "semantic_hash": ""
   },
   "docs/TUNING-en.md": {
-    "mtime": 1797423633.244738,
-    "seen": 1797525788.8251512,
-    "ast_hash": "b6f168b21f6e5f478314ee510572b2f7",
+    "mtime": 1797652167.6461685,
+    "seen": 1797652230.2238493,
+    "ast_hash": "f87c8d0c5282e0c638153e7b776bffe3",
     "semantic_hash": ""
   },
   "docs/TUNING-pt-BR.md": {
-    "mtime": 1797423633.24505,
-    "seen": 1797525788.8251512,
-    "ast_hash": "e506d4045d757af36933028db6c70b47",
+    "mtime": 1797652161.4798427,
+    "seen": 1797652230.2238493,
+    "ast_hash": "5f024c042cb2c42657f111c92ceab8e3",
     "semantic_hash": ""
   },
   "docs/auditoria-impeccable-ui.md": {
@@ -2355,6 +2355,42 @@
     "mtime": 1797635368.1884077,
     "seen": 1797646563.852996,
     "ast_hash": "94bab6dd85ef1cda00efa1061d1027fc",
+    "semantic_hash": ""
+  },
+  "docs/maquinas/rtx2070-debian13/combinacoes.json": {
+    "mtime": 1797652110.6415617,
+    "seen": 1797652230.2238493,
+    "ast_hash": "136e59b1ac0adc68d3f9d13b5573eae1",
+    "semantic_hash": ""
+  },
+  "docs/maquinas/rtx2070-debian13/perfis-modelos.json": {
+    "mtime": 1797652079.705879,
+    "seen": 1797652230.2238493,
+    "ast_hash": "7b907afc5ad496b86bd23afb49382a08",
+    "semantic_hash": ""
+  },
+  "docs/maquinas/rtx2070-debian13/strata-inkling-2-mini-poly.json": {
+    "mtime": 1797652079.750389,
+    "seen": 1797652230.2238493,
+    "ast_hash": "3dfe8c786dc1af043fec1004aa2a3438",
+    "semantic_hash": ""
+  },
+  "docs/maquinas/rtx2070-debian13/README.md": {
+    "mtime": 1797652192.3930147,
+    "seen": 1797652230.2238493,
+    "ast_hash": "8f65235510ed5c8d48e387366b7225ac",
+    "semantic_hash": ""
+  },
+  "docs/maquinas/rtx2070-debian13/perfis-modelos.md": {
+    "mtime": 1797652099.3812938,
+    "seen": 1797652230.2238493,
+    "ast_hash": "2e44cf9ee1c0503001361b6e718828a6",
+    "semantic_hash": ""
+  },
+  "docs/maquinas/rtx2070-debian13/relatorio-qwen4-inkling.md": {
+    "mtime": 1797652092.0577395,
+    "seen": 1797652230.2238493,
+    "ast_hash": "eb6a213e10fed1509c9ec214dea0984a",
     "semantic_hash": ""
   }
 }
