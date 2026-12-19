@@ -1,0 +1,51 @@
+### qwen4-128k
+sozinho | ok=1 livre 24,6 -> 23,1 | 13.4(37s) 28.7(23s) 29.3(11s) 36.6(19s) 
+decisor | ok=1 livre 19,9 -> 8 | 29.7(11s) 31.0(23s) 31.9(11s) 34.7(20s) 
+  decisao 100 ms
+trio | ok=1 livre 14,9 -> 10,9 (fim 7,3) | 21.6(20s) 24.0(29s) 25.7(14s) 29.9(26s) 
+  revisor 11.6 tok/s
+  decisao 86 ms
+### qwen36
+sozinho | ok=1 livre 25,1 -> 23 | 43.1(41s) 48.7(17s) 51.4(7s) 46.4(17s) 
+decisor | ok=1 livre 20,5 -> 13,5 | 25.7(27s) 43.7(21s) 48.2(8s) 50.2(17s) 
+  decisao 93 ms
+trio | ok=1 livre 15,5 -> 13,9 (fim 7,3) | 11.4(53s) 14.5(52s) 26.2(15s) 18.5(46s) 
+  revisor 11.6 tok/s
+  decisao 89 ms
+### inkling2
+sozinho | ok=1 livre 25,1 -> 22,7 | 25.7(32s) 25.2(30s) 25.9(13s) 26.1(30s) 
+decisor | ok=1 livre 20,4 -> 14,1 | 26.2(14s) 25.7(30s) 26.2(13s) 25.4(30s) 
+  decisao 85 ms
+trio | ok=1 livre 15,4 -> 13,3 (fim 8,1) | 18.2(36s) 24.8(32s) 23.8(15s) 23.9(32s) 
+  revisor 10.4 tok/s
+  decisao 86 ms
+### tiel
+sozinho | ok=1 livre 25 -> 23,1 | 37.6(31s) 52.8(16s) 41.5(8s) 56.5(15s) 
+decisor | ok=1 livre 20,2 -> 9,3 | 39.7(9s) 44.8(17s) 37.9(9s) 46.2(17s) 
+  decisao 85 ms
+trio | ok=1 livre 14,5 -> 12,6 (fim 7,7) | 22.2(36s) 44.7(20s) 34.1(11s) 50.7(16s) 
+  revisor 10.6 tok/s
+  decisao 105 ms
+### ornith
+sozinho | ok=1 livre 24,2 -> 22,1 | 35.3(30s) 37.1(19s) 34.3(9s) 37.5(18s) 
+decisor | ok=1 livre 19,5 -> 8,7 | 39.2(8s) 38.5(19s) 38.9(9s) 41.6(17s) 
+  decisao 102 ms
+trio | ok=1 livre 14,5 -> 12,4 (fim 8,1) | 15.3(37s) 32.3(26s) 32.2(12s) 36.0(19s) 
+  revisor 10.4 tok/s
+  decisao 104 ms
+### gemma4
+sozinho | ok=1 livre 24 -> 18,1 | 30.2(13s) 26.5(23s) 26.7(12s) 25.8(23s) 
+decisor | ok=1 livre 19,2 -> 10 | 30.1(11s) 25.4(23s) 27.7(12s) 25.2(23s) 
+  decisao 100 ms
+trio | ok=1 livre 14,1 -> 7,4 (fim 6,7) | 21.6(17s) 23.9(25s) 25.5(13s) 25.4(23s) 
+  revisor 10.3 tok/s
+  decisao 110 ms
+### lfm25
+sozinho | ok=1 livre 23,8 -> 21,1 | 30.2(27s) 27.4(18s) 28.0(11s) 26.7(18s) 
+decisor | ok=1 livre 19 -> 10,1 | 28.8(11s) 26.2(19s) 28.7(11s) 27.6(18s) 
+  decisao 106 ms
+trio | ok=1 livre 14,4 -> 12,1 (fim 9,2) | 21.1(31s) 27.7(20s) 25.7(13s) 29.5(18s) 
+  revisor 10.9 tok/s
+  decisao 87 ms
+
+[exited with code 0]

@@ -1,0 +1,23 @@
+{
+ "model_name": "Gemma 4 26B-A4B QAT q4_0 (RX 6600)",
+ "exe": "engine/strata-poly.exe",
+ "cwd": ".",
+ "args": [
+  "--model",
+  "MODELOS/gemma-4-26B-A4B-it-QAT-GGUF/gemma-4-26B_q4_0-it.gguf",
+  "--max-context",
+  "262144",
+  "--vram-reserve-mib",
+  "256",
+  "--threads",
+  "8",
+  "--vram-pool"
+ ],
+ "env": {
+  "STRATA_WDDM_MARGIN_MIB": "256"
+ },
+ "tokenizer": "packs/gemma4/tokenizer",
+ "lib_dirs": [
+  "engine/rocm/bin"
+ ]
+}

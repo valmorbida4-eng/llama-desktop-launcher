@@ -1,0 +1,8 @@
+perfil salvo (ncmoe 32, KV q4_0, 8K) | livre antes 24,1 / carregado 15,9 | pp/tg:  10/17.2 66/16.3 23/18.2 0.00.731.705 W common_fit_params: failed to fit params to free device memory: mo
+ncmoe 32, KV fp16, 32K | livre antes 24,7 / carregado 13,8 | pp/tg:  4/15.6 24/6.3 5/16.1 0.00.527.425 W common_fit_params: failed to fit params to free device memory: mo
+ncmoe 28, 32K | livre antes 24,7 / carregado 11,6 | pp/tg:  5/15.3 25/5.5 5/15.1 0.00.522.935 W common_fit_params: failed to fit params to free device memory: mo
+ncmoe 36, 32K | livre antes 24,8 / carregado 16,6 | pp/tg:  4/14.4 22/9.1 4/15.3 0.00.540.673 W common_fit_params: failed to fit params to free device memory: mo
+ncmoe 32, 64K, KV q8_0 | livre antes 24,7 / carregado 13,8 | pp/tg:  4/15.7 24/8.8 5/16.2 0.00.533.694 W common_fit_params: failed to fit params to free device memory: mo
+ncmoe 32, 32K, threads 6 | livre antes 24,7 / carregado 13,9 | pp/tg:  4/15.7 24/6.4 5/16.0 0.00.520.081 W common_fit_params: failed to fit params to free device memory: mo
+
+[exited with code 0]

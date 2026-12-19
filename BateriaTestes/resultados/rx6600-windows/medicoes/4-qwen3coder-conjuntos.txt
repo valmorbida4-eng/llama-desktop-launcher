@@ -1,0 +1,5 @@
+Coder 32K + decisor | livre antes 20,1 / carregado 11,2 | pp/tg:  4/15.8 47/13.9 5/16.4 46/14.2 decisao 96ms
+Coder 128K + decisor | livre antes 20,2 / carregado 9,2 | pp/tg:  2/11.9 38/11.5 4/14.1 40/11.6 decisao 88ms
+Coder 32K + revisor + decisor | livre antes 15,4 / carregado 6,6 | pp/tg:  1/9.0 45/13.5 5/16.3 47/14.0 decisao 110ms revisor 11.6
+
+[exited with code 0]
