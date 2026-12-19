@@ -96,9 +96,11 @@ insert into pedidos values(1,1,100,'2024-02-01'),(2,1,50,'2023-12-30'),(3,2,300,
     const prev=fs.existsSync(out)?JSON.parse(fs.readFileSync(out,'utf8')):{};
     fs.writeFileSync(out,JSON.stringify({...prev,model:props.model_path,ctx:props.default_generation_settings?.n_ctx,results},null,2));
 
-    {const MIN=Number(process.env.MIN_TG||0),v=results.map(x=>x.tg).filter(x=>x>0).sort((a,b)=>a-b);
-     if(MIN>0&&v.length>=3&&v[v.length>>1]<MIN){const med=v[v.length>>1],p=JSON.parse(fs.readFileSync(out,'utf8'));
-      p.abortado={motivo:'velocidade baixa: não é usável',tgMediana:med,minimo:MIN,respondidas:results.length};
-      fs.writeFileSync(out,JSON.stringify(p,null,2));console.log('ABORTADO: velocidade baixa (mediana '+med+' tok/s < '+MIN+'), não é usável');process.exit(3);}}
+    {const MIN=Number(process.env.MIN_TG||0),MAXS=Number(process.env.MAX_SECS||0),med=a=>{a=a.filter(x=>x>0).sort((x,y)=>x-y);return a[a.length>>1];};
+     const tg=med(results.map(x=>x.tg)),sec=med(results.map(x=>x.secs)),n=results.length;
+     const lento=n>=3&&((MIN>0&&tg<MIN)?'velocidade baixa: não é usável':(MAXS>0&&sec>MAXS)?'tempo por pergunta alto: não é usável':'');
+     if(lento){const p=JSON.parse(fs.readFileSync(out,'utf8'));
+      p.abortado={motivo:lento,tgMediana:tg,minimo:MIN||undefined,secsMediana:sec,maxSecs:MAXS||undefined,respondidas:n};
+      fs.writeFileSync(out,JSON.stringify(p,null,2));console.log('ABORTADO: '+lento+' (mediana '+tg+' tok/s, '+sec+' s por pergunta)');process.exit(3);}}
   }
 })().catch(e=>{console.error('FALHA',e.stack||e);process.exitCode=1;});
