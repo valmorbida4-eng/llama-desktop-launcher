@@ -1,0 +1,16 @@
+Bateria v2 · nível curta · 12 testes · n_ctx 131072 · MAX_TOKENS 3000 · CTX_LONGO 0 · 42.0 tok/linha (padrão)
+OK c-mat-conta              11.2s   344 tok stop 
+OK c-mat-problema           15.6s   533 tok stop 
+OK c-logica-ordem           27.4s   863 tok stop 
+OK c-logica-pegadinha       40.7s  1388 tok stop 
+OK c-logica-letras          13.4s   402 tok stop 
+OK c-conhecimento            6.8s   201 tok stop 
+OK c-formato-json           23.2s   809 tok stop 
+OK c-formato-lista          17.5s   599 tok stop 
+OK c-extracao               30.6s  1139 tok stop 
+OK c-ferramenta              3.9s    87 tok tool_calls 
+XX c-codigo                 22.4s   707 tok stop |            ^^^^^^^^^ | NameError: name 'comprimir' is not defined
+OK c-contexto-2k            19.1s   537 tok stop 
+
+Resumo: 11/12 certos · 1 errados · 0 cortados · 0 com erro · 0 para avaliação manual · 0 pulados · 3.9 min
+Resultado: $SCRATCH

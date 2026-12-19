@@ -74,4 +74,23 @@ A configuração é `-ncmoe 32`, KV q4_0, `-b/-ub 2048` e `-fit off`. Com lote 2
 
 ## Qualidade (bateria v1 e v2)
 
-Ainda em andamento. Os resultados entram em `v1/`, `v2-curta/` e `v2-longa/`.
+Baterias sem modificação da branch `testes`. Os limites seguem o [LIMITES.md](../../LIMITES.md): corte em 9 tok/s, 180 s por pergunta na v1 e na v2 curta, e 300 s na v2 longa. Tiel, Qwen3.6 e Ornith rodaram antes desses limites, mas nenhuma pergunta deles passou de 125 s. O Strata não tem `/props`, então as baterias falaram com ele por uma ponte local (`ajustes/scripts/props-proxy.js`).
+
+| Modelo | Motor | Geração | v1 | v2 curta | v2 longa* | Veredito |
+|---|---|---|---|---|---|---|
+| Qwen4 35B-A3B IQ4_XS | Strata 512K | 31–43 tok/s | 14/16 | 12/12 | **24/24** | ✅ Mais preciso |
+| Tiel Coder 35B-A3B | Strata 256K | 42–57 | 15/16 | 12/12 | 23/24 | ✅ Mais rápido; bom para código |
+| Qwen3.6 35B-A3B | Strata 256K | 45–51 | 15/16 | 12/12 | 23/24 | ✅ |
+| Ornith 1.5 35B-A3B | Strata 256K | 43–45 | 15/16 | 12/12 | 23/24 | ✅ |
+| Inkling 2 Mini | Strata 512K | 25–27 | 15/16 | 11/12 | 23/24 | ✅ |
+| LFM2.5-24B-A2B | Strata 128K | 30–35 | 14/16 | 11/12 | 23/24 | ✅ |
+| Gemma 4 E4B Q4_K_M | llama.cpp Vulkan 32K, `-ngl 99` | 43 | 15/16 | 12/12 | 19/24 | ✅ Bom para respostas rápidas e como revisor; não acha a informação em 16K e 24K |
+| Gemma 4 26B-A4B QAT | llama.cpp Vulkan 32K | 19 | 15/16 | 12/12 | 20/24 | ⚠️ 3 perguntas passaram de 300 s, e a de 24K derrubou o driver (`device lost`) |
+| Qwen3-Coder 30B-A3B Q4_K_M | llama.cpp Vulkan 32K | 15–17 | 11/16 | 11/12 | 15/24 | ⚠️ Fraco na longa; leituras de 16K e 24K passaram de 300 s |
+| Gemma 4 26B-A4B QAT | Strata 256K | 36 | 7/16 | 6/12 | abortada | ❌ O Strata corta o raciocínio, com respostas cortadas em 437–448 tokens |
+| Gemma 4 26B-A4B QAT, `reasoning_effort` low | Strata 256K | 36 | — | 5/12 | 9/24 (16 cortadas) | ❌ Limitar o raciocínio não resolveu |
+
+*Sem os 3 itens de avaliação manual.
+
+- **Strata poly.16 contra poly.15 (Inkling):** 25,6 contra 25,7 tok/s, com 16/16, 11/12 e 23/24. Ficou igual, porque os ganhos da poly.16 são em CUDA e Metal. A RX 6600 continua na poly.15.
+- **Gemma 26B no Vulkan com `-ub 512` e KV q8_0** (pasta `gemma26b-contexto/`): carrega com 32K e com 64K (15,9 GB livres), gera a 19 tok/s e o driver não cai mais. A leitura de 16K passa (~207 s), mas a de 24K ainda leva mais de 300 s. Na prática, o contexto útil dele fica em ~16K.

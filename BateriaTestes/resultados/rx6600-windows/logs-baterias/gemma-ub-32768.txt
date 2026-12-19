@@ -1,0 +1,6 @@
+Bateria v2 · nível longa · 2 testes · n_ctx 32768 · MAX_TOKENS 6000 · CTX_LONGO 16k,24k · 43.0 tok/linha (calibrado)
+OK x-contexto-16k          207.3s   416 tok stop 
+ER x-contexto-24k              -s     - tok  | Error: sem resposta em 300s
+
+Resumo: 1/2 certos · 0 errados · 0 cortados · 1 com erro · 0 para avaliação manual · 0 pulados · 3.5 min
+Resultado: $SCRATCH

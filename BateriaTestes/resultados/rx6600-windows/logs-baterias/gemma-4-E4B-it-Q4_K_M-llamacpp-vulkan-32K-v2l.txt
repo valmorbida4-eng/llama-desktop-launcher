@@ -1,0 +1,31 @@
+Bateria v2 · nível longa · 27 testes · n_ctx 32768 · MAX_TOKENS 6000 · CTX_LONGO 16k,24k · 43.0 tok/linha (calibrado)
+OK c-mat-conta              14.9s   607 tok stop 
+OK c-mat-problema           18.9s   764 tok stop 
+OK c-logica-ordem            8.9s   362 tok stop 
+OK c-logica-pegadinha       12.9s   522 tok stop 
+OK c-logica-letras           9.6s   393 tok stop 
+OK c-conhecimento            0.7s    25 tok stop 
+OK c-formato-json            3.6s   147 tok stop 
+OK c-formato-lista           0.4s    14 tok stop 
+OK c-extracao               15.5s   628 tok stop 
+OK c-ferramenta              9.1s   367 tok tool_calls 
+OK c-codigo                 27.1s  1076 tok stop 
+OK c-contexto-2k             7.3s   285 tok stop 
+OK l-mat-etapas             31.9s  1258 tok stop 
+XX l-logica-grade           75.3s  2977 tok stop | esperado Cecília, casa 1; resposta final: "Bento, casa 1"
+OK l-instr-restricoes        1.7s    59 tok stop 
+OK l-extracao-pedido        33.1s  1315 tok stop 
+OK l-ferramentas-seq        18.8s   746 tok stop 
+OK l-ferramentas-multi      32.1s  1264 tok stop 
+XX l-codigo-expr            72.3s  2873 tok stop |                   ~~~~~^^^^^^^^^^^^^^^^ | ValueError: could not convert string to float: ''
+OK l-codigo-bug             31.5s  1270 tok stop 
+XX l-codigo-sql             34.8s  1404 tok stop |            ^^^^^^^^^^^^^^ | AssertionError: [('Bebidas', 2, 110.0), ('Limpeza', 1, 40.0), ('Padaria', 2, 40.0), ('Carnes', 0, 0.0)]
+OK l-contexto-8k            44.6s  1162 tok stop 
+-- l-escrita                20.5s   830 tok stop | 175 palavras (pedido 150–200); fatos citados: 6/6
+-- l-traducao                7.7s   314 tok stop | 79 palavras (original: 68)
+-- l-resumo                 20.9s   837 tok stop | 4 tópicos (pedido 4); cita 310 mil: sim; 1,2 milhão: sim; reforma aprovada: sim
+XX x-contexto-16k          106.4s  1956 tok stop | esperado Imperatriz, 637; resposta final: "Informação não disponível nos registros."
+XX x-contexto-24k          140.5s  1475 tok stop | esperado Sobral, 360; resposta final: "Não foi possível encontrar o registro de expedição para o caminhão de placa KKV-"
+
+Resumo: 19/24 certos · 5 errados · 0 cortados · 0 com erro · 3 para avaliação manual · 0 pulados · 13.3 min
+Resultado: $SCRATCH

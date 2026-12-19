@@ -1,0 +1,51 @@
+{
+  "model": "C:/models/gemma-4-26B-A4B-it-QAT-GGUF/gemma-4-26B_q4_0-it.gguf",
+  "ctx": 32768,
+  "bateria": "v2",
+  "nivel": "longa",
+  "maxTokens": 6000,
+  "ctxLongo": [
+    "16k",
+    "24k"
+  ],
+  "resumo": {
+    "ok": 1,
+    "errado": 0,
+    "cortado": 0,
+    "manual": 0,
+    "erro": 1,
+    "pulado": 0,
+    "automaticos": 2,
+    "secs": 207.3
+  },
+  "results": [
+    {
+      "id": "x-contexto-16k",
+      "area": "Contexto longo",
+      "nivel": "ctx-16k",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 207.3,
+      "tokens": 416,
+      "promptTokens": 16555,
+      "reasoningChars": 848,
+      "finish": "stop",
+      "tg": 16.8,
+      "pp": 90.7,
+      "answer": "Para encontrar a resposta, primeiro localizamos a placa do caminhão com o selo de prioridade safira na observação da expedição: a placa é **FJZ-1846**.\n\nEm seguida, buscamos o Registro 100, que corresponde a essa placa:\n\"Registro 100: o caminhão de placa FJZ-1846 saiu de Rio Verde para **Imperatriz** levando **637** caixas de filtros de óleo; conferente: Anselmo.\"\n\nResposta: Imperatriz, 637",
+      "error": ""
+    },
+    {
+      "id": "x-contexto-24k",
+      "area": "Contexto longo",
+      "nivel": "ctx-24k",
+      "verdict": false,
+      "status": "erro",
+      "detail": "Error: sem resposta em 300s",
+      "reasoningChars": 0,
+      "answer": "",
+      "error": "Error: sem resposta em 300s"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+Bateria v2 · nível longa · 27 testes · n_ctx 32768 · MAX_TOKENS 6000 · CTX_LONGO 16k,24k · 49.0 tok/linha (calibrado)
+OK c-mat-conta               5.4s    88 tok stop 
+OK c-mat-problema            7.1s   116 tok stop 
+OK c-logica-ordem           10.1s   167 tok stop 
+OK c-logica-pegadinha        3.8s    62 tok stop 
+XX c-logica-letras           3.6s    59 tok stop | esperado 6; resposta final: "4"
+OK c-conhecimento            1.8s    30 tok stop 
+OK c-formato-json            1.9s    31 tok stop 
+OK c-formato-lista           0.8s    14 tok stop 
+OK c-extracao                4.4s    72 tok stop 
+OK c-ferramenta              3.1s    47 tok tool_calls 
+OK c-codigo                  8.6s   140 tok stop 
+OK c-contexto-2k               1s    15 tok stop 
+XX l-mat-etapas             31.4s   290 tok stop | esperado 104794,8; resposta final: "104.796,80"
+XX l-logica-grade          244.3s  3370 tok stop | esperado Cecília, casa 1; resposta final: "Bento, casa 1."
+XX l-instr-restricoes       16.5s    60 tok stop | iniciais não formam MARES; linha com mais de 8 palavras; usou a palavra "água"
+XX l-extracao-pedido        35.6s   268 tok stop | campos errados: total
+XX l-ferramentas-seq        42.2s   101 tok stop | resposta final sem o total 1.730,50
+OK l-ferramentas-multi      44.3s   234 tok stop 
+OK l-codigo-expr            48.2s   553 tok stop 
+OK l-codigo-bug             20.8s    85 tok stop 
+XX l-codigo-sql             21.3s   108 tok stop |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | AssertionError: [('Bebid
+OK l-contexto-8k           231.1s    70 tok stop 
+-- l-escrita                24.7s   196 tok stop | 101 palavras (pedido 150–200); fatos citados: 6/6
+-- l-traducao               20.1s   130 tok stop | 73 palavras (original: 68)
+-- l-resumo                 27.4s   156 tok stop | 4 tópicos (pedido 4); cita 310 mil: sim; 1,2 milhão: sim; reforma aprovada: sim
+ER x-contexto-16k              -s     - tok  | Error: sem resposta em 300s
+ER x-contexto-24k              -s     - tok  | Error: sem resposta em 300s
+
+Resumo: 15/24 certos · 7 errados · 0 cortados · 2 com erro · 3 para avaliação manual · 0 pulados · 14.3 min
+Resultado: $SCRATCH

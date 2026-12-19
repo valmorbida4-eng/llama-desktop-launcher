@@ -1,0 +1,19 @@
+XX mat-percent              14.2s    80 tok stop 
+XX mat-problema             10.6s     3 tok stop 
+OK mat-juros                26.7s   280 tok stop 
+XX logica-ordem              9.9s     3 tok stop 
+XX logica-letras              10s     2 tok stop 
+OK logica-pegadinha         18.9s   145 tok stop 
+OK conhecimento-br           2.4s    30 tok stop 
+OK conhecimento-ciencia     10.7s    26 tok stop 
+OK formato-json             11.6s    17 tok stop 
+OK formato-lista            10.3s    11 tok stop 
+OK extracao                 16.1s    51 tok stop 
+OK ferramenta                 19s    35 tok tool_calls 
+OK codigo-cpf               30.6s   288 tok stop | OK
+OK codigo-bug                 20s    97 tok stop | OK
+OK codigo-sql               16.3s    69 tok stop | OK
+XX contexto-longo            NaNs undefined tok undefined 
+-- escrita-email            78.7s   114 tok stop 
+-- traducao                 12.2s    31 tok stop 
+-- resumo                   18.3s    85 tok stop 

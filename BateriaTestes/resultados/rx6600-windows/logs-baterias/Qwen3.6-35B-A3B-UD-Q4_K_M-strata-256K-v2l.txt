@@ -1,0 +1,31 @@
+Bateria v2 · nível longa · 27 testes · n_ctx 262144 · MAX_TOKENS 6000 · CTX_LONGO 16k,24k · 42.0 tok/linha (padrão)
+OK c-mat-conta              19.5s   945 tok stop 
+OK c-mat-problema           28.4s  1417 tok stop 
+OK c-logica-ordem           14.2s   583 tok stop 
+OK c-logica-pegadinha       19.6s   835 tok stop 
+OK c-logica-letras          12.3s   536 tok stop 
+OK c-conhecimento            9.8s   379 tok stop 
+OK c-formato-json              4s   139 tok stop 
+OK c-formato-lista          25.4s  1196 tok stop 
+OK c-extracao               44.9s  1956 tok stop 
+OK c-ferramenta              5.3s   132 tok tool_calls 
+OK c-codigo                 49.8s  2372 tok stop 
+OK c-contexto-2k            24.2s   872 tok stop 
+OK l-mat-etapas             51.8s  2427 tok stop 
+OK l-logica-grade           98.8s  4489 tok stop 
+OK l-instr-restricoes      102.2s  4264 tok stop 
+OK l-extracao-pedido        51.9s  2241 tok stop 
+OK l-ferramentas-seq        17.2s   552 tok stop 
+OK l-ferramentas-multi      23.8s   892 tok stop 
+OK l-codigo-expr           124.8s  5261 tok stop 
+OK l-codigo-bug             54.1s  2434 tok stop 
+OK l-codigo-sql             91.2s  3947 tok stop 
+XX l-contexto-8k            31.5s   768 tok stop | esperado Dourados, 530; resposta final: "Blumenau, 871"
+-- l-escrita                79.9s  4205 tok stop | 159 palavras (pedido 150–200); fatos citados: 5/6
+-- l-traducao                 73s  3319 tok stop | 75 palavras (original: 68)
+-- l-resumo                 48.5s  2043 tok stop | 4 tópicos (pedido 4); cita 310 mil: sim; 1,2 milhão: sim; reforma aprovada: sim
+OK x-contexto-16k           64.9s  1305 tok stop 
+OK x-contexto-24k           57.1s   380 tok stop 
+
+Resumo: 23/24 certos · 1 errados · 0 cortados · 0 com erro · 3 para avaliação manual · 0 pulados · 20.5 min
+Resultado: $SCRATCH

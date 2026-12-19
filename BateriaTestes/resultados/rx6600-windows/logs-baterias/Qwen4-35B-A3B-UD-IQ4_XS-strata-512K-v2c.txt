@@ -1,0 +1,16 @@
+Bateria v2 · nível curta · 12 testes · n_ctx 524288 · MAX_TOKENS 3000 · CTX_LONGO 0 · 42.0 tok/linha (padrão)
+OK c-mat-conta               6.6s   187 tok stop 
+OK c-mat-problema            8.4s   264 tok stop 
+OK c-logica-ordem            7.7s   220 tok stop 
+OK c-logica-pegadinha          9s   245 tok stop 
+OK c-logica-letras           7.1s   206 tok stop 
+OK c-conhecimento            4.8s   135 tok stop 
+OK c-formato-json            3.2s    80 tok stop 
+OK c-formato-lista           4.8s   130 tok stop 
+OK c-extracao                6.5s   181 tok stop 
+OK c-ferramenta              3.8s    70 tok tool_calls 
+OK c-codigo                  7.8s   240 tok stop 
+OK c-contexto-2k             8.6s    99 tok stop 
+
+Resumo: 12/12 certos · 0 errados · 0 cortados · 0 com erro · 0 para avaliação manual · 0 pulados · 1.3 min
+Resultado: $SCRATCH
