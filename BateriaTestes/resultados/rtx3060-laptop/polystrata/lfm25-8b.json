@@ -1,0 +1,11 @@
+{
+ "exe": "C:/PolyStrata-0.2.20-poly.16/engine/strata-poly.exe",
+ "args": ["--model", "C:/Modelos-GGUF/LFM2.5/LFM2.5-8B-A1B-Q4_K_M.gguf", "--max-context", "28672", "--vram-pool", "--vram-reserve-mib", "256"],
+ "cwd": "C:/PolyStrata-0.2.20-poly.16/engine",
+ "tokenizer": "C:/PolyStrata-0.2.20-poly.16/packs/lfm25-8b/tokenizer",
+ "model_name": "modelo-local",
+ "arch": "lfm2moe",
+ "lib_dirs": ["C:/PolyStrata-0.2.20-poly.16/engine"],
+ "parallel": 1,
+ "log": "C:/PolyStrata-0.2.20-poly.16/logs/lfm25-8b.engine.log"
+}

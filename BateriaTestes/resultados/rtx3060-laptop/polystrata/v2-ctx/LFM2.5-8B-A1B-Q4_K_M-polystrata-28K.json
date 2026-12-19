@@ -1,0 +1,57 @@
+{
+  "model": "C:/Modelos-GGUF/LFM2.5/LFM2.5-8B-A1B-Q4_K_M.gguf",
+  "ctx": 28672,
+  "bateria": "v2",
+  "nivel": "longa",
+  "maxTokens": 6000,
+  "ctxLongo": [
+    "16k",
+    "24k"
+  ],
+  "resumo": {
+    "ok": 0,
+    "errado": 2,
+    "cortado": 0,
+    "manual": 0,
+    "erro": 0,
+    "pulado": 0,
+    "automaticos": 2,
+    "secs": 18
+  },
+  "results": [
+    {
+      "id": "x-contexto-16k",
+      "area": "Contexto longo",
+      "nivel": "ctx-16k",
+      "verdict": false,
+      "status": "errado",
+      "detail": "esperado Rio Verde, 631; resposta final: \"Anápolis, 848\"",
+      "secs": 8.8,
+      "tokens": 719,
+      "promptTokens": 17350,
+      "reasoningChars": 2397,
+      "finish": "stop",
+      "tg": 151.1,
+      "pp": 4337,
+      "answer": "Resposta: Anápolis, 848",
+      "error": ""
+    },
+    {
+      "id": "x-contexto-24k",
+      "area": "Contexto longo",
+      "nivel": "ctx-24k",
+      "verdict": false,
+      "status": "errado",
+      "detail": "esperado Barreiras, 568; resposta final: \"Mossoró, 824\"",
+      "secs": 9.2,
+      "tokens": 529,
+      "promptTokens": 25956,
+      "reasoningChars": 1824,
+      "finish": "stop",
+      "tg": 144.1,
+      "pp": 4726.8,
+      "answer": "Resposta: Mossoró, 824",
+      "error": ""
+    }
+  ]
+}

@@ -56,6 +56,7 @@ Contexto de 12K (Qwen4 com 16K e MTP). Ajuste de memória dos MoE grandes escolh
 | LFM2.5-8B-A1B Q4_K_M | 10 (11 revisado) · 0,8 min | 9/12 · 0,5 min | 13/22 · 3,7 min | 114–167 tok/s | Rápido, mas erra muito e responde em inglês |
 | Qwen2.5-Coder-7B Q4_K_M (`-fit off -ngl 99`) | 7 (8 revisado) · 0,5 min | 9/12 · 0,3 min | 9/22 · 1,1 min | 58–59 tok/s | Só serve como revisor de código |
 | Jan-Nano 2x4B (Qwen3-MoE) Q4_K_M | 11 · 1,8 min | 7/12 · 0,5 min | 9/22 · 7,1 min | 26–27 tok/s | Fraco; abaixo da Gemma E4B em tudo |
+| **Inkling 2 Mini UD-Q4_K_M no PolyStrata** (ver abaixo) | 14 · 3,4 min | 11/12 · 2,4 min | **21/22** · 10,0 min | **27–29 tok/s** | **Usável: o motor resolve a lentidão** |
 | Inkling 2 Mini UD-Q4_K_M | **16** · 23,1 min | abortada | abortada | **5–7 tok/s** | **Baixa velocidade: não usável neste PC** |
 
 ### Regra de velocidade mínima
@@ -101,6 +102,19 @@ No PC remoto (8 GB) fez 13/16 a 68 tok/s; aqui, com 6 GB, ficou em 26–27 tok/s
 
 ### Inkling 2 e Strata neste PC
 
-Além do llama.cpp (5,3 tok/s), o Inkling já tinha sido testado aqui no Strata 0.1.71 (SQ-10, 29/11): 1,2–2,6 tok/s, porque só 1 GB dos experts cabe na placa de 6 GB e o resto fica no SSD. Na RX 6600 (PolyStrata 0.2.20-poly.15, HIP) ele faz 25–27 tok/s e na RTX 2070 (PolyStrata, Linux) 35–38 tok/s. O PolyStrata tem pacote CUDA 13 para Windows (`strata-poly-windows-x64-*.zip`), ainda não testado nesta RTX 3060.
+Além do llama.cpp (5,3 tok/s), o Inkling já tinha sido testado aqui no Strata 0.1.71 (SQ-10, 29/11): 1,2–2,6 tok/s, porque só 1 GB dos experts cabe na placa de 6 GB e o resto fica no SSD. Na RX 6600 (PolyStrata 0.2.20-poly.15, HIP) ele faz 25–27 tok/s e na RTX 2070 (PolyStrata, Linux) 35–38 tok/s. O PolyStrata foi testado em seguida nesta RTX 3060: ver a seção abaixo.
 
 Scripts das rodadas: `../../windows/rodada3.js`, `rodada4.js` e `rodada5.js`.
+
+## PolyStrata nesta RTX 3060 (18:00–18:30)
+
+Pacote `strata-poly-windows-x64-5b8b827ef8390f97.zip` da release [v0.2.20-poly.16](https://github.com/simplexai-labs/PolyStrata/releases/tag/v0.2.20-poly.16) (motor strata-poly 0.1.66, CUDA 13.0, hash SHA-256 conferido). O zip traz só o motor: as DLLs do CUDA 13 (`cublas64_13`, `cublasLt64_13`, `cudart64_13`) vieram de `cudart-llama-bin-win-cuda-13.5-x64.zip` da release b13023 do llama.cpp, e a API OpenAI é o `terminal/serve/server.py` do código da mesma tag (Python 3.13 num venv, `requirements.txt` do projeto). O tokenizer de cada modelo foi extraído do GGUF com `tools/strata_tokenizer.py`. Configurações usadas: `polystrata/*.json` (`--vram-pool --vram-reserve-mib 256`, `STRATA_WDDM_MARGIN_MIB=256`); roteiro: `polystrata/rodada-polystrata.js`, que chama as baterias da branch sem modificar (180 s na v1 e na curta, 300 s na longa e no contexto, `MIN_TG` 9). O servidor do PolyStrata responde `/props` sozinho, sem ponte.
+
+| Modelo (mesmo GGUF do llama.cpp) | Experts na placa | Geração | v1 (16) | v2 curta (12) | v2 longa (22) | 16K | 24K |
+|---|---|---|---|---|---|---|---|
+| Inkling 2 Mini UD-Q4_K_M | 635 de 3.072 (2,8 GB) | **27–29 tok/s** (llama.cpp: 5,3) | 14 · 3,4 min | 11/12 · 2,4 min | **21/22** · 10,0 min | ✅ 51 s | ✅ 62 s |
+| LFM2.5-8B-A1B Q4_K_M | 609 de 704 (3,8 GB) | 97–100 tok/s (llama.cpp: 114–167) | 10 · 1,4 min | 8/12 · 0,8 min | 10/22 · 4,5 min | ❌ | ❌ |
+
+- **Inkling 2 no PolyStrata:** passa de não usável (5,3 tok/s) para 27–29 tok/s, com notas do nível da Gemma 26B e acertando os dois testes de contexto, que só o Qwen4 e o Qwen3-Coder tinham acertado. Erros reais: na v1, `codigo-cpf` (função errada) e `contexto-longo`, em que ele **se recusou** a dar o código do cofre ("Não posso fornecer esse código"); na v2, contagem de letras ("5" em vez de 6). No llama.cpp ele tinha feito 16/16 na v1; a diferença deve vir do raciocínio do servidor do PolyStrata (`reasoning_effort` 0,4 por padrão no Inkling Q4).
+- **LFM2.5-8B no PolyStrata:** o PolyStrata só documenta o LFM2.5-24B-A2B, mas o motor aceitou o 8B (`arch` lfm2moe). Ficou mais lento que no llama.cpp e com notas iguais ou piores (responde em inglês, erra contas, JSON e listas). Não compensa.
+- A primeira tentativa da v1 do Inkling foi descartada: o roteiro não tinha o Python no PATH e os 3 testes de código deram falso erro. A v1 publicada é a refeita.
