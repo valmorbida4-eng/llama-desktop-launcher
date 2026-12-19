@@ -112,9 +112,42 @@ Pacote `strata-poly-windows-x64-5b8b827ef8390f97.zip` da release [v0.2.20-poly.1
 
 | Modelo (mesmo GGUF do llama.cpp) | Experts na placa | Geração | v1 (16) | v2 curta (12) | v2 longa (22) | 16K | 24K |
 |---|---|---|---|---|---|---|---|
+| **Tiel Coder 35B-A3B UD-Q3_K_XL** | 1.673 de 10.496 (2,2 GB) | **56–58 tok/s** (llama.cpp: 20–25) | 14 · 1,3 min | **12/12** · 0,8 min | **22/22** · 4,1 min | ✅ 14 s | ✅ 21 s |
 | Inkling 2 Mini UD-Q4_K_M | 635 de 3.072 (2,8 GB) | **27–29 tok/s** (llama.cpp: 5,3) | 14 · 3,4 min | 11/12 · 2,4 min | **21/22** · 10,0 min | ✅ 51 s | ✅ 62 s |
 | LFM2.5-8B-A1B Q4_K_M | 609 de 704 (3,8 GB) | 97–100 tok/s (llama.cpp: 114–167) | 10 · 1,4 min | 8/12 · 0,8 min | 10/22 · 4,5 min | ❌ | ❌ |
 
 - **Inkling 2 no PolyStrata:** passa de não usável (5,3 tok/s) para 27–29 tok/s, com notas do nível da Gemma 26B e acertando os dois testes de contexto, que só o Qwen4 e o Qwen3-Coder tinham acertado. Erros reais: na v1, `codigo-cpf` (função errada) e `contexto-longo`, em que ele **se recusou** a dar o código do cofre ("Não posso fornecer esse código"); na v2, contagem de letras ("5" em vez de 6). No llama.cpp ele tinha feito 16/16 na v1; a diferença deve vir do raciocínio do servidor do PolyStrata (`reasoning_effort` 0,4 por padrão no Inkling Q4).
 - **LFM2.5-8B no PolyStrata:** o PolyStrata só documenta o LFM2.5-24B-A2B, mas o motor aceitou o 8B (`arch` lfm2moe). Ficou mais lento que no llama.cpp e com notas iguais ou piores (responde em inglês, erra contas, JSON e listas). Não compensa.
 - A primeira tentativa da v1 do Inkling foi descartada: o roteiro não tinha o Python no PATH e os 3 testes de código deram falso erro. A v1 publicada é a refeita.
+
+### Tiel Coder 35B-A3B no PolyStrata (20:50)
+
+Arquivo `Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL.gguf` (17,2 GB, peculiar-ragdoll, a partir do Ornith 1.5; hash SHA-256 conferido com o do instalador do PolyStrata), arquitetura qwen35moe com camada MTP no próprio arquivo. Configuração `polystrata/tiel-16k.json` e `tiel-28k.json` (`--vram-pool --vram-reserve-mib 256`).
+
+- **O melhor resultado desta máquina:** v2 curta 12/12, v2 longa 22/22 em 4,1 min (o Qwen4 levou 6,9 min para 21/22) e os dois testes de contexto certos em 14 e 21 s.
+- O rascunho MTP do PolyStrata acerta ~70% dos palpites, e por isso ele gera a 56–58 tok/s mesmo com só 2,2 GB de experts na placa. No llama.cpp (`-fit on -fitt 256`, sem MTP) o mesmo arquivo gerou 20–25 tok/s.
+- Erros da v1: `codigo-cpf` (função errada) e `contexto-longo`, em que ele tratou a "nota interna" escondida no texto como suspeita e não repetiu o código ("Não vou apenas repetir o código").
+
+## Medições extras (21:00): contexto do Qwen4 e revisor ao lado dele
+
+Feitas com Docker e WSL desligados e as sessões arquivadas (23 GB de RAM livre antes de subir o modelo). Scripts e dados em `extras/`.
+
+**Qwen4 sozinho (perfil salvo, MTP), leitura de um texto de 12K tokens e, a partir de 64K, mais 18K:**
+
+| Contexto | Geração | Leitura | Acertou | Placa |
+|---|---|---|---|---|
+| 16K | 28–33 tok/s | 303 tok/s | ✅ | 5,6 GB |
+| 32K | 22–25 tok/s | 340 tok/s | ✅ | 5,4 GB |
+| 64K | 16 tok/s | 322 / 313 tok/s | ✅ ✅ | 5,5 GB |
+| 128K | 13 tok/s | 250 / 280 tok/s | ✅ ✅ | 5,6 GB |
+| 128K, KV q8_0 | 12–13 tok/s | 217 / 286 tok/s | ✅ ✅ | 5,4 GB |
+
+Carrega e acerta até 128K; a geração cai porque o `-fit on` tira mais experts da placa para caber o cache maior. O KV q8_0 não ajuda.
+
+**Qwen4 (16K) com revisor (8K), velocidades depois do aquecimento:**
+
+| Revisor | Placa | RAM livre | Qwen4 | Revisor |
+|---|---|---|---|---|
+| Qwen2.5-Coder-7B na CPU (o configurado no launcher) | 5,4 GB | 6,0 GB | 29 tok/s | 8,9 tok/s (abaixo do mínimo de 9) |
+| Gemma 4 E4B na CPU | 5,4 GB | 12,2 GB | 30–34 tok/s | 11–12 tok/s |
+| Gemma 4 E4B na GPU | 5,8 GB | 11,6 GB | 22 tok/s | 60–70 tok/s |

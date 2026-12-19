@@ -1,0 +1,57 @@
+{
+  "model": "C:/Modelos-GGUF/Tiel/Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL.gguf",
+  "ctx": 28672,
+  "bateria": "v2",
+  "nivel": "longa",
+  "maxTokens": 6000,
+  "ctxLongo": [
+    "16k",
+    "24k"
+  ],
+  "resumo": {
+    "ok": 2,
+    "errado": 0,
+    "cortado": 0,
+    "manual": 0,
+    "erro": 0,
+    "pulado": 0,
+    "automaticos": 2,
+    "secs": 35
+  },
+  "results": [
+    {
+      "id": "x-contexto-16k",
+      "area": "Contexto longo",
+      "nivel": "ctx-16k",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 13.8,
+      "tokens": 216,
+      "promptTokens": 17700,
+      "reasoningChars": 436,
+      "finish": "stop",
+      "tg": 54.3,
+      "pp": 1815.4,
+      "answer": "O selo de prioridade safira seguiu no caminhão de placa PXP-8491 (observação após o Registro 267). Esse caminhão aparece no Registro 102: saiu de Ji-Paraná para Rio Verde, levando 631 caixas de fertilizante.\n\nResposta: Rio Verde, 631",
+      "error": ""
+    },
+    {
+      "id": "x-contexto-24k",
+      "area": "Contexto longo",
+      "nivel": "ctx-24k",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 21.2,
+      "tokens": 377,
+      "promptTokens": 26431,
+      "reasoningChars": 998,
+      "finish": "stop",
+      "tg": 54.9,
+      "pp": 1852.3,
+      "answer": "Registro 154: o caminhão de placa BEX-4552 saiu de Ji-Paraná para Barreiras levando 568 caixas de azulejos.\n\nResposta: Barreiras, 568",
+      "error": ""
+    }
+  ]
+}

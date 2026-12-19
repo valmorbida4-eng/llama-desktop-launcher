@@ -1,0 +1,11 @@
+{
+ "exe": "C:/PolyStrata-0.2.20-poly.16/engine/strata-poly.exe",
+ "args": ["--model", "C:/Modelos-GGUF/Tiel/Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL.gguf", "--max-context", "28672", "--vram-pool", "--vram-reserve-mib", "256"],
+ "cwd": "C:/PolyStrata-0.2.20-poly.16/engine",
+ "tokenizer": "C:/PolyStrata-0.2.20-poly.16/packs/tiel/tokenizer",
+ "model_name": "modelo-local",
+ "arch": "qwen35moe",
+ "lib_dirs": ["C:/PolyStrata-0.2.20-poly.16/engine"],
+ "parallel": 1,
+ "log": "C:/PolyStrata-0.2.20-poly.16/logs/tiel-28k.engine.log"
+}

@@ -1,0 +1,5 @@
+{"cenario":"16K","vram_MiB":"5604","ram_livre_GB":"3.0","geracao_tok_s":"27.5 e 32.6","prompt_tokens":11724,"leitura_tok_s":"303","certo12":true,"leitura30_tok_s":null,"certo30":null}
+{"cenario":"32K","vram_MiB":"5446","ram_livre_GB":"2.8","geracao_tok_s":"22.1 e 24.7","prompt_tokens":11724,"leitura_tok_s":"340","certo12":true,"leitura30_tok_s":null,"certo30":null}
+{"cenario":"64K","vram_MiB":"5534","ram_livre_GB":"2.1","geracao_tok_s":"16.5 e 16.3","prompt_tokens":11724,"leitura_tok_s":"322","certo12":true,"leitura30_tok_s":"313","prompt30":18403,"certo30":true}
+{"cenario":"128K","vram_MiB":"5552","ram_livre_GB":"0.4","geracao_tok_s":"12.8 e 13.1","prompt_tokens":11724,"leitura_tok_s":"250","certo12":true,"leitura30_tok_s":"280","prompt30":18403,"certo30":true}
+{"cenario":"128K KV q8_0","vram_MiB":"5402","ram_livre_GB":"1.4","geracao_tok_s":"12.3 e 13.0","prompt_tokens":11724,"leitura_tok_s":"217","certo12":true,"leitura30_tok_s":"286","prompt30":18403,"certo30":true}
