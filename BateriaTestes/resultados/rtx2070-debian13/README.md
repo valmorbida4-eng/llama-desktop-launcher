@@ -1,0 +1,10 @@
+# Resultados: RTX 2070 8 GB · i3-8100 · 16 GB · Debian 13
+
+Parciais, salvos para revisão antes de subir para a `main`. Launcher 0.31.3, motor CUDA b13023.
+
+- `v1/`: bateria v1 (19 perguntas) em cada modelo sozinho, com os ajustes das combinações salvas. Os arquivos `*-sozinho-*` usam as combinações "sozinho" novas (Qwen3-4B 32K f16, Coder-7B 32K f16, Jan-Nano 16K f16).
+- `v1-conjuntos/`: bateria v1 pelo conjunto do launcher (Principal + Revisor e/ou Decisor). `*.events.jsonl` registra o que o Decisor conferiu e o que o Revisor refez. Só as 3 primeiras de 9 combinações estão aqui; o resto ainda está rodando.
+- `ajustes/`: medições do ajuste de cada modelo sozinho (velocidade de geração e leitura, carga em ~80% do contexto, VRAM).
+- `RESUMO.md`: tabela e revisão dos erros da primeira rodada.
+
+Os erros "Camberra", "23" na conta e "100 minutos" na explicação são falsos erros do corretor da v1; a v2 corrige isso.
