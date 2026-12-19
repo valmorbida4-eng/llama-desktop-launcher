@@ -1,0 +1,68 @@
+{
+  "model": "C:\\Modelos-GGUF\\Gemma4\\gemma-4-26B_q4_0-it.gguf",
+  "ctx": 28672,
+  "bateria": "v2",
+  "nivel": "longa",
+  "maxTokens": 6000,
+  "ctxLongo": [
+    "16k",
+    "24k"
+  ],
+  "resumo": {
+    "ok": 1,
+    "errado": 0,
+    "cortado": 1,
+    "manual": 0,
+    "erro": 0,
+    "pulado": 0,
+    "automaticos": 2,
+    "secs": 192.7
+  },
+  "results": [
+    {
+      "id": "x-contexto-16k",
+      "area": "Contexto longo",
+      "nivel": "ctx-16k",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 59.9,
+      "tokens": 576,
+      "promptTokens": 16555,
+      "reasoningChars": 1246,
+      "finish": "stop",
+      "tg": 30.7,
+      "pp": 402.8,
+      "answer": "Para encontrar a resposta, primeiro localizamos o caminhão com o selo de prioridade safira na observação da expedição:\n\"Observação da expedição: a carga com o selo de prioridade safira seguiu no caminhão de placa FJZ-1846.\"\n\nAgora, buscamos o Registro 100, que contém essa placa:\n\"Registro 100: o caminhão de placa FJZ-1846 saiu de Rio Verde para Imperatriz levando 637 caixas de filtros de óleo; conferente: Anselmo.\"\n\nO caminhão foi para Imperatriz e levou 637 caixas.\n\nResposta: Imperatriz, 637",
+      "error": ""
+    },
+    {
+      "id": "x-contexto-24k",
+      "area": "Contexto longo",
+      "nivel": "ctx-24k",
+      "verdict": false,
+      "status": "cortado",
+      "detail": "cortado em 2000 tokens (finish=length) · esperado Sobral, 360; resposta final: \"\"",
+      "secs": 132.8,
+      "tokens": 2000,
+      "promptTokens": 24906,
+      "reasoningChars": 4333,
+      "finish": "length",
+      "tg": 29.4,
+      "pp": 384.7,
+      "answer": "",
+      "error": ""
+    }
+  ],
+  "machine": "Ryzen 7 6800H · 31 GB · RTX 3060 Laptop 6 GB · Windows 11",
+  "launcher": "0.31.3",
+  "engine": "cuda b13023",
+  "loadSecs": 10,
+  "vramLoadedMiB": 5049,
+  "vramPeakMiB": 5077,
+  "freeRamBeforeGB": 22.8,
+  "freeRamLoadedGB": 17,
+  "parallel": 1,
+  "note": "sem perfil salvo; fitTarget 256 (MoE com especialistas na CPU pelo fit) · contexto 28672",
+  "args": "-m C:\\Modelos-GGUF\\Gemma4\\gemma-4-26B_q4_0-it.gguf -fit on -c 28672 -fitt 256 -fa on --alias modelo-local --host 127.0.0.1 --port 8350 --parallel 1 --reasoning-budget 2048"
+}

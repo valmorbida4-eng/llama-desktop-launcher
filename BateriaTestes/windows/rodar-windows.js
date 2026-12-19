@@ -16,7 +16,12 @@ const config = JSON.parse(fs.readFileSync(path.join(data, 'settings.json'), 'utf
 const port = Number(process.env.PORT || 8350);
 // BATERIA escolhe o script (padrão: a bateria v1); SAIDA separa a pasta de resultados (ex.: resultados-v2-curta).
 const here = __dirname, outDir = path.join(here, process.env.SAIDA || 'resultados-rtx3060');
-const bateria = path.resolve(here, process.env.BATERIA || 'bateria-testes.js');
+// Regra (19/12/2026): usar as baterias da branch testes, sem modificar.
+const RAMO = 'C:\\Prog_Apps\\llama-desktop-launcher-testes2\\BateriaTestes';
+const pedida = process.env.BATERIA || 'bateria-testes.js';
+const doRamo = { 'bateria-testes.js': path.join(RAMO, 'bateria-testes.js'), 'bateria-v2\\bateria-v2.js': path.join(RAMO, 'v2', 'bateria-v2.js') }[pedida];
+const bateria = doRamo && fs.existsSync(doRamo) ? doRamo : path.resolve(here, pedida);
+const MIN_TG = Number(process.env.MIN_TG || 9);
 fs.mkdirSync(outDir, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const engineDir = config.engineDir;
@@ -43,6 +48,8 @@ const RUNS = [
     settings: { context: '12288', fitTarget: '256', flash: 'on' }, note: 'sem perfil salvo; fitTarget 256 (MoE com especialistas na CPU pelo fit)' },
   { slug: 'Inkling-2-Mini-UD-Q4_K_M-12K', path: 'C:\\Modelos-GGUF\\Inkling2\\Inkling-2-Mini-UD-Q4_K_M.gguf',
     settings: { context: '12288', fitTarget: '256', flash: 'on' }, note: 'sem perfil salvo; fitTarget 256, esforço padrão' },
+  { slug: 'Jan-Nano-2x4B-Q4_K_M-12K', path: 'C:\\Modelos-GGUF\\Jan-Nano\\Qwen3-MOE-2x4B-8B-Jan-Nano-Instruct-II.Q4_K_M.gguf',
+    settings: { context: '12288', device: 'CUDA0', fitTarget: '128', flash: 'on' }, note: 'sem perfil salvo; fitTarget 128 (no remoto: 13/16 a 68 tok/s)' },
   { slug: 'Qwen3-Coder-30B-A3B-Instruct-Q4_K_M-12K', path: 'C:\\Modelos-GGUF\\Qwen3-Coder\\Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf',
     settings: { context: '12288', fitTarget: '256', flash: 'on' }, note: 'sem perfil salvo; fitTarget 256; candidato a substituir o Qwen2.5-Coder-7B' },
 ];
@@ -57,8 +64,11 @@ async function testOne(run) {
   if (run.path && !fs.existsSync(run.path)) { console.log(`\n=== ${run.slug}\nPULADO: arquivo não existe (${run.path})`); return; }
   const p = run.path ? { path: run.path } : prof(run.file), settings = run.path ? { ...run.settings } : run.tweak(p.cuda);
   // AJUSTE='{"fitTarget":"128"}' aplica o ajuste escolhido pela otimização (só em modelos sem perfil salvo).
+  // CONTEXTO=28672 troca o contexto de qualquer rodada (testes de contexto longo da v2).
+  if (process.env.CONTEXTO) { settings.context = String(process.env.CONTEXTO); run = { ...run, note: run.note + ' · contexto ' + process.env.CONTEXTO }; }
   if (process.env.AJUSTE && run.path) { Object.assign(settings, JSON.parse(process.env.AJUSTE)); run = { ...run, note: run.note + ' · ajuste otimizado ' + process.env.AJUSTE }; }
   const args = core.argsForModel({ path: p.path }, settings, 'server', port, { host: '127.0.0.1', parallel: 1 });
+  if (process.env.EXTRA_ARGS) args.push(...process.env.EXTRA_ARGS.split(' ').filter(Boolean));
   const env = params.llamaEnv(settings) || {};
   console.log(`\n=== ${run.slug}\nmotor: ${engineDir}\nargs: ${args.join(' ')}\nenv: ${JSON.stringify(env)}`);
   if (process.env.DRY) return;
@@ -81,10 +91,40 @@ async function testOne(run) {
   const load = Math.round((Date.now() - t0) / 1000), vramLoaded = vram(), ramLoaded = freeRamGB();
   console.log(`carga ${load}s · VRAM ${vramLoaded} MiB · RAM livre ${ram0} -> ${ramLoaded} GB ${ready ? '' : '· FALHOU ' + (exited || 'tempo esgotado')}`);
   const out = path.join(outDir, run.slug + '.json');
-  if (ready) {
+  // Limite por pergunta (regra de 19/12/2026): v1 e v2 curta 180 s; v2 longa (com ou sem CTX_LONGO) 300 s;
+  // sem limite (900 s) quando MAX_TOKENS >= 10000, o teste feito para ver respostas longas.
+  const timeoutS = process.env.TIMEOUT_S || (Number(process.env.MAX_TOKENS || 0) >= 10000 ? '900' : process.env.NIVEL === 'longa' ? '300' : '180');
+  let abortado = null;
+  if (ready && MIN_TG > 0) {
+    const tgs = [];
+    for (const q of ['Explique em uns 120 tokens o que é um transformador elétrico.', 'Liste 5 cuidados ao operar uma esteira transportadora, uma frase cada.']) {
+      try { const j = await (await fetch(`http://127.0.0.1:${port}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'user', content: q }], max_tokens: 200, temperature: 0.3 }) })).json(); tgs.push(j.timings.predicted_per_second); } catch { }
+    }
+    const tg0 = tgs.length ? tgs.reduce((a, b) => a + b, 0) / tgs.length : 0;
+    console.log(`velocidade inicial: ${tgs.map(x => x.toFixed(1)).join(' e ')} tok/s (mínimo ${MIN_TG})`);
+    if (tg0 < MIN_TG) abortado = { abortado: 'baixa velocidade', tok_s: Number(tg0.toFixed(1)), quando: 'antes da bateria' };
+  }
+  if (abortado) {
+    fs.writeFileSync(out, JSON.stringify({ model: p.path, ...abortado, results: [] }, null, 2));
+    console.log(`ABORTADO: baixa velocidade (${abortado.tok_s} tok/s)`);
+  }
+  if (ready && !abortado) {
+    console.log(`limite por pergunta: ${timeoutS} s`);
     const b = spawn(nodeExe, [bateria], { stdio: 'inherit', windowsHide: true,
-      env: { ...process.env, ELECTRON_RUN_AS_NODE: '', PORT: String(port), OUT: out, PATH: pythonDir + ';' + process.env.PATH } });
+      env: { ...process.env, ELECTRON_RUN_AS_NODE: '', PORT: String(port), OUT: out, TIMEOUT_S: timeoutS, MIN_TG: String(MIN_TG), PATH: pythonDir + ';' + process.env.PATH } });
+    // Monitor: a cada 30 s, média de geração das 3 últimas respostas (com 20+ tokens) no log do servidor.
+    const inicioLog = fs.statSync(log).size;
+    const mon = setInterval(() => {
+      try {
+        const txt = fs.readFileSync(log, 'utf8').slice(inicioLog);
+        const g = [...txt.matchAll(/(?<!prompt )eval time =\s*[\d.]+ ms \/\s*(\d+) tokens.*?([\d.]+) tokens per second/g)].filter(m => Number(m[1]) >= 20).map(m => Number(m[2]));
+        if (g.length >= 3) { const ult = g.slice(-3), med = ult.reduce((a, b) => a + b, 0) / 3;
+          if (med < MIN_TG) { abortado = { abortado: 'baixa velocidade', tok_s: Number(med.toFixed(1)), quando: 'durante a bateria' }; console.log(`ABORTADO durante a bateria: ${med.toFixed(1)} tok/s nas 3 últimas respostas`); clearInterval(mon); b.kill(); } }
+      } catch { }
+    }, 30000);
     await new Promise(r => b.on('exit', r));
+    clearInterval(mon);
+    if (abortado) { let prev = {}; try { prev = JSON.parse(fs.readFileSync(out, 'utf8')); } catch { } fs.writeFileSync(out, JSON.stringify({ ...prev, ...abortado }, null, 2)); }
     let peak = 0; try { peak = Math.max(...fs.readFileSync(vlog, 'utf8').split(/\r?\n/).map(Number).filter(n => n > 0)); } catch { }
     try { const j = JSON.parse(fs.readFileSync(out, 'utf8')); Object.assign(j, { machine: 'Ryzen 7 6800H · 31 GB · RTX 3060 Laptop 6 GB · Windows 11', launcher: launcherVersion,
       engine: 'cuda b13023', loadSecs: load, vramLoadedMiB: vramLoaded, vramPeakMiB: peak, freeRamBeforeGB: ram0, freeRamLoadedGB: ramLoaded, parallel: 1, note: run.note, args: args.join(' ') });

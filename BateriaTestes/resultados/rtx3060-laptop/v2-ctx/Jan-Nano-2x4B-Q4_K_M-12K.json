@@ -1,0 +1,7 @@
+{
+  "model": "Jan-Nano-2x4B-Q4_K_M-12K",
+  "engine": "cuda b13023",
+  "loadFailed": "tempo esgotado",
+  "args": "-m C:\\Modelos-GGUF\\Jan-Nano\\Qwen3-MOE-2x4B-8B-Jan-Nano-Instruct-II.Q4_K_M.gguf -fit on -c 28672 -fitt 128 -dev CUDA0 -fa on --alias modelo-local --host 127.0.0.1 --port 8350 --parallel 1",
+  "logTail": []
+}

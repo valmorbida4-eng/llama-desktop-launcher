@@ -1,0 +1,51 @@
+{
+  "model": "C:\\Modelos-GGUF\\Gemma4\\gemma-4-26B_q4_0-it.gguf",
+  "ctx": 28672,
+  "bateria": "v2",
+  "nivel": "longa",
+  "maxTokens": 6000,
+  "ctxLongo": [
+    "16k",
+    "24k"
+  ],
+  "resumo": {
+    "ok": 0,
+    "errado": 0,
+    "cortado": 1,
+    "manual": 0,
+    "erro": 0,
+    "pulado": 0,
+    "automaticos": 1,
+    "secs": 141.8
+  },
+  "results": [
+    {
+      "id": "x-contexto-24k",
+      "area": "Contexto longo",
+      "nivel": "ctx-24k",
+      "verdict": false,
+      "status": "cortado",
+      "detail": "cortado em 2000 tokens (finish=length) · esperado Sobral, 360; resposta final: \"- Registro 245: YMV\"",
+      "secs": 141.8,
+      "tokens": 2000,
+      "promptTokens": 24906,
+      "reasoningChars": 2252,
+      "finish": "length",
+      "tg": 27.4,
+      "pp": 361.9,
+      "answer": "Para encontrar a resposta, primeiro localizamos a informação sobre o selo de prioridade safira nas observações:\n\n\"Observação da expedição: a carga com o selo de prioridade safira seguiu no caminhão de placa **KKV-5553**.\"\n\nAgora, procuramos o registro correspondente à placa **KKV-5553** na lista:\n\n\"Registro 393: o caminhão de placa YYY-5275 saiu de Dourados para Chapecó levando 615 caixas de sementes de milho; conferente: Zuleica.\nObservação da expedição: a carga com o selo de prioridade safira seguiu no caminhão de placa KKV-5553.\nRegistro 394: o caminhão de placa WDJ-5370...\"\n\nAo revisar a lista completa de registros, o caminhão com a placa **KKV-5553** não aparece nos registros numerados (do 1 ao 554). No entanto, a pergunta pede para identificar para qual cidade foi e quantas caixas levou o caminhão que transportou essa carga específica.\n\nRevisando a lista novamente para encontrar a placa **KKV-5553**:\n- Registro 1 a 393... (não encontrado)\n- Observação (menciona KKV-5553)\n- Registro 394 a 554... (não encontrado)\n\n*Autocorreção/Re-leitura:* Devo verificar se a placa foi mencionada em algum outro lugar ou se cometi um erro de leitura.\nVou procurar por \"KKV-5553\" novamente.\n...\n(Busca minuciosa por \"KKV-5553\")\n...\nNão há nenhum registro com a placa KKV-5553 na lista fornecida.\n\n*Revisão da estratégia:* Se a placa KKV-5553 não está nos registros, pode haver um erro no enunciado ou na lista. No entanto, em problemas de lógica desse tipo, às vezes a placa está \"escondida\" ou eu devo procurar por uma placa similar. \n\nVamos verificar se a placa **KKV-5553** aparece em algum lugar que eu ignorei.\n- Registro 1: CHT-7907\n- Registro 222: XNL-5398\n- Registro 393: YYY-5275\n- Registro 394: WDJ-5370\n- Registro 453: YYU-8913\n- Registro 454: ABZ-1203\n\n*Atenção:* Notei que a observação sobre a prioridade **safira** está posicionada exatamente entre o **Registro 393** e o **Registro 394**. Em muitos testes de lógica, quando uma informação de \"observação\" é inserida entre dois registros, ela pode estar se referindo ao registro que acabou de ser mencionado ou ao que está por vir, mas o enunciado diz que a carga *seguiu no caminhão de placa KKV-5553*.\n\nSe a placa KKV-5553 não está na lista, vamos verificar se houve um erro de digitação na pergunta ou se a placa é, na verdade, uma das que estão nos registros.\nVou procurar por todas as placas que começam com \"KKV\":\n- Registro 11: KEV-9224\n- Registro 21: KWS-1707\n- Registro 22: MCT-3581\n- Registro 34: JCR-3979\n- Registro 47: CHK-9797\n- Registro 116: UAS-4213\n- Registro 151: ARB-9099\n- Registro 165: BGD-6107\n- Registro 184: KPK-9194\n- Registro 216: PAH-3795\n- Registro 224: HDA-2674\n- Registro 234: CVR-5455 (não, é 5456)\n- Registro 235: BNM-4716\n- Registro 244: LSQ-4156\n- Registro 245: YMV",
+      "error": ""
+    }
+  ],
+  "machine": "Ryzen 7 6800H · 31 GB · RTX 3060 Laptop 6 GB · Windows 11",
+  "launcher": "0.31.3",
+  "engine": "cuda b13023",
+  "loadSecs": 14,
+  "vramLoadedMiB": 5198,
+  "vramPeakMiB": 5226,
+  "freeRamBeforeGB": 21.5,
+  "freeRamLoadedGB": 15.9,
+  "parallel": 1,
+  "note": "sem perfil salvo; fitTarget 256 (MoE com especialistas na CPU pelo fit) · contexto 28672",
+  "args": "-m C:\\Modelos-GGUF\\Gemma4\\gemma-4-26B_q4_0-it.gguf -fit on -c 28672 -fitt 256 -fa on --alias modelo-local --host 127.0.0.1 --port 8350 --parallel 1 --reasoning-budget 1024"
+}

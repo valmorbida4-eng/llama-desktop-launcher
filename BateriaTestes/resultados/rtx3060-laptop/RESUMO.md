@@ -43,7 +43,7 @@ Correção sugerida para o perfil do Coder-7B no CUDA:
 - No remoto (RTX 2070 8 GB), o Qwen4 2×64K fez 16/16 a 24,8 tok/s. Aqui fez 16/16 a 32 tok/s, mesmo com só 6 GB de VRAM. O rascunho MTP e a RAM maior (31 GB contra 16 GB) devem explicar a diferença.
 - O Coder-7B tem a mesma nota nas duas máquinas (7–8/16): serve como revisor de código, não como assistente geral.
 
-## Todos os modelos: bateria v1 e bateria v2 (atualizado às 13:20)
+## Todos os modelos: bateria v1 e bateria v2 (atualizado às 15:10)
 
 Contexto de 12K (Qwen4 com 16K e MTP). Ajuste de memória dos MoE grandes escolhido por medição (`v1/velocidade.jsonl`): margem `-fitt 256` venceu nos três, com diferenças abaixo de 3%. Acertos automáticos; na v1, "revisado" corrige os falsos erros conhecidos.
 
@@ -55,6 +55,7 @@ Contexto de 12K (Qwen4 com 16K e MTP). Ajuste de memória dos MoE grandes escolh
 | Qwen3-Coder-30B-A3B Q4_K_M | 14 · 1,9 min | 11/12 · 0,8 min | 17/22 · 4,2 min | 23–26 tok/s | Bem melhor que o Coder 2.5-7B; falha em lógica |
 | LFM2.5-8B-A1B Q4_K_M | 10 (11 revisado) · 0,8 min | 9/12 · 0,5 min | 13/22 · 3,7 min | 114–167 tok/s | Rápido, mas erra muito e responde em inglês |
 | Qwen2.5-Coder-7B Q4_K_M (`-fit off -ngl 99`) | 7 (8 revisado) · 0,5 min | 9/12 · 0,3 min | 9/22 · 1,1 min | 58–59 tok/s | Só serve como revisor de código |
+| Jan-Nano 2x4B (Qwen3-MoE) Q4_K_M | 11 · 1,8 min | 7/12 · 0,5 min | 9/22 · 7,1 min | 26–27 tok/s | Fraco; abaixo da Gemma E4B em tudo |
 | Inkling 2 Mini UD-Q4_K_M | **16** · 23,1 min | abortada | abortada | **5–7 tok/s** | **Baixa velocidade: não usável neste PC** |
 
 ### Regra de velocidade mínima
@@ -66,3 +67,40 @@ A partir de 19/12/2026, **abaixo de 9 tok/s o modelo é considerado não usável
 ### Coder-7B refeito
 
 Na rodada das 11:35, com os mesmos argumentos (29/29 camadas na GPU, 5.159 MiB), ele gerou só 26 tok/s, com os downloads de 50 GB rodando em paralelo. Às 13:18, com a máquina livre, gerou 58–59 tok/s, o mesmo do teste rápido. Os arquivos `-ngl99` são da rodada das 13:18. As notas mudaram pouco (v2 curta 7 → 9, v2 longa 10 → 9) e o tempo da longa caiu de 6,0 para 1,1 min.
+
+## Rodadas 3 a 5 (14:00–15:00): contexto longo, Gemma 26B e Jan-Nano
+
+Regras em vigor nestas rodadas (as de `../../LIMITES.md`): mínimo de 9 tok/s (checagem antes, com 2 perguntas curtas, e durante, pela média das 3 últimas respostas a cada 30 s); 180 s por pergunta na v1 e na v2 curta; 300 s na v2 longa e nos testes de contexto. Nenhum resultado anterior passou desses limites, então as notas acima continuam valendo.
+
+### Contexto longo (servidor com 28K, `CTX_LONGO=16k,24k`)
+
+| Modelo | 16K | 24K | Pasta |
+|---|---|---|---|
+| Qwen4 35B-A3B (perfil salvo, MTP) | ✅ 63 s | ✅ 78 s | `v2-ctx` |
+| Qwen3-Coder-30B-A3B | ✅ 52 s | ✅ 71 s | `v2-ctx` |
+| Gemma 4 26B QAT | ✅ 60 s | ✂️ cortado em 2.000 tokens (133 s) | `v2-ctx` |
+| Gemma 4 E4B | ✅ 15 s | ❌ "Rio Verde, 491" (esperado "Sobral, 360") | `v2-ctx` |
+| LFM2.5-8B-A1B | ❌ "Pelotas, 553" (esperado 698) | ❌ "Mossoró, 818" | `v2-ctx` |
+| Jan-Nano 2x4B | abortado | abortado | Com 28K de contexto caiu para **7,1 tok/s** (parte do modelo sai da GPU) |
+
+### Gemma 26B: "modelo que pensa demais"
+
+| Medida | Resultado | Pasta |
+|---|---|---|
+| v2 longa original (MAX_TOKENS 6000) | 19/22, 3 cortes | `v2-longa` |
+| Os 3 testes cortados com MAX_TOKENS 10000 | os 3 cortados de novo, ~345 s cada: o raciocínio não termina | `v2-longa-10k` |
+| Os 3 testes com `--reasoning-budget 2048` | **3/3 certos** (72–104 s) → longa **22/22** | `v2-longa-raciocinio` |
+| Contexto 24K com `--reasoning-budget 2048` | cortado: o teste limita a resposta em 2.000 tokens, então o orçamento não atua | `v2-ctx-raciocinio` |
+| Contexto 24K com `--reasoning-budget 1024` | cortado em 2.000 tokens: depois do raciocínio ela passa a listar os registros na própria resposta | `v2-ctx-raciocinio1024` |
+
+Conclusão: com `--reasoning-budget 2048` a Gemma 26B empata com o Qwen4 na v2 longa (22/22), mas é mais lenta (27 contra 32–36 tok/s) e não resolve o contexto de 24K.
+
+### Jan-Nano 2x4B
+
+No PC remoto (8 GB) fez 13/16 a 68 tok/s; aqui, com 6 GB, ficou em 26–27 tok/s e acertou 11/16, 7/12 e 9/22. Erra contas, contagem de letras e os testes de código. Não compensa: a Gemma E4B é mais rápida e acerta muito mais.
+
+### Inkling 2 e Strata neste PC
+
+Além do llama.cpp (5,3 tok/s), o Inkling já tinha sido testado aqui no Strata 0.1.71 (SQ-10, 29/11): 1,2–2,6 tok/s, porque só 1 GB dos experts cabe na placa de 6 GB e o resto fica no SSD. Na RX 6600 (PolyStrata 0.2.20-poly.15, HIP) ele faz 25–27 tok/s e na RTX 2070 (PolyStrata, Linux) 35–38 tok/s. O PolyStrata tem pacote CUDA 13 para Windows (`strata-poly-windows-x64-*.zip`), ainda não testado nesta RTX 3060.
+
+Scripts das rodadas: `../../windows/rodada3.js`, `rodada4.js` e `rodada5.js`.
