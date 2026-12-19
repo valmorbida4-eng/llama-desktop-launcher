@@ -4,7 +4,8 @@ Valem para todas as máquinas, para que os resultados possam ser comparados. For
 
 | Regra | Valor | Como aplicar |
 |---|---|---|
-| Velocidade mínima | **9 tok/s** de geração | Antes de começar, mande 2 perguntas curtas e meça a geração. Se der menos de 9 tok/s, registre `{"abortado":"baixa velocidade","tok_s":X}` no JSON de cada bateria e passe para o próximo modelo ou combinação. Durante a bateria, confira a cada 30 s a média das últimas 3 respostas e interrompa se ela cair abaixo de 9 tok/s. Um modelo abaixo disso não é usável. |
+| Velocidade mínima | **9 tok/s** de geração | `MIN_TG=9`: a bateria aborta sozinha quando a mediana de 3 respostas ou mais fica abaixo de 9 tok/s, e registra `abortado` no JSON. Quando o servidor não informa `timings` (o Strata não informa), meça a geração pelo log do servidor: 2 perguntas curtas antes de começar e a média das últimas 3 respostas a cada 30 s. Abaixo de 9 tok/s o modelo não é usável, e a bateria passa para o próximo modelo ou combinação. |
+| Tempo mediano por pergunta (combinações) | **120 s** | `MAX_SECS=120`: a bateria aborta quando a mediana do tempo por pergunta passa disso. Serve para combinações, em que o tempo do revisor e do decisor não aparece na velocidade de geração. |
 | Tempo por pergunta na v1 e na v2 curta | **180 s** | `TIMEOUT_S=180`. As duas baterias já leem essa variável. |
 | Tempo por pergunta na v2 longa | **300 s** | `TIMEOUT_S=300 NIVEL=longa CTX_LONGO=16k,24k` |
 | Pergunta que estoura o tempo | Conta como erro por tempo, não como resposta errada | É o comportamento padrão das baterias. |
