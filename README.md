@@ -87,6 +87,7 @@ As versões oficiais de Linux são construídas em Ubuntu; a compatibilidade com
 
 ## Histórico de versões
 
+- **v0.31.2:** resultados da máquina remota com RTX 2070 (i3-8100, 16 GB, Debian 13) em [docs/maquinas/rtx2070-debian13](docs/maquinas/rtx2070-debian13/README.md): relatório, combinações e perfis importáveis; o guia de ajustes ([TUNING](docs/TUNING-pt-BR.md)) ganhou o cache de especialistas, as 2 sessões de 64K, o LoRA com 128K, o Inkling 2 no PolyStrata e a comparação dos motores b13435.
 - **v0.31.1:** a atualização pelo app no Linux mostra cada etapa no cartão (pacote conferido, instalando), cancela se a janela de senha do sistema não for respondida em 5 minutos e mostra os erros sem o prefixo técnico; **Buscar modelos** da origem CLI fica desligado quando o programa não foi encontrado ou não é suportado.
 - **v0.31.0:** origem **CLI** por função: Principal, Revisor e Decisor podem usar o login da sua assinatura no Claude Code, no Codex ou no OpenCode (sem chave de API, sem ferramentas, só texto; o Antigravity ainda não é suportado), com fila de 2 por função, prazo de 10 minutos e pedidos canceláveis no Monitor. O cartão **Modelos de nuvem** (ponte do opencode na 8180) foi removido; o uso equivalente é **Origem: CLI → OpenCode**.
 - **v0.30.2:** o download do modelo do assistente pelo card **Assistente** mostra a barra e o texto de progresso no próprio card (antes só apareciam em Primeiros passos), desliga o botão enquanto baixa e mostra no card a mensagem de fim ou de erro.

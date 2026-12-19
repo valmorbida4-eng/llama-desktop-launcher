@@ -1,0 +1,18 @@
+{
+ "exe": "~/.local/share/polystrata/strata-poly-wrap",
+ "args": [
+  "--model",
+  "~/Models/GGUF/Inkling-2-Mini/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+  "--max-context",
+  "32768"
+ ],
+ "cwd": "~/.local/share/polystrata",
+ "tokenizer": "~/.local/share/strata/Strata-data/packs/inkling-2-mini-sq-10/tokenizer",
+ "model_name": "inkling-2-mini-poly",
+ "arch": "inkling2_loop",
+ "lib_dirs": [
+  "~/.local/share/strata/components/engine/0.1.83-linux-x86_64-cuda-cuda13"
+ ],
+ "parallel": 1,
+ "log": "~/.local/state/strata/launch/inkling-2-mini-poly.engine.log"
+}

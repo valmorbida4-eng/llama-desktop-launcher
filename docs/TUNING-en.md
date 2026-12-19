@@ -56,10 +56,20 @@ Profile line: `-fit on -c 16384 -fitt 256 -fa on --spec-type draft-mtp -md mtp-Q
 
 ## Qwen4-35B-A3B on the RTX 2070 (CUDA, 8 GB)
 
-- **1 session:** UD-IQ4_XS, 8K context, `-ncmoe 36`, 2-token MTP. Best variant: with the Multilingual-Fix LoRA and MTP, 15/27 on Hanoi and 286.9 s for 15 calls.
-- **2 sessions of 16K:** `-ncmoe 38`, **no MTP**. With two sessions, MTP takes ~2.2 GB more VRAM and sometimes helps, sometimes slows the pair.
-- **Strata on this card:** UD-Q4_K_XL at 4.70 tok/s, against 6.97 on llama.cpp Vulkan.
-- Before b13023, IQ4_XS on Vulkan b13002 with `-ncmoe 32` and no MTP gave only 4.6 tok/s.
+Full report, combinations and exported profiles (in Portuguese): [maquinas/rtx2070-debian13](maquinas/rtx2070-debian13/README.md).
+
+- **An expert cache in VRAM pays off the most:** `-ncmoe 38` with `--moe-cache-mib` and `--moe-cache-cpu-share 0.95` took generation from 16.0 to 42.4 tok/s (prompt from 213 to 372), measured with 512 forced tokens on `/completion`. The experts left on the CPU (~17–19 GB) do not fit in the ~13 GB of free RAM; the cache keeps the most used ones in VRAM, and with share 0.95 the CPU computes most misses. Share 0 gives 27.4 tok/s; share 1.0 cuts generation by 30%.
+- **2 sessions of 64K (saved profile):** context 131072, `-ncmoe 38`, KV q4_0, `-fa on`, `-ub 768`, 3100 MiB cache, share 0.95, `-no-kvu`. One chat: 32.5 tok/s, prompt at 230. Two at once: ~37 tok/s combined. A 52K-token prompt was read at 519 tok/s. Peak 7.76 GB. `-ub 768` reads the prompt 24% faster than 512; threads, `-b` and `-ncmoe` 37 or 39 changed nothing beyond noise.
+- **1 session of 128K with the Multilingual-Fix LoRA:** KV q4_0, `-ub 512`, 2700 MiB cache: 25.4 tok/s, prompt at 184. Few Qwen4 layers keep KV, so 128K is only ~9% slower than 32K; what weighs on VRAM is the `-ub` compute buffer. The LoRA alone costs ~18%.
+- **MTP with the expert cache does not pay off:** it takes the cache's VRAM; memory runs out or generation drops to 16 tok/s.
+- **b13435 vs b13023 (CUDA):** 2×64K with a 3100 MiB cache does not start on b13435 (out of VRAM); with 2800 it does 29.0 tok/s, against 31.9 on b13023. The other profiles tied, and CUDA stayed on b13023. On the CPU engine, b13435 was slightly better for reviewer and decider (Qwen3-4B: 6.7 vs 5.4 tok/s).
+- **Inkling 2 Mini:** on PolyStrata v0.2.20-poly.15 (GSQ-RCO IQ3_S, 32K) it does 35.3 tok/s, prompt at 516, with a 93% expert-cache hit rate. On llama.cpp b13023 it stays at ~4 tok/s, because the compute buffer asks for ~5.2 GB at 32K and no VRAM is left for the cache. The Strata 0.1.83 server passes `--draft off`, which `strata-poly` rejects; a wrapper that swaps it for `--no-draft` was needed.
+- **Reviewer and decider next to Qwen4:**
+  - the Lev decider on the CPU costs the main model ~3.6 tok/s and answers in ~3.4 s;
+  - the Qwen3-4B reviewer on the CPU does 5.4 tok/s; right after each review the main model drops to ~19 tok/s until RAM settles;
+  - the Qwen3-4B reviewer on the GPU fits with the main model at 32K (`-ncmoe 40`, 1000 MiB cache) and the reviewer at 12K with KV q8_0: 7.5 GB total, reviewer at 100 tok/s (55 with an 11K prompt), main model at 23–30 tok/s;
+  - two large models together do not pay off: the large reviewer stays on the CPU at 1.8–3.8 tok/s.
+- **Before the expert cache:** 1 session of 8K with `-ncmoe 36` and 2-token MTP (with LoRA and MTP, 15/27 on Hanoi and 286.9 s for 15 calls); 2 sessions of 16K with `-ncmoe 38` and no MTP. Strata with UD-Q4_K_XL did 4.70 tok/s, against 6.97 on llama.cpp Vulkan, and IQ4_XS on Vulkan b13002 with `-ncmoe 32` gave 4.6 tok/s.
 
 ## Strata on the RX 6600 (PolyStrata 0.2.20, HIP RDNA2)
 
@@ -112,11 +122,14 @@ Measured on 2026-12-15/16 on Colab VMs (T4: 50 GB RAM, 8 threads). Qwen4-35B-A3B
 | Qwen3.8-27B dense | RX 6600 | — | 2.7 tok/s (does not fit in 8 GB) |
 | Qwen2.5-Coder 7B Q4_K_M | RTX 2070 (Vulkan) | — | 57.7 tok/s, 46/70 on code |
 | Qwen3-Coder 30B Q2_K | RTX 2070 | `-ncmoe 24`, 12K | 26.2 tok/s, 68/70 on code |
+| Qwen3-Coder 30B Q2_K | RTX 2070 (CUDA) | 64K, KV q4_0, `-ncmoe 25 -ub 768` | 27.7 tok/s, prompt at 575 |
+| Qwen2.5-Coder 7B Q4_K_M | RTX 2070 (CUDA) | fully on GPU, 32K, KV q8_0 | 59 tok/s, prompt at ~1,600 |
 
 ## Rules that held
 
 - **MoE on a 6–8 GB GPU:** move experts to the CPU (`-ncmoe`) until dedicated VRAM stops spilling. Spilling into shared memory costs more than running on the CPU.
 - **MTP:** start with a **2-token** draft. 3 or more only helps with a strong CPU. Turn it off with 2 or more sessions on 8 GB.
+- **Expert cache (`--moe-cache-mib`):** when the experts left on the CPU do not fit in free RAM, keeping the most used ones in VRAM paid off more than pinning layers on the GPU (RTX 2070: from 16 to 42 tok/s).
 - **q8_0 cache (8-bit KV):** fits more context, but on llama.cpp it did not speed up generation on these machines.
 - **New engine for a new model:** check the minimum llama.cpp version before blaming the profile.
 - **Decider and reviewer:** run well on the CPU (Lev, Kev-4B, Qwen2.5-Coder 7B) and leave the GPU to the main model.
