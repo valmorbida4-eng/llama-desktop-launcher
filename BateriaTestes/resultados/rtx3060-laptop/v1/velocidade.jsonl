@@ -10,3 +10,5 @@
 {"label":"inkling-fitt128","vram":5903,"tg":6.909211892773284,"args":["-m","C:\\Modelos-GGUF\\Inkling2\\Inkling-2-Mini-UD-Q4_K_M.gguf","-c","12288","-fa","on","-lv","4","-fit","on","-fitt","128"]}
 {"label":"inkling-fitt128-ub1024","vram":5901,"tg":6.600269427854432,"args":["-m","C:\\Modelos-GGUF\\Inkling2\\Inkling-2-Mini-UD-Q4_K_M.gguf","-c","12288","-fa","on","-lv","4","-fit","on","-fitt","128","-b","2048","-ub","1024"]}
 {"label":"inkling-fitt512","vram":5903,"tg":7.143446571057249,"args":["-m","C:\\Modelos-GGUF\\Inkling2\\Inkling-2-Mini-UD-Q4_K_M.gguf","-c","12288","-fa","on","-lv","4","-fit","on","-fitt","512"]}
+{"label":"coder7b-args-bateria","vram":5220,"tg":59.11011403705078,"args":["-m","C:\\Modelos-GGUF\\Auxiliares\\Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf","-fit","off","-ngl","99","-c","12288","-dev","CUDA0","-b","512","-ub","256","-ctk","f16","-ctv","f16","-lv","4"]}
+{"label":"coder7b-ngl99-simples","vram":5296,"tg":59.23441793071396,"args":["-m","C:\\Modelos-GGUF\\Auxiliares\\Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf","-fit","off","-ngl","99","-c","12288","-dev","CUDA0","-lv","4"]}

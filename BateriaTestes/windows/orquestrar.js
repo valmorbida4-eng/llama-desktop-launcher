@@ -15,9 +15,21 @@ function bateria(slug, nome, extraEnv = {}) {
   log(`>>> ${nome}: ${slug}`);
   spawnSync(exe, [path.join(here, 'rodar-windows.js')], { stdio: 'inherit', env, cwd: here });
 }
+// Regra do usuário (19/12/2026): abaixo de 9 tok/s o modelo não é usável. Aborta, registra como baixa velocidade e segue.
+const MIN_TG = Number(process.env.MIN_TG || 9);
+function registrarLento(slug, tg, onde) {
+  const f = path.join(here, 'resultados-rtx3060', 'baixa-velocidade.jsonl');
+  fs.appendFileSync(f, JSON.stringify({ slug, tg: Number(tg.toFixed(1)), minimo: MIN_TG, onde, quando: new Date().toISOString() }) + '\n');
+  log(`BAIXA VELOCIDADE: ${slug} a ${tg.toFixed(1)} tok/s (mínimo ${MIN_TG}) em ${onde}; pulando o resto`);
+}
+function tgMediana(arq) {
+  try { const t = JSON.parse(fs.readFileSync(arq, 'utf8')).results.map(r => r.tg).filter(Boolean).sort((a, b) => a - b); return t.length ? t[t.length >> 1] : null; } catch { return null; }
+}
 function tres(slug, ajuste) {
   const a = ajuste ? { AJUSTE: JSON.stringify(ajuste) } : {};
   bateria(slug, 'v1', a);
+  const tg = tgMediana(path.join(here, 'resultados-rtx3060', slug + '.json'));
+  if (tg !== null && tg < MIN_TG) { registrarLento(slug, tg, 'bateria v1'); return; }
   bateria(slug, 'v2 curta', { ...a, BATERIA: 'bateria-v2\\bateria-v2.js', SAIDA: 'resultados-v2-curta', NIVEL: 'curta' });
   bateria(slug, 'v2 longa', { ...a, BATERIA: 'bateria-v2\\bateria-v2.js', SAIDA: 'resultados-v2-longa', NIVEL: 'longa' });
 }
@@ -41,7 +53,7 @@ function otimizar(rotulo, modelo) {
     if (r.tg > best.tg * 1.03) { best.tg = r.tg; best.k = k; } // só troca se ganhar mais de 3%
   }
   log(`otimização ${rotulo}: escolhido ${best.k} (${best.tg.toFixed(1)} tok/s)`);
-  return CFGS[best.k].ajuste;
+  return { ajuste: CFGS[best.k].ajuste, tg: best.tg };
 }
 
 const MODELOS = [
@@ -57,6 +69,7 @@ for (const m of MODELOS) {
   log(`##### ${m.slug}`);
   esperar(m.arq, m.bytes);
   const ajuste = otimizar(m.rotulo, m.arq);
-  tres(m.slug, ajuste);
+  if (ajuste.tg < MIN_TG) { registrarLento(m.slug, ajuste.tg, 'otimização'); continue; }
+  tres(m.slug, ajuste.ajuste);
 }
 log('##### FIM');

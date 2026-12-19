@@ -42,3 +42,27 @@ Correção sugerida para o perfil do Coder-7B no CUDA:
 
 - No remoto (RTX 2070 8 GB), o Qwen4 2×64K fez 16/16 a 24,8 tok/s. Aqui fez 16/16 a 32 tok/s, mesmo com só 6 GB de VRAM. O rascunho MTP e a RAM maior (31 GB contra 16 GB) devem explicar a diferença.
 - O Coder-7B tem a mesma nota nas duas máquinas (7–8/16): serve como revisor de código, não como assistente geral.
+
+## Todos os modelos: bateria v1 e bateria v2 (atualizado às 13:20)
+
+Contexto de 12K (Qwen4 com 16K e MTP). Ajuste de memória dos MoE grandes escolhido por medição (`v1/velocidade.jsonl`): margem `-fitt 256` venceu nos três, com diferenças abaixo de 3%. Acertos automáticos; na v1, "revisado" corrige os falsos erros conhecidos.
+
+| Modelo | v1 (16) | v2 curta (12) | v2 longa (22 autom.) | Geração | Situação |
+|---|---|---|---|---|---|
+| Qwen4 35B-A3B UD-IQ4_XS (perfil salvo, MTP) | 14 (16 revisado) · 4,1 min | **12/12** · 1,4 min | **21/22** · 6,9 min | 32–36 tok/s | Melhor resultado geral |
+| Gemma 4 26B-A4B QAT Q4_0 | 15 · 8,2 min | **12/12** · 3,9 min | 19/22 · 25,3 min | 27–29 tok/s | Os 3 erros da longa são cortes em 6.000 tokens (raciocínio longo demais) |
+| Gemma 4 E4B Q4_K_M | **16** · 2,5 min | 11/12 (12 revisado) · 1,2 min | 19/22 · 5,4 min | 69–71 tok/s | Melhor custo-benefício |
+| Qwen3-Coder-30B-A3B Q4_K_M | 14 · 1,9 min | 11/12 · 0,8 min | 17/22 · 4,2 min | 23–26 tok/s | Bem melhor que o Coder 2.5-7B; falha em lógica |
+| LFM2.5-8B-A1B Q4_K_M | 10 (11 revisado) · 0,8 min | 9/12 · 0,5 min | 13/22 · 3,7 min | 114–167 tok/s | Rápido, mas erra muito e responde em inglês |
+| Qwen2.5-Coder-7B Q4_K_M (`-fit off -ngl 99`) | 7 (8 revisado) · 0,5 min | 9/12 · 0,3 min | 9/22 · 1,1 min | 58–59 tok/s | Só serve como revisor de código |
+| Inkling 2 Mini UD-Q4_K_M | **16** · 23,1 min | abortada | abortada | **5–7 tok/s** | **Baixa velocidade: não usável neste PC** |
+
+### Regra de velocidade mínima
+
+A partir de 19/12/2026, **abaixo de 9 tok/s o modelo é considerado não usável**: o teste é abortado, registrado em `v1/baixa-velocidade.jsonl` e a bateria segue para o próximo modelo ou combinação. O `windows/orquestrar.js` aplica isso com `MIN_TG` (padrão 9), checando a velocidade no passo de otimização e depois da v1.
+
+- **Inkling 2 Mini:** acertou 16/16 na v1, mas a 5,3 tok/s levou 23 min. Na otimização, nenhum ajuste passou de 7,1 tok/s: com 6 GB de VRAM, quase todo o modelo (16,6 GB) fica na CPU. Na RTX 2070 com PolyStrata ele fez 38 tok/s.
+
+### Coder-7B refeito
+
+Na rodada das 11:35, com os mesmos argumentos (29/29 camadas na GPU, 5.159 MiB), ele gerou só 26 tok/s, com os downloads de 50 GB rodando em paralelo. Às 13:18, com a máquina livre, gerou 58–59 tok/s, o mesmo do teste rápido. Os arquivos `-ngl99` são da rodada das 13:18. As notas mudaram pouco (v2 curta 7 → 9, v2 longa 10 → 9) e o tempo da longa caiu de 6,0 para 1,1 min.
