@@ -1,0 +1,24 @@
+{
+ "model_name": "Tiel Coder 35B-A3B UD-Q3_K_XL (RX 6600)",
+ "exe": "engine/strata-poly.exe",
+ "cwd": ".",
+ "args": [
+  "--model",
+  "MODELOS/Tiel-Coder-35B-A3B-GGUF/Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL.gguf",
+  "--max-context",
+  "131072",
+  "--vram-reserve-mib",
+  "256",
+  "--threads",
+  "8",
+  "--window",
+  "6"
+ ],
+ "env": {
+  "STRATA_WDDM_MARGIN_MIB": "256"
+ },
+ "tokenizer": "packs/tiel/tokenizer",
+ "lib_dirs": [
+  "engine/rocm/bin"
+ ]
+}

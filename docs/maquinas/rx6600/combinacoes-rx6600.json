@@ -1,0 +1,699 @@
+{
+  "formato": "llama-launcher-combinacoes",
+  "versao": 1,
+  "combinacoes": [
+    {
+      "name": "Qwen4 · RX 6600 · Strata",
+      "note": "8 threads, janela 6, folga VRAM 256 MB. Fechar apps para ter ~18 GB de RAM livre.",
+      "createdAt": "2026-12-16T00:59:55.049Z",
+      "measurements": [
+        {
+          "at": "2026-12-16T00:59:55.049Z",
+          "source": "teste",
+          "promptTps": 41.2,
+          "generationTps": 29.6,
+          "context": 16384,
+          "note": "sozinho, 400 tokens"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-qwen4-rx6600.json",
+          "engine": "strata"
+        },
+        "settings": {},
+        "family": "strata",
+        "build": "0.2.20-poly.15"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 5 PRO 4650G with Radeon Graphics",
+        "physicalCores": 6,
+        "logicalCores": 12,
+        "ramBytes": 33706274816,
+        "gpu": "AMD Radeon RX 6600",
+        "vramBytes": 8573157376,
+        "family": "vulkan",
+        "build": "b13002"
+      }
+    },
+    {
+      "name": "Inkling 2 Mini · RX 6600 · Strata",
+      "note": "10 threads, folga VRAM 256 MB. No llama.cpp: 7,3 tok/s.",
+      "createdAt": "2026-12-16T00:59:55.049Z",
+      "measurements": [
+        {
+          "at": "2026-12-16T00:59:55.049Z",
+          "source": "teste",
+          "promptTps": 24.6,
+          "generationTps": 25.3,
+          "context": 16384,
+          "note": "sozinho"
+        },
+        {
+          "at": "2026-12-19T03:02:04.369Z",
+          "source": "teste",
+          "generationTps": 26.5,
+          "context": 131072,
+          "note": "128K, WSL desligado"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-inkling2-rx6600.json",
+          "engine": "strata"
+        },
+        "settings": {},
+        "family": "strata",
+        "build": "0.2.20-poly.15"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 5 PRO 4650G with Radeon Graphics",
+        "physicalCores": 6,
+        "logicalCores": 12,
+        "ramBytes": 33706274816,
+        "gpu": "AMD Radeon RX 6600",
+        "vramBytes": 8573157376,
+        "family": "vulkan",
+        "build": "b13002"
+      }
+    },
+    {
+      "name": "Qwen4 + decisor · RX 6600 · Strata",
+      "note": "Decisor Kev-4B na CPU (na GPU derruba o Strata para 2,7 tok/s). Decisão ~110 ms.",
+      "createdAt": "2026-12-16T00:59:55.049Z",
+      "measurements": [
+        {
+          "at": "2026-12-16T00:59:55.049Z",
+          "source": "teste",
+          "generationTps": 22.6,
+          "context": 16384,
+          "note": "com decisor na CPU"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-qwen4-rx6600.json",
+          "engine": "strata"
+        },
+        "settings": {},
+        "family": "strata",
+        "build": "0.2.20-poly.15"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 5 PRO 4650G with Radeon Graphics",
+        "physicalCores": 6,
+        "logicalCores": 12,
+        "ramBytes": 33706274816,
+        "gpu": "AMD Radeon RX 6600",
+        "vramBytes": 8573157376,
+        "family": "vulkan",
+        "build": "b13002"
+      },
+      "decider": {
+        "model": {
+          "file": "Kev-4B-Q8_0.gguf",
+          "sizeBytes": 4483801504,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "4096",
+          "host": "127.0.0.1"
+        },
+        "family": "vulkan"
+      }
+    },
+    {
+      "name": "Inkling + decisor · RX 6600 · Strata",
+      "note": "Decisor Kev-4B na CPU. Decisão ~110 ms.",
+      "createdAt": "2026-12-16T00:59:55.049Z",
+      "measurements": [
+        {
+          "at": "2026-12-16T00:59:55.049Z",
+          "source": "teste",
+          "generationTps": 24,
+          "context": 16384,
+          "note": "com decisor na CPU"
+        },
+        {
+          "at": "2026-12-19T03:02:04.369Z",
+          "source": "teste",
+          "generationTps": 26.5,
+          "context": 131072,
+          "note": "128K, WSL desligado"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-inkling2-rx6600.json",
+          "engine": "strata"
+        },
+        "settings": {},
+        "family": "strata",
+        "build": "0.2.20-poly.15"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 5 PRO 4650G with Radeon Graphics",
+        "physicalCores": 6,
+        "logicalCores": 12,
+        "ramBytes": 33706274816,
+        "gpu": "AMD Radeon RX 6600",
+        "vramBytes": 8573157376,
+        "family": "vulkan",
+        "build": "b13002"
+      },
+      "decider": {
+        "model": {
+          "file": "Kev-4B-Q8_0.gguf",
+          "sizeBytes": 4483801504,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "4096",
+          "host": "127.0.0.1"
+        },
+        "family": "vulkan"
+      }
+    },
+    {
+      "name": "Qwen4 + revisor + decisor · RX 6600 · Strata",
+      "note": "Revisor gemma-4-E4B e decisor Kev-4B na CPU. Revisor 11,1 tok/s; decisão ~140 ms.",
+      "createdAt": "2026-12-16T00:59:55.049Z",
+      "measurements": [
+        {
+          "at": "2026-12-16T00:59:55.049Z",
+          "source": "teste",
+          "generationTps": 19,
+          "context": 16384,
+          "note": "3 modelos"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-qwen4-rx6600.json",
+          "engine": "strata"
+        },
+        "settings": {},
+        "family": "strata",
+        "build": "0.2.20-poly.15"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 5 PRO 4650G with Radeon Graphics",
+        "physicalCores": 6,
+        "logicalCores": 12,
+        "ramBytes": 33706274816,
+        "gpu": "AMD Radeon RX 6600",
+        "vramBytes": 8573157376,
+        "family": "vulkan",
+        "build": "b13002"
+      },
+      "decider": {
+        "model": {
+          "file": "Kev-4B-Q8_0.gguf",
+          "sizeBytes": 4483801504,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "4096",
+          "host": "127.0.0.1"
+        },
+        "family": "vulkan"
+      },
+      "reviewer": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 5335291936,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "8192",
+          "host": "127.0.0.1",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "vulkan"
+      }
+    },
+    {
+      "name": "Qwen4 128K + decisor · RX 6600 · Strata",
+      "note": "Contexto 128K. Com ~24 GB de RAM livre (WSL desligado): 30–45 tok/s. Decisor na CPU.",
+      "createdAt": "2026-12-19T02:06:15.945Z",
+      "measurements": [
+        {
+          "at": "2026-12-19T02:06:15.945Z",
+          "source": "teste",
+          "promptTps": 308.9,
+          "generationTps": 19.6,
+          "context": 131072,
+          "note": "prompt de 7.011 tokens, 12 GB de RAM livre"
+        },
+        {
+          "at": "2026-12-19T02:35:17.526Z",
+          "source": "teste",
+          "generationTps": 41.1,
+          "context": 131072,
+          "note": "7.011 tokens, 23,8 GB livres, aquecido"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-qwen4-128k-rx6600.json",
+          "engine": "strata"
+        },
+        "settings": {},
+        "family": "strata",
+        "build": "0.2.20-poly.15"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 5 PRO 4650G with Radeon Graphics",
+        "physicalCores": 6,
+        "logicalCores": 12,
+        "ramBytes": 33706274816,
+        "gpu": "AMD Radeon RX 6600",
+        "vramBytes": 8573157376,
+        "family": "vulkan",
+        "build": "b13002"
+      },
+      "decider": {
+        "model": {
+          "file": "Kev-4B-Q8_0.gguf",
+          "sizeBytes": 4483801504,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "4096",
+          "host": "127.0.0.1"
+        },
+        "family": "vulkan"
+      }
+    },
+    {
+      "name": "Qwen3.6 128K · RX 6600 · Strata",
+      "note": "Contexto 128K, 8 threads. 35–43 tok/s com ~23 GB de RAM livre.",
+      "createdAt": "2026-12-19T03:02:04.369Z",
+      "measurements": [
+        {
+          "at": "2026-12-19T03:02:04.369Z",
+          "source": "teste",
+          "generationTps": 43.4,
+          "context": 131072,
+          "note": "aquecido, WSL desligado"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-qwen36-rx6600.json",
+          "engine": "strata"
+        },
+        "settings": {},
+        "family": "strata",
+        "build": "0.2.20-poly.15"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 5 PRO 4650G with Radeon Graphics",
+        "physicalCores": 6,
+        "logicalCores": 12,
+        "ramBytes": 33706274816,
+        "gpu": "AMD Radeon RX 6600",
+        "vramBytes": 8573157376,
+        "family": "vulkan",
+        "build": "b13002"
+      }
+    },
+    {
+      "name": "Gemma 4 26B 128K · RX 6600 · Strata",
+      "note": "Contexto 128K, 8 threads. 26–32 tok/s.",
+      "createdAt": "2026-12-19T03:02:04.369Z",
+      "measurements": [
+        {
+          "at": "2026-12-19T03:02:04.369Z",
+          "source": "teste",
+          "generationTps": 32.4,
+          "context": 131072,
+          "note": "WSL desligado"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-gemma4-rx6600.json",
+          "engine": "strata"
+        },
+        "settings": {},
+        "family": "strata",
+        "build": "0.2.20-poly.15"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 5 PRO 4650G with Radeon Graphics",
+        "physicalCores": 6,
+        "logicalCores": 12,
+        "ramBytes": 33706274816,
+        "gpu": "AMD Radeon RX 6600",
+        "vramBytes": 8573157376,
+        "family": "vulkan",
+        "build": "b13002"
+      }
+    },
+    {
+      "name": "Qwen3-Coder 32K + decisor · RX 6600",
+      "note": "llama.cpp Vulkan, -ncmoe 32, KV q4_0, lote 2048. Decisor na CPU (~95 ms).",
+      "createdAt": "2026-12-19T05:56:50.241Z",
+      "measurements": [
+        {
+          "at": "2026-12-19T05:56:50.241Z",
+          "source": "teste",
+          "promptTps": 47,
+          "generationTps": 16.4,
+          "context": 32768,
+          "note": "código; prompt 7K a 47 tok/s"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf",
+          "sizeBytes": 18556688032,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "gpuLayers": "",
+          "device": "Vulkan0",
+          "context": "32768",
+          "cpuMoe": "32",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "flash": "on",
+          "threads": "",
+          "batch": "2048",
+          "ubatch": "2048",
+          "version": 2,
+          "fitCtx": "",
+          "fitTarget": "",
+          "splitMode": "",
+          "tensorSplit": "",
+          "noKvOffload": "",
+          "loadMode": "",
+          "moeCacheMib": "",
+          "moeCacheCpuShare": "",
+          "cpuFfn": "",
+          "threadsBatch": "",
+          "swaFull": "",
+          "ctxCheckpoints": "",
+          "cacheReuse": "",
+          "kvUnified": "",
+          "specType": "",
+          "draftModel": "",
+          "draftMax": "",
+          "extraArgs": "-fit off"
+        },
+        "family": "vulkan",
+        "build": "b13002"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 5 PRO 4650G with Radeon Graphics",
+        "physicalCores": 6,
+        "logicalCores": 12,
+        "ramBytes": 33706274816,
+        "gpu": "AMD Radeon RX 6600",
+        "vramBytes": 8573157376,
+        "family": "vulkan",
+        "build": "b13002"
+      },
+      "decider": {
+        "model": {
+          "file": "Kev-4B-Q8_0.gguf",
+          "sizeBytes": 4483801504,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "4096",
+          "host": "127.0.0.1"
+        },
+        "family": "vulkan"
+      }
+    },
+    {
+      "name": "Qwen3-Coder 32K + revisor + decisor · RX 6600",
+      "note": "Revisor gemma-E4B e decisor na CPU. Sobram ~6,6 GB de RAM.",
+      "createdAt": "2026-12-19T05:56:50.241Z",
+      "measurements": [
+        {
+          "at": "2026-12-19T05:56:50.241Z",
+          "source": "teste",
+          "promptTps": 47,
+          "generationTps": 16.3,
+          "context": 32768,
+          "note": "revisor 11,6 tok/s"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf",
+          "sizeBytes": 18556688032,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "gpuLayers": "",
+          "device": "Vulkan0",
+          "context": "32768",
+          "cpuMoe": "32",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "flash": "on",
+          "threads": "",
+          "batch": "2048",
+          "ubatch": "2048",
+          "version": 2,
+          "fitCtx": "",
+          "fitTarget": "",
+          "splitMode": "",
+          "tensorSplit": "",
+          "noKvOffload": "",
+          "loadMode": "",
+          "moeCacheMib": "",
+          "moeCacheCpuShare": "",
+          "cpuFfn": "",
+          "threadsBatch": "",
+          "swaFull": "",
+          "ctxCheckpoints": "",
+          "cacheReuse": "",
+          "kvUnified": "",
+          "specType": "",
+          "draftModel": "",
+          "draftMax": "",
+          "extraArgs": "-fit off"
+        },
+        "family": "vulkan",
+        "build": "b13002"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 5 PRO 4650G with Radeon Graphics",
+        "physicalCores": 6,
+        "logicalCores": 12,
+        "ramBytes": 33706274816,
+        "gpu": "AMD Radeon RX 6600",
+        "vramBytes": 8573157376,
+        "family": "vulkan",
+        "build": "b13002"
+      },
+      "decider": {
+        "model": {
+          "file": "Kev-4B-Q8_0.gguf",
+          "sizeBytes": 4483801504,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "4096",
+          "host": "127.0.0.1"
+        },
+        "family": "vulkan"
+      },
+      "reviewer": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 5335291936,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "8192",
+          "host": "127.0.0.1",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "vulkan"
+      }
+    },
+    {
+      "name": "Tiel Coder 128K · RX 6600 · Strata",
+      "note": "Código. 128K, 8 threads, janela 6. 42–55 tok/s (llama.cpp: 17).",
+      "createdAt": "2026-12-19T06:29:49.910Z",
+      "measurements": [
+        {
+          "at": "2026-12-19T06:29:49.910Z",
+          "source": "teste",
+          "generationTps": 54.5,
+          "context": 131072,
+          "note": "aquecido, WSL desligado"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-tiel-rx6600.json",
+          "engine": "strata"
+        },
+        "settings": {},
+        "family": "strata",
+        "build": "0.2.20-poly.15"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 5 PRO 4650G with Radeon Graphics",
+        "physicalCores": 6,
+        "logicalCores": 12,
+        "ramBytes": 33706274816,
+        "gpu": "AMD Radeon RX 6600",
+        "vramBytes": 8573157376,
+        "family": "vulkan",
+        "build": "b13002"
+      }
+    },
+    {
+      "name": "Ornith 1.5 128K · RX 6600 · Strata",
+      "note": "128K, 8 threads, janela 6. 42–48 tok/s (llama.cpp: 21).",
+      "createdAt": "2026-12-19T06:29:49.910Z",
+      "measurements": [
+        {
+          "at": "2026-12-19T06:29:49.910Z",
+          "source": "teste",
+          "generationTps": 48.1,
+          "context": 131072,
+          "note": "aquecido, WSL desligado"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-ornith-rx6600.json",
+          "engine": "strata"
+        },
+        "settings": {},
+        "family": "strata",
+        "build": "0.2.20-poly.15"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 5 PRO 4650G with Radeon Graphics",
+        "physicalCores": 6,
+        "logicalCores": 12,
+        "ramBytes": 33706274816,
+        "gpu": "AMD Radeon RX 6600",
+        "vramBytes": 8573157376,
+        "family": "vulkan",
+        "build": "b13002"
+      }
+    },
+    {
+      "name": "LFM2.5 24B 128K · RX 6600 · Strata",
+      "note": "128K, 8 threads, sem rascunho. 32–37 tok/s (llama.cpp: 24, mas lê prompt mais rápido).",
+      "createdAt": "2026-12-19T06:29:49.910Z",
+      "measurements": [
+        {
+          "at": "2026-12-19T06:29:49.910Z",
+          "source": "teste",
+          "generationTps": 36.7,
+          "context": 131072,
+          "note": "aquecido, WSL desligado"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-lfm25-rx6600.json",
+          "engine": "strata"
+        },
+        "settings": {},
+        "family": "strata",
+        "build": "0.2.20-poly.15"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 5 PRO 4650G with Radeon Graphics",
+        "physicalCores": 6,
+        "logicalCores": 12,
+        "ramBytes": 33706274816,
+        "gpu": "AMD Radeon RX 6600",
+        "vramBytes": 8573157376,
+        "family": "vulkan",
+        "build": "b13002"
+      }
+    },
+    {
+      "name": "Tiel Coder 128K + decisor · RX 6600 · Strata",
+      "note": "Decisor Kev-4B na CPU.",
+      "createdAt": "2026-12-19T06:29:49.910Z",
+      "measurements": [],
+      "main": {
+        "model": {
+          "file": "strata-tiel-rx6600.json",
+          "engine": "strata"
+        },
+        "settings": {},
+        "family": "strata",
+        "build": "0.2.20-poly.15"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 5 PRO 4650G with Radeon Graphics",
+        "physicalCores": 6,
+        "logicalCores": 12,
+        "ramBytes": 33706274816,
+        "gpu": "AMD Radeon RX 6600",
+        "vramBytes": 8573157376,
+        "family": "vulkan",
+        "build": "b13002"
+      },
+      "decider": {
+        "model": {
+          "file": "Kev-4B-Q8_0.gguf",
+          "sizeBytes": 4483801504,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "4096",
+          "host": "127.0.0.1"
+        },
+        "family": "vulkan"
+      }
+    }
+  ]
+}

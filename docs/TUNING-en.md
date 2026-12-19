@@ -89,6 +89,45 @@ Measured on 2026-12-15 with the same question (45–64 input tokens, 400 output)
 - **Three models:** Qwen4 on Strata + gemma-4-E4B reviewer and Kev-4B decider on the CPU: Qwen4 19.0 tok/s, reviewer 11.1, ~140 ms per decision. Two Strata engines at once do not fit in 8 GB.
 - **Server:** `serve/server.py` needs the tokenizer extracted from the GGUF (`tools/strata_tokenizer.py --gguf FILE --out DIR`) and `lib_dirs: ["engine/rocm/bin"]` in the config.
 
+- **Long context on Strata (Qwen4):** with WSL shut down (23.8 GB of free RAM) and the model warmed up, 16K, 32K and 128K give the same result: **30–45 tok/s** generation, with the 7,011-token text answered in 18–25 s. With only 12–15 GB free, generation drops to 12–20 tok/s. The first two answers of each session are slower while Strata picks the VRAM experts. On llama.cpp, 64K fell to ~12 tok/s. Saved combination: "Qwen4 128K + decisor · RX 6600 · Strata". Prompts of 100K+ were not measured.
+- **With free RAM (WSL shut down), warmed up, 300 tokens:**
+
+| Model on Strata | Contexts tested | Generation |
+|---|---|---|
+| Qwen4-35B-A3B IQ4_XS | 16K to 512K | 30–45 tok/s (512K reserves ~14 GB of RAM) |
+| Qwen3.6-35B-A3B UD-Q4_K_M | 128K | **35–43 tok/s** |
+| Gemma 4 26B-A4B QAT q4_0 | 128K | 26–32 tok/s |
+| Inkling 2 Mini UD-Q4_K_M | 32K to 256K | 23–27 tok/s (reads long prompts slower: 42–47 s for 7K tokens) |
+| Qwen4 128K + decider (CPU) | 128K | 27–37 tok/s, ~100 ms per decision |
+| Inkling 128K + decider (CPU) | 128K | 24–27 tok/s, ~90 ms per decision |
+| Qwen4 128K + gemma-E4B reviewer + decider (CPU) | 128K | 23–27 tok/s; reviewer 11 tok/s; 9 GB of RAM free |
+
+- **Parallel sessions do not pay off:** with `--parallel 2` and 3 the total fell to 10–11 tok/s combined (one session alone does ~30), because sessions compete for VRAM experts.
+- **New models on Strata, 128K, warmed up (llama.cpp Vulkan 32K with `-fit on` in the last column):**
+
+| Model | File | Strata generation | llama.cpp |
+|---|---|---|---|
+| **Tiel Coder 35B-A3B** (code) | UD-Q3_K_XL, 17.2 GB | **42–55 tok/s** | 17 tok/s |
+| **Ornith 1.5 35B-A3B** | APEX-MTP I-Compact, 17.4 GB | **42–48 tok/s** | 21 tok/s |
+| LFM2.5-24B-A2B | UD-Q4_K_XL, 14.9 GB | 32–37 tok/s (no draft) | 24 tok/s, but reads prompts at ~420 tok/s |
+
+- **Optimizations tested on Qwen4 128K** (base: 8 threads, window 6, 256 MB margin; before loading, 7 GB used and 24.5 GB free; loaded, ~23 GB used and ~8 GB free):
+
+| Setting | KV | MTP | Warm generation | 7K-token text |
+|---|---|---|---|---|
+| Base | fp16 | window 6 | 29–37 tok/s | 25 s |
+| **`--vram-pool`** ✅ | fp16 | window 6 | **32–36** | **20 s** |
+| `--expert-profile` (write / read) | fp16 | window 6 | 31–37 / 29–35 | 24–25 s |
+| `--ram-experts-mib -1` | fp16 | window 6 | 29–34 | 25 s |
+| `--kv q8_0` | **q8_0** | window 6 | 24–30, **worse** | 26 s |
+| `--draft-head-q4` + `--draft-vocab-file` | fp16 | window 6 | 31–36 | 25 s |
+| Qwen3.6 window 8 → **6** ✅ | fp16 | 8 → 6 | 37–46 (varies) → **41–45 (steady)** | 25 s |
+| Trio: decider and reviewer with 4 threads ✅ | fp16 | window 6 | 22–27; reviewer 11.4; decision 83 ms; **2.2 GB free** | 33 s |
+| Trio with 2 threads | fp16 | window 6 | 21–25; reviewer 8.2; decision 107 ms | 34 s |
+
+- **Qwen3-Coder-30B-A3B Q4_K_M on llama.cpp Vulkan** (does not run on Strata): `-ncmoe 32`, KV q4_0, `-b/-ub 2048`, `-fit off`. 8K: 17–18 tok/s with 87 tok/s prompt; 32K: 15–16 and 47; 128K: 15 and 41; 256K: 12–15 and 36. With decider: 16 tok/s (32K); with reviewer and decider: 16 tok/s, reviewer 11.6, 6.6 GB of RAM left. Batch 2048 raised 32K prompt reading from 24 to 47 tok/s.
+- **This machine's configs:** in [maquinas/rx6600](maquinas/rx6600/README.md).
+- **Free RAM first:** `wsl --shutdown` (also stops Docker) returned ~10 GB and doubled Strata speed.
 - **Tested with no gain on the RX 6600:** Strata without drafting (`--no-draft`) drops to 16 tok/s; on llama.cpp Vulkan, `-cmoe --moe-cache-mib 3072/4096` gives 7.7–9.0 tok/s on Qwen4 and 4.4 on Inkling, worse than `-ncmoe`.
 
 
