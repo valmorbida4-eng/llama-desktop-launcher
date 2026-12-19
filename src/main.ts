@@ -310,18 +310,12 @@ async function checkUpdates() {
 const RUNNING_NOTICE=' Os modelos em execução (servidor, conversa, revisor e decisor) serão encerrados.';
 async function confirmInstall(message,always) {
   const running=anythingRunning();if(!always&&!running)return true;
+  updateStage('Pacote conferido','Pacote conferido. Confirme a instalação na janela aberta.');
   const answer=await dialog.showMessageBox(win,{type:'question',buttons:['Instalar e reabrir','Cancelar'],defaultId:0,cancelId:1,message:message+(running?RUNNING_NOTICE:'')});
   return answer.response===0;
 }
-function runInstaller(command,args) {
-  return new Promise<{code:number|null,output:string}>(resolve=>{
-    let output='';const child=spawn(command,args,{stdio:['ignore','pipe','pipe']});
-    const keep=(chunk: Buffer)=>{output=(output+chunk).slice(-2000);};
-    child.stdout.on('data',keep);child.stderr.on('data',keep);
-    child.on('error',error=>resolve({code:null,output:String(error.message)}));
-    child.on('close',code=>resolve({code,output}));
-  });
-}
+// Etapa da atualização na frase principal do cartão (o texto da barra sozinho passava despercebido).
+function updateStage(label,message){send('update-progress',{percent:100,label,message});}
 async function installLinuxUpdate(file) {
   const version=updateInfo.version;
   if(file.endsWith('.AppImage')) {
@@ -342,8 +336,9 @@ async function installLinuxUpdate(file) {
   const command=updater.linuxInstallCommand(file),hint=updater.installHint(file);
   if(!command){shell.showItemInFolder(file);return {action:'package',file,command:hint};}
   if(!await confirmInstall(`Instalar a v${version} agora? O sistema vai pedir a senha de administrador e o launcher reabre na versão nova.`,true))return {action:'cancelled',file};
-  send('update-progress',{percent:100,label:'Instalando (aguardando a senha do sistema)…'});
-  const result=await runInstaller(command.command,command.args);
+  updateStage('Instalando','Instalando (aguardando a senha do sistema)…');
+  const result=await updater.runInstaller(command.command,command.args);
+  if(result.timedOut)throw Error(`A janela de senha do sistema não foi respondida em ${updater.INSTALL_TIMEOUT_MS/60000} minutos e a instalação foi cancelada. Se a janela de senha continuar aberta, clique em Cancelar nela. O pacote verificado ficou em ${file}; instale com: ${hint}`);
   if(result.code===0){app.relaunch();setTimeout(()=>app.quit(),300);return {action:'restarting',file};}
   if(result.code!==null&&updater.PKEXEC_DENIED.has(result.code))return {action:'cancelled',file};
   const detail=result.output.trim().split(/\r?\n/).slice(-3).join(' ');
@@ -358,7 +353,7 @@ async function installUpdate() {
   try {
     const file=await updater.downloadUpdate(updateInfo,path.join(app.getPath('userData'),'updates'),percent=>send('update-progress',{percent,label:`Baixando v${updateInfo.version}`}));
     if(process.platform==='win32') {
-      if(anythingRunning()){const answer=await dialog.showMessageBox(win,{type:'question',buttons:['Encerrar e atualizar','Cancelar'],defaultId:0,cancelId:1,message:'Os modelos em execução (servidor, conversa, revisor e decisor) serão encerrados para instalar a atualização.'});if(answer.response!==0)return {action:'cancelled',file};}
+      if(anythingRunning()){updateStage('Pacote conferido','Pacote conferido. Confirme a instalação na janela aberta.');const answer=await dialog.showMessageBox(win,{type:'question',buttons:['Encerrar e atualizar','Cancelar'],defaultId:0,cancelId:1,message:'Os modelos em execução (servidor, conversa, revisor e decisor) serão encerrados para instalar a atualização.'});if(answer.response!==0)return {action:'cancelled',file};}
       spawn(file,[],{detached:true,stdio:'ignore'}).unref();
       setTimeout(()=>app.quit(),500);
       return {action:'installer',file};

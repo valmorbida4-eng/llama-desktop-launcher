@@ -1,7 +1,7 @@
 interface ModelSettings { [key: string]: string | number }
 
 type OriginRole = 'chat' | 'reviewer' | 'decider';
-interface ProgressUpdate { percent: number; label: string }
+interface ProgressUpdate { percent: number; label: string; message?: string }
 interface ChatOutput { stream: 'stdout' | 'stderr'; text: string }
 interface ProcessExit { code: number | null; signal: string | null }
 interface UpdateInfo { currentVersion: string; version: string; available: boolean; notes: string; url: string; publishedAt: string | null; asset: { name: string; size: number } | null }

@@ -190,7 +190,7 @@ function showUpdate(info?){
   $('update-notes').hidden=!u?.available||!u.notes;$('update-notes').textContent=u?.available?u.notes:'';
   $('update-status').textContent=!u?'Nenhuma verificação nesta sessão.':u.available?(u.asset?`A versão ${u.version} está disponível. Você usa a ${u.currentVersion}.`:`A versão ${u.version} está disponível, mas não há pacote para este sistema. Use as notas da versão para baixar.`):`Você já usa a versão mais recente (${u.currentVersion}).`;
 }
-async function updateAction(fn){const box=$('update-message');box.classList.remove('error');try{await fn();}catch(e){box.textContent=e.message||String(e);box.classList.add('error');}}
+async function updateAction(fn){const box=$('update-message');box.classList.remove('error');try{await fn();}catch(e){box.textContent=plainError(e);box.classList.add('error');}}
 async function loadGuidance(){if(typeof window.llama.modelGuidance!=='function')return;try{renderGuidance(await window.llama.modelGuidance());}catch(e){$('guidance-summary').textContent=`Falha ao ler o hardware: ${e.message||e}`;}}
 function updateNetwork(){$('network-controls').hidden=$('access-host').value==='127.0.0.1';$('key-value').hidden=true;$('key-value').textContent='';}
 function updateReplaceNote(){const id=String($('engine-backend').value||''),family=id.replace(/-.*$/,''),root=String(snapshot?.enginesRoot||'').toLowerCase().replace(/[\\/]+$/,'');
@@ -394,7 +394,7 @@ $('send-chat').onclick=()=>action(async()=>{const value=$('chat-input').value;if
 $('copy-guidance-prompt').onclick=()=>action(async()=>{const prompt=await window.llama.copyGuidancePrompt();$('prompt-text').textContent=prompt||guidance?.prompt||'';$('prompt-text').hidden=!$('prompt-text').textContent; $('guidance-message').textContent='Prompt copiado. Você pode colá-lo em qualquer conversa com um modelo.';});
 $('analyze-model').onclick=()=>action(async()=>{const m=selected()||snapshot?.models?.[0];if(!m)throw Error('Instale um modelo GGUF antes de pedir a análise.');$('model').value=m.path;$('settings-model').value=m.path;updateModelDetail();await window.llama.selectModel(m.path);showView('llama');$('chat-output').textContent='Análise de hardware e ajustes sugeridos. Revise a resposta antes de alterar configurações.\n\n';$('start-chat').disabled=true;$('stop-chat').hidden=false;$('send-chat').disabled=true;$('launch').disabled=true;$('start-server').disabled=true;try{await window.llama.analyzeWithModel(m.path,null);}catch(e){$('start-chat').disabled=false;$('stop-chat').hidden=true;$('send-chat').disabled=true;$('launch').disabled=false;$('start-server').disabled=false;throw e;}});
 window.llama.onProgress(p=>{for(const [bar,text] of [['progress-bar','progress-text'],['engine-progress-bar','engine-progress-text']]){$(bar).style.width=`${Math.min(100,p.percent)}%`;$(text).textContent=`${p.label}: ${p.percent}%`;}});window.llama.onEnginesChanged(()=>{refresh().catch(()=>{});});window.llama.onTuneProgress(text=>{$('tuning-message').textContent=text;});
-window.llama.onUpdateAvailable(info=>showUpdate(info));window.llama.onUpdateProgress(p=>{$('update-progress-bar').style.width=`${Math.min(100,p.percent)}%`;$('update-progress-text').textContent=`${p.label}: ${p.percent}%`;});
+window.llama.onUpdateAvailable(info=>showUpdate(info));window.llama.onUpdateProgress(p=>{$('update-progress-bar').style.width=`${Math.min(100,p.percent)}%`;$('update-progress-text').textContent=`${p.label}: ${p.percent}%`;if(p.message)$('update-message').textContent=p.message;});
 window.llama.onLog(line=>{const box=$('log');const current=box.textContent.startsWith('Nenhum registro ainda')?'':box.textContent;box.textContent=(current+line).slice(-30000);box.scrollTop=box.scrollHeight;});
 window.llama.onStopped(code=>{$('main-badge').textContent='Parado';$('main-badge').classList.add('off');message(`Servidor encerrado (${code??'sem código'}).`);snapshot.active=null;showConnection(null);$('stop').hidden=true;$('launch').disabled=false;$('access-host').disabled=false;$('parallel').disabled=false;$('rotate-key').disabled=false;refresh().catch(e=>message(e.message,true));});
 window.llama.onChatOutput(data=>chatWrite(data.text));
@@ -449,7 +449,7 @@ function fillOrigin(s: any,card: OriginCard){
   const sel=$(`${card}-origin`);sel.value=kind;sel.disabled=busy;
   $(`${card}-api`).hidden=!api;$(`${card}-cli`).hidden=!cli;
   {const ps=$(`${card}-program`);ps.replaceChildren(...(s.cliPrograms||[]).map((p: any)=>{const unsup=p.supported===false,op=option(p.id,unsup?`${p.label} (não suportado nesta versão)`:p.found?p.label:`${p.label} (não encontrado)`);op.disabled=unsup||!p.found;return op;}));ps.value=o.program||'claude';ps.disabled=busy;
-    const cm=$(`${card}-cli-model`);if(document.activeElement!==cm)cm.value=o.cliModel||'';cm.disabled=busy;$(`${card}-cli-fetch`).disabled=busy;}
+    const cm=$(`${card}-cli-model`);if(document.activeElement!==cm)cm.value=o.cliModel||'';cm.disabled=busy;$(`${card}-cli-fetch`).disabled=busy||!cliProgramUsable(s,o.program);}
   const providers=(s.apiProviders||[]).filter((p: any)=>card!=='decider'||p.id==='openrouter'),ps=$(`${card}-provider`);
   ps.replaceChildren(...providers.map((p: any)=>option(p.id,p.label)));
   ps.value=providers.some((p: any)=>p.id===o.provider)?o.provider:(providers[0]?.id||'');ps.disabled=busy||card==='decider';
@@ -487,6 +487,8 @@ function apiStartReason(card: OriginCard){
   return $(`${card}-api-model`).value.trim()?'':'Escolha um modelo';
 }
 // Origem CLI: o programa tem de existir nesta máquina; o OpenCode ainda precisa de um modelo.
+// Programa instalado e suportado: só assim Buscar modelos e Ligar fazem sentido.
+function cliProgramUsable(s: any,id: string){const p=(s?.cliPrograms||[]).find((x: any)=>x.id===id);return !!p&&p.found&&p.supported!==false;}
 function cliStartReason(card: OriginCard){
   const o=originState(snapshot,card),prog=(snapshot?.cliPrograms||[]).find((p: any)=>p.id===o?.program);
   if(!prog)return 'Escolha o programa';
@@ -514,7 +516,7 @@ function wireOrigin(card: OriginCard){
     try{const list=await window.llama.originCliModels(role,$(`${card}-program`).value);
       $(`${card}-cli-models`).replaceChildren(...list.map(id=>option(id,id)));
       cardMessage(card,list.length?`${list.length} modelos encontrados.`:'Nenhum modelo encontrado.');}
-    finally{$(`${card}-cli-fetch`).disabled=!!originState(snapshot,card)?.running;}});
+    finally{$(`${card}-cli-fetch`).disabled=!!originState(snapshot,card)?.running||!cliProgramUsable(snapshot,$(`${card}-program`).value);}});
   $(`${card}-api-model`).addEventListener('change',()=>apply({model:$(`${card}-api-model`).value.trim()}));
   $(`${card}-fetch-models`).onclick=()=>originAction(card,async()=>{
     $(`${card}-fetch-models`).disabled=true;cardMessage(card,'Buscando modelos…');
