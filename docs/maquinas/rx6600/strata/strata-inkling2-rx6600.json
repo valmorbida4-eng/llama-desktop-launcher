@@ -1,0 +1,22 @@
+{
+ "model_name": "Inkling 2 Mini UD-Q4_K_M (RX 6600)",
+ "exe": "engine/strata-poly.exe",
+ "cwd": ".",
+ "args": [
+  "--model",
+  "MODELOS/Inkling-2-Mini-GGUF/Inkling-2-Mini-UD-Q4_K_M.gguf",
+  "--max-context",
+  "131072",
+  "--vram-reserve-mib",
+  "256",
+  "--threads",
+  "10"
+ ],
+ "env": {
+  "STRATA_WDDM_MARGIN_MIB": "256"
+ },
+ "tokenizer": "packs/inkling2/tokenizer",
+ "lib_dirs": [
+  "engine/rocm/bin"
+ ]
+}

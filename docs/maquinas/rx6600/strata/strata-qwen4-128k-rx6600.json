@@ -1,0 +1,25 @@
+{
+ "model_name": "Qwen4-35B-A3B IQ4_XS 128K (RX 6600)",
+ "exe": "engine/strata-poly.exe",
+ "cwd": ".",
+ "args": [
+  "--model",
+  "MODELOS/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-IQ4_XS.gguf",
+  "--max-context",
+  "131072",
+  "--vram-reserve-mib",
+  "256",
+  "--threads",
+  "8",
+  "--window",
+  "6",
+  "--vram-pool"
+ ],
+ "env": {
+  "STRATA_WDDM_MARGIN_MIB": "256"
+ },
+ "tokenizer": "packs/qwen4/tokenizer",
+ "lib_dirs": [
+  "engine/rocm/bin"
+ ]
+}
