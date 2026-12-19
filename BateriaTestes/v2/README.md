@@ -113,3 +113,7 @@ Como ler:
 `bateria-v2-conjunto.js` é a mesma bateria com duas trocas, para rodar contra o conjunto (Principal + Revisor e/ou Decisor):
 - envia `Authorization: Bearer $KEY` quando `KEY` está definida;
 - não chama `/props` (o conjunto não tem); o contexto útil vem de `NCTX`, o menor entre o contexto do Principal por sessão e o do Revisor.
+
+## Corte por velocidade (`MIN_TG`)
+
+Com `MIN_TG=9`, depois de 3 respostas a bateria calcula a mediana da velocidade de geração (`tg`). Abaixo do mínimo, ela grava `abortado` no JSON (motivo, mediana, mínimo, perguntas respondidas) e sai com código 3: o modelo ou a combinação não é usável nessa máquina. Sem `MIN_TG`, nada muda. Vale também para `bateria-v2-conjunto.js` e para a v1 (`../bateria-testes.js` e `../bateria-conjunto.js`).

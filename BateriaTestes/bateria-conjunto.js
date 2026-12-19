@@ -96,5 +96,10 @@ insert into pedidos values(1,1,100,'2024-02-01'),(2,1,50,'2023-12-30'),(3,2,300,
     console.log(`${verdict===null?'--':verdict?'OK':'XX'} ${t.id.padEnd(22)} ${String(row.secs).padStart(6)}s ${String(row.tokens).padStart(5)} tok ${row.finish} ${detail?'| '+detail.slice(0,120):''}`);
     const prev=fs.existsSync(out)?JSON.parse(fs.readFileSync(out,'utf8')):{};
     fs.writeFileSync(out,JSON.stringify({...prev,model:props.model_path,ctx:props.default_generation_settings?.n_ctx,results},null,2));
+
+    {const MIN=Number(process.env.MIN_TG||0),v=results.map(x=>x.tg).filter(x=>x>0).sort((a,b)=>a-b);
+     if(MIN>0&&v.length>=3&&v[v.length>>1]<MIN){const med=v[v.length>>1],p=JSON.parse(fs.readFileSync(out,'utf8'));
+      p.abortado={motivo:'velocidade baixa: não é usável',tgMediana:med,minimo:MIN,respondidas:results.length};
+      fs.writeFileSync(out,JSON.stringify(p,null,2));console.log('ABORTADO: velocidade baixa (mediana '+med+' tok/s < '+MIN+'), não é usável');process.exit(3);}}
   }
 })().catch(e=>{console.error('FALHA',e.stack||e);process.exitCode=1;});

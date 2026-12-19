@@ -628,6 +628,11 @@ async function main(){
     const resumo={ok:n('ok'),errado:n('errado'),cortado:n('cortado'),manual:n('manual'),erro:n('erro'),pulado:n('pulado'),automaticos:results.filter(x=>x.verdict!==null).length,secs:+results.reduce((s,x)=>s+(x.secs||0),0).toFixed(1)};
     const prev=fs.existsSync(out)?JSON.parse(fs.readFileSync(out,'utf8')):{};
     fs.writeFileSync(out,JSON.stringify({...prev,model:props.model_path,ctx:nctx,bateria:'v2',nivel:NIVEL,maxTokens:MAX,ctxLongo:CTX_LONGO,resumo,results},null,2));
+
+    {const MIN=Number(process.env.MIN_TG||0),v=results.map(x=>x.tg).filter(x=>x>0).sort((a,b)=>a-b);
+     if(MIN>0&&v.length>=3&&v[v.length>>1]<MIN){const med=v[v.length>>1],p=JSON.parse(fs.readFileSync(out,'utf8'));
+      p.abortado={motivo:'velocidade baixa: não é usável',tgMediana:med,minimo:MIN,respondidas:results.length};
+      fs.writeFileSync(out,JSON.stringify(p,null,2));console.log('ABORTADO: velocidade baixa (mediana '+med+' tok/s < '+MIN+'), não é usável');process.exit(3);}}
   }
   const s=JSON.parse(fs.readFileSync(out,'utf8')).resumo;
   console.log(`\nResumo: ${s.ok}/${s.automaticos} certos · ${s.errado} errados · ${s.cortado} cortados · ${s.erro} com erro · ${s.manual} para avaliação manual · ${s.pulado} pulados · ${(s.secs/60).toFixed(1)} min\nResultado: ${out}`);
