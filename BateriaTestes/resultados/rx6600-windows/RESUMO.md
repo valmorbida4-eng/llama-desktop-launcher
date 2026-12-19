@@ -96,3 +96,19 @@ Baterias sem modificação da branch `testes`. Os limites seguem o [LIMITES.md](
 
 - **Strata poly.16 contra poly.15 (Inkling):** 25,6 contra 25,7 tok/s, com 16/16, 11/12 e 23/24. Ficou igual, porque os ganhos da poly.16 são em CUDA e Metal. A RX 6600 continua na poly.15.
 - **Gemma 26B no Vulkan com `-ub 512` e KV q8_0** (pasta `gemma26b-contexto/`): carrega com 32K e com 64K (15,9 GB livres), gera a 19 tok/s e o driver não cai mais. A leitura de 16K passa (~207 s), mas a de 24K ainda leva mais de 300 s. Na prática, o contexto útil dele fica em ~16K.
+
+## Tipos de teste feitos
+
+1. **Velocidade, modelo sozinho:** geração (tok/s) com o modelo aquecido em pergunta curta e em prompt longo (~7K tokens); leitura de prompt; tempo total do texto longo; RAM livre e VRAM usada.
+2. **Otimizações do Strata (etapa 1, em 128K):** `--vram-pool` (a única que melhorou todos), janela de experts 6, reserva de VRAM de 256 MiB, threads (6, 10 e 12), KV q8_0 (não carrega na Gemma), draft leve (não carrega no Tiel), 2 e 3 sessões em paralelo.
+3. **Conjuntos (etapa 2, config final):** cada principal sozinho, com decisor (Kev-4B na CPU) e em trio (mais o revisor Gemma 4 E4B na CPU). Medidos: tok/s do principal, latência do decisor (85–117 ms), velocidade do revisor (10–12 tok/s), RAM livre no trio. O decisor na GPU não compensou.
+4. **Contexto máximo:** carga em 128K, 256K, 512K e 1M; velocidade por contexto (não muda, o Strata aloca o KV sob demanda); nota equilibrada entre velocidade e contexto. Qwen3-Coder no llama.cpp em 8K, 32K, 128K e 256K (`-ncmoe`, KV q4_0, lotes 2048).
+5. **Qualidade:** v1 (16 perguntas: lógica, matemática, código, instruções, português, ferramentas), v2 curta (12) e v2 longa (24 + 3 manuais, com leitura de 16K e 24K). Limites: corte em 9 tok/s, 180 s por pergunta, 300 s na longa.
+6. **Variações:**
+   - Gemma 4 26B no Strata com raciocínio padrão e com `reasoning_effort: low`.
+   - Gemma 4 26B no llama.cpp Vulkan em 32K.
+   - Gemma 4 26B no Vulkan com `-ub 512` e KV q8_0 em 32K e 64K.
+   - Gemma 4 E4B contra o 26B.
+   - Strata poly.15 contra poly.16 (Inkling).
+   - Ponte `/props` para as baterias e conferência dos `tool_calls` do Strata.
+7. **Integração com o launcher:** 29 combinações criadas e importadas com as medições; hoje ficam 23 da RX 6600, depois de remover o Gemma 4 26B e o Qwen3-Coder.
