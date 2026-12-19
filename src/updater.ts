@@ -2,6 +2,7 @@
 const fs=require('node:fs');
 const fsp=fs.promises;
 const path=require('node:path');
+const {spawn}=require('node:child_process');
 const engine=require('./engine');
 
 const REPOSITORY='valmorbida4-eng/llama-desktop-launcher';
@@ -106,6 +107,23 @@ function linuxInstallCommand(file,exists=fs.existsSync) {
 }
 // pkexec devolve 126 quando a janela de senha é fechada ou a autorização é negada, e 127 quando não há agente de senha.
 const PKEXEC_DENIED=new Set([126,127]);
+// Prazo para responder à janela de senha do sistema: ela pode abrir numa sessão que ninguém está olhando (ex.: xrdp).
+const INSTALL_TIMEOUT_MS=5*60*1000;
+// Roda o instalador (pkexec) e guarda o fim da saída. Passado o prazo, encerra o pkexec e devolve timedOut.
+function runInstaller(command,args,{timeoutMs=INSTALL_TIMEOUT_MS}={}) {
+  return new Promise(resolve=>{
+    let output='',done=false,timer=null;
+    const finish=value=>{if(done)return;done=true;if(timer)clearTimeout(timer);resolve(value);};
+    let child;
+    try {child=spawn(command,args,{stdio:['ignore','pipe','pipe']});}
+    catch(error) {finish({code:null,output:String(error.message),timedOut:false});return;}
+    const keep=chunk=>{output=(output+chunk).slice(-2000);};
+    child.stdout.on('data',keep);child.stderr.on('data',keep);
+    child.on('error',error=>finish({code:null,output:String(error.message),timedOut:false}));
+    child.on('close',code=>finish({code,output,timedOut:false}));
+    timer=setTimeout(()=>{try{child.kill('SIGTERM');}catch{}finish({code:null,output,timedOut:true});},timeoutMs);
+  });
+}
 // Troca a AppImage em uso pela nova no mesmo caminho (atalhos continuam valendo). A cópia vai para um temporário
 // na mesma pasta e o rename é atômico; a AppImage aberta segue rodando do arquivo antigo até o launcher fechar.
 function replaceAppImage(file,current,ops=fs) {
@@ -115,4 +133,4 @@ function replaceAppImage(file,current,ops=fs) {
   return current;
 }
 
-module.exports={REPOSITORY,CHECK_INTERVAL_MS,parseVersion,isNewer,linuxFormat,packageName,parseChecksums,checkForUpdate,downloadUpdate,installHint,linuxInstallCommand,PKEXEC_DENIED,replaceAppImage};
+module.exports={REPOSITORY,CHECK_INTERVAL_MS,parseVersion,isNewer,linuxFormat,packageName,parseChecksums,checkForUpdate,downloadUpdate,installHint,linuxInstallCommand,PKEXEC_DENIED,INSTALL_TIMEOUT_MS,runInstaller,replaceAppImage};

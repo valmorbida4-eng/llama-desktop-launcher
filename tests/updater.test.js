@@ -94,3 +94,28 @@ test('Linux: troca a AppImage no mesmo caminho e limpa o temporário se falhar',
   assert.equal(fs.readFileSync(current, 'utf8'), 'nova', 'a AppImage atual fica intacta');
   assert.equal(fs.existsSync(`${current}.update`), false);
 });
+
+test('runInstaller devolve o código e a saída do instalador', async () => {
+  const result = await updater.runInstaller(process.execPath, ['-e', 'console.log("ok");process.exit(3)'], { timeoutMs: 10000 });
+  assert.equal(result.code, 3);
+  assert.equal(result.timedOut, false);
+  assert.match(result.output, /ok/);
+});
+
+test('runInstaller encerra o instalador que passa do prazo (janela de senha sem resposta)', async () => {
+  const started = Date.now();
+  const result = await updater.runInstaller(process.execPath, ['-e', 'setTimeout(()=>{},30000)'], { timeoutMs: 300 });
+  assert.equal(result.timedOut, true);
+  assert.ok(Date.now() - started < 10000, 'não espera o instalador terminar sozinho');
+});
+
+test('runInstaller informa quando o instalador não abre', async () => {
+  const result = await updater.runInstaller(path.join(os.tmpdir(), 'nao-existe-instalador-xyz'), [], { timeoutMs: 1000 });
+  assert.equal(result.code, null);
+  assert.equal(result.timedOut, false);
+  assert.ok(result.output.length > 0);
+});
+
+test('o prazo padrão da janela de senha é de 5 minutos', () => {
+  assert.equal(updater.INSTALL_TIMEOUT_MS, 5 * 60 * 1000);
+});
