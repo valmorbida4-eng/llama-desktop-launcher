@@ -116,6 +116,6 @@ Como ler:
 
 ## Corte por velocidade (`MIN_TG`)
 
-Com `MIN_TG=9`, depois de 3 respostas a bateria calcula a mediana da velocidade de geração (`tg`). Abaixo do mínimo, ela grava `abortado` no JSON (motivo, mediana, mínimo, perguntas respondidas) e sai com código 3: o modelo ou a combinação não é usável nessa máquina. Sem `MIN_TG`, nada muda. Vale também para `bateria-v2-conjunto.js` e para a v1 (`../bateria-testes.js` e `../bateria-conjunto.js`).
+Com `MIN_TG=9`, a cada resposta, a partir da terceira, a bateria calcula a média da velocidade de geração (`tg`) das 3 últimas. Abaixo do mínimo, ela grava `abortado` no JSON (motivo, mediana, mínimo, perguntas respondidas) e sai com código 3: o modelo ou a combinação não é usável nessa máquina. Sem `MIN_TG`, nada muda. Vale também para `bateria-v2-conjunto.js` e para a v1 (`../bateria-testes.js` e `../bateria-conjunto.js`).
 
 `MAX_SECS=120` acrescenta um segundo corte, pelo tempo por pergunta: com 3 respostas ou mais, se a mediana do tempo passar do limite, a bateria aborta da mesma forma. Serve para as combinações (Principal + Revisor/Decisor), em que a velocidade de geração da resposta final não mostra o tempo gasto na revisão.
