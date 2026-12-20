@@ -1,0 +1,2 @@
+{"name": "32k-f16-ub1024", "ctx": 32768, "args": "-c 32768 -fit off -ngl 99 -fa on -ub 1024", "load_s": 17, "vram_load": 5598, "tg": 205.28, "pp": 4997.1, "prompt_tok": 3314, "vram_bench": 5622, "stress": {"prompt": 21678, "pp": 4684.4, "tg": 183.31}, "vram_stress": 5622}
+{"name": "64k-q8-ub1024", "ctx": 65536, "args": "-c 65536 -fit off -ngl 99 -fa on -ub 1024 -ctk q8_0 -ctv q8_0", "load_s": 3, "vram_load": 5738, "tg": 198.48, "pp": 4981.7, "prompt_tok": 3314, "vram_bench": 5762, "stress": {"prompt": 43869, "pp": 4076.8, "tg": 125.75}, "vram_stress": 5762}

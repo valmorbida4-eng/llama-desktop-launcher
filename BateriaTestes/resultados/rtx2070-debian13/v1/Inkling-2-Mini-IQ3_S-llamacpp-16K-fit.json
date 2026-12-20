@@ -1,0 +1,9 @@
+{
+  "model": "Inkling-2-Mini-IQ3_S-llamacpp-16K-fit",
+  "abortado": "baixa velocidade",
+  "tok_s": 7.2,
+  "minimo": 9,
+  "engine": "cuda b13023",
+  "args": "-m ~/Models/GGUF/Inkling-2-Mini/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf -c 16384 -fit on -fa on --alias modelo-local --host 127.0.0.1 --port 8350 --parallel 1",
+  "combination": null
+}

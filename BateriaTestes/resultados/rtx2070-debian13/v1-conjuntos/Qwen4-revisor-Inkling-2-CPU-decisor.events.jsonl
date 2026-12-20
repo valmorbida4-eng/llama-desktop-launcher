@@ -1,0 +1,14 @@
+{"t":1797519077125,"id":1,"stage":"decisor"}
+{"t":1797519096524,"id":1,"stage":"decisor","info":{"conferir":true,"confianca":0.7304661055111332}}
+{"t":1797519096524,"id":1,"stage":"principal"}
+{"t":1797519171446,"id":1,"stage":"revisor"}
+{"t":1797519349892,"id":1,"stage":"pronto","info":{"conferir":true,"confianca":0.7304661055111332,"conferido":true,"refeito":false}}
+{"t":1797519350025,"id":2,"stage":"decisor"}
+{"t":1797519371236,"id":2,"stage":"decisor","info":{"conferir":true,"confianca":0.66822755296496}}
+{"t":1797519371236,"id":2,"stage":"principal"}
+{"t":1797519434689,"id":2,"stage":"revisor"}
+{"t":1797519679014,"id":2,"stage":"pronto","info":{"conferir":true,"confianca":0.66822755296496,"conferido":true,"refeito":false}}
+{"t":1797519679175,"id":3,"stage":"decisor"}
+{"t":1797519701437,"id":3,"stage":"decisor","info":{"conferir":true,"confianca":0.9427549117574114}}
+{"t":1797519701437,"id":3,"stage":"principal"}
+{"t":1797519797904,"id":3,"stage":"revisor"}
