@@ -412,7 +412,7 @@ function render(){
   if(!c||!c.messages.length){
     const local=location.hostname==='localhost'||location.hostname==='[::1]'||location.hostname.startsWith('127.');
     const where=(local?'Roda no '+CONFIG.engine+' deste computador':'Roda no '+CONFIG.engine+' do computador que compartilhou esta página')+(maxContext?', com contexto de '+maxContext.toLocaleString('pt-BR')+' tokens.':'.');
-    const e=el('div','empty');e.append(el('h1',null,model||'Modelo local'),el('p',null,where),el('p',null,'Anexe textos, código'+(vision?', imagens':'')+' ou PDF para perguntar sobre eles.'));
+    const e=el('div','empty');e.append(el('p',null,where),el('p',null,'Anexe textos, código'+(vision?', imagens':'')+' ou PDF para perguntar sobre eles.'));
     box.append(e);
   }else c.messages.forEach((m,i)=>box.append(renderMessage(m,false,i,i===c.messages.length-1)));
   requestAnimationFrame(()=>{scrollDown(true);syncToEnd();});
@@ -750,7 +750,7 @@ document.addEventListener('dragenter',e=>{if(hasFiles(e)){dragDepth++;document.b
 document.addEventListener('dragleave',e=>{if(hasFiles(e)&&dragDepth&&--dragDepth===0)document.body.classList.remove('dragging');});
 document.addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault();});
 document.addEventListener('drop',e=>{dragDepth=0;document.body.classList.remove('dragging');if(hasFiles(e)){e.preventDefault();addFiles(e.dataTransfer.files);}});
-$('new').onclick=()=>{if(editing)endEdit(true);state.current=null;webOn=!!webCfg.defaultOn;showWeb();brOn=!!brCfg.defaultOn;fdOn=!!(fdCfg.defaultOn&&fdCfg.allowed);fdWork=fdCfg.trabalho||'';brMode=initialMode();showBrowser();persist();render();closeMenu();input.focus();};
+$('new').onclick=()=>{refreshModel();if(editing)endEdit(true);state.current=null;webOn=!!webCfg.defaultOn;showWeb();brOn=!!brCfg.defaultOn;fdOn=!!(fdCfg.defaultOn&&fdCfg.allowed);fdWork=fdCfg.trabalho||'';brMode=initialMode();showBrowser();persist();render();closeMenu();input.focus();};
 // Motor sem ferramentas (vLLM): os botões aparecem desligados, com o motivo.
 const NO_TOOLS_WHY='O vLLM só aceita ferramentas com um ajuste próprio para cada família de modelo.';
 function noTools(b){if(CONFIG.tools===false){b.disabled=true;b.setAttribute('aria-pressed','false');b.title=NO_TOOLS_WHY;}}
@@ -831,11 +831,14 @@ function showCaps(){
 }
 
 // ---- modelo carregado ----
+// O cabeçalho mostra o modelo que o motor está rodando; se for outro, diz com qual o launcher iniciou.
+function headerText(rodando,iniciado){if(!rodando||rodando.toLowerCase()===String(iniciado||'').toLowerCase())return iniciado;return rodando+' · iniciado como '+iniciado;}
+async function refreshModel(){try{const r=await fetch('/_chat/model');if(!r.ok)return;const j=await r.json();$('model').textContent=headerText(j.rodando,j.iniciado||model||'Modelo local');}catch{}}
 async function probe(){
   try{
     const r=await fetch('/v1/models');if(!r.ok)throw Error(String(r.status));
     const j=await r.json();const id=j.data&&j.data[0]&&j.data[0].id;if(id&&!model)model=id;
-    $('model').textContent=model||'Modelo local';setStatus('Pronto','ok');
+    $('model').textContent=model||'Modelo local';setStatus('Pronto','ok');refreshModel();
     try{const h=await fetch('/health');if(h.ok){const j=await h.json();vision=!!j.images;imageGen=!!j.image_generation;maxContext=Number(j.max_context)||0;if(j.service==='strata')tools=true;}}catch{}
     // llama-server informa visão, áudio, contexto e o que o modelo de conversa aceita em /props
     try{const p=await fetch('/props');if(p.ok){const j=await p.json();const mo=j.modalities||{};const ct=j.chat_template_caps||{};

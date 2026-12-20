@@ -721,7 +721,7 @@ ${memoryLine(admitted.result)}`);
     const modelId=model.engine==='strata'?model.modelName:core.apiModelId;
     // Motor sem página de conversa (Strata): os proxies servem a do launcher na raiz e o monitor do motor em /monitor.
     // Sem chave (só 127.0.0.1) também passa por um proxy local, que é quem serve a página.
-    const chatPage=info.chatPage?{model:modelId,engine:info.label.split(' /')[0],web:webApi,browser:modelBrowser,folders:modelFolders,tools:info.tools!==false,monitorPath:info.monitorPath||'/',monitorLabel:info.monitorLabel||null}:null;
+    const chatPage=info.chatPage?{model:modelId,engine:info.label.split(' /')[0],web:webApi,browser:modelBrowser,folders:modelFolders,tools:info.tools!==false,monitorPath:info.monitorPath||'/',monitorLabel:info.monitorLabel||null,modelProbe:info.modelProbe||'openai'}:null;
     let interfaceUrl=`http://${access.host}:${port}${info.browserPath}`;
     // llama.cpp: o launcher fica sempre na frente da interface (MCP do launcher e bloqueio do gerenciamento de modelos).
     const mcp=info.mcp?launcherMcp:null;

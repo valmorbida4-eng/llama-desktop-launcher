@@ -91,6 +91,7 @@ function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,optio
     }
     if(options.mcp&&handleLauncherMcp(req,res,path,options.mcp,'local',`http://127.0.0.1:${localPort}/_launcher/mcp`,{host:targetHost,port:targetPort,headers}))return;
     if(options.chatPage){
+      if(req.method==='GET'&&String(path).split('?')[0]==='/_chat/model'){handleChatModel(res,options.chatPage,{host:targetHost,port:targetPort,headers});return;}
       const web=chatWebRoute(req.method,path);
       if(web){handleChatWeb(req,res,web,options.chatPage.web);return;}
       const browserRoute=chatBrowserRoute(req.method,path);
@@ -268,6 +269,31 @@ function handleLauncherMcp(req,res,path,mcp,origem: 'local'|'rede',mcpUrl: strin
   r.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end();});r.end();
   return true;
 }
+// Cabeçalho da página: o modelo que o motor está rodando (pode ter sido trocado fora do launcher).
+function modelHeader(rodando: string|null,iniciado: string): string {
+  if(!rodando||rodando.toLowerCase()===String(iniciado||'').toLowerCase())return iniciado;
+  return rodando+' · iniciado como '+iniciado;
+}
+// GET /_chat/model: pergunta ao motor (Strata: /api/models/current; OpenAI: /v1/models) e responde {rodando, iniciado}.
+function handleChatModel(res,chatPage,upstream: {host: string; port: number; headers: any}) {
+  const iniciado=String(chatPage.model||'');
+  const strata=chatPage.modelProbe==='strata';
+  const done=(rodando: string|null)=>jsonReply(res,200,{rodando,iniciado});
+  const r=http.request({hostname:upstream.host,port:upstream.port,method:'GET',path:strata?'/api/models/current':'/v1/models',headers:{...upstream.headers,'accept-encoding':'identity'},timeout:5000},incoming=>{
+    const chunks: Buffer[]=[];let size=0;
+    incoming.on('data',c=>{size+=c.length;if(size<=256*1024)chunks.push(c);});
+    incoming.on('end',()=>{
+      try{
+        if(incoming.statusCode!==200)throw Error();
+        const j=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        const name=strata?(j.model&&(j.model.display_name||j.model.id))||j.name:j.data&&j.data[0]&&j.data[0].id;
+        done(typeof name==='string'&&name.trim()?name.trim().slice(0,120):null);
+      }catch{done(null);}
+    });
+    incoming.on('error',()=>done(null));
+  });
+  r.on('timeout',()=>r.destroy());r.on('error',()=>done(null));r.end();
+}
 // Pastas do modelo: listar, ler, buscar, criar pasta e gravar arquivo dentro das pastas escolhidas em Configurações.
 const CHAT_FOLDERS: Record<string,[string,string]>={'/_chat/folders/config':['GET','config'],'/_chat/folders/act':['POST','act']};
 function chatFoldersRoute(method,path) {
@@ -316,4 +342,4 @@ function hasBrowser(env: Record<string,string|undefined>=process.env,platform: s
   const found=(name: string)=>dirs.some(d=>exists(require('node:path').join(d,name)));
   return BROWSERS.some(found);
 }
-module.exports={modelAdminGuard,injectMcpServer,handleLauncherMcp,readJsonBody,jsonReply,remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,chatBrowserRoute,handleChatBrowser,chatFoldersRoute,handleChatFolders,chatEngineGuard,handleChatEngineGuard,sendChatPage,sendChatAsset};
+module.exports={modelHeader,handleChatModel,modelAdminGuard,injectMcpServer,handleLauncherMcp,readJsonBody,jsonReply,remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,chatBrowserRoute,handleChatBrowser,chatFoldersRoute,handleChatFolders,chatEngineGuard,handleChatEngineGuard,sendChatPage,sendChatAsset};
