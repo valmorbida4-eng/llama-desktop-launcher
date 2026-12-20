@@ -92,6 +92,7 @@ function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,optio
     if(options.chatPage){
       const page=chatRoute(req.method,path);
       if(page==='chat'){sendChatPage(res,options.chatPage,setCookieHeader);return;}
+      if(page==='asset'){sendChatAsset(res,path,req.method);return;}
       if(page==='monitor')path='/';
     }
     const upstream=http.request({hostname:targetHost,port:targetPort,method:req.method,path,headers},incoming=>{
@@ -122,11 +123,22 @@ function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,optio
   return new Promise((resolve,reject)=>{proxy.once('error',reject);proxy.listen(localPort,'127.0.0.1',()=>resolve(proxy));});
 }
 // Rota da página de conversa: 'chat' na raiz, 'monitor' para a página do motor, null para o resto (API, arquivos).
+// Arquivos que a página de conversa carrega do próprio launcher (lista fechada: nada de caminho vindo do pedido).
+const CHAT_ASSETS: Record<string,string>={'/_chat/pdf.min.mjs':'pdf.min.mjs','/_chat/pdf.worker.min.mjs':'pdf.worker.min.mjs'};
+function sendChatAsset(res,path,method='GET') {
+  const name=CHAT_ASSETS[String(path||'').split('?')[0]];
+  let body=null;
+  try{if(name)body=fs.readFileSync(require('node:path').join(__dirname,'vendor','pdfjs',name));}catch{}
+  if(!body){res.writeHead(404,{'content-type':'text/plain; charset=utf-8'});res.end('Arquivo não encontrado.');return;}
+  res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','content-length':String(body.length),'cache-control':'private, max-age=86400','x-content-type-options':'nosniff'});
+  res.end(method==='HEAD'?undefined:body);
+}
 function chatRoute(method,path) {
   if(method!=='GET'&&method!=='HEAD')return null;
   const pathname=String(path||'/').split('?')[0];
   if(pathname==='/'||pathname==='/index.html')return 'chat';
   if(pathname==='/monitor'||pathname==='/monitor/')return 'monitor';
+  if(Object.prototype.hasOwnProperty.call(CHAT_ASSETS,pathname))return 'asset';
   return null;
 }
 function sendChatPage(res,options,setCookie=null) {
@@ -156,4 +168,4 @@ function hasBrowser(env: Record<string,string|undefined>=process.env,platform: s
   const found=(name: string)=>dirs.some(d=>exists(require('node:path').join(d,name)));
   return BROWSERS.some(found);
 }
-module.exports={remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,sendChatPage};
+module.exports={remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,sendChatPage,sendChatAsset};
