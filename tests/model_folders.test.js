@@ -98,7 +98,7 @@ test('limites: arquivo grande e conteúdo grande',async()=>{
 
 test('Configurações tem a seção Pastas do modelo',()=>{
   const html=fs.readFileSync(path.join(__dirname,'..','src','index.html'),'utf8');
-  for(const id of ['folders-card','folders-badge','folders-enabled','folders-default','folders-mode','folders-network','folders-list','folders-add','folders-message'])assert.match(html,new RegExp('id="'+id+'"'),id);
+  for(const id of ['model-folders-card','folders-badge','folders-enabled','folders-default','folders-mode','folders-network','folders-list','folders-add','folders-message'])assert.match(html,new RegExp('id="'+id+'"'),id);
   assert.match(html,/11 · PASTAS DO MODELO/);
   const r=fs.readFileSync(path.join(__dirname,'..','src','renderer.ts'),'utf8');
   for(const s of ['fillFolders(s)','foldersSet({mode:','foldersAdd()','foldersRemove(','foldersWrite('])assert.ok(r.includes(s),s);

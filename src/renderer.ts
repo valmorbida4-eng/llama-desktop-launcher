@@ -175,7 +175,7 @@ function renderGuidance(data){guidance=data||null;if(!data){$('guidance-summary'
   const h=data.hardware||{};$('models-memory').textContent=bytes(h.memoryBytes);$('models-cpu').textContent=`${h.logicalCores||'—'} threads`;$('disk-space').textContent=bytes(data.availableDiskBytes);$('guidance-summary').textContent=data.summary||`Sugestões com base em ${h.cpu||'este hardware'} (${h.platform||''} ${h.arch||''}).`;
   const list=$('suggestions');list.replaceChildren();for(const item of data.suggestions||[]){const card=document.createElement('article');card.className='suggestion';const title=document.createElement('strong');title.textContent=item.title||'Sugestão';const detail=document.createElement('p');detail.textContent=item.detail||'';card.append(title,detail);const actions=document.createElement('div');actions.className='suggestion-actions';if(item.buttonText&&item.kind){const hfBtn=document.createElement('button');hfBtn.type='button';hfBtn.className='secondary small';hfBtn.textContent=item.buttonText;hfBtn.onclick=()=>action(()=>window.llama.openHF(item.kind));actions.append(hfBtn);}if(item.exampleUrl){const exBtn=document.createElement('button');exBtn.type='button';exBtn.className='ghost small';exBtn.textContent=`Sugestão: ${item.exampleName||'exemplo'} ↗`;exBtn.onclick=()=>action(()=>window.llama.openModelExample(item.exampleUrl));actions.append(exBtn);}if(actions.childNodes.length)card.append(actions);list.append(card);}
   $('local-count').textContent=String(snapshot?.models?.length||0);$('engine-badge').textContent=snapshot?.engineReady?'Motor pronto':'Motor pendente';
-  const local=$('local-models');local.replaceChildren();if(snapshot?.models?.length){const title=document.createElement('h3');title.textContent='Modelos encontrados nestas pastas';local.append(title);for(const m of snapshot.models){const row=document.createElement('div');row.className='local-model-row';const info=document.createElement('span');info.textContent=`${m.name} · ${(m.size/1024**3).toFixed(2)} GB${m.decision?' · modelo de decisão':''}`;const choose=document.createElement('button');choose.className='secondary small';choose.textContent=m.decision?'Usar no Decisor':'Usar modelo';choose.onclick=m.decision?()=>{if(!snapshot?.decider?.running)$('decider-model').value=m.path;showView('llama');$('decider-card').scrollIntoView({behavior:'smooth'});}:()=>action(async()=>{ $('model').value=m.path;$('settings-model').value=m.path;updateModelDetail();await window.llama.selectModel(m.path);showView('llama');});row.append(info,choose);local.append(row);}}
+  const local=$('local-models');local.replaceChildren();if(snapshot?.models?.length){const det=document.createElement('details');det.id='local-models-details';det.open=localStorage.getItem('launcher.collapse.local-models')==='open';det.ontoggle=()=>localStorage.setItem('launcher.collapse.local-models',det.open?'open':'closed');const title=document.createElement('summary');title.textContent=TEXTS.localFound(snapshot.models.length);det.append(title);local.append(det);for(const m of snapshot.models){const row=document.createElement('div');row.className='local-model-row';const info=document.createElement('span');info.textContent=`${m.name} · ${(m.size/1024**3).toFixed(2)} GB${m.decision?' · modelo de decisão':''}`;const choose=document.createElement('button');choose.className='secondary small';choose.textContent=m.decision?'Usar no Decisor':'Usar modelo';choose.onclick=m.decision?()=>{if(!snapshot?.decider?.running)$('decider-model').value=m.path;showView('llama');reveal('decider-card');}:()=>action(async()=>{ $('model').value=m.path;$('settings-model').value=m.path;updateModelDetail();await window.llama.selectModel(m.path);showView('llama');});row.append(info,choose);det.append(row);}}
   if(h.gpuName){const gpu=document.createElement('div');gpu.className='hardware-note';gpu.textContent=`GPU detectada: ${h.gpuName}${h.gpuMemoryBytes?` · ${bytes(h.gpuMemoryBytes)} VRAM`:''}`;list.prepend(gpu);}
   const advice=$('engine-advice');advice.replaceChildren();for(const item of data.engines||[]){const card=document.createElement('article');const title=document.createElement('strong');title.textContent=item.title;const detail=document.createElement('p');detail.textContent=item.detail;const actions=document.createElement('div');actions.className='actions';for(const link of item.links||[]){const button=document.createElement('button');button.type='button';button.className='secondary small';button.textContent=link.label;button.onclick=()=>action(()=>window.llama.openEngineLink(link.kind));actions.append(button);}card.append(title,detail,actions);advice.append(card);}
   if(data.caution){const caution=document.createElement('p');caution.className='guidance-caution';caution.textContent=data.caution;list.append(caution);}
@@ -243,7 +243,7 @@ $('main-engine').addEventListener('change',()=>action(async()=>{const dir=$('mai
   try{await window.llama.setMainEngine(dir);}finally{await refresh();}
   $('settings-engine').value=mainEngineDir();updateModelDetail();
   const m=selected();message(`Motor do principal: ${keyLabel(engineKeyOf(dir))}. ${m&&savedProfileFor(m,dir)?'Usa o perfil salvo deste modelo para ele.':'Este modelo ainda não tem perfil para ele: usa o ajuste padrão.'}`);}));
-$('edit-profile').onclick=async()=>{const m=selected();if(m&&await discardEdits()){$('settings-model').value=m.path;$('settings-engine').value=(m.engine||'llamacpp')==='llamacpp'?mainEngineDir():'';updateModelDetail();}showView('settings');$('settings-model').scrollIntoView({behavior:'smooth',block:'center'});};
+$('edit-profile').onclick=async()=>{const m=selected();if(m&&await discardEdits()){$('settings-model').value=m.path;$('settings-engine').value=(m.engine||'llamacpp')==='llamacpp'?mainEngineDir():'';updateModelDetail();}showView('settings');reveal('settings-model',{behavior:'smooth',block:'center'});};
 $('open-engines-root').onclick=()=>action(()=>window.llama.openEngineDir());
 $('refresh').onclick=()=>action(async()=>{reviewerCheck.key='';await refresh();await loadCombos();});$('refresh-settings-models').onclick=()=>action(()=>refresh());$('refresh-guidance').onclick=()=>action(async()=>{guidance=null;await loadGuidance();});
 document.querySelectorAll<HTMLElement>('[data-folder]').forEach(b=>b.onclick=()=>action(async()=>{await window.llama.chooseDir('models',Number(b.dataset.folder));await refresh();await loadCombos();}));
@@ -254,7 +254,7 @@ $('select-strata').onclick=()=>action(async()=>{await window.llama.chooseDir('st
 $('select-vllm').onclick=()=>action(async()=>{await window.llama.chooseDir('vllm');await refresh();});
 $('refresh-engines').onclick=()=>action(async()=>{await window.llama.refreshEngines();await refresh();});
 $('vllm-help').onclick=()=>action(()=>window.llama.openEngineLink(snapshot?.platform==='win32'?'docker':'vllm'));
-$('engine-models-link').onclick=()=>{showView('models');$('engine-models').scrollIntoView({behavior:'smooth'});};$('strata-link').onclick=()=>action(()=>window.llama.openEngineLink('strata'));$('polystrata-link').onclick=()=>action(()=>window.llama.openEngineLink('polystrata'));
+$('engine-models-link').onclick=()=>{showView('models');reveal('engine-models');};$('strata-link').onclick=()=>action(()=>window.llama.openEngineLink('strata'));$('polystrata-link').onclick=()=>action(()=>window.llama.openEngineLink('polystrata'));
 $('install-vllm').onclick=()=>action(async()=>{message('Preparando o vLLM. O registro do motor mostra o andamento.');$('install-vllm').disabled=true;$('engine-progress').hidden=false;try{await window.llama.installVllm();message('vLLM pronto.');await refresh();}finally{$('install-vllm').disabled=false;$('engine-progress').hidden=true;}});
 // Mensagens de exportar/importar perfis ficam no cartão 04 (a do cartão 03 fica longe dos botões).
 function profilesMessage(text: string,error=false){const box=$('profiles-message');box.textContent=text;box.classList.toggle('error',error);}
@@ -309,7 +309,7 @@ $('engine-backend').onchange=updateBackendHint;
 $('install-engine').onclick=()=>action(async()=>{message('Buscando release oficial do llama.cpp…');$('install-engine').disabled=true;$('engine-backend').disabled=true;$('download-progress').hidden=false;try{const result=await window.llama.installEngine($('engine-backend').value),done=result?.installed;await refresh();
     message(!done?'Motor instalado.':`Motor ${done.label} instalado${done.replaced?'; o anterior do mesmo tipo foi substituído e os perfis continuam valendo':''}.${done.main?'':' Ele ficou disponível: escolha-o em Motor, na tela Llama, ou no revisor e no decisor.'}${done.failed?.length?` Não foi possível apagar a pasta antiga (${done.failed.join(', ')}); apague-a pelo botão Abrir pasta dos motores.`:''}`,!!done?.failed?.length);}finally{$('install-engine').disabled=false;$('engine-backend').disabled=false;$('download-progress').hidden=true;}});
 $('hf-moe').onclick=()=>action(()=>window.llama.openHF('moe'));$('hf-dense').onclick=()=>action(()=>window.llama.openHF('dense'));$('hf-full').onclick=()=>action(()=>window.llama.openHF('full'));const hfQuantized=$('hf-quantized');if(hfQuantized)hfQuantized.onclick=()=>action(()=>window.llama.openHF('quantized'));const hfAll=$('hf-all');if(hfAll)hfAll.onclick=()=>action(()=>window.llama.openHF('all'));
-$('update-available').onclick=()=>{showView('settings');$('update-card').scrollIntoView({behavior:'smooth'});};
+$('update-available').onclick=()=>{showView('settings');reveal('update-card');};
 $('check-update').onclick=()=>updateAction(async()=>{$('check-update').disabled=true;$('update-message').textContent='Consultando releases…';try{showUpdate(await window.llama.checkUpdate());$('update-message').textContent='';}finally{$('check-update').disabled=false;}});
 $('update-check').onchange=()=>updateAction(()=>window.llama.setUpdateCheck($('update-check').checked));
 $('install-update').onclick=()=>updateAction(async()=>{
@@ -926,8 +926,10 @@ function renderAudio(st){
 // Cartões recolhíveis. Parados: Revisor, Decisor e Assistente começam recolhidos; o Principal começa aberto.
 // Rodando: começam abertos, mas podem ser recolhidos; recolhidos mostram uma linha com o modelo em execução.
 // A escolha de cada estado (parado/rodando) fica no localStorage.
-function makeCollapsible(cardId: string,opts: {defaultOpen?: boolean; summary?: ()=>string; alwaysSummary?: boolean}={}){
-  const card=$(cardId),head=card.querySelector('.section-head') as HTMLElement,h2=head.querySelector('h2') as HTMLElement,badge=head.querySelector('.badge') as HTMLElement;
+// plain: o badge do cartão não indica algo rodando (Configurações, Modelos). alwaysClosed: abre sempre recolhido e não grava o estado.
+function makeCollapsible(cardId: string,opts: {defaultOpen?: boolean; summary?: ()=>string; alwaysSummary?: boolean; plain?: boolean; alwaysClosed?: boolean}={}){
+  const card=$(cardId),head=card.querySelector('.section-head') as HTMLElement,h2=head.querySelector('h2,h3') as HTMLElement,badge=head.querySelector('.badge') as HTMLElement;
+  card.classList.add('collapsible');
   const body=document.createElement('div');body.className='collapse-body';body.id=`${cardId}-body`;
   for(const node of [...card.children])if(node!==head)body.appendChild(node);
   const summary=document.createElement('p');summary.className='collapse-summary';summary.hidden=true;
@@ -936,13 +938,16 @@ function makeCollapsible(cardId: string,opts: {defaultOpen?: boolean; summary?: 
   const chevron=document.createElement('span');chevron.className='chevron';chevron.setAttribute('aria-hidden','true');chevron.textContent='▸';
   const text=document.createElement('span');const descToggle=h2.querySelector('.desc-toggle');text.textContent=[...h2.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim();btn.append(chevron,text);h2.replaceChildren(btn);if(descToggle)h2.append(descToggle);
   const key=`launcher.collapse.${cardId}`;
-  const running=()=>{const t=(badge?.textContent||'').trim();return !!t&&!/^(Parado|Desligad[oa]|—)/.test(t);};
+  let sessionOpen=false;
+  const running=()=>{if(opts.plain||opts.alwaysClosed)return false;const t=(badge?.textContent||'').trim();return !!t&&!/^(Parado|Desligad[oa]|—)/.test(t);};
   const stateKey=()=>running()?`${key}.running`:key;
-  const apply=()=>{const on=running(),saved=localStorage.getItem(stateKey());const open=saved?saved==='open':on||!!opts.defaultOpen;
+  const apply=()=>{const on=running(),saved=opts.alwaysClosed?null:localStorage.getItem(stateKey());const open=opts.alwaysClosed?sessionOpen:saved?saved==='open':on||!!opts.defaultOpen;
     card.classList.toggle('collapsed',!open);btn.setAttribute('aria-expanded',String(open));btn.title=open?'Recolher':'Abrir';
     const line=(on||opts.alwaysSummary)&&!open&&opts.summary?opts.summary():'';summary.textContent=line;summary.hidden=!line;};
-  btn.onclick=()=>{localStorage.setItem(stateKey(),btn.getAttribute('aria-expanded')==='true'?'closed':'open');apply();};
-  if(badge)new MutationObserver(apply).observe(badge,{childList:true,characterData:true,subtree:true});
+  btn.onclick=()=>{const willOpen=btn.getAttribute('aria-expanded')!=='true';if(opts.alwaysClosed)sessionOpen=willOpen;else localStorage.setItem(stateKey(),willOpen?'open':'closed');apply();};
+  // Em Configurações e Modelos, um botão do cabeçalho (Exportar perfis, Copiar relatório…) abre o cartão para a mensagem aparecer.
+  if(opts.plain)head.querySelectorAll<HTMLElement>('button:not(.collapse-toggle),a').forEach(el=>el.addEventListener('click',()=>{if(card.classList.contains('collapsed'))btn.click();}));
+  if(badge&&!opts.plain&&!opts.alwaysClosed)new MutationObserver(apply).observe(badge,{childList:true,characterData:true,subtree:true});
   apply();
 }
 function chatTarget(){return ($('chat-target') as HTMLSelectElement).value as 'principal'|'conjunto';}
@@ -951,7 +956,7 @@ const pickedText=(id: string)=>{const sel=$(id) as unknown as HTMLSelectElement;
 // Primeiros passos e assistente. Textos em pt-BR ou en pelo idioma do sistema.
 const LANG: 'pt-BR'|'en'=/^pt/i.test(navigator.language||'')?'pt-BR':'en';
 const TEXTS={
-  'pt-BR':{openOnboarding:'Primeiros passos',onbEyebrow:'PRIMEIROS PASSOS',onbTitle:'Do zero ao primeiro modelo.',onbIntro:'Siga os passos na ordem. Cada botão leva à tela onde a ação é feita.',skip:'Pular',finish:'Concluir',
+  'pt-BR':{openOnboarding:'Primeiros passos',localFound:(n)=>`Modelos encontrados nestas pastas (${n})`,expandAll:'Abrir tudo',collapseAll:'Recolher tudo',openVideos:'Vídeos de ajuda',videosLink:'Vídeos de ajuda',videosLoading:'Carregando a lista de vídeos…',videosEmpty:'Nenhum vídeo publicado ainda.',videosOffline:'Os vídeos precisam de internet. Use os manuais:',videosOpenBrowser:'Baixar vídeo',videosNewer:(v)=>`Mostra a v${v}. Atualize o launcher para ter o que o vídeo mostra.`,docUse:'Uso',docIntegration:'Integração',docDiagnostics:'Diagnóstico',close:'Fechar',onbEyebrow:'PRIMEIROS PASSOS',onbTitle:'Do zero ao primeiro modelo.',onbIntro:'Siga os passos na ordem. Cada botão leva à tela onde a ação é feita.',skip:'Pular',finish:'Concluir',
     assistantEyebrow:'AJUDA · MANUAIS',assistantTitle:'Assistente',assistantIntro:'Pergunte sobre o launcher. O assistente só explica; ele não baixa, inicia nem altera nada.',assistantLabel:'Sua pergunta',ask:'Perguntar',stop:'Parar',viaMain:'Respondendo com o modelo principal',
     dlgTitle:'Baixar o modelo do assistente?',dlgName:'Nome',dlgOrigin:'Origem',dlgSize:'Tamanho',cancel:'Cancelar',download:'Baixar',
     count:(d,t)=>`${d} de ${t} concluídos`,done:'Concluído',pending:'Pendente',learnMore:'Saiba mais',
@@ -960,7 +965,7 @@ const TEXTS={
     answering:'Respondendo…',idle:'—',running:'Ativo',stopped:'Interrompido.',asstRunning:'Rodando',asstParked:'Modelo baixado · parado',asstMissing:'Modelo não baixado',asstViaMain:'Modelo não baixado · usa o principal',
     errors:{ASSISTANT_NO_MEMORY:'Memória insuficiente para o assistente agora. Pare outro modelo ou pergunte com o servidor principal ativo.',ASSISTANT_MAIN_GONE:'O servidor principal parou durante a resposta. Inicie-o de novo ou pergunte com ele parado.',ASSISTANT_STOPPED:'Resposta interrompida.',ASSISTANT_BUSY:'Já há uma pergunta em andamento. Aguarde ou clique em Parar.',ASSISTANT_NO_MODEL:'Para responder, o assistente precisa do modelo principal ligado ou do modelo próprio dele. Inicie o modelo principal ou clique em "Baixar modelo do assistente".'},
     yielded:'O assistente parou para liberar memória para outro modelo.',idleStop:'O assistente parou após 10 minutos sem uso.'},
-  en:{openOnboarding:'Getting started',onbEyebrow:'GETTING STARTED',onbTitle:'From zero to your first model.',onbIntro:'Follow the steps in order. Each button takes you to the screen where it is done.',skip:'Skip',finish:'Finish',
+  en:{openOnboarding:'Getting started',localFound:(n)=>`Models found in these folders (${n})`,expandAll:'Expand all',collapseAll:'Collapse all',openVideos:'Help videos',videosLink:'Help videos',videosLoading:'Loading the video list…',videosEmpty:'No videos published yet.',videosOffline:'Videos need an internet connection. Use the manuals:',videosOpenBrowser:'Download video',videosNewer:(v)=>`Shows v${v}. Update the launcher to get what the video shows.`,docUse:'Usage',docIntegration:'Integration',docDiagnostics:'Diagnostics',close:'Close',onbEyebrow:'GETTING STARTED',onbTitle:'From zero to your first model.',onbIntro:'Follow the steps in order. Each button takes you to the screen where it is done.',skip:'Skip',finish:'Finish',
     assistantEyebrow:'HELP · MANUALS',assistantTitle:'Assistant',assistantIntro:'Ask about the launcher. The assistant only explains; it never downloads, starts or changes anything.',assistantLabel:'Your question',ask:'Ask',stop:'Stop',viaMain:'Answering with the main model',
     dlgTitle:'Download the assistant model?',dlgName:'Name',dlgOrigin:'Source',dlgSize:'Size',cancel:'Cancel',download:'Download',
     count:(d,t)=>`${d} of ${t} done`,done:'Done',pending:'Pending',learnMore:'Learn more',
@@ -977,10 +982,10 @@ document.querySelectorAll<HTMLElement>('[data-t]').forEach(el=>{const v=TEXTS[el
 document.documentElement.lang=LANG;
 function assistantError(e){const raw=String(e?.message||e);const code=Object.keys(TEXTS.errors).find(k=>raw.includes(k));return code?TEXTS.errors[code]:raw.replace(/^Error invoking remote method '[^']+': (Error: )?/,'');}
 function goStep(id){
-  if(id==='engine'){showView('settings');$('engine-backend').scrollIntoView({behavior:'smooth',block:'center'});}
-  else if(id==='folder'){showView('settings');$('folders-card').scrollIntoView({behavior:'smooth'});}
+  if(id==='engine'){showView('settings');reveal('engine-backend',{behavior:'smooth',block:'center'});}
+  else if(id==='folder'){showView('settings');reveal('folders-card');}
   else if(id==='model')showView('models');
-  else if(id==='start'){showView('llama');$('start-server').scrollIntoView({behavior:'smooth',block:'center'});}
+  else if(id==='start'){showView('llama');reveal('start-server',{behavior:'smooth',block:'center'});}
   else action(downloadAssistant);
 }
 function assistantAvailable(s){return !!s?.assistant?.model;}
@@ -1025,6 +1030,32 @@ async function downloadAssistant(fromCard=false){
 window.llama.onAssistantDownloadProgress(({done,total})=>{for(const w of document.querySelectorAll<HTMLElement>('.assistant-progress-wrap')){const bar=w.querySelector('progress');if(bar&&total>0){bar.max=total;bar.value=done;}const t=w.querySelector<HTMLElement>('.assistant-progress-text');if(t)t.textContent=TEXTS.downloading(done,total);}});
 async function closeOnboarding(){await window.llama.completeSetup();await refresh();showView('llama');}
 $('onboarding-skip').onclick=()=>action(closeOnboarding);$('onboarding-finish').onclick=()=>action(closeOnboarding);
+// Vídeos de ajuda: lista da release videos-ajuda agrupada por versão; sem internet, os manuais.
+function fmtDuration(s: number){return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}
+let helpVideoUrlNow='';
+async function openHelpVideos(){
+  const dlg=$('videos-dialog') as unknown as HTMLDialogElement,list=$('videos-list'),player=$('videos-player') as unknown as HTMLVideoElement,off=$('videos-offline'),status=$('videos-status'),openB=$('videos-open-browser');
+  list.replaceChildren();off.hidden=true;player.hidden=true;player.pause();player.removeAttribute('src');player.load();openB.hidden=true;helpVideoUrlNow='';status.textContent=TEXTS.videosLoading;
+  if(!dlg.open)dlg.showModal();
+  const r=await window.llama.helpVideos(LANG);status.textContent='';
+  if(!r.ok){off.hidden=false;return;}
+  if(!r.videos.length){status.textContent=TEXTS.videosEmpty;return;}
+  let version='',group: HTMLElement|null=null;
+  for(const v of r.videos){
+    if(v.version!==version||!group){version=v.version;const h=document.createElement('h2');h.textContent=`v${v.version}`;group=document.createElement('ul');list.append(h,group);}
+    const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='link-button';b.textContent=`${v.title} · ${fmtDuration(v.duration)}`;
+    b.onclick=()=>{list.querySelectorAll('button[aria-current]').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','true');off.hidden=true;player.src=v.url;player.hidden=false;helpVideoUrlNow=v.url;openB.hidden=false;void player.play().catch(()=>{});};
+    li.append(b);
+    if(v.newer){const note=document.createElement('small');note.textContent=TEXTS.videosNewer(v.version);li.append(note);}
+    group.append(li);
+  }
+}
+($('videos-player') as unknown as HTMLVideoElement).onerror=()=>{if(($('videos-player') as unknown as HTMLVideoElement).getAttribute('src'))$('videos-offline').hidden=false;};
+($('videos-dialog') as unknown as HTMLDialogElement).addEventListener('close',()=>{const p=$('videos-player') as unknown as HTMLVideoElement;p.pause();p.removeAttribute('src');p.load();});
+document.querySelectorAll<HTMLElement>('#videos-offline [data-doc]').forEach(b=>b.dataset.lang=LANG);
+$('open-videos').onclick=()=>action(openHelpVideos);
+$('videos-link').onclick=()=>action(openHelpVideos);
+$('videos-open-browser').onclick=()=>action(()=>window.llama.openHelpVideo(helpVideoUrlNow));
 $('open-onboarding').onclick=()=>action(async()=>{await refresh();showView('onboarding');});
 // Painel do assistente: resposta em streaming numa região aria-live="polite".
 let assistantBusy=false,assistantGotChunk=false;
@@ -1056,6 +1087,19 @@ makeCollapsible('reviewer-card',{summary:()=>`Em execução: ${pickedText('revie
 makeCollapsible('decider-card',{summary:()=>`Em execução: ${pickedText('decider-model')}`});
 makeCollapsible('conjunto-card',{summary:()=>{const d=($('conjunto-decider') as HTMLInputElement).checked,r=($('conjunto-reviewer') as HTMLInputElement).checked;return `Em execução: conjunto · ${[d&&'Decisor','Principal',r&&'Revisor'].filter(Boolean).join(' + ')}`;}});
 makeCollapsible('assistant-card');
+// Abre o cartão que contém o elemento (se estiver recolhido) e rola até o elemento.
+function expandCard(id: string){const el=document.getElementById(id);const card=el?.closest('section.card');if(card?.classList.contains('collapsed'))(card.querySelector('.collapse-toggle') as HTMLElement|null)?.click();}
+function reveal(id: string,opts: ScrollIntoViewOptions={behavior:'smooth'}){expandCard(id);document.getElementById(id)?.scrollIntoView(opts);}
+for(const id of ['engine-card','other-engines','folders-card','profile-card','profiles-io-card','update-card','diagnostics-card','control-api-card','firewall-rules-card','web-card','browser-card','model-folders-card','video-settings'])makeCollapsible(id,{plain:true});
+function setAllCards(view: string,open: boolean){document.querySelectorAll<HTMLElement>(`#${view} section.card:not([hidden]) .collapse-toggle`).forEach(b=>{if((b.getAttribute('aria-expanded')==='true')!==open)b.click();});}
+makeCollapsible('guidance-card',{plain:true,defaultOpen:true});
+makeCollapsible('hf-card',{plain:true});makeCollapsible('decision-card',{plain:true});makeCollapsible('engine-models',{plain:true});makeCollapsible('prompt-card',{plain:true});
+makeCollapsible('audio-card',{alwaysClosed:true});
+$('settings-expand-all').onclick=()=>setAllCards('settings-view',true);
+$('settings-collapse-all').onclick=()=>setAllCards('settings-view',false);
+for(const id of ['monitor-resources-card','monitor-processes-card','monitor-slots-card','monitor-connections-card','monitor-origins-card','monitor-conjunto-card'])makeCollapsible(id,{plain:true,defaultOpen:true});
+$('monitor-expand-all').onclick=()=>setAllCards('monitor-view',true);
+$('monitor-collapse-all').onclick=()=>setAllCards('monitor-view',false);
 makeCollapsible('chat-card',{summary:()=>`Em conversa: ${pickedText('model')}`});
 window.llama.state().then(renderAudio).catch(()=>{});
 const openAppLink=(kind,box)=>async()=>{try{await window.llama.openEngineLink(kind);}catch(e){const m=$(box);m.textContent=e.message||String(e);m.classList.add('error');}};
