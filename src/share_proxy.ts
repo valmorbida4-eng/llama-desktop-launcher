@@ -33,7 +33,7 @@ function createShareProxy(host,targetPort,key,port=0,options: {chatPage?: {model
       deny(res);return;
     }
     let d;try{d=details(req);}catch{deny(res,400);return;}
-    if(options.chatPage){const page=network.chatRoute(req.method,d.path);if(page==='chat'){network.sendChatPage(res,options.chatPage);return;}if(page==='monitor')d.path='/';}
+    if(options.chatPage){const page=network.chatRoute(req.method,d.path);if(page==='chat'){network.sendChatPage(res,options.chatPage);return;}if(page==='asset'){network.sendChatAsset(res,d.path,req.method);return;}if(page==='monitor')d.path='/';}
     const upstream=http.request({hostname:host,port:targetPort,method:req.method,path:d.path,headers:d.headers},incoming=>{
       const headers={...incoming.headers,'cache-control':'no-store','referrer-policy':'no-referrer'};delete headers['access-control-allow-origin'];delete headers['access-control-allow-credentials'];delete headers['set-cookie'];
       res.writeHead(incoming.statusCode||502,headers);incoming.pipe(res);

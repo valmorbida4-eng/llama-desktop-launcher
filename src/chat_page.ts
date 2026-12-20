@@ -16,7 +16,7 @@ function chatPageHeaders(nonce: string): Record<string,string> {
     'cache-control':'no-store',
     'referrer-policy':'no-referrer',
     'x-content-type-options':'nosniff',
-    'content-security-policy':`default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+    'content-security-policy':`default-src 'none'; script-src 'nonce-${nonce}' 'self'; worker-src 'self'; style-src 'nonce-${nonce}'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
   };
 }
 
@@ -166,13 +166,13 @@ dialog .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.2re
   <form id="composer">
     <div id="files" aria-live="polite"></div>
     <div class="column">
-      <button id="attach" class="attach" type="button" title="Anexar textos ou código">Anexar</button>
+      <button id="attach" class="attach" type="button" title="Anexar textos, código ou PDF">Anexar</button>
       <input id="file" type="file" multiple hidden>
       <label class="sr" for="input">Mensagem</label>
       <textarea id="input" rows="1" placeholder="Escreva sua mensagem" autocomplete="off"></textarea>
       <button id="send" class="primary" type="submit">Enviar</button>
     </div>
-    <p class="hint">Enter envia · Shift+Enter quebra a linha · arraste ou cole arquivos para anexar</p>
+    <p class="hint">Enter envia · Shift+Enter quebra a linha · arraste ou cole arquivos (textos, código, PDF) para anexar</p>
   </form>
 </main>
 <dialog id="options" aria-labelledby="options-title">
@@ -195,7 +195,7 @@ const CONFIG=${config};
 if(location.search||location.hash)history.replaceState(null,'',location.pathname);
 const $=id=>document.getElementById(id);
 const STORE='launcher-chat-v1',PREFS='launcher-chat-prefs-v1';
-let model=CONFIG.model,controller=null,vision=false,pending=[],state=load(),prefs=Object.assign({system:'',temperature:0.7,maxTokens:4096,showThinking:true},readJson(PREFS));
+let model=CONFIG.model,controller=null,vision=false,maxContext=0,pdfjs=null,pending=[],state=load(),prefs=Object.assign({system:'',temperature:0.7,maxTokens:4096,showThinking:true},readJson(PREFS));
 function readJson(key){try{return JSON.parse(localStorage.getItem(key)||'null')||{};}catch{return {};}}
 function load(){const s=readJson(STORE);return {list:Array.isArray(s.list)?s.list:[],current:s.current||null};}
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch{setStatus('Não foi possível salvar a conversa neste navegador.');}}
@@ -347,7 +347,27 @@ async function send(text,files){
   }
 }
 // ---- anexos: textos e código entram na mensagem; imagens só quando o motor lê imagens ----
-const MAX_TEXT=400*1024,MAX_SIDE=1536;
+const MAX_TEXT=400*1024,MAX_SIDE=1536,MAX_PDF=30*1024*1024,MAX_PDF_TEXT=1000000;
+// PDF: o texto é extraído aqui no navegador pelo pdf.js servido pelo launcher; a página de cada trecho vai marcada
+async function pdfText(f){
+  if(!pdfjs){pdfjs=await import('/_chat/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='/_chat/pdf.worker.min.mjs';}
+  const task=pdfjs.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,disableFontFace:true,stopAtErrors:false});
+  const doc=await task.promise;
+  try{const out=[];
+    for(let i=1;i<=doc.numPages;i++){const page=await doc.getPage(i);const tc=await page.getTextContent();let s='';
+      for(const it of tc.items)if('str' in it)s+=it.str+(it.hasEOL?'\\n':'');
+      out.push('--- página '+i+' ---\\n'+s.replace(/[ \\t]+\\n/g,'\\n').trim());page.cleanup();}
+    return {text:out.join('\\n\\n'),pages:doc.numPages};
+  }finally{task.destroy();}
+}
+// estimativa grosseira (~3,5 caracteres por token) para avisar antes de estourar o contexto do servidor
+function tokensOf(s){return Math.ceil((s||'').length/3.5);}
+function checkContext(){
+  if(!maxContext||!pending.length)return;
+  const c=current();let total=tokensOf(input.value)+pending.reduce((n,f)=>n+(f.kind==='text'?tokensOf(f.text):800),0);
+  if(c)for(const m of c.messages)total+=tokensOf(typeof m.content==='string'?m.content:'')+(m.files||[]).reduce((n,f)=>n+(f.kind==='text'?tokensOf(f.text):800),0);
+  if(total>maxContext*0.9)setStatus('Os anexos somam ~'+total+' tokens e o servidor aceita '+maxContext+'; a resposta pode falhar.','err');
+}
 const TEXT_EXT=/\\.(txt|md|markdown|rst|py|ipynb|js|mjs|cjs|ts|tsx|jsx|json|jsonl|csv|tsv|log|xml|html?|css|scss|less|ya?ml|toml|ini|cfg|conf|env|sh|bash|zsh|ps1|psm1|bat|cmd|c|h|cc|cpp|hpp|cs|java|kt|kts|go|rs|rb|php|pl|sql|lua|r|swift|dart|scala|vue|svelte|tex|srt|vtt|diff|patch|gradle|properties)$/i;
 function fmtSize(n){return n<1024?n+' B':n<1048576?Math.round(n/1024)+' KB':(n/1048576).toFixed(1)+' MB';}
 function isText(f){return (f.type&&(f.type.startsWith('text/')||/json|xml|javascript|yaml|toml|csv|sql|x-sh/.test(f.type)))||TEXT_EXT.test(f.name)||!/\\.[^.]+$/.test(f.name);}
@@ -361,21 +381,27 @@ async function addFiles(list){
       if(f.type.startsWith('image/')){
         if(!vision){setStatus('Este modelo não lê imagens; '+f.name+' ficou de fora.','err');continue;}
         pending.push({name:f.name,kind:'image',url:await shrink(f)});
-      }else if(f.type==='application/pdf'||/\\.pdf$/i.test(f.name)){setStatus('PDF ainda não é aceito; copie o texto e cole na mensagem.','err');continue;}
+      }else if(f.type==='application/pdf'||/\\.pdf$/i.test(f.name)){
+        if(f.size>MAX_PDF){setStatus(f.name+' passa de '+fmtSize(MAX_PDF)+' e ficou de fora.','err');continue;}
+        setStatus('Lendo '+f.name+'…','busy');
+        const r=await pdfText(f);
+        if(!r.text.replace(/--- página \\d+ ---/g,'').trim()){setStatus(f.name+' não tem texto (parece um PDF escaneado, só com imagens).','err');continue;}
+        if(r.text.length>MAX_PDF_TEXT){setStatus(f.name+' tem texto demais para uma mensagem ('+r.pages+' páginas).','err');continue;}
+        pending.push({name:f.name,kind:'text',text:r.text,size:f.size,pages:r.pages});setStatus('Pronto','ok');}
       else if(isText(f)){
         if(f.size>MAX_TEXT){setStatus(f.name+' passa de '+fmtSize(MAX_TEXT)+' e ficou de fora.','err');continue;}
         const text=await f.text();
         if(text.indexOf('\\u0000')>=0){setStatus(f.name+' não é um arquivo de texto.','err');continue;}
         pending.push({name:f.name,kind:'text',text,size:f.size});
       }else setStatus(f.name+' ficou de fora: anexe textos ou código'+(vision?' ou imagens':'')+'.','err');
-    }catch{setStatus('Não foi possível ler '+f.name+'.','err');}
+    }catch(e){setStatus(e&&e.name==='PasswordException'?f.name+' é protegido por senha.':'Não foi possível ler '+f.name+'.','err');}
   }
-  drawPending();
+  drawPending();checkContext();
 }
 function chip(f,onRemove){
   const c=el('span','chip');c.title=f.name;
   if(f.kind==='image'){const i=new Image();i.src=f.url;i.alt='';c.append(i);}
-  c.append(el('span',null,f.name+(f.size?' ('+fmtSize(f.size)+')':'')));
+  c.append(el('span',null,f.name+(f.pages?' ('+f.pages+(f.pages>1?' páginas, ':' página, ')+'~'+tokensOf(f.text)+' tokens)':f.size?' ('+fmtSize(f.size)+')':'')));
   if(onRemove){const x=el('button',null,'✕');x.type='button';x.setAttribute('aria-label','Tirar '+f.name);x.onclick=onRemove;c.append(x);}
   return c;
 }
@@ -439,8 +465,8 @@ async function probe(){
     const r=await fetch('/v1/models');if(!r.ok)throw Error(String(r.status));
     const j=await r.json();const id=j.data&&j.data[0]&&j.data[0].id;if(id&&!model)model=id;
     $('model').textContent=model||'Modelo local';setStatus('Pronto','ok');
-    try{const h=await fetch('/health');if(h.ok){vision=!!(await h.json()).images;}}catch{}
-    $('attach').title=vision?'Anexar textos, código ou imagens':'Anexar textos ou código';
+    try{const h=await fetch('/health');if(h.ok){const j=await h.json();vision=!!j.images;maxContext=Number(j.max_context)||0;}}catch{}
+    $('attach').title=vision?'Anexar textos, código, PDF ou imagens':'Anexar textos, código ou PDF';
   }catch{$('model').textContent=model||'Modelo local';setStatus('Servidor sem resposta. Confira se ele continua rodando no launcher.','err');}
   render();
 }

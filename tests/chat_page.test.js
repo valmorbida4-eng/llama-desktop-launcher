@@ -18,7 +18,7 @@ test('a página de conversa é um documento único, com o script liberado só pe
   const csp=page.chatPageHeaders('abc123')['content-security-policy'];
   assert.match(csp,/default-src 'none'/);assert.match(csp,/connect-src 'self'/);assert.match(csp,/frame-src 'self'/);
   assert.match(html,/id="monitor-frame"/,'o monitor abre dentro da página');
-  assert.match(html,/id="attach"/);assert.match(html,/id="file" type="file" multiple/,'anexos de arquivos');assert.match(html,/image_url/,'imagens vão como image_url');assert.match(csp,/script-src 'nonce-abc123'/);
+  assert.match(html,/id="attach"/);assert.match(html,/id="file" type="file" multiple/,'anexos de arquivos');assert.match(html,/image_url/,'imagens vão como image_url');assert.match(csp,/script-src 'nonce-abc123'/);assert.match(csp,/worker-src 'self'/);assert.match(html,/\/_chat\/pdf\.min\.mjs/,'PDF lido pelo pdf.js');
 });
 
 test('rotas: a raiz é a conversa, /monitor é a página do motor e o resto segue para a API',()=>{
@@ -28,6 +28,10 @@ test('rotas: a raiz é a conversa, /monitor é a página do motor e o resto segu
   assert.equal(network.chatRoute('GET','/v1/models'),null);
   assert.equal(network.chatRoute('POST','/'),null);
   assert.equal(network.chatRoute('GET','/web/app.js'),null);
+  assert.equal(network.chatRoute('GET','/_chat/pdf.min.mjs'),'asset');
+  assert.equal(network.chatRoute('GET','/_chat/pdf.worker.min.mjs?v=1'),'asset');
+  assert.equal(network.chatRoute('GET','/_chat/../network.js'),null,'só a lista fechada de arquivos');
+  assert.equal(network.chatRoute('GET','/_chat/constructor'),null);
 });
 
 test('proxy local sem chave (Strata em 127.0.0.1): serve a conversa, leva /monitor à raiz do motor e repassa a API',async()=>{
@@ -48,6 +52,10 @@ test('proxy local sem chave (Strata em 127.0.0.1): serve a conversa, leva /monit
     const cookie=`llama_token=${token}`;
     const monitor=await get(port,'/monitor',{cookie});
     assert.equal(monitor.body,'MONITOR');assert.equal(seen.at(-1).url,'/');
+    assert.equal((await get(port,'/_chat/pdf.min.mjs')).status,403,'o leitor de PDF também exige o token');
+    const before=seen.length;const pdf=await get(port,'/_chat/pdf.worker.min.mjs',{cookie});
+    assert.equal(pdf.status,200);assert.match(pdf.headers['content-type'],/javascript/);assert.ok(pdf.body.length>100000);
+    assert.equal(seen.length,before,'o pdf.js vem do launcher, não do motor');
     const models=await get(port,'/v1/models',{cookie,origin:`http://127.0.0.1:${port}`,authorization:`Bearer ${token}`});
     assert.equal(models.status,200);
     assert.equal(seen.at(-1).auth,undefined,'sem chave, o token do navegador não chega ao motor');

@@ -15,3 +15,5 @@ if (renderer.error) throw renderer.error;
 if (renderer.status !== 0) process.exit(renderer.status ?? 1);
 for (const file of ['index.html', 'style.css']) fs.copyFileSync(path.join(root, 'src', file), path.join(output, file));
 require('./build-manual-index').buildManualIndex(output);
+// pdf.js da página de conversa (leitura de PDF anexado no navegador); ver vendor/pdfjs/README.md
+fs.cpSync(path.join(root, 'vendor', 'pdfjs'), path.join(output, 'vendor', 'pdfjs'), { recursive: true });
