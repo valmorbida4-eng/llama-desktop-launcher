@@ -10,6 +10,7 @@ test('texto do cabeçalho',()=>{
   assert.equal(network.modelHeader('Ornith 1.5','Qwen4'),'Ornith 1.5 · iniciado como Qwen4');
   assert.equal(network.modelHeader(null,'Qwen4'),'Qwen4');
   assert.equal(network.modelHeader('qwen4','Qwen4'),'Qwen4');
+  assert.equal(network.modelHeader('Qwen4 35B A3B','Qwen4-35B-A3B IQ4_XS (RX 6600)'),'Qwen4-35B-A3B IQ4_XS (RX 6600)','mesmo modelo escrito de outro jeito');
 });
 
 async function ask(upPort,probe){
@@ -39,5 +40,6 @@ test('cabeçalho na página e nome fora do meio da tela',()=>{
   const html=page.chatPage('n',{model:'Qwen4'});
   assert.ok(html.includes("fetch('/_chat/model')"));
   assert.ok(html.includes("' · iniciado como '"));
+  assert.ok(html.includes("replace(/[^a-z0-9]/g,'')"),'a página compara os nomes sem espaços, hífens e caixa');
   assert.ok(!html.includes("el('h1',null,model"),'o nome do modelo sai do estado vazio');
 });

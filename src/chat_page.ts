@@ -79,7 +79,7 @@ aside .foot{padding:.8rem 1rem;border-top:1px solid var(--line);color:var(--mute
 main{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
 header{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.1rem;border-bottom:1px solid var(--line);background:var(--panel)}
 #menu{display:none}
-.model{display:flex;align-items:center;gap:.6rem;min-width:0;flex:1}
+.model{display:flex;align-items:center;gap:.6rem;min-width:min(12rem,35%);flex:1}
 .model strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .who{display:flex;flex-direction:column;gap:.2rem;min-width:0}
 .caps{display:flex;gap:.3rem;list-style:none;margin:0;padding:0;min-width:0;overflow:hidden;flex-shrink:1}
@@ -89,10 +89,11 @@ header{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.1rem;border-b
 .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
 .dot.ok{background:var(--accent)}.dot.busy{background:var(--busy)}.dot.err{background:var(--danger)}
 /* o destaque da página: a velocidade ao vivo enquanto o modelo responde */
-#status{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46ch}
+#status{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46ch;min-width:0;flex-shrink:2}
 #status.live{font-variant-numeric:tabular-nums;color:var(--text);border:1px solid var(--busy);border-radius:999px;padding:.2rem .7rem;font-weight:600}
 #status.err{color:var(--danger);white-space:normal;max-width:52ch;font-size:.82rem;line-height:1.3}
-header nav{display:flex;gap:.4rem}
+header nav{display:flex;gap:.4rem;flex:none}
+header nav button{white-space:nowrap}
 #log{flex:1;overflow:auto;padding:2rem 1.25rem 2.5rem}
 #monitor-frame{flex:1;width:100%;border:0;background:var(--bg)}
 body.monitor #log,body.monitor #composer,body.monitor #to-end{display:none}
@@ -156,7 +157,8 @@ details.think div{white-space:pre-wrap;font-size:.88rem;margin-top:.45rem;line-h
 .steps a{color:inherit}
 #web-toggle,#browser-toggle,#folders-toggle{gap:.35rem}
 #web-toggle[aria-pressed=true],#browser-toggle[aria-pressed=true],#folders-toggle[aria-pressed=true]{color:var(--accent);border-color:var(--line)}
-#browser-mode{font:inherit;font-size:.8rem;color:var(--muted);background:none;border:1px solid var(--line);border-radius:8px;padding:.25rem .35rem}
+#browser-mode,#folders-work{font:inherit;font-size:.8rem;color:var(--muted);background:none;border:1px solid var(--line);border-radius:8px;padding:.25rem .35rem}
+#folders-work{max-width:11rem;text-overflow:ellipsis}
 .approval{border:1px solid var(--accent);border-radius:12px;padding:.7rem .85rem;margin:0 0 .8rem;background:var(--accent-soft)}
 .approval p{margin:0 0 .55rem}
 .approval .approval-note{color:var(--muted);font-size:.9em}
@@ -178,7 +180,8 @@ details.think div{white-space:pre-wrap;font-size:.88rem;margin-top:.45rem;line-h
 .box:focus-within{border-color:var(--accent);box-shadow:var(--focus)}
 .box textarea{display:block;width:100%;resize:none;min-height:44px;max-height:40vh;border:0;background:none;padding:.45rem .5rem;line-height:1.5;font-size:1rem}
 .box textarea:focus-visible{box-shadow:none}
-.tools{display:flex;align-items:center;gap:.5rem;margin-top:.15rem}
+.tools{display:flex;align-items:center;gap:.5rem;margin-top:.15rem;flex-wrap:wrap}
+#send{margin-left:auto}
 .tools .hint{flex:1;color:var(--muted);font-size:.75rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #send{min-width:6.2rem;justify-content:center;border-radius:12px}
 #files{display:flex;flex-wrap:wrap;gap:.4rem;padding:.1rem .1rem .45rem}
@@ -832,7 +835,7 @@ function showCaps(){
 
 // ---- modelo carregado ----
 // O cabeçalho mostra o modelo que o motor está rodando; se for outro, diz com qual o launcher iniciou.
-function headerText(rodando,iniciado){if(!rodando||rodando.toLowerCase()===String(iniciado||'').toLowerCase())return iniciado;return rodando+' · iniciado como '+iniciado;}
+function headerText(rodando,iniciado){const n=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');const a=n(rodando),b=n(iniciado);if(!a||!b||a.includes(b)||b.includes(a))return iniciado||rodando||'';return rodando+' · iniciado como '+iniciado;}
 async function refreshModel(){try{const r=await fetch('/_chat/model');if(!r.ok)return;const j=await r.json();$('model').textContent=headerText(j.rodando,j.iniciado||model||'Modelo local');}catch{}}
 async function probe(){
   try{

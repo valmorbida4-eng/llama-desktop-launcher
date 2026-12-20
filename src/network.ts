@@ -277,8 +277,11 @@ function localProxyRange(info: any): [number,number] {
   return [8380,8419];
 }
 // Cabeçalho da página: o modelo que o motor está rodando (pode ter sido trocado fora do launcher).
+// Nomes equivalentes ("Qwen4 35B A3B" e "Qwen4-35B-A3B IQ4_XS (RX 6600)") contam como o mesmo modelo.
 function modelHeader(rodando: string|null,iniciado: string): string {
-  if(!rodando||rodando.toLowerCase()===String(iniciado||'').toLowerCase())return iniciado;
+  const n=(v: any)=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const a=n(rodando),b=n(iniciado);
+  if(!a||!b||a.includes(b)||b.includes(a))return iniciado||rodando||'';
   return rodando+' · iniciado como '+iniciado;
 }
 // GET /_chat/model: pergunta ao motor (Strata: /api/models/current; OpenAI: /v1/models) e responde {rodando, iniciado}.

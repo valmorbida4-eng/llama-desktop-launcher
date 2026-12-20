@@ -121,3 +121,12 @@ test('a pasta de trabalho fica salva em cada conversa',()=>{
   assert.ok(html.includes('c.trabalho=fdWork;persist();'),'trocar a pasta grava na conversa');
   assert.ok(html.includes("fdWork=c.trabalho!==undefined?c.trabalho:(fdCfg.trabalho||'');"),'abrir a conversa restaura a pasta dela');
 });
+
+test('cabeçalho e barra da mensagem cabem com a pasta de trabalho visível',()=>{
+  const html=page.chatPage('n',{});
+  assert.match(html,/\.model\{[^}]*min-width:min\(12rem,35%\)/);
+  assert.match(html,/\.tools\{[^}]*flex-wrap:wrap/);
+  assert.match(html,/#folders-work\{max-width:11rem/);
+  assert.match(html,/header nav\{[^}]*flex:none/);
+  assert.match(html,/header nav button\{white-space:nowrap\}/);
+});
