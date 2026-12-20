@@ -121,8 +121,16 @@ function decodeEntities(s: string): string {
 }
 // Repete a troca até não mudar mais: tags aninhadas ou cortadas ("<scr<script>ipt>") não sobram pela metade.
 function untilStable(s: string,fn: (x: string)=>string): string {let prev;do{prev=s;s=fn(s);}while(s!==prev);return s;}
-// Tira as tags e depois qualquer < ou > que sobrar (tag cortada ou aninhada): o resultado é só texto.
-const removeTags=(s: string)=>s.replace(/<[^>]*>/g,'').replace(/[<>]/g,' ');
+// Tira as tags caractere a caractere: nada entre < e > passa, e um > solto vira espaço; o resultado é só texto.
+function removeTags(s: string): string {
+  const out: string[]=[];let inTag=false;
+  for(const ch of s){
+    if(ch==='<'){inTag=true;continue;}
+    if(ch==='>'){if(!inTag)out.push(' ');inTag=false;continue;}
+    if(!inTag)out.push(ch);
+  }
+  return out.join('');
+}
 function stripTags(s: string): string {return decodeEntities(removeTags(s)).replace(/\s+/g,' ').trim();}
 function htmlToText(html: string): {title: string; text: string} {
   const title=stripTags((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||'');
