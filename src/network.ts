@@ -63,7 +63,7 @@ function upstreamRequestDetails(request,localPort,authority,key) {
   return {path:url.pathname+url.search,headers};
 }
 // chatPage: o motor não tem página de conversa (Strata); a raiz mostra a do launcher e o monitor do motor vai para /monitor.
-function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,options: {chatPage?: {model?: string|null; engine?: string; web?: any}|null}={}) {
+function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,options: {chatPage?: {model?: string|null; engine?: string; web?: any; browser?: any}|null}={}) {
   const scope=scopeOf(targetHost);
   if(key?!['LAN','Tailscale'].includes(scope):scope!=='Local')throw Error('Destino remoto inválido.');
   const authority=`${targetHost}:${targetPort}`;
@@ -92,6 +92,8 @@ function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,optio
     if(options.chatPage){
       const web=chatWebRoute(req.method,path);
       if(web){handleChatWeb(req,res,web,options.chatPage.web);return;}
+      const browserRoute=chatBrowserRoute(req.method,path);
+      if(browserRoute){handleChatBrowser(req,res,browserRoute,options.chatPage.browser,'local');return;}
       const page=chatRoute(req.method,path);
       if(page==='chat'){sendChatPage(res,options.chatPage,setCookieHeader);return;}
       if(page==='asset'){sendChatAsset(res,path,req.method);return;}
@@ -152,22 +154,52 @@ function chatWebRoute(method,path) {
   if(route==='config'?method!=='GET':method!=='POST')return null;
   return route;
 }
-function handleChatWeb(req,res,route,web) {
-  const reply=(status,body)=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(body));};
-  if(route==='config'){reply(200,web?web.config():{enabled:false,defaultOn:false});return;}
-  if(!web||!web.config().enabled){reply(403,{error:'A pesquisa na web está desligada em Configurações do launcher.'});return;}
-  if(!String(req.headers['content-type']||'').startsWith('application/json')){reply(415,{error:'Envie JSON.'});return;}
+function jsonReply(res,status,body) {
+  if(res.headersSent)return;
+  res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(body));
+}
+// Lê um corpo JSON de até 4 KB; responde 415/413/400 sozinho e entrega o objeto e um sinal que cancela se o cliente sair.
+function readJsonBody(req,res,done: (input: any,signal: AbortSignal)=>void) {
+  if(!String(req.headers['content-type']||'').startsWith('application/json')){jsonReply(res,415,{error:'Envie JSON.'});return;}
   let body='',tooLarge=false;
   const abort=new AbortController();
   res.on('close',()=>{if(!res.writableFinished)abort.abort();});
-  req.on('data',chunk=>{if(tooLarge)return;body+=chunk;if(body.length>4096){tooLarge=true;reply(413,{error:'Pedido grande demais.'});}});
-  req.on('end',async()=>{
+  req.on('data',chunk=>{if(tooLarge)return;body+=chunk;if(body.length>4096){tooLarge=true;jsonReply(res,413,{error:'Pedido grande demais.'});}});
+  req.on('end',()=>{
     if(tooLarge)return;
-    let input;try{input=JSON.parse(body);}catch{reply(400,{error:'JSON inválido.'});return;}
+    let input;try{input=JSON.parse(body);}catch{jsonReply(res,400,{error:'JSON inválido.'});return;}
+    done(input&&typeof input==='object'?input:{},abort.signal);
+  });
+}
+function handleChatWeb(req,res,route,web) {
+  if(route==='config'){jsonReply(res,200,web?web.config():{enabled:false,defaultOn:false});return;}
+  if(!web||!web.config().enabled){jsonReply(res,403,{error:'A pesquisa na web está desligada em Configurações do launcher.'});return;}
+  readJsonBody(req,res,async(input,signal)=>{
     try{
-      const out=route==='search'?await web.search(input&&input.q,abort.signal):await web.read(input&&input.url,abort.signal,input&&input.max);
-      reply(200,out);
-    }catch(e){reply(502,{error:e&&e.message?String(e.message).slice(0,300):'Falha na pesquisa.'});}
+      const out=route==='search'?await web.search(input.q,signal):await web.read(input.url,signal,input.max);
+      jsonReply(res,200,out);
+    }catch(e){jsonReply(res,502,{error:e&&e.message?String(e.message).slice(0,300):'Falha na pesquisa.'});}
+  });
+}
+// Navegador do modelo. A origem vem da instância do proxy: 'local' (127.0.0.1, aberto pelo launcher) ou 'rede' (link).
+const CHAT_BROWSER: Record<string,[string,string]>={'/_chat/browser/config':['GET','config'],'/_chat/browser/act':['POST','act']};
+function chatBrowserRoute(method,path) {
+  const route=CHAT_BROWSER[String(path||'').split('?')[0]];
+  return route&&route[0]===method?route[1]:null;
+}
+function handleChatBrowser(req,res,route,browser,origem: 'local'|'rede') {
+  const config=browser?browser.config(origem):{enabled:false,defaultOn:false,mode:'aprovar',allowed:false};
+  if(route==='config'){jsonReply(res,200,config);return;}
+  if(!config.enabled){jsonReply(res,403,{error:'O navegador do modelo está desligado em Configurações do launcher.'});return;}
+  if(!config.allowed){jsonReply(res,403,{error:'O navegador do modelo não está liberado para a página aberta pela rede. Ligue essa opção em Configurações do launcher.'});return;}
+  readJsonBody(req,res,async(input,signal)=>{
+    const act={tool:String(input.tool||''),args:input.args&&typeof input.args==='object'?input.args:{},max:input.max,conversa:String(input.conversa||'').slice(0,80),reset:input.reset===true,aprovado:typeof input.aprovado==='string'?input.aprovado:undefined,modo:input.modo==='automatico'||input.modo==='aprovar'?input.modo:undefined};
+    try{jsonReply(res,200,await browser.act(act,origem,signal));}
+    catch(e){
+      const message=e&&e.message?String(e.message).slice(0,300):'Falha no navegador do modelo.';
+      if(e&&e.status===428){jsonReply(res,428,{error:message,aprovacao:e.aprovacao});return;}
+      jsonReply(res,e&&(e.status===403||e.status===409)?e.status:502,{error:message});
+    }
   });
 }
 function sendChatPage(res,options,setCookie=null) {
@@ -197,4 +229,4 @@ function hasBrowser(env: Record<string,string|undefined>=process.env,platform: s
   const found=(name: string)=>dirs.some(d=>exists(require('node:path').join(d,name)));
   return BROWSERS.some(found);
 }
-module.exports={remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,sendChatPage,sendChatAsset};
+module.exports={remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,chatBrowserRoute,handleChatBrowser,sendChatPage,sendChatAsset};
