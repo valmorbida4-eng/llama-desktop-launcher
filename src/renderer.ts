@@ -231,7 +231,7 @@ async function refresh(preferred?: string){snapshot=await window.llama.state();c
   // Um refresh no meio (outro modelo iniciando) não apaga o endereço e as sessões escolhidos e ainda não usados.
   const access=$('access-host'),typedHost=access.value,savedAccess=`${s.config.accessHost}|${s.config.parallel}`,keepTyped=access.dataset.saved===savedAccess;access.dataset.saved=savedAccess;
   const wantedHost=keepTyped?typedHost:s.config.accessHost;
-  $('access-host').replaceChildren(...s.accessOptions.map(item=>{const o=document.createElement('option');o.value=item.host;o.textContent=item.name;return o;}));$('access-host').value=s.accessOptions.some(x=>x.host===wantedHost)?wantedHost:'127.0.0.1';if(!keepTyped)$('parallel').value=s.config.parallel||1;$('access-host').disabled=s.running;$('parallel').disabled=s.running;$('rotate-key').disabled=s.running;updateNetwork();showConnection(s.active);showVerdict('main-resources',s.active?.resources);fillReviewer(s);fillDecider(s);fillOrigins(s);fillControlApi(s);fillWeb(s);comboStopState();
+  $('access-host').replaceChildren(...s.accessOptions.map(item=>{const o=document.createElement('option');o.value=item.host;o.textContent=item.name;return o;}));$('access-host').value=s.accessOptions.some(x=>x.host===wantedHost)?wantedHost:'127.0.0.1';if(!keepTyped)$('parallel').value=s.config.parallel||1;$('access-host').disabled=s.running;$('parallel').disabled=s.running;$('rotate-key').disabled=s.running;updateNetwork();showConnection(s.active);showVerdict('main-resources',s.active?.resources);fillReviewer(s);fillDecider(s);fillOrigins(s);fillControlApi(s);fillWeb(s);fillBrowser(s);comboStopState();
   await loadGuidance();comboPreview();
 }
 
@@ -745,6 +745,19 @@ $('web-enabled').onchange=()=>webAction(()=>window.llama.webSet({enabled:$('web-
 $('web-default').onchange=()=>webAction(()=>window.llama.webSet({defaultOn:$('web-default').checked}));
 $('web-provider').onchange=()=>webAction(()=>window.llama.webSet({provider:$('web-provider').value}));
 $('web-searxng-save').onclick=()=>webAction(()=>window.llama.webSet({searxngUrl:$('web-searxng-url').value}),'Endereço salvo.');
+const BROWSER_MODE_DETAIL: Record<string,string>={aprovar:'Antes de enviar um formulário ou clicar em botões como comprar, pagar, enviar, excluir ou publicar, a conversa pede sua aprovação. A detecção é pelo texto do botão: alguns casos podem passar sem pedido.',automatico:'O modelo age sem pedir aprovação. Use o botão Parar da janela se precisar interromper.'};
+function fillBrowser(s: any){const b=s.browser;if(!b)return;const c=b.config;
+  $('browser-enabled').checked=c.enabled;$('browser-default').checked=c.defaultOn;$('browser-network').checked=c.network;$('browser-mode').value=c.mode;
+  for(const id of ['browser-default','browser-network','browser-mode','browser-open'])$(id).disabled=!c.enabled;
+  $('browser-mode-detail').textContent=BROWSER_MODE_DETAIL[c.mode]||'';
+  const badge=$('browser-badge');badge.textContent=c.enabled?(c.defaultOn?'Ligado por padrão':'Ligado'):'Desligado';badge.classList.toggle('off',!c.enabled);}
+async function browserAction(fn: ()=>Promise<any>,ok?: string){const box=$('browser-message');box.classList.remove('error');box.textContent='';try{const b=await fn();if(b&&b.config){snapshot.browser=b;fillBrowser(snapshot);}if(ok)box.textContent=ok;}catch(e){box.textContent=String(e.message||e).replace(/^Error invoking remote method '[^']+': (Error: )?/,'');box.classList.add('error');}}
+$('browser-enabled').onchange=()=>browserAction(()=>window.llama.browserSet({enabled:$('browser-enabled').checked}),$('browser-enabled').checked?'Navegador liberado. Na página de conversa, use o botão Navegador.':'Navegador desligado: o modelo não abre mais sites.');
+$('browser-default').onchange=()=>browserAction(()=>window.llama.browserSet({defaultOn:$('browser-default').checked}));
+$('browser-mode').onchange=()=>browserAction(()=>window.llama.browserSet({mode:$('browser-mode').value}));
+$('browser-network').onchange=()=>browserAction(()=>window.llama.browserSet({network:$('browser-network').checked}),$('browser-network').checked?'A página aberta pela rede também pode usar o navegador.':'Só a página aberta neste computador usa o navegador.');
+$('browser-open').onclick=()=>browserAction(()=>window.llama.browserOpen());
+$('browser-clear').onclick=()=>browserAction(()=>window.llama.browserClear(),'Dados do navegador do modelo apagados (cookies, cache e logins).');
 $('web-key-save').onclick=()=>webAction(async()=>{const w=await window.llama.webKeySave($('web-brave-key').value);$('web-brave-key').value='';return w;},'Chave salva.');
 $('web-key-remove').onclick=()=>webAction(()=>window.llama.webKeyRemove(),'Chave removida.');
 $('web-test').onclick=()=>webAction(async()=>{$('web-test').disabled=true;$('web-message').textContent='Buscando…';try{const r=await window.llama.webTest();if(!r.count)throw Error('A busca respondeu, mas sem resultados.');$('web-message').textContent='Busca funcionando: '+r.count+' resultados. Primeiro: '+r.first.title;}finally{$('web-test').disabled=false;}});

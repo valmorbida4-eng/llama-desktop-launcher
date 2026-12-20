@@ -25,6 +25,9 @@ interface RendererApi {
   webKeySave(key: string): Promise<any>;
   webKeyRemove(): Promise<any>;
   webTest(): Promise<{count: number; first: {title: string; url: string}|null}>;
+  browserSet(value: any): Promise<any>;
+  browserOpen(): Promise<any>;
+  browserClear(): Promise<any>;
   copyControlToken(): Promise<'env' | 'file'>;
   rotateControlToken(): Promise<any>;
   onControlChanged(callback: () => void): void;

@@ -52,3 +52,14 @@ test('parar vale para todas até cada conversa recomeçar',()=>{
   assert.equal(s.isStopped('a'),true);assert.equal(s.isStopped('nova'),true);
   s.reset('a');assert.equal(s.isStopped('a'),false);assert.equal(s.isStopped('b'),true);
 });
+
+test('Configurações tem a seção Navegador do modelo',()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const html=fs.readFileSync(path.join(__dirname,'..','src','index.html'),'utf8');
+  for(const id of ['browser-card','browser-badge','browser-enabled','browser-default','browser-mode','browser-network','browser-mode-detail','browser-open','browser-clear','browser-message'])assert.match(html,new RegExp('id="'+id+'"'),id);
+  assert.match(html,/10 · NAVEGADOR DO MODELO/);
+  const r=fs.readFileSync(path.join(__dirname,'..','src','renderer.ts'),'utf8');
+  assert.match(r,/fillBrowser\(s\)/);assert.match(r,/browserSet\(\{mode:/);
+  const m=fs.readFileSync(path.join(__dirname,'..','src','main.ts'),'utf8');
+  for(const s of ["ipcMain.handle('browser-set'","ipcMain.handle('browser-open'","ipcMain.handle('browser-clear'",'browser:modelBrowser','modelBrowser?.close()'])assert.ok(m.includes(s),s);
+});
