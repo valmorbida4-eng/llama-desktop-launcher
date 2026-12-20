@@ -81,3 +81,10 @@ test('Parar vale desde a mensagem do usuário: o recomeço vai no início da ger
   assert.ok(!html.includes('browserFirst'),'a primeira ferramenta não desfaz Parar');
   assert.ok(html.includes('aprovacao.aviso')||html.includes('j.aprovacao.aviso'),'mostra aviso de aprovação vencida');
 });
+
+test('menu superior mostra o que o modelo faz',()=>{
+  const html=require('../build/app/chat_page.js').chatPage('n',{model:null,engine:'Strata'});
+  for(const s of ['id="caps"','aria-label="O que o modelo faz"',"'Texto'","'Visão'","'Áudio'","'Ferramentas'","'Raciocínio'","'Gera imagens'",'/props','mil tokens','function showCaps'])assert.ok(html.includes(s),s);
+  const script=html.match(/<script nonce="n">([\s\S]*?)<\/script>/)[1];
+  assert.doesNotThrow(()=>new Function(script));
+});
