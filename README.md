@@ -10,13 +10,13 @@
 
 As versões PDF ficam em `docs/`, acompanham o instalador e abrem pelo rodapé do aplicativo.
 
-**Vídeo de apresentação (v0.42.0, 3 min):** instalação com SHA-256, motores (llama.cpp, forks, vLLM e Strata), perfis e autotuning, Principal, Revisor e Decisor com origem Local, API ou CLI, integrações, rede e as ferramentas do modelo no llama.cpp e no Strata (Pesquisa na web, Navegador e Pastas do modelo).
+**Vídeo de apresentação (v0.43.0, 3 min):** instalação com SHA-256, motores (llama.cpp, forks, vLLM e Strata), perfis e autotuning, Principal, Revisor e Decisor com origem Local, API ou CLI, integrações, rede e as ferramentas do modelo no llama.cpp e no Strata (Pesquisa na web, Navegador e Pastas do modelo).
 
-https://github.com/user-attachments/assets/28966055-56fa-48be-aa05-d990ac484b99
+https://github.com/user-attachments/assets/55642b58-9cb3-415c-b560-73b5504da7ac
 
 <details><summary>Versão com legendas em inglês / English subtitles</summary>
 
-https://github.com/user-attachments/assets/f67a97d7-671d-42c8-8fc6-4bed4929fe0c
+https://github.com/user-attachments/assets/3940ac4b-6959-465b-8431-6271ef676cce
 
 </details>
 
@@ -100,6 +100,7 @@ As versões oficiais de Linux são construídas em Ubuntu; a compatibilidade com
 
 ## Histórico de versões
 
+- **v0.43.1:** correções dos vídeos de ajuda: a lista não duplica ao abrir a janela duas vezes, um erro ao buscar a lista mostra os manuais em vez de ficar em "Carregando…", acentos não quebram na leitura, título em inglês vazio usa o do português, versão com sufixo compara certo e o prazo cancela a conexão; README com o vídeo de apresentação da v0.43.0.
 - **v0.43.0:** vídeos de ajuda (botão ao lado de Primeiros passos e link no rodapé, lista por versão vinda do GitHub, player na janela e manuais sem internet); cartões recolhíveis em Configurações, com Abrir tudo e Recolher tudo, em Modelos e no Monitor; Modelos encontrados recolhível com contagem; áudio no fim de Modelos, sempre recolhido; atalhos abrem o cartão antes de rolar.
 - **v0.42.1:** documentação: manual com a página de conversa e as ferramentas do modelo (Web, Navegador, Pastas, pasta de trabalho e a interface do llama.cpp), testes da v0.42 e resultados das combinações gerar + revisar e do Qwen4 com 32K e 64K de contexto no relatório da bateria.
 - **v0.42.0:** ferramentas do launcher em todos os motores: Web, Navegador e Pastas na interface do llama.cpp por um servidor MCP do launcher; pasta de trabalho por conversa; página de conversa no vLLM (sem ferramentas); cabeçalho com o modelo em execução; a interface abre sempre na mesma porta local e mantém as conversas; apagar, baixar e trocar modelos pela interface do llama.cpp fica só no launcher.

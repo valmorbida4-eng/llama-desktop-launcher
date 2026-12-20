@@ -183,3 +183,11 @@ test('Monitor recolhível, com Abrir tudo e Recolher tudo', () => {
   assert.match(src, /\$\('monitor-expand-all'\)\.onclick=\(\)=>setAllCards\('monitor-view',true\)/);
   assert.match(src, /\$\('monitor-collapse-all'\)\.onclick=\(\)=>setAllCards\('monitor-view',false\)/);
 });
+
+test('janela de vídeos: só a última abertura desenha e erro do IPC mostra os manuais', () => {
+  const src = read('src/renderer.ts');
+  const fn = src.slice(src.indexOf('async function openHelpVideos'), src.indexOf('\n}', src.indexOf('async function openHelpVideos')));
+  assert.match(fn, /const call=\+\+helpVideosCall/);
+  assert.match(fn, /if\(call!==helpVideosCall\)return/);
+  assert.match(fn, /try\{r=await window\.llama\.helpVideos\(LANG\);\}catch\{r=\{ok:false,/);
+});

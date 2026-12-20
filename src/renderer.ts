@@ -1032,12 +1032,16 @@ async function closeOnboarding(){await window.llama.completeSetup();await refres
 $('onboarding-skip').onclick=()=>action(closeOnboarding);$('onboarding-finish').onclick=()=>action(closeOnboarding);
 // Vídeos de ajuda: lista da release videos-ajuda agrupada por versão; sem internet, os manuais.
 function fmtDuration(s: number){return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}
-let helpVideoUrlNow='';
+let helpVideoUrlNow='',helpVideosCall=0;
 async function openHelpVideos(){
+  const call=++helpVideosCall;
   const dlg=$('videos-dialog') as unknown as HTMLDialogElement,list=$('videos-list'),player=$('videos-player') as unknown as HTMLVideoElement,off=$('videos-offline'),status=$('videos-status'),openB=$('videos-open-browser');
   list.replaceChildren();off.hidden=true;player.hidden=true;player.pause();player.removeAttribute('src');player.load();openB.hidden=true;helpVideoUrlNow='';status.textContent=TEXTS.videosLoading;
   if(!dlg.open)dlg.showModal();
-  const r=await window.llama.helpVideos(LANG);status.textContent='';
+  let r: Awaited<ReturnType<typeof window.llama.helpVideos>>;
+  try{r=await window.llama.helpVideos(LANG);}catch{r={ok:false,error:''};}
+  if(call!==helpVideosCall)return;
+  status.textContent='';
   if(!r.ok){off.hidden=false;return;}
   if(!r.videos.length){status.textContent=TEXTS.videosEmpty;return;}
   let version='',group: HTMLElement|null=null;
