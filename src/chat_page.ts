@@ -64,7 +64,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 a{color:var(--accent)}
 /* barra lateral: conversas salvas neste navegador */
 aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-aside .top{padding:.9rem .9rem .6rem}
+aside .top{padding:.9rem .9rem .55rem}
 aside .top button{width:100%;justify-content:center}
 #conversations{list-style:none;margin:0;padding:.2rem .5rem 1rem;overflow:auto;flex:1}
 #conversations li{display:flex;align-items:center;border-radius:10px;margin-bottom:1px}
@@ -99,7 +99,29 @@ body.monitor #log,body.monitor #composer,body.monitor #to-end{display:none}
 .empty p{color:var(--muted);margin:0 0 .5rem;font-size:1rem}
 /* mensagens */
 .msg{margin:0 0 1.8rem}
-.msg.user{display:flex;justify-content:flex-end}
+.msg.user{display:flex;flex-direction:column;align-items:flex-end}
+.msg.stale{opacity:.38}
+.search{padding:0 .9rem .55rem}
+.search input{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:.45rem .65rem;font-size:.9rem}
+#conversations li.none{color:var(--muted);font-size:.85rem;padding:.5rem .65rem}
+#conversations li.none:hover{background:none}
+dialog .profile-row{display:flex;gap:.5rem;align-items:center;margin-top:.5rem}
+dialog .profile-row select,dialog .profile-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:.45rem .6rem}
+dialog .note{color:var(--muted);font-size:.8rem;margin:.35rem 0 0}
+#profile-chip{font-size:.78rem;padding:.2rem .55rem;max-width:15rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:inline-block;color:var(--accent)}
+#ctx{display:inline-flex;align-items:center;gap:.4rem;color:var(--muted);font-size:.75rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ctx .bar{width:56px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+#ctx .bar i{display:block;height:100%;width:0;background:var(--accent)}
+#ctx.warn .bar i{background:var(--busy)}#ctx.full .bar i{background:var(--danger)}#ctx.full{color:var(--danger)}
+@media (max-width:760px){#ctx .bar,#ctx .unit,#profile-chip{display:none}}
+.acts{display:flex;gap:.2rem;margin-top:.3rem;opacity:0;transition:opacity .15s}
+.msg.user:hover .acts,.acts:focus-within{opacity:1}
+@media (hover:none){.acts{opacity:1}}
+.acts button{font-size:.75rem;padding:.15rem .5rem;border-color:transparent;background:none;color:var(--muted)}
+.acts button:hover{border-color:var(--line);color:var(--text)}
+#editing{display:flex;align-items:center;gap:.6rem;padding:.15rem .2rem .45rem .45rem;margin-bottom:.35rem;border-bottom:1px solid var(--line);color:var(--muted);font-size:.82rem}
+#editing span{flex:1}
+#editing button{font-size:.8rem;padding:.15rem .55rem}
 .msg.user .body{background:var(--raise);background:color-mix(in srgb,var(--accent) 13%,var(--panel));border-radius:18px 18px 6px 18px;padding:.6rem .95rem;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.bot .body{overflow-wrap:anywhere;font-size:1.0667rem;line-height:1.68}
 .msg.bot .body>:first-child{margin-top:0}.msg.bot .body>:last-child{margin-bottom:0}
@@ -180,6 +202,7 @@ dialog .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.3re
 <body>
 <aside id="sidebar" aria-label="Conversas">
   <div class="top"><button id="new" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova conversa</button></div>
+  <div class="search"><label class="sr" for="search">Buscar nas conversas</label><input id="search" type="search" placeholder="Buscar nas conversas" autocomplete="off"></div>
   <ul id="conversations"></ul>
   <div class="foot">As conversas ficam salvas só neste navegador.</div>
 </aside>
@@ -188,20 +211,23 @@ dialog .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.3re
     <button id="menu" class="quiet" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Conversas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div class="model"><span class="dot" id="dot" aria-hidden="true"></span><strong id="model">Carregando o modelo…</strong></div>
     <span id="status" role="status" aria-live="polite"></span>
-    <nav><button id="settings" class="quiet" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="label">Ajustes</span></button><button id="monitor" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="label">Monitor</span></button></nav>
+    <nav><button id="export" class="quiet" type="button" aria-label="Exportar a conversa" title="Exportar a conversa em Markdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="label">Exportar</span></button><button id="settings" class="quiet" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="label">Ajustes</span></button><button id="monitor" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="label">Monitor</span></button></nav>
   </header>
   <iframe id="monitor-frame" title="Monitor do motor" hidden></iframe>
   <div id="log" tabindex="-1"><div class="column" id="messages"></div></div>
   <button id="to-end" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Ir para o fim</button>
   <form id="composer">
     <div class="box">
+      <div id="editing" hidden><span>Editando a mensagem. Ao enviar, a conversa recomeça a partir dela.</span><button id="cancel-edit" class="quiet" type="button">Cancelar</button></div>
       <div id="files" aria-live="polite"></div>
       <label class="sr" for="input">Mensagem</label>
       <textarea id="input" rows="1" placeholder="Escreva sua mensagem" autocomplete="off"></textarea>
       <div class="tools">
         <button id="attach" class="quiet" type="button" title="Anexar textos, código ou PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>Anexar</button>
         <input id="file" type="file" multiple hidden>
+        <button id="profile-chip" class="quiet" type="button" hidden></button>
         <span class="hint">Enter envia, Shift+Enter quebra a linha. Arraste ou cole arquivos para anexar.</span>
+        <span id="ctx" hidden title="Contexto usado pela conversa: exato depois de cada resposta, estimado antes"><span class="bar"><i></i></span><span class="txt"></span></span>
         <button id="send" class="primary" type="submit">Enviar</button>
       </div>
     </div>
@@ -210,8 +236,12 @@ dialog .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.3re
 <dialog id="options" aria-labelledby="options-title">
   <form method="dialog" id="options-form">
     <h2 id="options-title">Ajustes da conversa</h2>
+    <label for="profile">Perfil de instruções</label>
+    <div class="profile-row"><select id="profile"></select><button id="profile-delete" class="quiet" type="button">Excluir perfil</button></div>
     <label for="system">Instruções do sistema</label>
     <textarea id="system" rows="4" placeholder="Opcional. Ex.: responda em português, de forma direta."></textarea>
+    <div class="profile-row"><input id="profile-name" type="text" maxlength="60" placeholder="Nome do novo perfil" aria-label="Nome do novo perfil"><button id="profile-save" type="button">Salvar como perfil</button></div>
+    <p class="note">Os perfis ficam salvos só neste navegador.</p>
     <div class="row">
       <div><label for="temperature">Temperatura</label><input id="temperature" type="number" min="0" max="2" step="0.05"></div>
       <div><label for="max-tokens">Máximo de tokens na resposta</label><input id="max-tokens" type="number" min="16" max="131072" step="16"></div>
@@ -227,7 +257,7 @@ const CONFIG=${config};
 if(location.search||location.hash)history.replaceState(null,'',location.pathname);
 const $=id=>document.getElementById(id);
 const STORE='launcher-chat-v1',PREFS='launcher-chat-prefs-v1';
-let model=CONFIG.model,controller=null,vision=false,maxContext=0,pdfjs=null,pending=[],state=load(),prefs=Object.assign({system:'',temperature:0.7,maxTokens:4096,showThinking:true},readJson(PREFS));
+let model=CONFIG.model,controller=null,editing=null,vision=false,maxContext=0,pdfjs=null,pending=[],state=load(),prefs=Object.assign({system:'',temperature:0.7,maxTokens:4096,showThinking:true},readJson(PREFS));
 function readJson(key){try{return JSON.parse(localStorage.getItem(key)||'null')||{};}catch{return {};}}
 function load(){const s=readJson(STORE);return {list:Array.isArray(s.list)?s.list:[],current:s.current||null};}
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch{setStatus('Não foi possível salvar a conversa neste navegador.');}}
@@ -277,13 +307,17 @@ function speedText(m){
   if(!m.tokens||!m.genSecs)return null;
   return (m.tokens/m.genSecs).toFixed(1);
 }
-function renderMessage(m,live){
+function actButton(text,attr,value){const b=el('button',null,text);b.type='button';b.setAttribute(attr,String(value));return b;}
+function renderMessage(m,live,index,isLast){
   const box=el('div','msg '+(m.role==='user'?'user':'bot'));
+  if(editing&&index!=null&&index>=editing.index)box.classList.add('stale');
   if(m.role==='user'){
-    if(!m.files||!m.files.length){box.append(el('div','body',m.content));return box;}
-    const st=el('div','stack'),at=el('div','attached');
-    for(const f of m.files){if(f.kind==='image'){const i=new Image();i.src=f.url;i.alt=f.name;at.append(i);}else at.append(chip(f));}
-    st.append(at);if(m.content)st.append(el('div','body',m.content));box.append(st);return box;}
+    if(!m.files||!m.files.length)box.append(el('div','body',m.content));
+    else{const st=el('div','stack'),at=el('div','attached');
+      for(const f of m.files){if(f.kind==='image'){const i=new Image();i.src=f.url;i.alt=f.name;at.append(i);}else at.append(chip(f));}
+      st.append(at);if(m.content)st.append(el('div','body',m.content));box.append(st);}
+    if(index!=null&&!editing){const acts=el('div','acts');acts.append(actButton('Editar','data-edit',index));box.append(acts);}
+    return box;}
   if(m.reasoning&&prefs.showThinking){
     const d=el('details','think');d.open=!!live&&!m.content;
     d.append(el('summary',null,live&&!m.content?'Pensando…':'Raciocínio'),el('div',null,m.reasoning));box.append(d);
@@ -292,6 +326,8 @@ function renderMessage(m,live){
   if(m.error){body.append(el('div','error',m.error));}
   else body.innerHTML=markdown(m.content||'');
   box.append(body);
+  const regen=!live&&isLast&&!editing;
+  if(m.error&&regen){const meta=el('div','meta');meta.append(actButton('Tentar de novo','data-regen',index));box.append(meta);}
   if(!live&&(m.content||m.tokens)){
     const meta=el('div','meta');
     const s=speedText(m);
@@ -301,6 +337,7 @@ function renderMessage(m,live){
     if(m.stopped)meta.append(el('span',null,'interrompida'));
     if(m.cut)meta.append(el('span',null,'cortada pelo limite de tokens'));
     const copy=el('button',null,'Copiar resposta');copy.type='button';copy.dataset.copyMessage='';meta.append(copy);
+    if(regen)meta.append(actButton('Gerar de novo','data-regen',index));
     box.append(meta);
   }else if(live&&m.tokens){
     const meta=el('div','meta');const s=speedText(m);
@@ -309,16 +346,24 @@ function renderMessage(m,live){
   }
   return box;
 }
-function render(){
-  const list=$('conversations');list.textContent='';
+function fold(s){return String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();}
+function matches(c,q){if(!q)return true;if(fold(c.title).includes(q))return true;
+  return c.messages.some(m=>fold(m.content).includes(q)||(m.files||[]).some(f=>fold(f.name).includes(q)));}
+function renderList(){
+  const list=$('conversations');list.textContent='';const q=fold($('search').value.trim());let shown=0;
   for(const c of state.list){
+    if(!matches(c,q))continue;shown++;
     const li=el('li',c.id===state.current?'current':'');
     const open=el('button','open',c.title||'Conversa sem título');open.type='button';open.title=c.title||'';
-    open.onclick=()=>{state.current=c.id;persist();render();closeMenu();$('input').focus();};
+    open.onclick=()=>{if(editing)endEdit(true);state.current=c.id;persist();render();closeMenu();$('input').focus();};
     const rm=el('button','remove','✕');rm.type='button';rm.setAttribute('aria-label','Excluir a conversa '+(c.title||''));
     rm.onclick=()=>{if(!confirm('Excluir esta conversa deste navegador?'))return;state.list=state.list.filter(x=>x.id!==c.id);if(state.current===c.id)state.current=state.list[0]?.id||null;persist();render();};
     li.append(open,rm);list.append(li);
   }
+  if(q&&!shown)list.append(el('li','none','Nenhuma conversa com esse texto.'));
+}
+function render(){
+  renderList();
   const box=$('messages');box.textContent='';
   const c=current();
   if(!c||!c.messages.length){
@@ -326,8 +371,9 @@ function render(){
     const where=(local?'Roda no '+CONFIG.engine+' deste computador':'Roda no '+CONFIG.engine+' do computador que compartilhou esta página')+(maxContext?', com contexto de '+maxContext.toLocaleString('pt-BR')+' tokens.':'.');
     const e=el('div','empty');e.append(el('h1',null,model||'Modelo local'),el('p',null,where),el('p',null,'Anexe textos, código'+(vision?', imagens':'')+' ou PDF para perguntar sobre eles.'));
     box.append(e);
-  }else for(const m of c.messages)box.append(renderMessage(m,false));
+  }else c.messages.forEach((m,i)=>box.append(renderMessage(m,false,i,i===c.messages.length-1)));
   requestAnimationFrame(()=>{scrollDown(true);syncToEnd();});
+  updateCtx();showProfile();
 }
 const toEnd=$('to-end');
 function nearEnd(){const log=$('log');return log.scrollHeight-log.scrollTop-log.clientHeight<120;}
@@ -342,6 +388,10 @@ async function send(text,files){
   if(!c){c={id:newId(),title:'',messages:[]};state.list.unshift(c);state.current=c.id;}
   if(!c.title)c.title=(text||files[0].name).replace(/\\s+/g,' ').slice(0,60);
   c.messages.push(files?{role:'user',content:text,files}:{role:'user',content:text});
+  return generate(c);
+}
+// gera a resposta para o fim atual da conversa (nova pergunta, Gerar de novo ou mensagem editada)
+async function generate(c){
   const answer={role:'assistant',content:'',reasoning:'',tokens:0};
   persist();render();
   let nodeRef=renderMessage(answer,true);$('messages').append(nodeRef);scrollDown(true);
@@ -380,10 +430,11 @@ async function send(text,files){
   }finally{
     const end=performance.now();
     answer.tokens=usage?.completion_tokens||chunks;answer.genSecs=first?(end-first)/1000:0;answer.totalSecs=(end-started)/1000;
+    if(usage&&usage.prompt_tokens)answer.promptTokens=usage.prompt_tokens;
     answer.cut=finish==='length';
     c.messages.push(answer);persist();
-    nodeRef.replaceWith(renderMessage(answer,false));scrollDown();
-    controller=null;busy(false);
+    nodeRef.replaceWith(renderMessage(answer,false,c.messages.length-1,true));scrollDown();
+    controller=null;busy(false);updateCtx();
     setStatus(answer.error?'Erro na última resposta':'Pronto',answer.error?'err':'ok');
   }
 }
@@ -446,7 +497,7 @@ function chip(f,onRemove){
   if(onRemove){const x=el('button',null,'✕');x.type='button';x.setAttribute('aria-label','Tirar '+f.name);x.onclick=onRemove;c.append(x);}
   return c;
 }
-function drawPending(){const box=$('files');box.textContent='';pending.forEach((f,i)=>box.append(chip(f,()=>{pending.splice(i,1);drawPending();input.focus();})));}
+function drawPending(){const box=$('files');box.textContent='';pending.forEach((f,i)=>box.append(chip(f,()=>{pending.splice(i,1);drawPending();input.focus();})));updateCtx();}
 function apiContent(m){
   if(!m.files||!m.files.length)return m.content;
   const tick=String.fromCharCode(96);let text=m.content||'';
@@ -456,17 +507,79 @@ function apiContent(m){
   if(!images.length)return text;
   return [{type:'text',text:text||'Veja a imagem.'}].concat(images.map(f=>({type:'image_url',image_url:{url:f.url}})));
 }
+// ---- medidor de contexto: exato (prompt_tokens da última resposta) mais a estimativa do que veio depois ----
+function msgTokens(m){return tokensOf(typeof m.content==='string'?m.content:'')+(m.files||[]).reduce((n,f)=>n+(f.kind==='text'?tokensOf(f.text):800),0);}
+function updateCtx(){
+  const box=$('ctx');if(!maxContext){box.hidden=true;return;}
+  const c=current(),msgs=c?c.messages.slice(0,editing&&editing.conv===c.id?editing.index:undefined):[];
+  let used=tokensOf(prefs.system),from=0;
+  for(let i=msgs.length-1;i>=0;i--){const m=msgs[i];if(m.role==='assistant'&&m.promptTokens){used=m.promptTokens+(m.tokens||0);from=i+1;break;}}
+  for(let i=from;i<msgs.length;i++)if(!msgs[i].error)used+=msgTokens(msgs[i]);
+  used+=tokensOf(input.value)+pending.reduce((n,f)=>n+(f.kind==='text'?tokensOf(f.text):800),0);
+  const pct=Math.min(100,used/maxContext*100);
+  box.hidden=!used;box.className=pct>=90?'full':pct>=75?'warn':'';
+  box.querySelector('i').style.width=pct.toFixed(1)+'%';
+  const txt=box.querySelector('.txt');txt.textContent=used.toLocaleString('pt-BR')+' de '+maxContext.toLocaleString('pt-BR');
+  const unit=el('span','unit',' tokens');txt.append(unit);
+}
+// ---- perfis de instruções do sistema ----
+const BUILTIN=[
+  {name:'Sem instruções',system:''},
+  {name:'Revisor de código',system:'Você revisa código. Aponte bugs, riscos de segurança e trechos confusos, do mais grave ao menos grave, com a linha e a correção sugerida. Responda em português do Brasil.'},
+  {name:'Tradutor',system:'Traduza o texto do usuário entre português do Brasil e inglês, mantendo o tom e a formatação. Responda só com a tradução.'},
+  {name:'Resumos objetivos',system:'Responda em português do Brasil, de forma direta e curta. Em textos e anexos longos, resuma os pontos principais em tópicos.'}];
+function profiles(){return BUILTIN.concat(Array.isArray(prefs.profiles)?prefs.profiles:[]);}
+function profileFor(system){const p=profiles().find(x=>x.system===system);return p?p.name:null;}
+function fillProfiles(selected){
+  const sel=$('profile');sel.textContent='';
+  for(const p of profiles()){const o=el('option',null,p.name+(BUILTIN.includes(p)?'':' (seu)'));o.value=p.name;sel.append(o);}
+  const own=el('option',null,'Instruções próprias');own.value='';sel.append(own);
+  sel.value=selected!=null?selected:'';
+  $('profile-delete').disabled=!(prefs.profiles||[]).some(p=>p.name===sel.value);
+}
+function showProfile(){
+  const chip=$('profile-chip');const s=(prefs.system||'').trim();
+  if(!s){chip.hidden=true;return;}
+  chip.textContent='Perfil: '+(profileFor(prefs.system)||'instruções próprias');chip.hidden=false;
+}
+function savePrefs(){try{localStorage.setItem(PREFS,JSON.stringify(prefs));}catch{}}
+// ---- exportar a conversa em Markdown ----
+function exportConversation(){
+  const c=current();if(!c||!c.messages.length){setStatus('Abra uma conversa com mensagens para exportar.','err');return;}
+  const out=['# '+(c.title||'Conversa'),'',(model?'Modelo: '+model+'. ':'')+'Exportada em '+new Date().toLocaleString('pt-BR')+'.',''];
+  for(const m of c.messages){
+    if(m.role==='user'){out.push('## Você','');for(const f of m.files||[])out.push('> Anexo: '+f.name);if(m.files&&m.files.length)out.push('');out.push(m.content||'','');}
+    else{out.push('## '+(model||'Modelo'),'',m.error?'> Erro: '+m.error:(m.content||''),'');
+      const s=speedText(m);if(s)out.push('_'+s.replace('.',',')+' tok/s, '+m.tokens+' tokens_','');}
+  }
+  const url=URL.createObjectURL(new Blob([out.join('\\n')],{type:'text/markdown;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=((c.title||'conversa').replace(/[\\\\/:*?"<>|]+/g,' ').trim().slice(0,60)||'conversa')+'.md';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
 function busy(on){const b=$('send');b.textContent=on?'Parar':'Enviar';b.className=on?'stop':'primary';$('new').disabled=on;}
 
 // ---- eventos ----
 const input=$('input');
 function grow(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,window.innerHeight*0.4)+'px';}
-input.addEventListener('input',grow);
+input.addEventListener('input',()=>{grow();updateCtx();});
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('composer').requestSubmit();}});
 $('composer').addEventListener('submit',e=>{e.preventDefault();
   if(controller){controller.abort();return;}
   const text=input.value.trim();if(!text&&!pending.length)return;
+  if(editing){const c=current();if(c&&c.id===editing.conv){c.messages.splice(editing.index);if(editing.index===0)c.title='';}endEdit(false);}
   const files=pending.length?pending:undefined;pending=[];drawPending();input.value='';grow();send(text,files);});
+function startEdit(i){
+  const c=current();const m=c&&c.messages[i];if(!m||m.role!=='user')return;
+  editing={conv:c.id,index:i};input.value=m.content||'';pending=(m.files||[]).slice();drawPending();grow();
+  $('editing').hidden=false;render();input.focus();input.setSelectionRange(input.value.length,input.value.length);
+}
+function endEdit(clear){
+  if(!editing)return;editing=null;$('editing').hidden=true;
+  if(clear){input.value='';pending=[];drawPending();grow();}
+  render();
+}
+$('cancel-edit').onclick=()=>{endEdit(true);input.focus();};
+input.addEventListener('keydown',e=>{if(e.key==='Escape'&&editing){e.preventDefault();endEdit(true);}});
 $('attach').onclick=()=>$('file').click();
 $('file').onchange=()=>{addFiles($('file').files);$('file').value='';};
 input.addEventListener('paste',e=>{const fs=e.clipboardData&&e.clipboardData.files;if(fs&&fs.length){e.preventDefault();addFiles(fs);}});
@@ -475,9 +588,13 @@ document.addEventListener('dragenter',e=>{if(hasFiles(e)){dragDepth++;document.b
 document.addEventListener('dragleave',e=>{if(hasFiles(e)&&dragDepth&&--dragDepth===0)document.body.classList.remove('dragging');});
 document.addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault();});
 document.addEventListener('drop',e=>{dragDepth=0;document.body.classList.remove('dragging');if(hasFiles(e)){e.preventDefault();addFiles(e.dataTransfer.files);}});
-$('new').onclick=()=>{state.current=null;persist();render();closeMenu();input.focus();};
+$('new').onclick=()=>{if(editing)endEdit(true);state.current=null;persist();render();closeMenu();input.focus();};
 $('messages').addEventListener('click',async e=>{
   const t=e.target;if(!(t instanceof HTMLElement))return;
+  if(t.hasAttribute('data-edit')){if(!controller)startEdit(Number(t.getAttribute('data-edit')));return;}
+  if(t.hasAttribute('data-regen')){if(controller)return;const c=current();if(!c)return;
+    if(c.messages.length&&c.messages[c.messages.length-1].role==='assistant')c.messages.pop();
+    if(c.messages.length&&c.messages[c.messages.length-1].role==='user'){persist();generate(c);}return;}
   let text=null;
   if(t.hasAttribute('data-copy'))text=t.closest('.code').querySelector('code').textContent;
   else if(t.hasAttribute('data-copy-message')){const body=t.closest('.msg').querySelector('.body');text=body.innerText;}
@@ -488,10 +605,23 @@ $('messages').addEventListener('click',async e=>{
 function closeMenu(){document.body.classList.remove('menu-open');$('menu').setAttribute('aria-expanded','false');}
 $('menu').onclick=()=>{const open=document.body.classList.toggle('menu-open');$('menu').setAttribute('aria-expanded',String(open));};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
-$('settings').onclick=()=>{$('system').value=prefs.system;$('temperature').value=prefs.temperature;$('max-tokens').value=prefs.maxTokens;$('show-thinking').checked=prefs.showThinking;$('options').showModal();};
+$('search').addEventListener('input',renderList);
+$('export').onclick=exportConversation;
+$('profile-chip').onclick=()=>$('settings').click();
+$('profile').addEventListener('change',()=>{const p=profiles().find(x=>x.name===$('profile').value);if(p)$('system').value=p.system;$('profile-delete').disabled=!(prefs.profiles||[]).some(x=>x.name===$('profile').value);});
+$('system').addEventListener('input',()=>{$('profile').value=profileFor($('system').value)||'';});
+$('profile-save').onclick=()=>{
+  const name=$('profile-name').value.trim();if(!name){$('profile-name').focus();return;}
+  if(BUILTIN.some(p=>p.name===name)){$('profile-name').setCustomValidity('Esse nome já é de um perfil pronto.');$('profile-name').reportValidity();return;}
+  $('profile-name').setCustomValidity('');
+  const list=(prefs.profiles||[]).filter(p=>p.name!==name);list.push({name,system:$('system').value});prefs.profiles=list;savePrefs();
+  $('profile-name').value='';fillProfiles(name);};
+$('profile-delete').onclick=()=>{const name=$('profile').value;if(!confirm('Excluir o perfil '+name+' deste navegador?'))return;
+  prefs.profiles=(prefs.profiles||[]).filter(p=>p.name!==name);savePrefs();fillProfiles(profileFor($('system').value)||'');};
+$('settings').onclick=()=>{fillProfiles(profileFor(prefs.system)||'');$('system').value=prefs.system;$('temperature').value=prefs.temperature;$('max-tokens').value=prefs.maxTokens;$('show-thinking').checked=prefs.showThinking;$('options').showModal();};
 $('options').addEventListener('close',()=>{if($('options').returnValue!=='save')return;
   const t=Number($('temperature').value),m=Number($('max-tokens').value);
-  prefs={system:$('system').value,temperature:Number.isFinite(t)?Math.min(2,Math.max(0,t)):0.7,maxTokens:Number.isFinite(m)&&m>=16?Math.round(m):4096,showThinking:$('show-thinking').checked};
+  prefs={profiles:prefs.profiles||[],system:$('system').value,temperature:Number.isFinite(t)?Math.min(2,Math.max(0,t)):0.7,maxTokens:Number.isFinite(m)&&m>=16?Math.round(m):4096,showThinking:$('show-thinking').checked};
   try{localStorage.setItem(PREFS,JSON.stringify(prefs));}catch{}render();});
 // o monitor abre dentro da página (a conversa continua, inclusive uma resposta em andamento) e o mesmo botão volta
 if(CONFIG.monitor){const b=$('monitor'),frame=$('monitor-frame'),label='Monitor do '+CONFIG.engine,setLabel=s=>{b.querySelector('.label').textContent=s;b.setAttribute('aria-label',s);};setLabel(label);b.hidden=false;

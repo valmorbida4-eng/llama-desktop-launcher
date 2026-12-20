@@ -18,7 +18,7 @@ test('a página de conversa é um documento único, com o script liberado só pe
   const csp=page.chatPageHeaders('abc123')['content-security-policy'];
   assert.match(csp,/default-src 'none'/);assert.match(csp,/connect-src 'self'/);assert.match(csp,/frame-src 'self'/);
   assert.match(html,/id="monitor-frame"/,'o monitor abre dentro da página');
-  assert.match(html,/id="attach"/);assert.match(html,/id="file" type="file" multiple/,'anexos de arquivos');assert.match(html,/image_url/,'imagens vão como image_url');assert.match(csp,/script-src 'nonce-abc123'/);assert.match(csp,/worker-src 'self'/);assert.match(html,/\/_chat\/pdf\.min\.mjs/,'PDF lido pelo pdf.js');
+  assert.match(html,/id="attach"/);assert.match(html,/data-regen/,'Gerar de novo');assert.match(html,/data-edit/,'Editar');assert.match(html,/id="cancel-edit"/);assert.match(html,/id="file" type="file" multiple/,'anexos de arquivos');assert.match(html,/image_url/,'imagens vão como image_url');assert.match(csp,/script-src 'nonce-abc123'/);assert.match(csp,/worker-src 'self'/);assert.match(html,/\/_chat\/pdf\.min\.mjs/,'PDF lido pelo pdf.js');
 });
 
 test('rotas: a raiz é a conversa, /monitor é a página do motor e o resto segue para a API',()=>{
