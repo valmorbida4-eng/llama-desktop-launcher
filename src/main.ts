@@ -40,6 +40,8 @@ const apiChatMod=require('./api_chat');
 const apiProviders=require('./api_providers');
 const apiKeys=require('./api_keys');
 const webTools=require('./web_tools');
+const browserCore=require('./model_browser_core');
+const modelBrowserModule=require('./model_browser');
 const apiOrigin=require('./api_origin');
 const cliOriginMod=require('./cli_origin');
 // Tipos escritos à mão: o require devolve any e o tsc não conferiria o formato das chamadas (checkIsolation e listCliModels pedem o id, não o programa).
@@ -92,6 +94,10 @@ let webKeys: any=null;
 const webConfig=()=>webTools.normalizeWebConfig(configuration?.web);
 const webApi=webTools.createWebApi(webConfig,()=>webKeys?webKeys.get():null);
 function webState() {return {config:webConfig(),providers:webTools.PROVIDERS,braveKey:webKeys?webKeys.status():'none'};}
+// Navegador do modelo: janela que o modelo da página de conversa controla (criada depois do app pronto).
+const browserConfig=()=>browserCore.normalizeBrowserConfig(configuration?.browser);
+let modelBrowser: any=null;
+function browserState() {return {config:browserConfig()};}
 const keyArea=(role: OriginRole)=>role==='decider'?'decisor':'funcoes';
 function originRole(role: any): OriginRole {if(!ORIGIN_ROLES.includes(role))throw Error('Função inválida.');return role;}
 // Papéis com início pendente (checagem de memória, fila ou carga): chat, decider, reviewer e conversation.
@@ -206,7 +212,7 @@ function deciderState() {return {running:deciderBusy(),active:deciderActive,conf
 function audioState() {const voz=audio.findVoz();return {models:[...audioGguf,...audio.scanHfAudio(audio.hfCacheDir())],voz:!!voz,vozMissing:voz?'':audio.vozNotFoundMessage(),videoReady:!!resolveVideoLocal(configuration.hyperFramesDir),platform:process.platform};}
 // Um modelo de voz salvo como modelo principal (versões antigas) é ignorado aqui, sem reescrever o settings.json.
 function stateConfig(models: any[]) {return models.some((m: any)=>m.path===configuration.selectedModelPath)||!configuration.selectedModelPath?configuration:{...configuration,selectedModelPath:''};}
-function state() {const models=allModels();const s={appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),web:webState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
+function state() {const models=allModels();const s={appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),web:webState(),browser:browserState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
 function freePort(host: string='127.0.0.1',first=0,last=0): Promise<number> {return new Promise<number>((resolve,reject)=>{let port=first;const tryNext=()=>{const s=net.createServer();s.once('error',e=>{if(e.code==='EADDRINUSE'&&port<last){port++;tryNext();}else reject(e);});s.listen(port,host,()=>{const found=s.address().port;s.close(()=>resolve(found));});};tryNext();});}
 // 8081–8089 são do revisor e 8090–8098 do decisor: com a 8080 ocupada, o principal vai para 8100–8180.
 async function mainPort(host: string) {
@@ -301,6 +307,8 @@ function createWindow() {
   // Sem o menu nativo (Arquivo/Editar/Exibir...): todas as funções estão na própria tela.
   win=new BrowserWindow({width:1100,height:850,minWidth:860,minHeight:650,autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true,zoomFactor:zoomMod.clampZoom(configuration.zoom)}});
   win.removeMenu();
+  // Fechar a janela principal fecha também a do navegador do modelo (senão o app ficaria aberto só com ela).
+  win.on('closed',()=>{modelBrowser?.close();});
   // Zoom: sem o menu nativo, os atalhos Ctrl + +, Ctrl + - e Ctrl + 0 e a roda do mouse com Ctrl são tratados aqui.
   win.webContents.on('before-input-event',(event,input)=>{const direction=zoomMod.zoomKey(input);if(!direction)return;event.preventDefault();setZoom(zoomMod.stepZoom(configuration.zoom,direction));});
   // Um clique da roda pode chegar como dois eventos seguidos: um degrau por clique.
@@ -382,9 +390,9 @@ if(!singleInstance)app.quit();
 // Quem inicia o launcher oculto (ex.: windowsHide de outro app) deixa a janela invisível: abrir de novo precisa mostrá-la.
 else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();if(!win.isVisible())win.show();win.focus();}});
 {const libs=core.nvidiaLibraryPath();if(libs)process.env.LD_LIBRARY_PATH=libs;}
-app.whenReady().then(()=>{if(!singleInstance)return;cliRun.sweepOldTempDirs();load();keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});webKeys=webTools.createWebKeyStore(path.join(app.getPath('userData'),'web-search-key.json'),keyCipher());createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
+app.whenReady().then(()=>{if(!singleInstance)return;cliRun.sweepOldTempDirs();load();keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});webKeys=webTools.createWebKeyStore(path.join(app.getPath('userData'),'web-search-key.json'),keyCipher());modelBrowser=modelBrowserModule.createModelBrowser(browserConfig);createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin') app.quit();});
-app.on('before-quit',()=>{conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}cliRun.cleanupLeftovers();});
+app.on('before-quit',()=>{modelBrowser?.close();conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}cliRun.cleanupLeftovers();});
 
 ipcMain.handle('choose-video-local',async e=>{
   validateSender(e);
@@ -706,7 +714,7 @@ ${memoryLine(admitted.result)}`);
     const modelId=model.engine==='strata'?model.modelName:core.apiModelId;
     // Motor sem página de conversa (Strata): os proxies servem a do launcher na raiz e o monitor do motor em /monitor.
     // Sem chave (só 127.0.0.1) também passa por um proxy local, que é quem serve a página.
-    const chatPage=info.chatPage?{model:modelId,engine:info.label.split(' /')[0],web:webApi}:null;
+    const chatPage=info.chatPage?{model:modelId,engine:info.label.split(' /')[0],web:webApi,browser:modelBrowser}:null;
     let interfaceUrl=`http://${access.host}:${port}${info.browserPath}`;
     if(key||chatPage){
       const localPort=await freePort();
@@ -1484,6 +1492,9 @@ async function controlStop(role: string) {
 ipcMain.handle('web-set',(e,value)=>{validateSender(e);if(!value||typeof value!=='object')throw Error('Valor inválido.');configuration.web=webTools.normalizeWebConfig({...webConfig(),...value});save();return webState();});
 ipcMain.handle('web-key-save',(e,key)=>{validateSender(e);if(!webKeys)throw Error('Cofre indisponível.');webKeys.save(key);return webState();});
 ipcMain.handle('web-key-remove',e=>{validateSender(e);if(webKeys)webKeys.remove();return webState();});
+ipcMain.handle('browser-set',(e,value)=>{validateSender(e);if(!value||typeof value!=='object')throw Error('Valor inválido.');configuration.browser=browserCore.normalizeBrowserConfig({...browserConfig(),...value});save();if(!configuration.browser.enabled)modelBrowser?.stop();return browserState();});
+ipcMain.handle('browser-open',async e=>{validateSender(e);if(!browserConfig().enabled)throw Error('Ligue o navegador do modelo primeiro.');await modelBrowser.open();return browserState();});
+ipcMain.handle('browser-clear',async e=>{validateSender(e);await modelBrowser.clearData();return browserState();});
 ipcMain.handle('web-test',async e=>{validateSender(e);const c=webConfig();const results=await webTools.search('llama.cpp',{config:c,braveKey:webKeys?webKeys.get():null});return {count:results.length,first:results[0]?{title:results[0].title,url:results[0].url}:null};});
 ipcMain.handle('set-control-api',async(e,enabled)=>{validateSender(e);if(typeof enabled!=='boolean')throw Error('Valor inválido.');configuration.controlApi=enabled;save();await refreshControlApi();return state();});
 ipcMain.handle('copy-control-token',e=>{validateSender(e);const token=control.ensureToken(controlTokenPath());if(!token.token)throw Error(token.error||'Token indisponível.');clipboard.writeText(token.token);return token.source;});
