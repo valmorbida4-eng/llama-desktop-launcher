@@ -96,6 +96,8 @@ function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,optio
       if(browserRoute){handleChatBrowser(req,res,browserRoute,options.chatPage.browser,'local');return;}
       const foldersRoute=chatFoldersRoute(req.method,path);
       if(foldersRoute){handleChatFolders(req,res,foldersRoute,options.chatPage.folders,'local');return;}
+      const guard=chatEngineGuard(req.method,path);
+      if(guard){handleChatEngineGuard(res,guard);return;}
       const page=chatRoute(req.method,path);
       if(page==='chat'){sendChatPage(res,options.chatPage,setCookieHeader);return;}
       if(page==='asset'){sendChatAsset(res,path,req.method);return;}
@@ -205,6 +207,19 @@ function handleChatBrowser(req,res,route,browser,origem: 'local'|'rede') {
     }
   });
 }
+// O monitor do Strata tem um seletor que troca o modelo dentro do motor: aberto pelo launcher, o launcher e a página
+// continuariam com o modelo antigo (nome, contexto, perfil). A lista vem vazia (o seletor some) e a troca é recusada.
+const ENGINE_SWITCH=new Set(['/api/models/load','/api/models/unload']);
+function chatEngineGuard(method,path) {
+  const p=String(path||'').split('?')[0].replace(/\/+$/,'');
+  if(method==='GET'&&p==='/api/models')return 'hide';
+  if(method==='POST'&&ENGINE_SWITCH.has(p))return 'block';
+  return null;
+}
+function handleChatEngineGuard(res,guard) {
+  if(guard==='hide'){jsonReply(res,200,{models:[],current:null});return;}
+  jsonReply(res,403,{error:{type:'permission_error',message:'Pela página aberta no launcher o modelo não é trocado aqui. Troque o modelo no launcher.'}});
+}
 // Pastas do modelo: listar, ler, buscar, criar pasta e gravar arquivo dentro das pastas escolhidas em Configurações.
 const CHAT_FOLDERS: Record<string,[string,string]>={'/_chat/folders/config':['GET','config'],'/_chat/folders/act':['POST','act']};
 function chatFoldersRoute(method,path) {
@@ -253,4 +268,4 @@ function hasBrowser(env: Record<string,string|undefined>=process.env,platform: s
   const found=(name: string)=>dirs.some(d=>exists(require('node:path').join(d,name)));
   return BROWSERS.some(found);
 }
-module.exports={remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,chatBrowserRoute,handleChatBrowser,chatFoldersRoute,handleChatFolders,sendChatPage,sendChatAsset};
+module.exports={remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,chatBrowserRoute,handleChatBrowser,chatFoldersRoute,handleChatFolders,chatEngineGuard,handleChatEngineGuard,sendChatPage,sendChatAsset};
