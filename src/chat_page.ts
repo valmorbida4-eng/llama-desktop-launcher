@@ -33,146 +33,178 @@ function chatPage(nonce: string,options: {model?: string|null; engine?: string; 
 <style nonce="${nonce}">
 :root{
   --bg:#12181b;--panel:#182024;--raise:#1e282d;--line:#2a363c;--text:#e4ebed;--muted:#93a2a8;
-  --accent:#8fdcbc;--accent-ink:#0f2a20;--danger:#f08a8a;--danger-ink:#3a1414;--code:#0d1215;
-  --radius:12px;--focus:0 0 0 3px rgba(143,220,188,.45);
-  font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Noto Sans",Roboto,sans-serif;
-  font-size:15px;line-height:1.55;color:var(--text);background:var(--bg);
+  --accent:#8fdcbc;--accent-ink:#0f2a20;--accent-soft:#1d3a30;--danger:#f08a8a;--danger-ink:#3a1414;--code:#0d1215;--busy:#e9c46a;
+  --radius:14px;--focus:0 0 0 3px rgba(143,220,188,.45);
+  --ui:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Noto Sans",Roboto,sans-serif;
+  --display:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"Cascadia Mono","Cascadia Code",ui-monospace,Consolas,"DejaVu Sans Mono",monospace;
+  font-family:var(--ui);font-size:15px;line-height:1.55;color:var(--text);background:var(--bg);
+  -webkit-text-size-adjust:100%;
 }
 @media (prefers-color-scheme:light){:root{
-  --bg:#f3f6f5;--panel:#ffffff;--raise:#eef3f1;--line:#d6dfdc;--text:#1a2326;--muted:#5d6c70;
-  --accent:#1f7a5a;--accent-ink:#ffffff;--danger:#b3261e;--danger-ink:#ffffff;--code:#f1f4f3;--focus:0 0 0 3px rgba(31,122,90,.35);
+  --bg:#f3f6f5;--panel:#ffffff;--raise:#eaf0ee;--line:#d3ddd9;--text:#17201f;--muted:#56666a;
+  --accent:#1f7a5a;--accent-ink:#ffffff;--accent-soft:#dcefe7;--danger:#b3261e;--danger-ink:#ffffff;--code:#f1f5f4;--busy:#9a6b00;
+  --focus:0 0 0 3px rgba(31,122,90,.35);
 }}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{display:grid;grid-template-columns:260px 1fr;height:100dvh;overflow:hidden}
+body{display:grid;grid-template-columns:272px 1fr;height:100dvh;overflow:hidden}
 button,textarea,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line);background:var(--raise);border-radius:9px;padding:.45rem .8rem}
+button{cursor:pointer;border:1px solid var(--line);background:var(--raise);border-radius:10px;padding:.45rem .8rem;display:inline-flex;align-items:center;gap:.45rem;line-height:1.2}
 button:hover{border-color:var(--muted)}
+button svg{width:16px;height:16px;flex:none}
 button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:none;box-shadow:var(--focus)}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button.primary:hover{filter:brightness(1.06)}
 button.stop{background:var(--danger);color:var(--danger-ink);border-color:var(--danger);font-weight:600}
+button.quiet{background:none;border-color:transparent;color:var(--muted)}
+button.quiet:hover{color:var(--text);border-color:var(--line)}
 button:disabled{opacity:.5;cursor:not-allowed}
 a{color:var(--accent)}
 /* barra lateral: conversas salvas neste navegador */
 aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-aside .top{padding:1rem;display:flex;gap:.5rem}
-aside .top button{flex:1}
-#conversations{list-style:none;margin:0;padding:0 .5rem 1rem;overflow:auto;flex:1}
-#conversations li{display:flex;align-items:center;border-radius:9px}
-#conversations li button.open{flex:1;text-align:left;border:0;background:none;padding:.5rem .6rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
-#conversations li.current{background:var(--raise)}
-#conversations li.current button.open{color:var(--text)}
-#conversations li button.remove{border:0;background:none;color:var(--muted);padding:.3rem .5rem;visibility:hidden}
+aside .top{padding:.9rem .9rem .6rem}
+aside .top button{width:100%;justify-content:center}
+#conversations{list-style:none;margin:0;padding:.2rem .5rem 1rem;overflow:auto;flex:1}
+#conversations li{display:flex;align-items:center;border-radius:10px;margin-bottom:1px}
+#conversations li:hover{background:var(--raise)}
+#conversations li button.open{flex:1;min-width:0;display:block;text-align:left;border:0;background:none;padding:.55rem .65rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+#conversations li.current{background:var(--accent-soft)}
+#conversations li.current button.open{color:var(--text);font-weight:600}
+#conversations li button.remove{border:0;background:none;color:var(--muted);padding:.3rem .55rem;visibility:hidden}
 #conversations li:hover button.remove,#conversations li.current button.remove,#conversations li button.remove:focus-visible{visibility:visible}
-aside .foot{padding:.8rem 1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem}
+aside .foot{padding:.8rem 1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.78rem}
 /* área principal */
-main{display:flex;flex-direction:column;min-width:0;min-height:0}
-header{display:flex;align-items:center;gap:.75rem;padding:.7rem 1.25rem;border-bottom:1px solid var(--line);background:var(--panel)}
+main{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+header{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.1rem;border-bottom:1px solid var(--line);background:var(--panel)}
 #menu{display:none}
-.model{display:flex;align-items:center;gap:.55rem;min-width:0;flex:1}
+.model{display:flex;align-items:center;gap:.6rem;min-width:0;flex:1}
 .model strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
-.dot.ok{background:var(--accent)}.dot.busy{background:#e9c46a}.dot.err{background:var(--danger)}
-#status{color:var(--muted);font-size:.85rem;white-space:nowrap}
-header nav{display:flex;gap:.5rem}
-#log{flex:1;overflow:auto;padding:1.5rem 1.25rem 2rem}
+.dot.ok{background:var(--accent)}.dot.busy{background:var(--busy)}.dot.err{background:var(--danger)}
+/* o destaque da página: a velocidade ao vivo enquanto o modelo responde */
+#status{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46ch}
+#status.live{font-variant-numeric:tabular-nums;color:var(--text);border:1px solid var(--busy);border-radius:999px;padding:.2rem .7rem;font-weight:600}
+#status.err{color:var(--danger);white-space:normal;max-width:52ch;font-size:.82rem;line-height:1.3}
+header nav{display:flex;gap:.4rem}
+#log{flex:1;overflow:auto;padding:2rem 1.25rem 2.5rem}
 #monitor-frame{flex:1;width:100%;border:0;background:var(--bg)}
-body.monitor #log,body.monitor #composer{display:none}
+body.monitor #log,body.monitor #composer,body.monitor #to-end{display:none}
 #monitor[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
-.column{max-width:780px;margin:0 auto}
-.empty{color:var(--muted);text-align:center;margin-top:18vh}
-.empty h1{font-size:1.35rem;color:var(--text);margin:0 0 .4rem;font-weight:600}
-.msg{margin:0 0 1.4rem}
+.column{max-width:760px;margin:0 auto}
+/* página vazia: o modelo é o assunto */
+.empty{margin-top:14vh;max-width:34rem}
+.empty h1{font-family:var(--display);font-size:clamp(1.7rem,4.2vw,2.5rem);line-height:1.1;letter-spacing:-.015em;font-weight:650;margin:0 0 .8rem;overflow-wrap:anywhere}
+.empty p{color:var(--muted);margin:0 0 .5rem;font-size:1rem}
+/* mensagens */
+.msg{margin:0 0 1.8rem}
 .msg.user{display:flex;justify-content:flex-end}
-.msg.user .body{background:var(--raise);border:1px solid var(--line);border-radius:var(--radius) var(--radius) 4px var(--radius);padding:.65rem .9rem;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.bot .body{overflow-wrap:anywhere}
+.msg.user .body{background:var(--raise);background:color-mix(in srgb,var(--accent) 13%,var(--panel));border-radius:18px 18px 6px 18px;padding:.6rem .95rem;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.bot .body{overflow-wrap:anywhere;font-size:1.0667rem;line-height:1.68}
 .msg.bot .body>:first-child{margin-top:0}.msg.bot .body>:last-child{margin-bottom:0}
-.body p{margin:.55rem 0}.body ul,.body ol{padding-left:1.4rem;margin:.55rem 0}
-.body h2,.body h3,.body h4{margin:1rem 0 .4rem;line-height:1.3}
-.body code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.88em;background:var(--code);border:1px solid var(--line);border-radius:5px;padding:.05rem .3rem}
-.body pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:.8rem .9rem;overflow:auto}
-.body pre code{border:0;background:none;padding:0;font-size:.85rem;line-height:1.5}
-.body pre button{font-family:"Segoe UI",system-ui,sans-serif;position:absolute;top:.4rem;right:.4rem;font-size:.75rem;padding:.2rem .5rem}
-.body table{border-collapse:collapse;margin:.6rem 0;display:block;overflow:auto}
-.body th,.body td{border:1px solid var(--line);padding:.3rem .6rem;text-align:left}
-details.think{border-left:3px solid var(--line);padding:.1rem 0 .1rem .8rem;margin:0 0 .7rem;color:var(--muted)}
-details.think summary{cursor:pointer;font-size:.85rem}
-details.think div{white-space:pre-wrap;font-size:.88rem;margin-top:.4rem}
-/* o que mais importa aqui: a velocidade de cada resposta, ao vivo enquanto chega */
-.meta{display:flex;flex-wrap:wrap;gap:.9rem;align-items:baseline;margin-top:.55rem;color:var(--muted);font-size:.8rem}
-.meta .speed{font-variant-numeric:tabular-nums;color:var(--text);font-weight:600;font-size:.95rem}
+.body p{margin:.7rem 0}.body ul,.body ol{padding-left:1.4rem;margin:.7rem 0}.body li{margin:.2rem 0}
+.body h2,.body h3,.body h4{font-family:var(--display);margin:1.3rem 0 .45rem;line-height:1.3;font-weight:650}
+.body h2{font-size:1.25rem}.body h3{font-size:1.1rem}.body h4{font-size:1rem}
+.body a{text-underline-offset:2px}
+.body code{font-family:var(--mono);font-size:.86em;background:var(--code);border:1px solid var(--line);border-radius:5px;padding:.05rem .32rem}
+.body .code{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:.9rem 0;background:var(--code)}
+.body .code-head{display:flex;align-items:center;justify-content:space-between;padding:.3rem .45rem .3rem .85rem;border-bottom:1px solid var(--line);color:var(--muted);font-size:.78rem;background:var(--panel)}
+.body .code-head button{font-size:.75rem;padding:.2rem .55rem}
+.body pre{margin:0;padding:.85rem 1rem;overflow:auto}
+.body pre code{border:0;background:none;padding:0;font-size:.86rem;line-height:1.55}
+.body table{border-collapse:collapse;margin:.8rem 0;display:block;overflow:auto;font-size:.95rem}
+.body th,.body td{border:1px solid var(--line);padding:.35rem .65rem;text-align:left}
+.body th{background:var(--panel);font-weight:600}
+details.think{border-left:2px solid var(--line);padding:.05rem 0 .05rem .85rem;margin:0 0 .9rem;color:var(--muted)}
+details.think summary{cursor:pointer;font-size:.85rem;width:max-content}
+details.think div{white-space:pre-wrap;font-size:.88rem;margin-top:.45rem;line-height:1.55}
+/* velocidade de cada resposta, ao vivo enquanto chega */
+.meta{display:flex;flex-wrap:wrap;gap:.9rem;align-items:baseline;margin-top:.7rem;color:var(--muted);font-size:.8rem}
+.meta .speed{font-variant-numeric:tabular-nums;color:var(--text);font-weight:650;font-size:.95rem}
 .meta .speed small{font-weight:400;color:var(--muted);font-size:.78rem;margin-left:.2rem}
 .meta button{font-size:.75rem;padding:.15rem .5rem;border-color:transparent;background:none;color:var(--muted)}
 .meta button:hover{border-color:var(--line);color:var(--text)}
-.error{color:var(--danger);border:1px solid var(--danger);border-radius:10px;padding:.6rem .8rem}
+.error{color:var(--danger);border:1px solid var(--danger);border-radius:12px;padding:.65rem .85rem;font-size:.95rem}
 .caret::after{content:"▍";animation:blink 1s steps(2) infinite;color:var(--accent)}
 @keyframes blink{50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.caret::after{animation:none}}
-/* compositor */
-form{border-top:1px solid var(--line);background:var(--panel);padding:.9rem 1.25rem 1.1rem}
-form .column{display:flex;gap:.6rem;align-items:flex-end}
-textarea{flex:1;resize:none;min-height:46px;max-height:40vh;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);padding:.7rem .85rem;line-height:1.45}
-.attach{flex:none}
-#files{display:flex;flex-wrap:wrap;gap:.4rem;max-width:780px;margin:0 auto .55rem}
+#to-end{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--composer-h,120px);margin-bottom:.8rem;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:.85rem}
+/* caixa de mensagem: anexos, texto e ações num só lugar */
+#composer{padding:.75rem 1.25rem 1rem;padding-bottom:max(1rem,env(safe-area-inset-bottom))}
+.box{max-width:760px;margin:0 auto;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:.55rem .55rem .5rem;transition:border-color .15s}
+.box:focus-within{border-color:var(--accent);box-shadow:var(--focus)}
+.box textarea{display:block;width:100%;resize:none;min-height:44px;max-height:40vh;border:0;background:none;padding:.45rem .5rem;line-height:1.5;font-size:1rem}
+.box textarea:focus-visible{box-shadow:none}
+.tools{display:flex;align-items:center;gap:.5rem;margin-top:.15rem}
+.tools .hint{flex:1;color:var(--muted);font-size:.75rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#send{min-width:6.2rem;justify-content:center;border-radius:12px}
+#files{display:flex;flex-wrap:wrap;gap:.4rem;padding:.1rem .1rem .45rem}
 #files:empty{display:none}
-.chip{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--line);border-radius:8px;background:var(--raise);padding:.2rem .25rem .2rem .5rem;font-size:.8rem;max-width:280px}
+.chip{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--line);border-radius:9px;background:var(--raise);padding:.2rem .25rem .2rem .5rem;font-size:.8rem;max-width:300px}
 .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip img{width:28px;height:28px;object-fit:cover;border-radius:4px;flex:none}
+.chip img{width:28px;height:28px;object-fit:cover;border-radius:5px;flex:none}
 .chip button{border:0;background:none;padding:.1rem .35rem;color:var(--muted)}
 .msg.user .stack{display:flex;flex-direction:column;align-items:flex-end;gap:.4rem;max-width:85%}
 .msg.user .stack .body{max-width:100%}
 .attached{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:flex-end;align-items:center}
-.attached img{max-width:240px;max-height:180px;border-radius:10px;border:1px solid var(--line)}
-body.dragging main{outline:2px dashed var(--accent);outline-offset:-6px}
-form .hint{max-width:780px;margin:.45rem auto 0;color:var(--muted);font-size:.75rem}
+.attached img{max-width:240px;max-height:180px;border-radius:12px;border:1px solid var(--line)}
+body.dragging .box{border-color:var(--accent);border-style:dashed;background:var(--accent-soft)}
 /* ajustes */
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);padding:1.2rem 1.3rem;width:min(520px,92vw)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);padding:1.3rem 1.4rem;width:min(520px,92vw)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
-dialog h2{margin:0 0 .9rem;font-size:1.05rem}
-dialog label{display:block;margin:.8rem 0 .3rem;font-size:.9rem}
-dialog textarea,dialog input[type=number]{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:.5rem .6rem}
+dialog h2{margin:0 0 .9rem;font-size:1.1rem;font-family:var(--display);font-weight:650}
+dialog label{display:block;margin:.85rem 0 .3rem;font-size:.9rem}
+dialog textarea,dialog input[type=number]{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:.5rem .6rem}
 dialog .row{display:flex;gap:1rem}dialog .row>div{flex:1}
 dialog .check{display:flex;gap:.5rem;align-items:center;margin-top:1rem}
-dialog .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.2rem}
+dialog .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.3rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:760px){
   body{grid-template-columns:1fr}
-  aside{position:fixed;inset:0 auto 0 0;width:min(280px,85vw);z-index:5;transform:translateX(-100%);transition:transform .2s}
+  aside{position:fixed;inset:0 auto 0 0;width:min(290px,86vw);z-index:5;transform:translateX(-100%);transition:transform .2s}
   body.menu-open aside{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
   #menu{display:inline-flex}
-  #status{display:none}
-  header{padding:.6rem .8rem}
-  #log{padding:1rem .8rem 1.5rem}
-  form{padding:.7rem .8rem .9rem}
+  header{padding:.55rem .7rem;gap:.5rem}
+  header nav .label{display:none}
+  #status:not(.live):not(.err){display:none}
+  #status.err{position:absolute;top:3.3rem;left:.7rem;right:.7rem;max-width:none;background:var(--panel);border:1px solid var(--danger);border-radius:10px;padding:.4rem .6rem;z-index:3}
+  #log{padding:1.2rem .85rem 1.5rem}
+  #composer{padding:.5rem .6rem .7rem}
+  .tools .hint{display:none}.tools{justify-content:space-between}
+  .msg.user .body,.msg.user .stack{max-width:92%}
+  .empty{margin-top:8vh}
 }
-@media (prefers-reduced-motion:reduce){aside{transition:none}}
+@media (prefers-reduced-motion:reduce){aside,.box{transition:none}.caret::after{animation:none}}
 </style>
 </head>
 <body>
 <aside id="sidebar" aria-label="Conversas">
-  <div class="top"><button id="new" type="button">Nova conversa</button></div>
+  <div class="top"><button id="new" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova conversa</button></div>
   <ul id="conversations"></ul>
   <div class="foot">As conversas ficam salvas só neste navegador.</div>
 </aside>
 <main>
   <header>
-    <button id="menu" type="button" aria-controls="sidebar" aria-expanded="false">Conversas</button>
+    <button id="menu" class="quiet" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Conversas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div class="model"><span class="dot" id="dot" aria-hidden="true"></span><strong id="model">Carregando o modelo…</strong></div>
     <span id="status" role="status" aria-live="polite"></span>
-    <nav><button id="settings" type="button">Ajustes</button><button id="monitor" type="button" aria-pressed="false" hidden>Monitor</button></nav>
+    <nav><button id="settings" class="quiet" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="label">Ajustes</span></button><button id="monitor" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="label">Monitor</span></button></nav>
   </header>
   <iframe id="monitor-frame" title="Monitor do motor" hidden></iframe>
   <div id="log" tabindex="-1"><div class="column" id="messages"></div></div>
+  <button id="to-end" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Ir para o fim</button>
   <form id="composer">
-    <div id="files" aria-live="polite"></div>
-    <div class="column">
-      <button id="attach" class="attach" type="button" title="Anexar textos, código ou PDF">Anexar</button>
-      <input id="file" type="file" multiple hidden>
+    <div class="box">
+      <div id="files" aria-live="polite"></div>
       <label class="sr" for="input">Mensagem</label>
       <textarea id="input" rows="1" placeholder="Escreva sua mensagem" autocomplete="off"></textarea>
-      <button id="send" class="primary" type="submit">Enviar</button>
+      <div class="tools">
+        <button id="attach" class="quiet" type="button" title="Anexar textos, código ou PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>Anexar</button>
+        <input id="file" type="file" multiple hidden>
+        <span class="hint">Enter envia, Shift+Enter quebra a linha. Arraste ou cole arquivos para anexar.</span>
+        <button id="send" class="primary" type="submit">Enviar</button>
+      </div>
     </div>
-    <p class="hint">Enter envia · Shift+Enter quebra a linha · arraste ou cole arquivos (textos, código, PDF) para anexar</p>
   </form>
 </main>
 <dialog id="options" aria-labelledby="options-title">
@@ -201,7 +233,7 @@ function load(){const s=readJson(STORE);return {list:Array.isArray(s.list)?s.lis
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch{setStatus('Não foi possível salvar a conversa neste navegador.');}}
 function current(){return state.list.find(c=>c.id===state.current)||null;}
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
-function setStatus(text,kind){$('status').textContent=text||'';$('dot').className='dot'+(kind?' '+kind:'');}
+function setStatus(text,kind){const s=$('status');s.textContent=text||'';s.className=kind==='busy'&&/tok\\/s/.test(text||'')?'live':kind==='err'?'err':'';$('dot').className='dot'+(kind?' '+kind:'');}
 
 // ---- markdown mínimo e seguro: tudo é escapado antes de virar HTML ----
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -221,7 +253,7 @@ function markdown(src){
     const line=lines[i];
     const fence=line.match(/^\\s*\`\`\`\\s*([\\w+-]*)/);
     if(fence){flush();const body=[];i++;while(i<lines.length&&!/^\\s*\`\`\`/.test(lines[i]))body.push(lines[i++]);i++;
-      out.push('<pre><button type="button" data-copy>Copiar</button><code>'+esc(body.join('\\n'))+'</code></pre>');continue;}
+      out.push('<div class="code"><div class="code-head"><span>'+esc(fence[1]||'código')+'</span><button type="button" data-copy>Copiar</button></div><pre><code>'+esc(body.join('\\n'))+'</code></pre></div>');continue;}
     const h=line.match(/^(#{1,4})\\s+(.*)/);
     if(h){flush();const n=Math.min(4,h[1].length+1);out.push('<h'+n+'>'+inline(h[2])+'</h'+n+'>');i++;continue;}
     if(/^\\s*\\|.*\\|\\s*$/.test(line)&&i+1<lines.length&&/^\\s*\\|?\\s*:?-{2,}/.test(lines[i+1])){
@@ -290,10 +322,18 @@ function render(){
   const box=$('messages');box.textContent='';
   const c=current();
   if(!c||!c.messages.length){
-    const e=el('div','empty');e.append(el('h1',null,'Converse com o modelo local'),el('p',null,model?'Respostas de '+model+', rodando neste computador.':'O modelo roda neste computador; nada sai da sua rede.'));
+    const local=location.hostname==='localhost'||location.hostname==='[::1]'||location.hostname.startsWith('127.');
+    const where=(local?'Roda no '+CONFIG.engine+' deste computador':'Roda no '+CONFIG.engine+' do computador que compartilhou esta página')+(maxContext?', com contexto de '+maxContext.toLocaleString('pt-BR')+' tokens.':'.');
+    const e=el('div','empty');e.append(el('h1',null,model||'Modelo local'),el('p',null,where),el('p',null,'Anexe textos, código'+(vision?', imagens':'')+' ou PDF para perguntar sobre eles.'));
     box.append(e);
   }else for(const m of c.messages)box.append(renderMessage(m,false));
+  requestAnimationFrame(()=>{scrollDown(true);syncToEnd();});
 }
+const toEnd=$('to-end');
+function nearEnd(){const log=$('log');return log.scrollHeight-log.scrollTop-log.clientHeight<120;}
+function syncToEnd(){document.documentElement.style.setProperty('--composer-h',$('composer').offsetHeight+'px');toEnd.hidden=nearEnd();}
+$('log').addEventListener('scroll',syncToEnd,{passive:true});
+toEnd.onclick=()=>{scrollDown(true);toEnd.hidden=true;input.focus();};
 function scrollDown(force){const log=$('log');if(force||log.scrollHeight-log.scrollTop-log.clientHeight<120)log.scrollTop=log.scrollHeight;}
 
 // ---- envio com streaming (SSE do /v1/chat/completions) ----
@@ -310,7 +350,8 @@ async function send(text,files){
   controller=new AbortController();busy(true);
   const started=performance.now();let first=0,chunks=0,usage=null,finish=null,last=0;
   const paint=()=>{const now=performance.now();if(now-last<60)return;last=now;answer.tokens=usage?.completion_tokens||chunks;
-    answer.genSecs=first?(now-first)/1000:0;const fresh=renderMessage(answer,true);nodeRef.replaceWith(fresh);nodeRef=fresh;scrollDown();};
+    answer.genSecs=first?(now-first)/1000:0;const fresh=renderMessage(answer,true);nodeRef.replaceWith(fresh);nodeRef=fresh;scrollDown();
+    const sp=speedText(answer);setStatus((answer.content?'Respondendo':'Pensando')+(sp&&answer.genSecs>0.4?' a '+sp.replace('.',',')+' tok/s':'…'),'busy');};
   try{
     const response=await fetch('/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
       body:JSON.stringify({model:model||undefined,messages:history,stream:true,stream_options:{include_usage:true},temperature:Number(prefs.temperature),max_tokens:Number(prefs.maxTokens)||undefined})});
@@ -438,7 +479,7 @@ $('new').onclick=()=>{state.current=null;persist();render();closeMenu();input.fo
 $('messages').addEventListener('click',async e=>{
   const t=e.target;if(!(t instanceof HTMLElement))return;
   let text=null;
-  if(t.hasAttribute('data-copy'))text=t.parentElement.querySelector('code').textContent;
+  if(t.hasAttribute('data-copy'))text=t.closest('.code').querySelector('code').textContent;
   else if(t.hasAttribute('data-copy-message')){const body=t.closest('.msg').querySelector('.body');text=body.innerText;}
   if(text==null)return;
   try{await navigator.clipboard.writeText(text);t.textContent='Copiado';}catch{t.textContent='Copie manualmente';}
@@ -453,11 +494,11 @@ $('options').addEventListener('close',()=>{if($('options').returnValue!=='save')
   prefs={system:$('system').value,temperature:Number.isFinite(t)?Math.min(2,Math.max(0,t)):0.7,maxTokens:Number.isFinite(m)&&m>=16?Math.round(m):4096,showThinking:$('show-thinking').checked};
   try{localStorage.setItem(PREFS,JSON.stringify(prefs));}catch{}render();});
 // o monitor abre dentro da página (a conversa continua, inclusive uma resposta em andamento) e o mesmo botão volta
-if(CONFIG.monitor){const b=$('monitor'),frame=$('monitor-frame'),label='Monitor do '+CONFIG.engine;b.textContent=label;b.hidden=false;
+if(CONFIG.monitor){const b=$('monitor'),frame=$('monitor-frame'),label='Monitor do '+CONFIG.engine,setLabel=s=>{b.querySelector('.label').textContent=s;b.setAttribute('aria-label',s);};setLabel(label);b.hidden=false;
   b.onclick=()=>{const open=!document.body.classList.contains('monitor');
     if(open&&!frame.getAttribute('src'))frame.src=CONFIG.monitor;
     document.body.classList.toggle('monitor',open);frame.hidden=!open;b.setAttribute('aria-pressed',String(open));
-    b.textContent=open?'Voltar à conversa':label;if(!open)$('input').focus();};}
+    setLabel(open?'Voltar à conversa':label);if(!open)$('input').focus();};}
 
 // ---- modelo carregado ----
 async function probe(){

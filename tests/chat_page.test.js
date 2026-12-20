@@ -46,7 +46,7 @@ test('proxy local sem chave (Strata em 127.0.0.1): serve a conversa, leva /monit
   try{
     assert.equal((await get(port,'/')).status,403,'sem o token de sessão não entra');
     const first=await get(port,`/?token=${token}`);
-    assert.equal(first.status,200);assert.match(first.body,/Converse com o modelo local/);
+    assert.equal(first.status,200);assert.match(first.body,/Anexe textos, código/);
     assert.match(first.headers['set-cookie'][0],/llama_token=/);
     assert.match(first.headers['content-security-policy'],/nonce-/);
     const cookie=`llama_token=${token}`;
