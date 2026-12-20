@@ -928,7 +928,7 @@ function renderAudio(st){
 // A escolha de cada estado (parado/rodando) fica no localStorage.
 // plain: o badge do cartão não indica algo rodando (Configurações, Modelos). alwaysClosed: abre sempre recolhido e não grava o estado.
 function makeCollapsible(cardId: string,opts: {defaultOpen?: boolean; summary?: ()=>string; alwaysSummary?: boolean; plain?: boolean; alwaysClosed?: boolean}={}){
-  const card=$(cardId),head=card.querySelector('.section-head') as HTMLElement,h2=head.querySelector('h2') as HTMLElement,badge=head.querySelector('.badge') as HTMLElement;
+  const card=$(cardId),head=card.querySelector('.section-head') as HTMLElement,h2=head.querySelector('h2,h3') as HTMLElement,badge=head.querySelector('.badge') as HTMLElement;
   card.classList.add('collapsible');
   const body=document.createElement('div');body.className='collapse-body';body.id=`${cardId}-body`;
   for(const node of [...card.children])if(node!==head)body.appendChild(node);
@@ -1090,7 +1090,7 @@ makeCollapsible('assistant-card');
 // Abre o cartão que contém o elemento (se estiver recolhido) e rola até o elemento.
 function expandCard(id: string){const el=document.getElementById(id);const card=el?.closest('section.card');if(card?.classList.contains('collapsed'))(card.querySelector('.collapse-toggle') as HTMLElement|null)?.click();}
 function reveal(id: string,opts: ScrollIntoViewOptions={behavior:'smooth'}){expandCard(id);document.getElementById(id)?.scrollIntoView(opts);}
-for(const id of ['engine-card','other-engines','folders-card','profile-card','profiles-io-card','update-card','diagnostics-card','control-api-card','firewall-rules-card','web-card','browser-card','model-folders-card'])makeCollapsible(id,{plain:true});
+for(const id of ['engine-card','other-engines','folders-card','profile-card','profiles-io-card','update-card','diagnostics-card','control-api-card','firewall-rules-card','web-card','browser-card','model-folders-card','video-settings'])makeCollapsible(id,{plain:true});
 function setAllCards(view: string,open: boolean){document.querySelectorAll<HTMLElement>(`#${view} section.card:not([hidden]) .collapse-toggle`).forEach(b=>{if((b.getAttribute('aria-expanded')==='true')!==open)b.click();});}
 makeCollapsible('guidance-card',{plain:true,defaultOpen:true});
 makeCollapsible('hf-card',{plain:true});makeCollapsible('decision-card',{plain:true});makeCollapsible('engine-models',{plain:true});makeCollapsible('prompt-card',{plain:true});

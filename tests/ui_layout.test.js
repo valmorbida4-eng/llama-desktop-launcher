@@ -148,3 +148,14 @@ test('janela de vídeos cabe na tela com o player aberto', () => {
   const listVh = Number(list[1].match(/max-height:\s*(\d+)vh/)[1]);
   assert.ok(player && Number(player[1]) + listVh <= 72, 'lista e player juntos deixam espaço para título e botões');
 });
+
+test('todo cartão de Configurações recolhe e o 01B não ganha margem no cabeçalho', () => {
+  const html = read('src/index.html'), src = read('src/renderer.ts'), css = read('src/style.css');
+  const start = html.indexOf('id="settings-view"');
+  const view = html.slice(start, html.indexOf('<section id="llama-view"') > start ? html.indexOf('<section id="llama-view"') : html.indexOf('<dialog', start));
+  const loop = (src.match(/for\(const id of \[([^\]]*)\]\)makeCollapsible\(id,\{plain:true\}\)/) || ['', ''])[1];
+  const ids = [...view.matchAll(/<section[^>]*class="card[^"]*"[^>]*>/g)].map(m => (m[0].match(/id="([^"]+)"/) || [])[1]).filter(Boolean);
+  assert.ok(ids.includes('video-settings'), `cartões vistos: ${ids.join(',')}`);
+  for (const id of ids) assert.ok(loop.includes(`'${id}'`), `${id} não é recolhível`);
+  assert.doesNotMatch(css, /#other-engines \.section-head\{margin-top/);
+});
