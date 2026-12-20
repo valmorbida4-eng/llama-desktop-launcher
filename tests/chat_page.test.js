@@ -88,3 +88,18 @@ test('menu superior mostra o que o modelo faz',()=>{
   const script=html.match(/<script nonce="n">([\s\S]*?)<\/script>/)[1];
   assert.doesNotThrow(()=>new Function(script));
 });
+
+test('página de conversa tem as pastas do modelo',()=>{
+  const html=require('../build/app/chat_page.js').chatPage('n',{model:null,engine:'Strata'});
+  for(const s of ['id="folders-toggle"','/_chat/folders/act','/_chat/folders/config','folder_list','file_read','file_search','folder_create','file_write','function foldersPrompt','function showMode','useFolders','from_line'])assert.ok(html.includes(s),s);
+  assert.ok(html.includes('aria-label="Modo de aprovação nesta conversa"'),'o seletor de modo vale para navegador e pastas');
+  const script=html.match(/<script nonce="n">([\s\S]*?)<\/script>/)[1];
+  assert.doesNotThrow(()=>new Function(script));
+});
+
+test('revisão: modo inicial é o mais restritivo entre navegador e pastas, e a aprovação mostra a prévia',()=>{
+  const html=require('../build/app/chat_page.js').chatPage('n',{model:null,engine:'Strata'});
+  assert.ok(html.includes("function initialMode(){const modes=[];"),'modo inicial calcula entre os recursos liberados');
+  assert.ok(html.includes("modes.every(m=>m==='automatico')"),'Automático só quando todos estão em Automático');
+  assert.ok(html.includes('approvalPreview'),'cartão de aprovação mostra o começo do conteúdo');
+});

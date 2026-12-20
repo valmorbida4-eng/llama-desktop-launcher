@@ -63,7 +63,7 @@ function upstreamRequestDetails(request,localPort,authority,key) {
   return {path:url.pathname+url.search,headers};
 }
 // chatPage: o motor não tem página de conversa (Strata); a raiz mostra a do launcher e o monitor do motor vai para /monitor.
-function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,options: {chatPage?: {model?: string|null; engine?: string; web?: any; browser?: any}|null}={}) {
+function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,options: {chatPage?: {model?: string|null; engine?: string; web?: any; browser?: any; folders?: any}|null}={}) {
   const scope=scopeOf(targetHost);
   if(key?!['LAN','Tailscale'].includes(scope):scope!=='Local')throw Error('Destino remoto inválido.');
   const authority=`${targetHost}:${targetPort}`;
@@ -94,6 +94,10 @@ function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,optio
       if(web){handleChatWeb(req,res,web,options.chatPage.web);return;}
       const browserRoute=chatBrowserRoute(req.method,path);
       if(browserRoute){handleChatBrowser(req,res,browserRoute,options.chatPage.browser,'local');return;}
+      const foldersRoute=chatFoldersRoute(req.method,path);
+      if(foldersRoute){handleChatFolders(req,res,foldersRoute,options.chatPage.folders,'local');return;}
+      const guard=chatEngineGuard(req.method,path);
+      if(guard){handleChatEngineGuard(res,guard);return;}
       const page=chatRoute(req.method,path);
       if(page==='chat'){sendChatPage(res,options.chatPage,setCookieHeader);return;}
       if(page==='asset'){sendChatAsset(res,path,req.method);return;}
@@ -158,16 +162,17 @@ function jsonReply(res,status,body) {
   if(res.headersSent)return;
   res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(body));
 }
-// Lê um corpo JSON de até 4 KB; responde 415/413/400 sozinho e entrega o objeto e um sinal que cancela se o cliente sair.
-function readJsonBody(req,res,done: (input: any,signal: AbortSignal)=>void) {
+// Lê um corpo JSON de até maxBytes (4 KB por padrão); responde 415/413/400 sozinho e entrega o objeto e um sinal que cancela se o cliente sair.
+function readJsonBody(req,res,done: (input: any,signal: AbortSignal)=>void,maxBytes=4096) {
   if(!String(req.headers['content-type']||'').startsWith('application/json')){jsonReply(res,415,{error:'Envie JSON.'});return;}
-  let body='',tooLarge=false;
+  // Junta os pedaços em bytes e decodifica uma vez: um caractere acentuado pode vir partido entre dois pedaços.
+  const chunks: Buffer[]=[];let size=0,tooLarge=false;
   const abort=new AbortController();
   res.on('close',()=>{if(!res.writableFinished)abort.abort();});
-  req.on('data',chunk=>{if(tooLarge)return;body+=chunk;if(body.length>4096){tooLarge=true;jsonReply(res,413,{error:'Pedido grande demais.'});}});
+  req.on('data',chunk=>{if(tooLarge)return;chunks.push(chunk);size+=chunk.length;if(size>maxBytes){tooLarge=true;jsonReply(res,413,{error:'Pedido grande demais.'});}});
   req.on('end',()=>{
     if(tooLarge)return;
-    let input;try{input=JSON.parse(body);}catch{jsonReply(res,400,{error:'JSON inválido.'});return;}
+    let input;try{input=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{jsonReply(res,400,{error:'JSON inválido.'});return;}
     done(input&&typeof input==='object'?input:{},abort.signal);
   });
 }
@@ -202,6 +207,40 @@ function handleChatBrowser(req,res,route,browser,origem: 'local'|'rede') {
     }
   });
 }
+// O monitor do Strata tem um seletor que troca o modelo dentro do motor: aberto pelo launcher, o launcher e a página
+// continuariam com o modelo antigo (nome, contexto, perfil). A lista vem vazia (o seletor some) e a troca é recusada.
+const ENGINE_SWITCH=new Set(['/api/models/load','/api/models/unload']);
+function chatEngineGuard(method,path) {
+  const p=String(path||'').split('?')[0].replace(/\/+$/,'');
+  if(method==='GET'&&p==='/api/models')return 'hide';
+  if(method==='POST'&&ENGINE_SWITCH.has(p))return 'block';
+  return null;
+}
+function handleChatEngineGuard(res,guard) {
+  if(guard==='hide'){jsonReply(res,200,{models:[],current:null});return;}
+  jsonReply(res,403,{error:{type:'permission_error',message:'Pela página aberta no launcher o modelo não é trocado aqui. Troque o modelo no launcher.'}});
+}
+// Pastas do modelo: listar, ler, buscar, criar pasta e gravar arquivo dentro das pastas escolhidas em Configurações.
+const CHAT_FOLDERS: Record<string,[string,string]>={'/_chat/folders/config':['GET','config'],'/_chat/folders/act':['POST','act']};
+function chatFoldersRoute(method,path) {
+  const route=CHAT_FOLDERS[String(path||'').split('?')[0]];
+  return route&&route[0]===method?route[1]:null;
+}
+function handleChatFolders(req,res,route,folders,origem: 'local'|'rede') {
+  const config=folders?folders.config(origem):{enabled:false,defaultOn:false,mode:'aprovar',allowed:false,folders:[]};
+  if(route==='config'){jsonReply(res,200,config.allowed?config:{...config,folders:[]});return;}
+  if(!config.enabled){jsonReply(res,403,{error:'As pastas do modelo estão desligadas em Configurações do launcher.'});return;}
+  if(!config.allowed){jsonReply(res,403,{error:origem==='rede'?'As pastas do modelo não estão liberadas para a página aberta pela rede. Ligue essa opção em Configurações do launcher.':'Nenhuma pasta foi escolhida em Configurações do launcher.'});return;}
+  readJsonBody(req,res,async (input,signal)=>{
+    const act={tool:String(input.tool||''),args:input.args&&typeof input.args==='object'?input.args:{},max:input.max,conversa:String(input.conversa||'').slice(0,80),aprovado:typeof input.aprovado==='string'?input.aprovado:undefined,modo:input.modo==='automatico'||input.modo==='aprovar'?input.modo:undefined};
+    try{jsonReply(res,200,await folders.act(act,origem,signal));}
+    catch(e){
+      const message=e&&e.message?String(e.message).slice(0,400):'Falha nas pastas do modelo.';
+      if(e&&e.status===428){jsonReply(res,428,{error:message,aprovacao:e.aprovacao});return;}
+      jsonReply(res,e&&e.status===403?403:400,{error:message});
+    }
+  },3*1024*1024);
+}
 function sendChatPage(res,options,setCookie=null) {
   const page=require('./chat_page');
   const nonce=crypto.randomBytes(16).toString('base64');
@@ -229,4 +268,4 @@ function hasBrowser(env: Record<string,string|undefined>=process.env,platform: s
   const found=(name: string)=>dirs.some(d=>exists(require('node:path').join(d,name)));
   return BROWSERS.some(found);
 }
-module.exports={remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,chatBrowserRoute,handleChatBrowser,sendChatPage,sendChatAsset};
+module.exports={remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,chatBrowserRoute,handleChatBrowser,chatFoldersRoute,handleChatFolders,chatEngineGuard,handleChatEngineGuard,sendChatPage,sendChatAsset};

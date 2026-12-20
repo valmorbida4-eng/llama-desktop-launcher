@@ -28,6 +28,11 @@ interface RendererApi {
   browserSet(value: any): Promise<any>;
   browserOpen(): Promise<any>;
   browserClear(): Promise<any>;
+  foldersSet(value: any): Promise<any>;
+  foldersAdd(): Promise<any>;
+  foldersRemove(index: number): Promise<any>;
+  foldersWrite(index: number, write: boolean): Promise<any>;
+  foldersOpen(index: number): Promise<any>;
   copyControlToken(): Promise<'env' | 'file'>;
   rotateControlToken(): Promise<any>;
   onControlChanged(callback: () => void): void;
