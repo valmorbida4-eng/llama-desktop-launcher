@@ -1,0 +1,9 @@
+{"principal":"Tiel (PolyStrata, 16K)","arranjo":"sozinho","vram_MiB":"5186","ram_livre_GB":"9.6","principal_tok_s":"65.0 e 63.2","principal_depois":"66.2 e 62.2"}
+{"principal":"Tiel (PolyStrata, 16K)","arranjo":"+ decisor","vram_MiB":"5184","ram_livre_GB":"5.0","principal_tok_s":"65.1 e 62.1","decisor_ms":3,"principal_depois":"67.3 e 57.9"}
+{"principal":"Tiel (PolyStrata, 16K)","arranjo":"trio","vram_MiB":"5183","ram_livre_GB":"0.2","principal_tok_s":"49.3 e 54.3","decisor_ms":3,"revisor_tok_s":"13.0 e 12.7","principal_depois":"66.6 e 62.4"}
+{"principal":"Qwen4 (llama.cpp, 16K, MTP)","arranjo":"sozinho","vram_MiB":"5311","ram_livre_GB":"19.8","principal_tok_s":"25.6 e 37.2","principal_depois":"31.9 e 38.3"}
+{"principal":"Qwen4 (llama.cpp, 16K, MTP)","arranjo":"+ decisor","vram_MiB":"5311","ram_livre_GB":"14.9","principal_tok_s":"26.1 e 33.7","decisor_ms":3,"principal_depois":"32.0 e 36.8"}
+{"principal":"Qwen4 (llama.cpp, 16K, MTP)","arranjo":"trio","vram_MiB":"5311","ram_livre_GB":"9.5","principal_tok_s":"18.0 e 23.6","decisor_ms":3,"revisor_tok_s":"12.2 e 13.1","principal_depois":"30.7 e 33.3"}
+{"principal":"Inkling 2 (PolyStrata, 16K)","arranjo":"sozinho","vram_MiB":"5213","ram_livre_GB":"10.9","principal_tok_s":"30.4 e 28.7","principal_depois":"29.6 e 29.1"}
+{"principal":"Inkling 2 (PolyStrata, 16K)","arranjo":"+ decisor","vram_MiB":"5214","ram_livre_GB":"6.3","principal_tok_s":"30.6 e 28.6","decisor_ms":4,"principal_depois":"29.8 e 29.3"}
+{"principal":"Inkling 2 (PolyStrata, 16K)","arranjo":"trio","vram_MiB":"5213","ram_livre_GB":"0.7","principal_tok_s":"27.1 e 26.9","decisor_ms":3,"revisor_tok_s":"12.3 e 12.4","principal_depois":"28.2 e 27.0"}

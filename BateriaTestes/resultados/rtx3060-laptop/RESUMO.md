@@ -151,3 +151,25 @@ Carrega e acerta até 128K; a geração cai porque o `-fit on` tira mais experts
 | Qwen2.5-Coder-7B na CPU (o configurado no launcher) | 5,4 GB | 6,0 GB | 29 tok/s | 8,9 tok/s (abaixo do mínimo de 9) |
 | Gemma 4 E4B na CPU | 5,4 GB | 12,2 GB | 30–34 tok/s | 11–12 tok/s |
 | Gemma 4 E4B na GPU | 5,8 GB | 11,6 GB | 22 tok/s | 60–70 tok/s |
+
+## Combinações com decisor e revisor (21:30–22:30)
+
+Principal sozinho, com o decisor `lev` (`/v1/systemone`, 4K) e em trio com a revisora Gemma 4 E4B (8K). Decisor e revisor rodam nos motores do launcher (`roleEngines`, llama.cpp Vulkan), com os argumentos que o `decider.js` do launcher gera (`-dev none -ngl 0` para CPU). Velocidades do principal depois do aquecimento. Scripts e dados em `extras/combos.js` e `extras/combinacoes-*.jsonl`.
+
+| Principal | Sozinho | + decisor (CPU) | Trio (CPU) | Revisora | RAM livre no trio |
+|---|---|---|---|---|---|
+| Tiel (PolyStrata, 16K) | 62–66 tok/s | 58–67 tok/s | 62–67 (49–54 com o trio recém-carregado) | 12–13 tok/s | 0,2–1,0 GB |
+| Qwen4 (llama.cpp, 16K, MTP) | 32–38 tok/s | 32–37 tok/s | 31–33 tok/s | 12–13 tok/s | 9,5 GB |
+| Inkling 2 (PolyStrata, 16K) | 29–30 tok/s | 29–30 tok/s | 27–28 tok/s | 12 tok/s | 0,7–1,5 GB |
+
+**Decisor:** responde certo (`codigo`, 99%), mas na CPU leva **4,1–4,5 s por decisão**, sozinho ou ao lado de qualquer principal: o custo é dele, não da disputa pela CPU.
+
+**GPU integrada (Vulkan0 = Radeon 680M do Ryzen, memória compartilhada):**
+- O decisor ali leva **1,05–1,14 s** e a revisora Gemma gera **15,5 tok/s**, sem usar a RTX 3060.
+- Funciona com o Qwen4 (llama.cpp): + decisor 27–28 tok/s; trio 30–36 tok/s, com 9,3 GB de RAM livre.
+- **Não funciona com os principais do PolyStrata** (Tiel, Inkling): eles prendem ~13 GB de RAM em memória fixa e a GPU integrada fica sem memória (`vk::Queue::submit: ErrorOutOfDeviceMemory`). Com eles, decisor e revisora ficam na CPU.
+
+Conclusões para o launcher desta máquina:
+- **Qwen4 + decisor e revisora na GPU integrada (Vulkan0):** o conjunto mais equilibrado (principal 30–36, revisor 15, decisão em ~1,1 s).
+- **Tiel + decisor e revisora na CPU:** o principal mais rápido e mais certeiro, mas a RAM fica no limite (0,2–1 GB livre) e cada decisão leva ~4 s.
+- O revisor configurado hoje (Qwen2.5-Coder-7B na CPU) roda a 8,9 tok/s, abaixo do mínimo de 9; a Gemma 4 E4B é melhor em velocidade e em acerto.
