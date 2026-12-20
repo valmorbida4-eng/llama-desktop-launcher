@@ -1,0 +1,9 @@
+{
+  "model": "Ternary-Bonsai-2.5-27B-Q2_0-16K-fit-q8",
+  "abortado": "baixa velocidade",
+  "tok_s": 8.4,
+  "minimo": 9,
+  "engine": "cuda b13023",
+  "args": "-m ~/Models/GGUF/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf -c 16384 -fit on -fa on -ctk q8_0 -ctv q8_0 --alias modelo-local --host 127.0.0.1 --port 8350 --parallel 1",
+  "combination": null
+}

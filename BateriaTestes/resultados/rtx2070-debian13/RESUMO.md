@@ -36,3 +36,78 @@ Erros reais:
 - O pico de VRAM não foi registrado, porque o `spawnSync` da bateria bloqueia a medição periódica. A tabela traz a VRAM logo após carregar.
 - O revisor subiu com `-fit on` pelo `argsForModel`, e não com o `-fit off -ngl 999` que o launcher usa para o revisor. A memória ficou igual.
 - Referência: os resultados publicados no repositório são de outra máquina, RX 6600 + Ryzen 5 PRO 4650G. Lá, o Qwen4 IQ4_XS fez 13/16 com 12K no Vulkan e o Inkling Q4_K_M fez 16/16 no ROCm.
+
+## Atualização: modelos novos, v2 longa, combinações e PolyStrata poly.16
+
+Limites usados (ver `BateriaTestes/LIMITES.md`): corte abaixo de 9 tok/s, 180 s por pergunta na v1 e 300 s na v2 longa; nas combinações, corte também pela mediana de 120 s por pergunta. Na v2, escrita, tradução e resumo são de avaliação manual e não entram na nota (24 perguntas corrigidas automaticamente).
+
+### v1 nos modelos novos (pasta `v1/`)
+
+| Modelo e ajuste | Acertos | Tempo | Geração |
+|---|---|---|---|
+| Gemma 4 E4B Q4_K_M, 32K, KV f16, tudo na GPU | 16/16 | 2,2 min | 81 tok/s |
+| Gemma 4 26B q4_0, 32K, `-fit on`, KV q4 | 15/16 | 10,1 min | 22 tok/s |
+| Ornith 1.5 35B-A3B APEX I-Compact, 64K, `-ncmoe 38`, cache de especialistas 3100 MiB | 15/16 | 3,2 min | 39 tok/s |
+| Ornith 1.5, 32K, cache de especialistas + MTP | 15/16 | 4,4 min | 33 tok/s |
+| Tiel Coder 35B-A3B UD-IQ3_XXS, 64K, cache de especialistas 3100 MiB | 14/16 | 3,0 min | 43 tok/s |
+| LFM2.5 8B-A1B Q4_K_M, 32K, KV f16 | 12/16 | 0,8 min | 210 tok/s |
+| Ternary Bonsai 27B Q2_0 | cortado: 8,4 tok/s | — | — |
+| Inkling 2 Mini IQ3_S no llama.cpp | cortado: 7,2 tok/s | — | — |
+
+### v2 longa, modelos sozinhos (pasta `v2-longa/`)
+
+| Modelo | Acertos | Tempo | Geração |
+|---|---|---|---|
+| Qwen4 IQ4_XS 2×64K, cache de especialistas | 24/24 | 11,5 min | 29 tok/s |
+| Qwen4 IQ4_XS LoRA 128K | 24/24 | 14,8 min | 24 tok/s |
+| Inkling 2 no PolyStrata poly.15 | 23/24 | 7,6 min | 37 tok/s |
+| Ornith 1.5, 64K, cache de especialistas | 23/24 | 11,7 min | 43 tok/s |
+| Ornith 1.5, 32K, cache + MTP | 22/24 | 13,0 min | 32 tok/s |
+| Tiel Coder 35B UD-IQ3_XXS, 64K, cache | 21/24 | 10,6 min | 43 tok/s |
+| Gemma 4 E4B | 20/24 | 5,1 min | 80 tok/s |
+| Gemma 4 26B | 16/24 | 18,8 min | 22 tok/s |
+| LFM2.5 8B | 14/24 | 2,7 min | 209 tok/s |
+| Qwen3-4B (raciocínio limitado a 1024) | 14/24 | 4,4 min | 101 tok/s |
+| Qwen3-4B (raciocínio limitado a 2048) | 14/24 | 6,6 min | 100 tok/s |
+| Qwen3-Coder-30B Q2_K | 14/24 | 5,8 min | 30 tok/s |
+| Qwen2.5-Coder-7B | 10/24 | 1,5 min | 69 tok/s |
+| Jan-Nano 2×4B | 10/24 | 2,6 min | 68 tok/s |
+
+### Combinações (pastas `v1-conjuntos/` e `v2-longa-conjuntos/`)
+
+| Combinação | v1 | v2 longa |
+|---|---|---|
+| Inkling 2 + decisor lev | 15/16 | 22/24 · 17,0 min |
+| Qwen4 + decisor lev | 14/16 (2 erros falsos) | 23/24 · 32,0 min |
+| Qwen4 + revisor Qwen3-4B (GPU) | 15/16 (1 erro falso) | 21/24 · 20,5 min (perde os contextos de 16K e 24K) |
+| Inkling 2 + revisor Qwen3-4B (CPU) | 15/16 · 36 min | — |
+| Qwen4 + revisor Qwen3-4B (CPU) | 14/16 · 38 min | — |
+| Qwen4 + revisor Inkling 2 (CPU) + decisor | cortada: 6,9 tok/s | — |
+| Qwen4 + revisor Coder-7B (GPU) + decisor | cortada: 8,5 tok/s | — |
+| Coder-30B + revisor Inkling 2 (CPU) | cortada: mediana de 247 s por pergunta | — |
+| Coder-7B + revisor Inkling 2 (CPU) | cortada: mediana de 168 s por pergunta | — |
+
+Nesta máquina nenhuma combinação superou o modelo principal sozinho: o Qwen4 sozinho fez 24/24 em 11,5 min, e com decisor 23/24 em 32 min. Revisor na CPU fica lento demais (cada resposta passa de 1 a 6 minutos).
+
+### PolyStrata poly.15 × poly.16, Inkling 2 (pasta `polystrata-poly16/`)
+
+| Teste | poly.15 | poly.16 |
+|---|---|---|
+| v1 sozinho | 16/16 · 2,5 min · 38 tok/s | 16/16 · 2,7 min · 38 tok/s |
+| v2 longa sozinho | 23/24 · 7,6 min | 23/24 · 7,0 min |
+| v1 com decisor | 15/16 · 6,2 min | 15/16 · 6,5 min |
+| v2 longa com decisor | 22/24 · 17,0 min | 23/24 · 17,7 min |
+
+Empate: na RTX 2070 com Linux, a poly.16 não trouxe ganho.
+
+### Limite de raciocínio (Qwen3-4B, v1)
+
+Sem limite: 12/16 em 3,3 min. `--reasoning-budget 1024`: 14/16 em 2,3 min, sem resposta cortada. 2048: 14/16 em 2,9 min. No Qwen4 o limite não mudou nada (ele já pensa pouco).
+
+### Ajustes (pasta `ajustes/`)
+
+Um arquivo `.jsonl` por modelo, com cada variante medida: argumentos, geração e leitura com prompt curto, teste de carga com ~22K e ~45K de prompt, e VRAM.
+
+### Combinações salvas no launcher (`ajustes/combinacoes-rtx2070.json`)
+
+Exportação das 21 combinações salvas nesta máquina, no mesmo formato da RX 6600 (`llama-launcher-combinacoes`, versão 1), com ajuste, nota e medições de cada uma. Caminhos pessoais trocados por `~`; nenhuma chave de API. Quatro delas foram cortadas nos testes por lentidão e estão marcadas acima; as demais são usáveis.

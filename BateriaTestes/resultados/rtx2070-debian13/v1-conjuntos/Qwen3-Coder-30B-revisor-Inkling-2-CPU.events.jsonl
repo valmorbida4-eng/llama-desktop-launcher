@@ -1,0 +1,10 @@
+{"t":1797521972778,"id":1,"stage":"principal"}
+{"t":1797521994613,"id":1,"stage":"revisor"}
+{"t":1797522155532,"id":1,"stage":"refazendo"}
+{"t":1797522159173,"id":1,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":true}}
+{"t":1797522159350,"id":2,"stage":"principal"}
+{"t":1797522163401,"id":2,"stage":"revisor"}
+{"t":1797522406265,"id":2,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":false}}
+{"t":1797522406268,"id":3,"stage":"principal"}
+{"t":1797522418228,"id":3,"stage":"revisor"}
+{"t":1797522719092,"id":3,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":false,"refeito":false,"aviso":"Revisor não respondeu: Headers Timeout Error Resposta entregue sem conferência."}}
