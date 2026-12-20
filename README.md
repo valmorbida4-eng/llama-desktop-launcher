@@ -10,6 +10,16 @@
 
 As versões PDF ficam em `docs/`, acompanham o instalador e abrem pelo rodapé do aplicativo.
 
+**Vídeo de apresentação (v0.42.0, 3 min):** instalação com SHA-256, motores (llama.cpp, forks, vLLM e Strata), perfis e autotuning, Principal, Revisor e Decisor com origem Local, API ou CLI, integrações, rede e as ferramentas do modelo no llama.cpp e no Strata (Pesquisa na web, Navegador e Pastas do modelo).
+
+https://github.com/user-attachments/assets/28966055-56fa-48be-aa05-d990ac484b99
+
+<details><summary>Versão com legendas em inglês / English subtitles</summary>
+
+https://github.com/user-attachments/assets/f67a97d7-671d-42c8-8fc6-4bed4929fe0c
+
+</details>
+
 Aplicativo instalável para executar modelos de linguagem locais no Windows, Linux e macOS, com [llama.cpp](https://github.com/ggml-org/llama.cpp) (GGUF), [vLLM](https://github.com/vllm-project/vllm) (pastas Hugging Face) e [Strata](https://github.com/Niko1221/Strata)/[PolyStrata](https://github.com/simplexai-labs/PolyStrata). Derivado das ideias e dos ajustes do launcher WinForms feito para Célio em `Laucher Ollama.cpp com vulkan`. Este aplicativo **não é o Ollama** e não é um produto oficial da ggml-org, do vLLM ou do Strata.
 
 ## Funcionalidades
@@ -23,6 +33,7 @@ Aplicativo instalável para executar modelos de linguagem locais no Windows, Lin
 - Autotuning com orçamento de tempo, prioridade (geração, prompt longo ou equilíbrio) e cancelamento: `llama-bench` e `llama-server` curto no llama.cpp; servidor completo, opcional, no vLLM.
 - Três telas: **Llama** (conversa e servidor), **Modelos** (recomendações pelo hardware e links do Hugging Face e dos outros motores) e **Configurações** (motores, pastas, perfis (exportar e importar), atualizações e diagnóstico).
 - Conversa integrada com `llama-cli` na janela ou em um terminal separado (só GGUF).
+- **Página de conversa e ferramentas do modelo:** Strata, PolyStrata e vLLM abrem a página de conversa do launcher (anexos, PDF, exportar, perfis de instrução, monitor do motor). Com **Pesquisa na web**, **Navegador do modelo** e **Pastas do modelo** liberados em Configurações, o modelo busca na internet, usa uma janela de navegador do launcher e lê e grava arquivos nas pastas escolhidas, com modo **Aprovar** ou **Automático** e pasta de trabalho por conversa. No llama.cpp, as mesmas ferramentas chegam à interface do próprio llama.cpp por um servidor MCP do launcher (manual, seção 9).
 - Servidor compatível com OpenAI em `127.0.0.1`, LAN ou Tailscale; na rede, exige chave de API. Compartilhamento revogável por link ou comando, com credencial temporária.
 - **Origem por função (Local ou API):** Principal, Revisor e Decisor podem ser atendidos por um modelo de nuvem (OpenRouter, OpenAI, Gemini, Anthropic, OpenCode Zen, Fireworks, Groq ou ZenMux; o Decisor só pelo OpenRouter) no mesmo endereço, porta e nome de modelo da função local. A chave fica cifrada pelo sistema (ou vem de variável de ambiente) e nunca volta para a tela. Combinações guardam a origem e ganham o botão **Parar tudo**. Detalhes na seção "Origem de cada função" do manual.
 - Configurações prontas para OpenCode, Aider, Pi, Hermes, Continue, Cline, Codex (experimental) e clientes OpenAI Compatible genéricos.
@@ -87,6 +98,8 @@ As versões oficiais de Linux são construídas em Ubuntu; a compatibilidade com
 
 ## Histórico de versões
 
+- **v0.42.1:** documentação: manual com a página de conversa e as ferramentas do modelo (Web, Navegador, Pastas, pasta de trabalho e a interface do llama.cpp), testes da v0.42 e resultados das combinações gerar + revisar e do Qwen4 com 32K e 64K de contexto no relatório da bateria.
+- **v0.42.0:** ferramentas do launcher em todos os motores: Web, Navegador e Pastas na interface do llama.cpp por um servidor MCP do launcher; pasta de trabalho por conversa; página de conversa no vLLM (sem ferramentas); cabeçalho com o modelo em execução; a interface abre sempre na mesma porta local e mantém as conversas; apagar, baixar e trocar modelos pela interface do llama.cpp fica só no launcher.
 - **v0.31.2:** resultados da máquina remota com RTX 2070 (i3-8100, 16 GB, Debian 13) em [docs/maquinas/rtx2070-debian13](docs/maquinas/rtx2070-debian13/README.md): relatório, combinações e perfis importáveis; o guia de ajustes ([TUNING](docs/TUNING-pt-BR.md)) ganhou o cache de especialistas, as 2 sessões de 64K, o LoRA com 128K, o Inkling 2 no PolyStrata e a comparação dos motores b13435.
 - **v0.31.1:** a atualização pelo app no Linux mostra cada etapa no cartão (pacote conferido, instalando), cancela se a janela de senha do sistema não for respondida em 5 minutos e mostra os erros sem o prefixo técnico; **Buscar modelos** da origem CLI fica desligado quando o programa não foi encontrado ou não é suportado.
 - **v0.31.0:** origem **CLI** por função: Principal, Revisor e Decisor podem usar o login da sua assinatura no Claude Code, no Codex ou no OpenCode (sem chave de API, sem ferramentas, só texto; o Antigravity ainda não é suportado), com fila de 2 por função, prazo de 10 minutos e pedidos canceláveis no Monitor. O cartão **Modelos de nuvem** (ponte do opencode na 8180) foi removido; o uso equivalente é **Origem: CLI → OpenCode**.
