@@ -48,7 +48,11 @@ function allowLocalRequest(request,port,sessionToken=null) {
 function upstreamRequestDetails(request,localPort,authority,key) {
   const url=new URL(request.url||'/',`http://127.0.0.1:${localPort}`);
   url.searchParams.delete('token');
-  const headers={...request.headers,host:authority,authorization:`Bearer ${key}`};
+  const headers={...request.headers,host:authority};
+  // Com chave, o proxy a injeta; sem chave (servidor só em 127.0.0.1), não repassa o token de sessão do navegador.
+  if(key)headers.authorization=`Bearer ${key}`;else delete headers.authorization;
+  // O proxy já conferiu a origem (allowLocalRequest/trusted): para o motor, o pedido vem da própria página dele.
+  if(headers.origin)headers.origin=`http://${authority}`;
   delete headers.connection;
   delete headers.referer;
   if(typeof headers.cookie==='string') {
@@ -58,8 +62,10 @@ function upstreamRequestDetails(request,localPort,authority,key) {
   }
   return {path:url.pathname+url.search,headers};
 }
-function createProxy(targetHost,targetPort,key,localPort,sessionToken=null) {
-  if(!['LAN','Tailscale'].includes(scopeOf(targetHost)))throw Error('Destino remoto inválido.');
+// chatPage: o motor não tem página de conversa (Strata); a raiz mostra a do launcher e o monitor do motor vai para /monitor.
+function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,options: {chatPage?: {model?: string|null; engine?: string}|null}={}) {
+  const scope=scopeOf(targetHost);
+  if(key?!['LAN','Tailscale'].includes(scope):scope!=='Local')throw Error('Destino remoto inválido.');
   const authority=`${targetHost}:${targetPort}`;
   const proxy=http.createServer((req,res)=>{
     if(!allowLocalRequest(req,localPort,sessionToken)){
@@ -83,6 +89,11 @@ function createProxy(targetHost,targetPort,key,localPort,sessionToken=null) {
       res.end('Pedido inválido.');
       return;
     }
+    if(options.chatPage){
+      const page=chatRoute(req.method,path);
+      if(page==='chat'){sendChatPage(res,options.chatPage,setCookieHeader);return;}
+      if(page==='monitor')path='/';
+    }
     const upstream=http.request({hostname:targetHost,port:targetPort,method:req.method,path,headers},incoming=>{
       const outgoing={...incoming.headers};delete outgoing['access-control-allow-origin'];delete outgoing['access-control-allow-credentials'];
       if(setCookieHeader) outgoing['set-cookie']=setCookieHeader;
@@ -102,13 +113,28 @@ function createProxy(targetHost,targetPort,key,localPort,sessionToken=null) {
     const upstream=net.connect(targetPort,targetHost,()=>{
       upstream.write(`${req.method} ${path} HTTP/1.1\r\n`);
       for(const [name,value] of Object.entries(headers))if(!['host','authorization','connection'].includes(name))upstream.write(`${name}: ${value}\r\n`);
-      upstream.write(`Host: ${authority}\r\nAuthorization: Bearer ${key}\r\nConnection: Upgrade\r\n\r\n`);
+      upstream.write(`Host: ${authority}\r\n${key?`Authorization: Bearer ${key}\r\n`:''}Connection: Upgrade\r\n\r\n`);
       if(head.length)upstream.write(head);client.pipe(upstream).pipe(client);
     });
     upstream.on('error',()=>client.destroy());client.on('error',()=>upstream.destroy());
   });
   proxy.on('clientError',(_e,socket)=>socket.destroy());
   return new Promise((resolve,reject)=>{proxy.once('error',reject);proxy.listen(localPort,'127.0.0.1',()=>resolve(proxy));});
+}
+// Rota da página de conversa: 'chat' na raiz, 'monitor' para a página do motor, null para o resto (API, arquivos).
+function chatRoute(method,path) {
+  if(method!=='GET'&&method!=='HEAD')return null;
+  const pathname=String(path||'/').split('?')[0];
+  if(pathname==='/'||pathname==='/index.html')return 'chat';
+  if(pathname==='/monitor'||pathname==='/monitor/')return 'monitor';
+  return null;
+}
+function sendChatPage(res,options,setCookie=null) {
+  const page=require('./chat_page');
+  const nonce=crypto.randomBytes(16).toString('base64');
+  const headers=page.chatPageHeaders(nonce);
+  if(setCookie)headers['set-cookie']=setCookie;
+  res.writeHead(200,headers);res.end(page.chatPage(nonce,{model:options?.model||null,engine:options?.engine||'Strata'}));
 }
 // Sem navegador na máquina (VPS, Colab, VM sem interface): o que mostrar para abrir a interface de outro computador.
 // A interface sempre escuta em 127.0.0.1 (com a chave, por um proxy local com token na URL), então o túnel
@@ -130,4 +156,4 @@ function hasBrowser(env: Record<string,string|undefined>=process.env,platform: s
   const found=(name: string)=>dirs.some(d=>exists(require('node:path').join(d,name)));
   return BROWSERS.some(found);
 }
-module.exports={remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy};
+module.exports={remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,sendChatPage};

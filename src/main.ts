@@ -697,14 +697,20 @@ ${memoryLine(admitted.result)}`);
     // vLLM e Strata carregam mais devagar (compilação de grafos, modelos grandes): até 30 minutos.
     await waitReady(access.host,port,child,key,model.engine==='llamacpp'?300:1800);
     let browserUrl=`http://127.0.0.1:${port}${info.browserPath}`;
-    if(key){
+    const modelId=model.engine==='strata'?model.modelName:core.apiModelId;
+    // Motor sem página de conversa (Strata): os proxies servem a do launcher na raiz e o monitor do motor em /monitor.
+    // Sem chave (só 127.0.0.1) também passa por um proxy local, que é quem serve a página.
+    const chatPage=info.chatPage?{model:modelId,engine:info.label.split(' /')[0]}:null;
+    let interfaceUrl=`http://${access.host}:${port}${info.browserPath}`;
+    if(key||chatPage){
       const localPort=await freePort();
       const sessionToken=crypto.randomBytes(24).toString('hex');
-      proxy=await network.createProxy(access.host,port,key,localPort,sessionToken);sockets.watch(proxy,'proxy');
+      proxy=await network.createProxy(access.host,port,key,localPort,sessionToken,{chatPage});sockets.watch(proxy,'proxy');
       browserUrl=`http://127.0.0.1:${localPort}${info.browserPath}?token=${sessionToken}`;
+      if(chatPage&&!key)interfaceUrl=browserUrl;
     }
-    if(key){const sharePort=await freePort(access.host,8181,8280);shareProxy=await sharing.createShareProxy(access.host,port,key,sharePort);sockets.watch(shareProxy.server,'share');}
-    const modelId=model.engine==='strata'?model.modelName:core.apiModelId;
+    if(key){const sharePort=await freePort(access.host,8181,8280);shareProxy=await sharing.createShareProxy(access.host,port,key,sharePort,{chatPage});sockets.watch(shareProxy.server,'share');
+      if(chatPage)interfaceUrl=`http://${access.host}:${shareProxy.port}/`;}
     // Valores em uso: registro do motor e, no llama.cpp, o /props (contexto real quando o -fit escolheu).
     const runtime=params.parseRuntimeLog(model.engine,engineLog.text());
     if(model.engine==='llamacpp'){try{const props=await new Promise<any>((resolve,reject)=>{http.get({hostname:access.host,port,path:'/props',headers:key?{Authorization:`Bearer ${key}`}:{},timeout:3000},r=>{let body='';r.on('data',d=>body+=d);r.on('end',()=>{try{resolve(JSON.parse(body));}catch(err){reject(err);}});}).on('error',reject);});
@@ -713,7 +719,7 @@ ${memoryLine(admitted.result)}`);
     // PolyStrata não aceita --parallel: vale o número de sessões da configuração dele.
     const effectiveParallel=command.parallel??(model.engine==='strata'?model.parallel||1:parallel);
     if(signal.aborted||server!==child)throw Error('O motor encerrou antes de ficar pronto.');
-    active={modelPath,resources:admitted.result,engine:model.engine,engineLabel:info.label,containerName,sharingEndpoint:shareProxy?.endpoint||null,context,modelId,host:access.host,scope:access.scope,port,parallel:effectiveParallel,runtime,executable:containerName?null:command.file,firewallProgram:containerName?null:(command.firewallProgram===undefined?command.file:command.firewallProgram),browserUrl,endpoint:`http://${access.host}:${port}/v1`,remoteUrl:`http://${access.host}:${port}${info.browserPath}`};
+    active={modelPath,resources:admitted.result,engine:model.engine,engineLabel:info.label,containerName,sharingEndpoint:shareProxy?.endpoint||null,context,modelId,host:access.host,scope:access.scope,port,parallel:effectiveParallel,runtime,executable:containerName?null:command.file,firewallProgram:containerName?null:(command.firewallProgram===undefined?command.file:command.firewallProgram),browserUrl,endpoint:`http://${access.host}:${port}/v1`,remoteUrl:interfaceUrl,chatPage:!!chatPage};
   }catch(e){log(`
 [launcher] Falha ao iniciar ${info.label}: ${e.message}
 `);mainFailed=true;shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;cleanupServer(null);stopContainer(containerName);try{child.kill();}catch{}await waitExit(child);throw e;}
@@ -1345,7 +1351,7 @@ ipcMain.handle('copy-conjunto-setup',async(e,application,format)=>{
 ipcMain.handle('copy-shared-link',async(e)=>{validateSender(e);if(!shareProxy)throw Error('Inicie o servidor em LAN ou Tailscale.');await clipboard.writeText(shareProxy.link());return true;});
 ipcMain.handle('revoke-shared-access',e=>{validateSender(e);if(!shareProxy)throw Error('Nenhum acesso compartilhado ativo.');shareProxy.revoke();return true;});
 ipcMain.handle('copy-shared-command',async(e,platform)=>{validateSender(e);if(!shareProxy||!active)throw Error('Inicie o servidor em LAN ou Tailscale.');const command=clientCommands.openCodeCommand({...active,endpoint:shareProxy.endpoint},platform,shareProxy.accessKey());await clipboard.writeText(command);return true;});
-ipcMain.handle('copy-browser-link',e=>{validateSender(e);if(!active)throw Error('Inicie o servidor primeiro.');if(isRemote(active))throw Error(CLOUD_MAIN_NO_CLI);clipboard.writeText(active.remoteUrl);return active.remoteUrl;});
+ipcMain.handle('copy-browser-link',e=>{validateSender(e);if(!active)throw Error('Inicie o servidor primeiro.');if(isRemote(active))throw Error(CLOUD_MAIN_NO_CLI);const link=active.chatPage&&shareProxy?shareProxy.link():active.remoteUrl;clipboard.writeText(link);return active.remoteUrl;});
 ipcMain.handle('list-firewall-rules',async e=>{validateSender(e);return firewall.listRules();});
 // Remove todas as regras LlamaDesktopLauncher-…; o Windows pede autorização de administrador só se houver alguma.
 ipcMain.handle('remove-firewall-rules',async e=>{validateSender(e);return firewall.removeRules();});

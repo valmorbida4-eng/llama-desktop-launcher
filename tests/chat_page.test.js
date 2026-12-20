@@ -1,0 +1,59 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const http=require('node:http');
+const network=require('../build/app/network.js');
+const page=require('../build/app/chat_page.js');
+
+function listen(server){return new Promise(r=>server.listen(0,'127.0.0.1',()=>r(server.address().port)));}
+function get(port,path,headers={}){return new Promise((resolve,reject)=>{http.get({hostname:'127.0.0.1',port,path,headers:{host:`127.0.0.1:${port}`,...headers}},res=>{let body='';res.on('data',d=>body+=d);res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,body}));}).on('error',reject);});}
+
+test('a página de conversa é um documento único, com o script liberado só pelo nonce e o modelo escapado',()=>{
+  const html=page.chatPage('abc123',{model:'Ornith</script><b>',engine:'Strata'});
+  assert.match(html,/<script nonce="abc123">/);
+  assert.ok(!html.includes('Ornith</script>'),'o nome do modelo não pode fechar o script');
+  assert.ok(html.includes('Ornith\\u003c/script\\u003e'));
+  const script=html.match(/<script nonce="abc123">([\s\S]*)<\/script>/)[1];
+  assert.doesNotThrow(()=>new Function(script),'o JavaScript da página precisa ser válido');
+  const csp=page.chatPageHeaders('abc123')['content-security-policy'];
+  assert.match(csp,/default-src 'none'/);assert.match(csp,/connect-src 'self'/);assert.match(csp,/script-src 'nonce-abc123'/);
+});
+
+test('rotas: a raiz é a conversa, /monitor é a página do motor e o resto segue para a API',()=>{
+  assert.equal(network.chatRoute('GET','/'),'chat');
+  assert.equal(network.chatRoute('GET','/index.html'),'chat');
+  assert.equal(network.chatRoute('GET','/monitor'),'monitor');
+  assert.equal(network.chatRoute('GET','/v1/models'),null);
+  assert.equal(network.chatRoute('POST','/'),null);
+  assert.equal(network.chatRoute('GET','/web/app.js'),null);
+});
+
+test('proxy local sem chave (Strata em 127.0.0.1): serve a conversa, leva /monitor à raiz do motor e repassa a API',async()=>{
+  const seen=[];
+  const upstream=http.createServer((req,res)=>{seen.push({url:req.url,auth:req.headers.authorization,origin:req.headers.origin});
+    if(req.url==='/'){res.end('MONITOR');return;}
+    res.setHeader('content-type','application/json');res.end(JSON.stringify({data:[{id:'ornith'}]}));});
+  const upPort=await listen(upstream);
+  const token='t'.repeat(48);
+  const probe=http.createServer();const port=await listen(probe);probe.close();
+  const proxy=await network.createProxy('127.0.0.1',upPort,null,port,token,{chatPage:{model:'ornith',engine:'Strata'}});
+  try{
+    assert.equal((await get(port,'/')).status,403,'sem o token de sessão não entra');
+    const first=await get(port,`/?token=${token}`);
+    assert.equal(first.status,200);assert.match(first.body,/Converse com o modelo local/);
+    assert.match(first.headers['set-cookie'][0],/llama_token=/);
+    assert.match(first.headers['content-security-policy'],/nonce-/);
+    const cookie=`llama_token=${token}`;
+    const monitor=await get(port,'/monitor',{cookie});
+    assert.equal(monitor.body,'MONITOR');assert.equal(seen.at(-1).url,'/');
+    const models=await get(port,'/v1/models',{cookie,origin:`http://127.0.0.1:${port}`,authorization:`Bearer ${token}`});
+    assert.equal(models.status,200);
+    assert.equal(seen.at(-1).auth,undefined,'sem chave, o token do navegador não chega ao motor');
+    assert.equal(seen.at(-1).origin,`http://127.0.0.1:${upPort}`,'a origem vira a do próprio motor');
+  }finally{proxy.close();upstream.close();}
+});
+
+test('com chave, o proxy local continua exigindo destino LAN ou Tailscale; sem chave, só 127.0.0.1',async()=>{
+  await assert.rejects(async()=>network.createProxy('127.0.0.1',1,'k'.repeat(40),0,'t'),/Destino remoto inválido/);
+  await assert.rejects(async()=>network.createProxy('8.8.8.8',1,null,0,'t'),/Destino remoto inválido/);
+});
