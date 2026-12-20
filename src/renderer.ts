@@ -231,7 +231,7 @@ async function refresh(preferred?: string){snapshot=await window.llama.state();c
   // Um refresh no meio (outro modelo iniciando) não apaga o endereço e as sessões escolhidos e ainda não usados.
   const access=$('access-host'),typedHost=access.value,savedAccess=`${s.config.accessHost}|${s.config.parallel}`,keepTyped=access.dataset.saved===savedAccess;access.dataset.saved=savedAccess;
   const wantedHost=keepTyped?typedHost:s.config.accessHost;
-  $('access-host').replaceChildren(...s.accessOptions.map(item=>{const o=document.createElement('option');o.value=item.host;o.textContent=item.name;return o;}));$('access-host').value=s.accessOptions.some(x=>x.host===wantedHost)?wantedHost:'127.0.0.1';if(!keepTyped)$('parallel').value=s.config.parallel||1;$('access-host').disabled=s.running;$('parallel').disabled=s.running;$('rotate-key').disabled=s.running;updateNetwork();showConnection(s.active);showVerdict('main-resources',s.active?.resources);fillReviewer(s);fillDecider(s);fillOrigins(s);fillControlApi(s);fillWeb(s);fillBrowser(s);comboStopState();
+  $('access-host').replaceChildren(...s.accessOptions.map(item=>{const o=document.createElement('option');o.value=item.host;o.textContent=item.name;return o;}));$('access-host').value=s.accessOptions.some(x=>x.host===wantedHost)?wantedHost:'127.0.0.1';if(!keepTyped)$('parallel').value=s.config.parallel||1;$('access-host').disabled=s.running;$('parallel').disabled=s.running;$('rotate-key').disabled=s.running;updateNetwork();showConnection(s.active);showVerdict('main-resources',s.active?.resources);fillReviewer(s);fillDecider(s);fillOrigins(s);fillControlApi(s);fillWeb(s);fillBrowser(s);fillFolders(s);comboStopState();
   await loadGuidance();comboPreview();
 }
 
@@ -757,6 +757,28 @@ $('browser-default').onchange=()=>browserAction(()=>window.llama.browserSet({def
 $('browser-mode').onchange=()=>browserAction(()=>window.llama.browserSet({mode:$('browser-mode').value}));
 $('browser-network').onchange=()=>browserAction(()=>window.llama.browserSet({network:$('browser-network').checked}),$('browser-network').checked?'A página aberta pela rede também pode usar o navegador.':'Só a página aberta neste computador usa o navegador.');
 $('browser-open').onclick=()=>browserAction(()=>window.llama.browserOpen());
+const FOLDERS_MODE_DETAIL: Record<string,string>={aprovar:'Antes de criar ou substituir um arquivo, a conversa pede sua aprovação mostrando o caminho e o tamanho. Listar, ler, buscar e criar pastas não pedem.',automatico:'O modelo grava sem pedir aprovação nas pastas com gravação. Substituir sempre manda a versão anterior para a Lixeira.'};
+function fillFolders(s: any){const f=s.folders;if(!f)return;const c=f.config;
+  $('folders-enabled').checked=c.enabled;$('folders-default').checked=c.defaultOn;$('folders-network').checked=c.network;$('folders-mode').value=c.mode;
+  for(const id of ['folders-default','folders-network','folders-mode'])$(id).disabled=!c.enabled;
+  $('folders-mode-detail').textContent=FOLDERS_MODE_DETAIL[c.mode]||'';
+  const list=$('folders-list');list.replaceChildren();
+  if(!c.list.length){const li=document.createElement('li');li.className='empty';li.textContent='Nenhuma pasta escolhida.';list.append(li);}
+  c.list.forEach((item: any,i: number)=>{const li=document.createElement('li');
+    const p=document.createElement('span');p.className='folder-path';p.textContent=item.path;p.title=item.path;
+    const sel=document.createElement('select');sel.setAttribute('aria-label','Acesso a '+item.path);
+    for(const [v,t] of [['ler','Só leitura'],['gravar','Leitura e gravação']]){const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);}
+    sel.value=item.write?'gravar':'ler';sel.onchange=()=>foldersAction(()=>window.llama.foldersWrite(i,sel.value==='gravar'),sel.value==='gravar'?'O modelo pode gravar nessa pasta.':'Pasta só leitura.');
+    const open=document.createElement('button');open.className='ghost small';open.type='button';open.textContent='Abrir';open.onclick=()=>foldersAction(()=>window.llama.foldersOpen(i));
+    const rm=document.createElement('button');rm.className='ghost small';rm.type='button';rm.textContent='Remover';rm.setAttribute('aria-label','Remover '+item.path);rm.onclick=()=>foldersAction(()=>window.llama.foldersRemove(i),'Pasta removida da lista (nada foi apagado do disco).');
+    li.append(p,sel,open,rm);list.append(li);});
+  const badge=$('folders-badge');badge.textContent=c.enabled?(c.list.length?c.list.length+(c.list.length===1?' pasta':' pastas')+(c.defaultOn?' · por padrão':''):'Sem pastas'):'Desligado';badge.classList.toggle('off',!c.enabled||!c.list.length);}
+async function foldersAction(fn: ()=>Promise<any>,ok?: string){const box=$('folders-message');box.classList.remove('error');box.textContent='';try{const b=await fn();if(b&&b.config){snapshot.folders=b;fillFolders(snapshot);}if(ok)box.textContent=ok;}catch(e){box.textContent=String(e.message||e).replace(/^Error invoking remote method '[^']+': (Error: )?/,'');box.classList.add('error');}}
+$('folders-enabled').onchange=()=>foldersAction(()=>window.llama.foldersSet({enabled:$('folders-enabled').checked}),$('folders-enabled').checked?'Pastas liberadas. Na página de conversa, use o botão Pastas.':'Pastas desligadas: o modelo não acessa mais arquivos.');
+$('folders-default').onchange=()=>foldersAction(()=>window.llama.foldersSet({defaultOn:$('folders-default').checked}));
+$('folders-mode').onchange=()=>foldersAction(()=>window.llama.foldersSet({mode:$('folders-mode').value}));
+$('folders-network').onchange=()=>foldersAction(()=>window.llama.foldersSet({network:$('folders-network').checked}),$('folders-network').checked?'A página aberta pela rede também pode usar as pastas.':'Só a página aberta neste computador usa as pastas.');
+$('folders-add').onclick=()=>foldersAction(()=>window.llama.foldersAdd(),'Pasta adicionada como só leitura. Mude para Leitura e gravação se quiser que o modelo grave nela.');
 $('browser-clear').onclick=()=>browserAction(()=>window.llama.browserClear(),'Dados do navegador do modelo apagados (cookies, cache e logins).');
 $('web-key-save').onclick=()=>webAction(async()=>{const w=await window.llama.webKeySave($('web-brave-key').value);$('web-brave-key').value='';return w;},'Chave salva.');
 $('web-key-remove').onclick=()=>webAction(()=>window.llama.webKeyRemove(),'Chave removida.');

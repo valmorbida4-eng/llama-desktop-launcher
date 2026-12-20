@@ -95,3 +95,15 @@ test('limites: arquivo grande e conteúdo grande',async()=>{
   assert.match((await act('file_read',{path:'Docs/grande.txt'})).error,/grande/);
   assert.match((await act('file_write',{path:'Docs/g.txt',content:'x'.repeat(1024*1024+1)})).error,/grande/);
 });
+
+test('Configurações tem a seção Pastas do modelo',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'..','src','index.html'),'utf8');
+  for(const id of ['folders-card','folders-badge','folders-enabled','folders-default','folders-mode','folders-network','folders-list','folders-add','folders-message'])assert.match(html,new RegExp('id="'+id+'"'),id);
+  assert.match(html,/11 · PASTAS DO MODELO/);
+  const r=fs.readFileSync(path.join(__dirname,'..','src','renderer.ts'),'utf8');
+  for(const s of ['fillFolders(s)','foldersSet({mode:','foldersAdd()','foldersRemove(','foldersWrite('])assert.ok(r.includes(s),s);
+  const m=fs.readFileSync(path.join(__dirname,'..','src','main.ts'),'utf8');
+  for(const s of ["ipcMain.handle('folders-set'","ipcMain.handle('folders-add'","ipcMain.handle('folders-remove'","ipcMain.handle('folders-write'",'folders:modelFolders','folders:foldersState()'])assert.ok(m.includes(s),s);
+  const p=fs.readFileSync(path.join(__dirname,'..','src','preload.ts'),'utf8');
+  for(const s of ['foldersSet:','foldersAdd:','foldersRemove:','foldersWrite:'])assert.ok(p.includes(s),s);
+});
