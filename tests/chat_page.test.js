@@ -67,3 +67,10 @@ test('com chave, o proxy local continua exigindo destino LAN ou Tailscale; sem c
   await assert.rejects(async()=>network.createProxy('127.0.0.1',1,'k'.repeat(40),0,'t'),/Destino remoto inválido/);
   await assert.rejects(async()=>network.createProxy('8.8.8.8',1,null,0,'t'),/Destino remoto inválido/);
 });
+
+test('página de conversa tem o navegador do modelo',()=>{
+  const page=require('../build/app/chat_page.js');
+  const html=page.chatPage('abc123',{model:'m',engine:'Strata'});
+  for(const s of ['id="browser-toggle"','id="browser-mode"','/_chat/browser/act','/_chat/browser/config','browser_open','browser_read','browser_click','browser_type','browser_scroll','browser_back','Permitir','Recusar','Você parou o navegador do modelo.','WEB_ROUNDS=6','BROWSER_ROUNDS=15','reset:','conversa:','modo:','.replace(/[\\[\\]]/g,']) assert.ok(html.includes(s),s);
+  assert.doesNotThrow(()=>new Function(html.match(/<script nonce="abc123">([\s\S]*)<\/script>/)[1]),'o script da página é JavaScript válido');
+});
