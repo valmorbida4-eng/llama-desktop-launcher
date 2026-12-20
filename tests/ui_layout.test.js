@@ -116,3 +116,26 @@ test('Modelos encontrados recolhível com contagem', () => {
   assert.match(src, /localFound\(snapshot\.models\.length\)/);
   assert.match(src, /launcher\.collapse\.local-models/);
 });
+
+test('janela de vídeos vem antes do script do renderer (ele a usa na carga)', () => {
+  const html = read('src/index.html');
+  assert.ok(html.indexOf('<dialog id="videos-dialog"') < html.indexOf('<script src="renderer.js">'), 'videos-dialog depois do script: o renderer não o encontra na carga');
+});
+
+test('ação no cabeçalho de cartão recolhido abre o cartão para mostrar a mensagem', () => {
+  const src = read('src/renderer.ts');
+  assert.match(src, /if\(opts\.plain\)head\.querySelectorAll/);
+});
+
+test('Prompt pronto aberto não põe o corpo ao lado do título', () => {
+  const css = read('src/style.css');
+  assert.match(css, /\.prompt-card\.collapsible\{display:block\}/);
+  assert.match(read('src/renderer.ts'), /card\.classList\.add\('collapsible'\)/);
+});
+
+test('estilos de filho direto valem dentro do corpo recolhível', () => {
+  const css = read('src/style.css');
+  assert.match(css, /\.card>p,\.card>\.collapse-body>p\{margin:9px 0 14px\}/);
+  assert.match(css, /#update-card small\.update-note|#update-card \.collapse-body>small/);
+  assert.match(css, /#model-folders-card \.check\{margin:8px 0\}/);
+});

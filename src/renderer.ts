@@ -929,6 +929,7 @@ function renderAudio(st){
 // plain: o badge do cartão não indica algo rodando (Configurações, Modelos). alwaysClosed: abre sempre recolhido e não grava o estado.
 function makeCollapsible(cardId: string,opts: {defaultOpen?: boolean; summary?: ()=>string; alwaysSummary?: boolean; plain?: boolean; alwaysClosed?: boolean}={}){
   const card=$(cardId),head=card.querySelector('.section-head') as HTMLElement,h2=head.querySelector('h2') as HTMLElement,badge=head.querySelector('.badge') as HTMLElement;
+  card.classList.add('collapsible');
   const body=document.createElement('div');body.className='collapse-body';body.id=`${cardId}-body`;
   for(const node of [...card.children])if(node!==head)body.appendChild(node);
   const summary=document.createElement('p');summary.className='collapse-summary';summary.hidden=true;
@@ -944,6 +945,8 @@ function makeCollapsible(cardId: string,opts: {defaultOpen?: boolean; summary?: 
     card.classList.toggle('collapsed',!open);btn.setAttribute('aria-expanded',String(open));btn.title=open?'Recolher':'Abrir';
     const line=(on||opts.alwaysSummary)&&!open&&opts.summary?opts.summary():'';summary.textContent=line;summary.hidden=!line;};
   btn.onclick=()=>{const willOpen=btn.getAttribute('aria-expanded')!=='true';if(opts.alwaysClosed)sessionOpen=willOpen;else localStorage.setItem(stateKey(),willOpen?'open':'closed');apply();};
+  // Em Configurações e Modelos, um botão do cabeçalho (Exportar perfis, Copiar relatório…) abre o cartão para a mensagem aparecer.
+  if(opts.plain)head.querySelectorAll<HTMLElement>('button:not(.collapse-toggle),a').forEach(el=>el.addEventListener('click',()=>{if(card.classList.contains('collapsed'))btn.click();}));
   if(badge&&!opts.plain&&!opts.alwaysClosed)new MutationObserver(apply).observe(badge,{childList:true,characterData:true,subtree:true});
   apply();
 }
