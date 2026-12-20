@@ -51,6 +51,7 @@ const assistantKnowledge=require('./assistant_knowledge');
 const assistantPrompt=require('./assistant_prompt');
 const assistantModel=require('./assistant_model');
 const {onboardingSteps}=require('./onboarding');
+const zoomMod=require('./zoom');
 let audioGguf: any[]=[];
 let conjunto: any=null,conjuntoActive: any=null,conjuntoStarting=false,conjuntoCounts={direto:0,conferido:0,refeito:0};
 const sockets=monitor.createSocketTracker();
@@ -288,10 +289,17 @@ async function checkSettings(model: any,settings: any,dir: string=configuration.
 function fitKey(model: any,settings: any,dir: string) {return dir+'|'+model.path+'|'+params.llamaArgs(settings,'fit').join(' ');}
 async function gpuDetails(){gpuProbe ||= hardware.detectGpu().catch(()=>({name:null,memoryBytes:null,source:null}));return gpuProbe;}
 async function modelGuidance(model=null,settings=null){return guidance.buildGuidance({hardware:core.detectHardware(),gpu:await gpuDetails(),availableDiskBytes:availableModelDiskBytes(),model,settings});}
+// Aplica o zoom na janela, guarda nas configurações e avisa a tela para atualizar o rótulo.
+function setZoom(value: unknown,persist=true){const factor=zoomMod.clampZoom(value);if(win&&!win.isDestroyed()){win.webContents.setZoomFactor(factor);win.webContents.send('zoom-changed',factor);}if(persist&&configuration.zoom!==factor){configuration.zoom=factor;save();}return factor;}
 function createWindow() {
   // Sem o menu nativo (Arquivo/Editar/Exibir...): todas as funções estão na própria tela.
-  win=new BrowserWindow({width:1100,height:850,minWidth:860,minHeight:650,autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+  win=new BrowserWindow({width:1100,height:850,minWidth:860,minHeight:650,autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true,zoomFactor:zoomMod.clampZoom(configuration.zoom)}});
   win.removeMenu();
+  // Zoom: sem o menu nativo, os atalhos Ctrl + +, Ctrl + - e Ctrl + 0 e a roda do mouse com Ctrl são tratados aqui.
+  win.webContents.on('before-input-event',(event,input)=>{const direction=zoomMod.zoomKey(input);if(!direction)return;event.preventDefault();setZoom(zoomMod.stepZoom(configuration.zoom,direction));});
+  // Um clique da roda pode chegar como dois eventos seguidos: um degrau por clique.
+  let lastWheel=0;win.webContents.on('zoom-changed',(_event,direction)=>{const now=Date.now();if(now-lastWheel<80)return;lastWheel=now;setZoom(zoomMod.stepZoom(configuration.zoom,direction));});
+  win.webContents.on('did-finish-load',()=>setZoom(configuration.zoom,false));
   // O primeiro ShowWindow do Windows segue o modo de início do processo pai (SW_HIDE com windowsHide); o segundo, não.
   win.once('ready-to-show',()=>{if(!win?.isDestroyed()&&!win.isVisible())win.show();});
   win.loadFile(path.join(__dirname,'index.html'));
@@ -398,6 +406,8 @@ ipcMain.handle('abrir-video-local',async e=>{
 ipcMain.handle('state',e=>{validateSender(e);return state();});
 ipcMain.handle('check-update',e=>{validateSender(e);return checkUpdates();});
 ipcMain.handle('install-update',e=>{validateSender(e);return installUpdate();});
+ipcMain.handle('zoom-get',e=>{validateSender(e);return zoomMod.clampZoom(configuration.zoom);});
+ipcMain.handle('zoom-step',(e,direction)=>{validateSender(e);if(!['in','out','reset'].includes(direction))throw Error('Valor inválido.');return setZoom(zoomMod.stepZoom(configuration.zoom,direction));});
 ipcMain.handle('set-update-check',(e,enabled)=>{validateSender(e);if(typeof enabled!=='boolean')throw Error('Valor inválido.');configuration.updateCheck=enabled;save();return state();});
 ipcMain.handle('select-model',(e,modelPath)=>{validateSender(e);selectedModel(modelPath);configuration.selectedModelPath=modelPath;save();return state();});
 ipcMain.handle('complete-setup',e=>{validateSender(e);configuration.firstRun=false;save();return state();});

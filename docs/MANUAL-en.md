@@ -76,7 +76,7 @@ Suggested route:
 3. **Get a model.** The **Models** screen shows what fits your hardware and opens the Hugging Face search. Download through the browser into one of the folders and click **Atualizar lista** (Refresh list).
 4. **Select the model** on the **Llama** screen and click **Conversar aqui** (Chat here, GGUF only) or **Iniciar servidor** (Start server).
 
-The window has no native menu (File, Edit…): everything lives in the **Llama**, **Models** and **Settings** tabs. The theme button in the top-right corner cycles through **Sistema** (System, follows the OS), **Claro** (Light) and **Escuro** (Dark); the choice is saved on this computer. In each card, the ▸ arrow next to the title opens its description.
+The window has no native menu (File, Edit…): everything lives in the **Llama**, **Models** and **Settings** tabs. The theme button in the top-right corner cycles through **Sistema** (System, follows the OS), **Claro** (Light) and **Escuro** (Dark); the choice is saved on this computer. Next to it, the **−**, **100%** and **+** buttons change the interface zoom between 50% and 200% (also with Ctrl + +, Ctrl + -, Ctrl + 0 or Ctrl + mouse wheel); the zoom is saved in the settings and comes back the same when the app reopens. In each card, the ▸ arrow next to the title opens its description.
 
 ## 5. llama.cpp engine
 

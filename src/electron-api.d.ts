@@ -24,6 +24,9 @@ interface RendererApi {
   copyControlToken(): Promise<'env' | 'file'>;
   rotateControlToken(): Promise<any>;
   onControlChanged(callback: () => void): void;
+  zoomGet(): Promise<number>;
+  zoomStep(direction: 'in' | 'out' | 'reset'): Promise<number>;
+  onZoomChanged(callback: (factor: number) => void): void;
   assistantAsk(question: string, lang: 'pt-BR' | 'en'): Promise<{ running: boolean; via: 'main' | 'small' | null }>;
   assistantStop(): Promise<{ running: boolean; via: 'main' | 'small' | null }>;
   assistantStatus(): Promise<{ modelInstalled: boolean; running: boolean; via: 'main' | 'small' | null; model: { id: string; repo: string; file: string; bytes: number } | null }>;
