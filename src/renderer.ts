@@ -951,7 +951,7 @@ const pickedText=(id: string)=>{const sel=$(id) as unknown as HTMLSelectElement;
 // Primeiros passos e assistente. Textos em pt-BR ou en pelo idioma do sistema.
 const LANG: 'pt-BR'|'en'=/^pt/i.test(navigator.language||'')?'pt-BR':'en';
 const TEXTS={
-  'pt-BR':{openOnboarding:'Primeiros passos',onbEyebrow:'PRIMEIROS PASSOS',onbTitle:'Do zero ao primeiro modelo.',onbIntro:'Siga os passos na ordem. Cada botão leva à tela onde a ação é feita.',skip:'Pular',finish:'Concluir',
+  'pt-BR':{openOnboarding:'Primeiros passos',openVideos:'Vídeos de ajuda',videosLink:'Vídeos de ajuda',videosLoading:'Carregando a lista de vídeos…',videosEmpty:'Nenhum vídeo publicado ainda.',videosOffline:'Os vídeos precisam de internet. Use os manuais:',videosOpenBrowser:'Abrir no navegador',videosNewer:(v)=>`Mostra a v${v}. Atualize o launcher para ter o que o vídeo mostra.`,docUse:'Uso',docIntegration:'Integração',docDiagnostics:'Diagnóstico',close:'Fechar',onbEyebrow:'PRIMEIROS PASSOS',onbTitle:'Do zero ao primeiro modelo.',onbIntro:'Siga os passos na ordem. Cada botão leva à tela onde a ação é feita.',skip:'Pular',finish:'Concluir',
     assistantEyebrow:'AJUDA · MANUAIS',assistantTitle:'Assistente',assistantIntro:'Pergunte sobre o launcher. O assistente só explica; ele não baixa, inicia nem altera nada.',assistantLabel:'Sua pergunta',ask:'Perguntar',stop:'Parar',viaMain:'Respondendo com o modelo principal',
     dlgTitle:'Baixar o modelo do assistente?',dlgName:'Nome',dlgOrigin:'Origem',dlgSize:'Tamanho',cancel:'Cancelar',download:'Baixar',
     count:(d,t)=>`${d} de ${t} concluídos`,done:'Concluído',pending:'Pendente',learnMore:'Saiba mais',
@@ -960,7 +960,7 @@ const TEXTS={
     answering:'Respondendo…',idle:'—',running:'Ativo',stopped:'Interrompido.',asstRunning:'Rodando',asstParked:'Modelo baixado · parado',asstMissing:'Modelo não baixado',asstViaMain:'Modelo não baixado · usa o principal',
     errors:{ASSISTANT_NO_MEMORY:'Memória insuficiente para o assistente agora. Pare outro modelo ou pergunte com o servidor principal ativo.',ASSISTANT_MAIN_GONE:'O servidor principal parou durante a resposta. Inicie-o de novo ou pergunte com ele parado.',ASSISTANT_STOPPED:'Resposta interrompida.',ASSISTANT_BUSY:'Já há uma pergunta em andamento. Aguarde ou clique em Parar.',ASSISTANT_NO_MODEL:'Para responder, o assistente precisa do modelo principal ligado ou do modelo próprio dele. Inicie o modelo principal ou clique em "Baixar modelo do assistente".'},
     yielded:'O assistente parou para liberar memória para outro modelo.',idleStop:'O assistente parou após 10 minutos sem uso.'},
-  en:{openOnboarding:'Getting started',onbEyebrow:'GETTING STARTED',onbTitle:'From zero to your first model.',onbIntro:'Follow the steps in order. Each button takes you to the screen where it is done.',skip:'Skip',finish:'Finish',
+  en:{openOnboarding:'Getting started',openVideos:'Help videos',videosLink:'Help videos',videosLoading:'Loading the video list…',videosEmpty:'No videos published yet.',videosOffline:'Videos need an internet connection. Use the manuals:',videosOpenBrowser:'Open in browser',videosNewer:(v)=>`Shows v${v}. Update the launcher to get what the video shows.`,docUse:'Usage',docIntegration:'Integration',docDiagnostics:'Diagnostics',close:'Close',onbEyebrow:'GETTING STARTED',onbTitle:'From zero to your first model.',onbIntro:'Follow the steps in order. Each button takes you to the screen where it is done.',skip:'Skip',finish:'Finish',
     assistantEyebrow:'HELP · MANUALS',assistantTitle:'Assistant',assistantIntro:'Ask about the launcher. The assistant only explains; it never downloads, starts or changes anything.',assistantLabel:'Your question',ask:'Ask',stop:'Stop',viaMain:'Answering with the main model',
     dlgTitle:'Download the assistant model?',dlgName:'Name',dlgOrigin:'Source',dlgSize:'Size',cancel:'Cancel',download:'Download',
     count:(d,t)=>`${d} of ${t} done`,done:'Done',pending:'Pending',learnMore:'Learn more',
@@ -1025,6 +1025,32 @@ async function downloadAssistant(fromCard=false){
 window.llama.onAssistantDownloadProgress(({done,total})=>{for(const w of document.querySelectorAll<HTMLElement>('.assistant-progress-wrap')){const bar=w.querySelector('progress');if(bar&&total>0){bar.max=total;bar.value=done;}const t=w.querySelector<HTMLElement>('.assistant-progress-text');if(t)t.textContent=TEXTS.downloading(done,total);}});
 async function closeOnboarding(){await window.llama.completeSetup();await refresh();showView('llama');}
 $('onboarding-skip').onclick=()=>action(closeOnboarding);$('onboarding-finish').onclick=()=>action(closeOnboarding);
+// Vídeos de ajuda: lista da release videos-ajuda agrupada por versão; sem internet, os manuais.
+function fmtDuration(s: number){return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}
+let helpVideoUrlNow='';
+async function openHelpVideos(){
+  const dlg=$('videos-dialog') as unknown as HTMLDialogElement,list=$('videos-list'),player=$('videos-player') as unknown as HTMLVideoElement,off=$('videos-offline'),status=$('videos-status'),openB=$('videos-open-browser');
+  list.replaceChildren();off.hidden=true;player.hidden=true;player.pause();player.removeAttribute('src');player.load();openB.hidden=true;helpVideoUrlNow='';status.textContent=TEXTS.videosLoading;
+  if(!dlg.open)dlg.showModal();
+  const r=await window.llama.helpVideos(LANG);status.textContent='';
+  if(!r.ok){off.hidden=false;return;}
+  if(!r.videos.length){status.textContent=TEXTS.videosEmpty;return;}
+  let version='',group: HTMLElement|null=null;
+  for(const v of r.videos){
+    if(v.version!==version||!group){version=v.version;const h=document.createElement('h2');h.textContent=`v${v.version}`;group=document.createElement('ul');list.append(h,group);}
+    const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='link-button';b.textContent=`${v.title} · ${fmtDuration(v.duration)}`;
+    b.onclick=()=>{list.querySelectorAll('button[aria-current]').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','true');off.hidden=true;player.src=v.url;player.hidden=false;helpVideoUrlNow=v.url;openB.hidden=false;void player.play().catch(()=>{});};
+    li.append(b);
+    if(v.newer){const note=document.createElement('small');note.textContent=TEXTS.videosNewer(v.version);li.append(note);}
+    group.append(li);
+  }
+}
+($('videos-player') as unknown as HTMLVideoElement).onerror=()=>{if(($('videos-player') as unknown as HTMLVideoElement).getAttribute('src'))$('videos-offline').hidden=false;};
+($('videos-dialog') as unknown as HTMLDialogElement).addEventListener('close',()=>{const p=$('videos-player') as unknown as HTMLVideoElement;p.pause();p.removeAttribute('src');p.load();});
+document.querySelectorAll<HTMLElement>('#videos-offline [data-doc]').forEach(b=>b.dataset.lang=LANG);
+$('open-videos').onclick=()=>action(openHelpVideos);
+$('videos-link').onclick=()=>action(openHelpVideos);
+$('videos-open-browser').onclick=()=>action(()=>window.llama.openHelpVideo(helpVideoUrlNow));
 $('open-onboarding').onclick=()=>action(async()=>{await refresh();showView('onboarding');});
 // Painel do assistente: resposta em streaming numa região aria-live="polite".
 let assistantBusy=false,assistantGotChunk=false;

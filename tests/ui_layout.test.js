@@ -44,3 +44,28 @@ test('títulos traduzidos mantêm a seta da descrição', () => {
 test('Parar tudo some quando não há combinação nem nada rodando', () => {
   assert.ok(read('src/renderer.ts').includes('stop.hidden=!comboState.list.length&&!active'));
 });
+
+test('vídeos de ajuda ao lado de Primeiros passos e no rodapé', () => {
+  const html = read('src/index.html');
+  const chips = html.match(/<div class="hardware-chips">[^]*?<\/div>/);
+  assert.ok(chips, 'faixa de Primeiros passos não encontrada');
+  assert.ok(chips[0].indexOf('id="open-videos"') > chips[0].indexOf('id="open-onboarding"'), 'Vídeos de ajuda deve vir logo depois de Primeiros passos');
+  const footer = html.match(/<footer>[^]*?<\/footer>/);
+  assert.ok(footer && footer[0].includes('id="videos-link"'), 'falta o link Vídeos no rodapé');
+});
+
+test('janela de vídeos tem player e manuais para quando não há internet', () => {
+  const html = read('src/index.html');
+  const dlg = html.match(/<dialog id="videos-dialog"[^]*?<\/dialog>/);
+  assert.ok(dlg, 'falta a janela de vídeos');
+  for (const id of ['videos-list', 'videos-player', 'videos-offline', 'videos-open-browser']) assert.ok(dlg[0].includes(`id="${id}"`), `falta ${id}`);
+  for (const doc of ['MANUAL', 'INTEGRATION', 'DIAGNOSTICS']) assert.ok(dlg[0].includes(`data-doc="${doc}"`), `falta o manual ${doc}`);
+});
+
+test('textos dos vídeos nos dois idiomas', () => {
+  const src = read('src/renderer.ts');
+  assert.match(src, /openVideos:'Vídeos de ajuda'/);
+  assert.match(src, /openVideos:'Help videos'/);
+  assert.match(src, /async function openHelpVideos\(\)/);
+  assert.match(src, /videosNewer:/);
+});
