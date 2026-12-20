@@ -4,7 +4,7 @@
 const nodePath = require('node:path');
 
 type FolderEntry = {path: string; write: boolean};
-type FoldersConfig = {enabled: boolean; defaultOn: boolean; network: boolean; mode: 'aprovar'|'automatico'; list: FolderEntry[]};
+type FoldersConfig = {enabled: boolean; defaultOn: boolean; network: boolean; mode: 'aprovar'|'automatico'; list: FolderEntry[]; work: string|null};
 const MAX_FOLDERS=20;
 
 function normalizeFoldersConfig(v: any): FoldersConfig {
@@ -17,7 +17,10 @@ function normalizeFoldersConfig(v: any): FoldersConfig {
     if(seen.has(k)||list.length>=MAX_FOLDERS)continue;
     seen.add(k);list.push({path:p,write:it.write===true});
   }
-  return {enabled:o.enabled===true,defaultOn:o.defaultOn===true,network:o.network===true,mode:o.mode==='automatico'?'automatico':'aprovar',list};
+  // Pasta de trabalho padrão: só vale se for uma das pastas da lista (guarda o caminho como está na lista).
+  const w=typeof o.work==='string'?o.work.trim().toLowerCase().replace(/[\\/]+$/,''):'';
+  const work=w?(list.find(f=>f.path.toLowerCase().replace(/[\\/]+$/,'')===w)?.path??null):null;
+  return {enabled:o.enabled===true,defaultOn:o.defaultOn===true,network:o.network===true,mode:o.mode==='automatico'?'automatico':'aprovar',list,work};
 }
 
 function aliasesOf(list: FolderEntry[]): (FolderEntry&{alias: string})[] {
@@ -91,4 +94,12 @@ function describeWrite(display: string,chars: number,exists: boolean): string {
   return exists?'substituir o arquivo '+display+' ('+chars+' caracteres; a versão atual vai para a Lixeira)':'criar o arquivo '+display+' ('+chars+' caracteres)';
 }
 
-module.exports={normalizeFoldersConfig,aliasesOf,splitModelPath,isUnsafeName,writeBlocked,writePreview,looksBinary,formatListing,describeWrite,sizeText,MAX_FOLDERS};
+// Com pasta de trabalho, um caminho que não começa por um apelido conhecido é lido dentro dela; o apelido vence.
+function applyWorkFolder(p: string,aliases: string[],work: string|null): string {
+  const s=String(p??'').trim();
+  if(!work||!s)return s;
+  const first=s.replace(/^[\\/]+/,'').split(/[\\/]/)[0].toLowerCase();
+  if(aliases.some(a=>a.toLowerCase()===first))return s;
+  return work+'/'+s.replace(/^[\\/]+/,'');
+}
+module.exports={applyWorkFolder,normalizeFoldersConfig,aliasesOf,splitModelPath,isUnsafeName,writeBlocked,writePreview,looksBinary,formatListing,describeWrite,sizeText,MAX_FOLDERS};

@@ -36,7 +36,8 @@ function createModelFolders(getConfig: ()=>any,opts: {trash?: (p: string)=>Promi
 
   function config(origem: 'local'|'rede') {
     const c=cfg();
-    return {enabled:c.enabled,defaultOn:c.defaultOn,mode:c.mode,allowed:c.enabled&&c.list.length>0&&(origem==='local'||c.network),
+    const work=c.work?core.aliasesOf(c.list).find((f: any)=>f.path===c.work)?.alias??null:null;
+    return {enabled:c.enabled,defaultOn:c.defaultOn,mode:c.mode,allowed:c.enabled&&c.list.length>0&&(origem==='local'||c.network),trabalho:work,
       folders:core.aliasesOf(c.list).map((f: any)=>({nome:f.alias,gravacao:f.write}))};
   }
 
@@ -72,8 +73,13 @@ function createModelFolders(getConfig: ()=>any,opts: {trash?: (p: string)=>Promi
   function guardWrite(r: any,parts: string[],isFile: boolean) {
     const blocked=core.writeBlocked(parts,isFile);if(blocked)throw fail(blocked);
   }
-  async function list(args: any,c: any,max: number) {
+  async function list(args: any,c: any,max: number,work: string|null=null) {
     const p=String(args.path||'').trim();
+    if(work&&(!p||p==='/'||p==='.')){
+      const inside=await list({path:work},c,max);
+      const others=core.aliasesOf(c.list).map((f: any)=>f.alias).filter((a: string)=>a!==work);
+      return {text:inside.text+(others.length?'\n\nOutras pastas liberadas: '+others.join(', '):''),step:inside.step};
+    }
     if(!p||p==='/'||p==='.'){
       const lines=core.aliasesOf(c.list).map((f: any)=>f.alias+' ('+(f.write?'leitura e gravação':'só leitura')+')');
       return {text:'Pastas liberadas ('+lines.length+'):\n'+lines.join('\n'),step:'Listou as pastas liberadas'};
@@ -197,12 +203,21 @@ function createModelFolders(getConfig: ()=>any,opts: {trash?: (p: string)=>Promi
     if(origem==='rede'&&!c.network)throw fail('As pastas do modelo não estão liberadas para a página aberta pela rede.',403);
     if(!c.list.length)throw fail('Nenhuma pasta foi escolhida em Configurações do launcher.',403);
     if(!TOOLS.has(input.tool))throw fail('Ferramenta desconhecida: '+String(input.tool).slice(0,40)+'.');
-    const args=input.args&&typeof input.args==='object'?input.args:{};
+    const args=input.args&&typeof input.args==='object'?{...input.args}:{};
     const max=Math.max(1000,Math.min(12000,Math.floor(Number(input.max)||12000)));
     const mode=input.modo==='automatico'||input.modo==='aprovar'?input.modo:c.mode;
+    // Pasta de trabalho: a da conversa (apelido) ou a padrão de Configurações.
+    const aliases=core.aliasesOf(c.list).map((f: any)=>f.alias);
+    let work: string|null=null;
+    if(typeof input.trabalho==='string'&&input.trabalho.trim()){
+      const asked=input.trabalho.trim();
+      work=aliases.find((a: string)=>a.toLowerCase()===asked.toLowerCase())??null;
+      if(!work)throw fail('A pasta de trabalho '+asked.slice(0,60)+' não está mais liberada.');
+    }else if(c.work)work=core.aliasesOf(c.list).find((f: any)=>f.path===c.work)?.alias??null;
+    if(work&&typeof args.path==='string'&&args.path.trim())args.path=core.applyWorkFolder(args.path,aliases,work);
     try{
       switch(input.tool){
-        case 'folder_list':return await list(args,c,max);
+        case 'folder_list':return await list(args,c,max,work);
         case 'file_read':return await read(args,c,max);
         case 'file_search':return await search(args,c,max,signal);
         case 'folder_create':return await create(args,c);

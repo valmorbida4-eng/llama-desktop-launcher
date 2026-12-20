@@ -761,6 +761,9 @@ const FOLDERS_MODE_DETAIL: Record<string,string>={aprovar:'Antes de criar ou sub
 function fillFolders(s: any){const f=s.folders;if(!f)return;const c=f.config;
   $('folders-enabled').checked=c.enabled;$('folders-default').checked=c.defaultOn;$('folders-network').checked=c.network;$('folders-mode').value=c.mode;
   for(const id of ['folders-default','folders-network','folders-mode'])$(id).disabled=!c.enabled;
+  // Pasta de trabalho padrão: usada pela interface do llama.cpp (MCP) e como escolha inicial na página de conversa.
+  const work=$('folders-work') as HTMLSelectElement;work.replaceChildren(new Option('Nenhuma',''),...c.list.map((it: any)=>new Option(it.path,it.path)));
+  work.value=c.work||'';work.disabled=!c.enabled||!c.list.length;
   $('folders-mode-detail').textContent=FOLDERS_MODE_DETAIL[c.mode]||'';
   const list=$('folders-list');list.replaceChildren();
   if(!c.list.length){const li=document.createElement('li');li.className='empty';li.textContent='Nenhuma pasta escolhida.';list.append(li);}
@@ -777,6 +780,7 @@ async function foldersAction(fn: ()=>Promise<any>,ok?: string){const box=$('fold
 $('folders-enabled').onchange=()=>foldersAction(()=>window.llama.foldersSet({enabled:$('folders-enabled').checked}),$('folders-enabled').checked?'Pastas liberadas. Na página de conversa, use o botão Pastas.':'Pastas desligadas: o modelo não acessa mais arquivos.');
 $('folders-default').onchange=()=>foldersAction(()=>window.llama.foldersSet({defaultOn:$('folders-default').checked}));
 $('folders-mode').onchange=()=>foldersAction(()=>window.llama.foldersSet({mode:$('folders-mode').value}));
+$('folders-work').onchange=()=>foldersAction(()=>window.llama.foldersSet({work:$('folders-work').value||null}),$('folders-work').value?'Pasta de trabalho padrão escolhida.':'Sem pasta de trabalho padrão.');
 $('folders-network').onchange=()=>foldersAction(()=>window.llama.foldersSet({network:$('folders-network').checked}),$('folders-network').checked?'A página aberta pela rede também pode usar as pastas.':'Só a página aberta neste computador usa as pastas.');
 $('folders-add').onclick=()=>foldersAction(()=>window.llama.foldersAdd(),'Pasta adicionada como só leitura. Mude para Leitura e gravação se quiser que o modelo grave nela.');
 $('browser-clear').onclick=()=>browserAction(()=>window.llama.browserClear(),'Dados do navegador do modelo apagados (cookies, cache e logins).');

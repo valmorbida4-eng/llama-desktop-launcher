@@ -8,7 +8,7 @@ const core=require('../build/app/model_folders_core.js');
 const {createModelFolders}=require('../build/app/model_folders.js');
 
 test('config das pastas',()=>{
-  assert.deepEqual(core.normalizeFoldersConfig(null),{enabled:false,defaultOn:false,network:false,mode:'aprovar',list:[]});
+  assert.deepEqual(core.normalizeFoldersConfig(null),{enabled:false,defaultOn:false,network:false,mode:'aprovar',list:[],work:null});
   const c=core.normalizeFoldersConfig({enabled:true,mode:'automatico',list:[{path:'C:\\Docs',write:true},{path:'c:\\docs',write:false},{path:'relativo'},{path:''},{path:'D:\\Fotos',write:'sim'}]});
   assert.equal(c.enabled,true);assert.equal(c.mode,'automatico');
   assert.deepEqual(c.list,[{path:'C:\\Docs',write:true},{path:'D:\\Fotos',write:false}]);
@@ -152,4 +152,34 @@ test('revisão: busca para com o sinal e com o orçamento',async()=>{
 test('revisão: Configurações recusa pastas do motor e do Strata',()=>{
   const m=fs.readFileSync(path.join(__dirname,'..','src','main.ts'),'utf8');
   assert.ok(m.includes('Essa pasta tem programas que o launcher executa'),'recusa pastas de motores');
+});
+
+test('pasta de trabalho: caminhos sem apelido são lidos dentro dela',async()=>{
+  assert.equal(core.applyWorkFolder('notas/a.md',['Projeto','Arquivo'],'Projeto'),'Projeto/notas/a.md');
+  assert.equal(core.applyWorkFolder('Arquivo/x.txt',['Projeto','Arquivo'],'Projeto'),'Arquivo/x.txt');
+  assert.equal(core.applyWorkFolder('arquivo/x.txt',['Projeto','Arquivo'],'Projeto'),'arquivo/x.txt');
+  assert.equal(core.applyWorkFolder('notas/a.md',['Projeto'],null),'notas/a.md');
+  assert.equal(core.normalizeFoldersConfig({list:[{path:'C:\\A'}],work:'c:\\a'}).work,'C:\\A');
+  assert.equal(core.normalizeFoldersConfig({list:[{path:'C:\\A'}],work:'C:\\B'}).work,null);
+  const s=setup(true,'automatico');s.cfg.list.push({path:s.outside,write:false});
+  let r=await s.act('file_read',{path:'a.txt'},{trabalho:'Docs'});
+  assert.ok(r.ok,r.error);assert.match(r.text,/linha dois com Llama/);
+  r=await s.act('folder_list',{},{trabalho:'Docs'});
+  assert.ok(r.ok,r.error);assert.match(r.text,/a\.txt/);assert.match(r.text,/Outras pastas liberadas: Segredo\s*$/);
+  r=await s.act('file_read',{path:'senha.txt'},{trabalho:'Sumiu'});
+  assert.equal(r.ok,false);assert.equal(r.error,'A pasta de trabalho Sumiu não está mais liberada.');
+  s.cfg.work=s.root;
+  assert.equal(s.f.config('local').trabalho,'Docs');
+  r=await s.act('file_read',{path:'sub/b.md'});
+  assert.ok(r.ok,r.error);assert.match(r.text,/nada aqui/);
+  r=await s.act('file_read',{path:'Segredo/senha.txt'});
+  assert.ok(r.ok,r.error);assert.match(r.text,/segredo/);
+});
+
+test('pasta de trabalho na página e em Configurações',()=>{
+  const html=require('../build/app/chat_page.js').chatPage('n',{});
+  assert.match(html,/id="folders-work"/);
+  assert.match(html,/trabalho:/);
+  const index=fs.readFileSync(path.join(__dirname,'..','src','index.html'),'utf8');
+  assert.match(index,/id="folders-work"/);assert.match(index,/Pasta de trabalho padrão/);
 });
