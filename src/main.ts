@@ -1071,9 +1071,12 @@ ipcMain.handle('combinations-save',async(e,name,note,current,replace=false)=>{va
   return comboListState();});
 ipcMain.handle('combinations-plan',async(e,name,choices={})=>{validateSender(e);return comboPlan(comboFind(name),choices);});
 ipcMain.handle('combinations-apply',async(e,name,choices={},overwrite=false)=>{validateSender(e);await comboApply(name,choices,overwrite);save();return state();});
+// Parar tudo durante a partida impede que os papéis seguintes subam.
+let comboCancel=false;
 ipcMain.handle('combinations-start',async(e,name,choices={},overwrite=false)=>{validateSender(e);
   const applied=await comboApply(name,choices,overwrite);save();
-  const step=async(label: string,run: ()=>Promise<any>)=>{try{await run();}catch(err: any){throw Error(`${label} não subiu: ${err.message}`);}};
+  comboCancel=false;
+  const step=async(label: string,run: ()=>Promise<any>)=>{if(comboCancel)throw Error('Partida interrompida por Parar tudo.');try{await run();}catch(err: any){throw Error(`${label} não subiu: ${err.message}`);}};
   const host=network.accessOptions().some((x: any)=>x.host===configuration.accessHost)?configuration.accessHost:'127.0.0.1';
   // Papel de API: liga o repasse no host salvo da função (ou 127.0.0.1) sem gravar o endereço.
   const apiHost=(role: OriginRole)=>{const saved=configuration.origins?.[role]?.host;return network.accessOptions().some((x: any)=>x.host===saved)?saved:'127.0.0.1';};
@@ -1086,7 +1089,7 @@ ipcMain.handle('combinations-start',async(e,name,choices={},overwrite=false)=>{v
   comboReplace(combos.touch(comboFind(name),'started',new Date().toISOString()));
   return state();});
 // Parar tudo: Revisor, Decisor e Principal (ordem inversa da partida), cada um só se estiver ligado ou subindo; local ou nuvem.
-ipcMain.handle('combinations-stop',async e=>{validateSender(e);
+ipcMain.handle('combinations-stop',async e=>{validateSender(e);comboCancel=true;
   if(reviewerBusy())await stopReviewer();
   if(deciderBusy())await stopDecider();
   if(serverBusy())await stopServer();
