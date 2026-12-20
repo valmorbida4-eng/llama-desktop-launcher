@@ -411,6 +411,34 @@ Um modelo gera, outro revisa e reescreve a resposta final (`combinacoes.js`). Co
 - A Gemma 26B como revisora é 3 a 5 vezes mais lenta no ROCm e chegou a estragar duas respostas certas do E4B.
 - Combinação recomendada: **gpt-oss-20b ou Gemma E4B gerando rápido + Qwen4 revisando**.
 
+## Atualização: ferramentas do launcher em todos os motores (v0.42.0)
+
+Teste no app em 20/12/2026, RX 6600 no Windows.
+
+### llama.cpp (ROCm, Ternary Bonsai 2.5 27B), interface do próprio llama.cpp
+
+| Teste | Resultado |
+|---|---|
+| Menu **Tools** | Grupo **Launcher** com 13 ferramentas (Web, Navegador e Pastas) |
+| `file_read` de `notas.md` com pasta de trabalho | Leu `Projeto/notas.md` e respondeu o código certo |
+| `web_search` + `open_page` | Achou a página de releases e respondeu a versão publicada (v0.41.0) |
+| `file_write` no modo Aprovar | Recusado com a mensagem do launcher (a interface não aceita o pedido de aprovação) |
+| `DELETE /models` pela interface | 403, nada chega ao llama-server |
+| Endereço da interface | Porta fixa 8300 |
+
+Cada chamada passa antes pela confirmação da própria interface (**Allow once**). Com 15 ferramentas no prompt, o primeiro pedido levou ~50 s para processar o prompt nesta máquina.
+
+### Strata (Qwen4-35B-A3B), página do launcher
+
+| Teste | Resultado |
+|---|---|
+| Cabeçalho | Mostra o modelo em execução; nomes equivalentes não repetem "iniciado como" |
+| Pasta de trabalho por conversa | Cada conversa volta com a pasta dela |
+| Conversas depois de reiniciar o launcher | Mantidas (porta fixa 8340) |
+| Layout com a pasta de trabalho visível | Sem cortes em 1024, 820 e 560 px |
+
+O vLLM foi coberto só pelos testes automáticos.
+
 ## Arquivos
 
 - `resultados/<modelo>.json`: respostas completas, tempos, tokens e argumentos usados.
