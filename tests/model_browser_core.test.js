@@ -94,3 +94,15 @@ test('revisão: tempo-limite para script da página',async()=>{
   await assert.rejects(core.withTimeout(new Promise(()=>{}),30,()=>Error('travou')),/travou/);
   assert.equal(await core.withTimeout(Promise.resolve(4),30,()=>Error('x')),4);
 });
+
+test('aprovação vencida é reconhecida para avisar o usuário',()=>{
+  let t=0;const a=core.createApprovals(()=>t);
+  const p=a.request('c1','browser_click',3,'clicar','k');
+  assert.equal(a.check(p.id,'c2','browser_click',3,'k'),'invalida');
+  t=5*60*1000+1;
+  assert.equal(a.check(p.id,'c1','browser_click',3,'k'),'expirada');
+  assert.equal(a.check(p.id,'c1','browser_click',3,'k'),'invalida','vencida some depois de avisada');
+  const q=a.request('c1','browser_click',3,'clicar','k');
+  assert.equal(a.check(q.id,'c1','browser_click',3,'k'),'ok');
+  assert.equal(a.consume(q.id,'c1','browser_click',3,'k'),false,'uso único');
+});

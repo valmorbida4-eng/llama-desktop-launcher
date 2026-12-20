@@ -152,6 +152,7 @@ details.think div{white-space:pre-wrap;font-size:.88rem;margin-top:.45rem;line-h
 #browser-mode{font:inherit;font-size:.8rem;color:var(--muted);background:none;border:1px solid var(--line);border-radius:8px;padding:.25rem .35rem}
 .approval{border:1px solid var(--accent);border-radius:12px;padding:.7rem .85rem;margin:0 0 .8rem;background:var(--accent-soft)}
 .approval p{margin:0 0 .55rem}
+.approval .approval-note{color:var(--muted);font-size:.9em}
 .approval .row{display:flex;gap:.5rem}
 .approval button{font:inherit;border-radius:8px;padding:.35rem .9rem;cursor:pointer;border:1px solid var(--line);background:var(--raise);color:var(--text)}
 .approval button.yes{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
@@ -344,7 +345,8 @@ function renderMessage(m,live,index,isLast){
     box.append(ul);}
   if(m.approval&&live){
     const ap=el('div','approval');ap.setAttribute('role','group');ap.setAttribute('aria-label','Pedido de aprovação');
-    ap.append(el('p',null,'O modelo quer '+m.approval+'.'));
+    if(m.approvalNote)ap.append(el('p','approval-note',m.approvalNote));
+    ap.append(el('p',null,'O modelo quer '+m.approval+'. A aprovação vale por 5 minutos.'));
     const row=el('div','row');const yes=el('button','yes','Permitir');yes.type='button';yes.onclick=()=>{if(approvalWaiter)approvalWaiter(true);};
     const no=el('button',null,'Recusar');no.type='button';no.onclick=()=>{if(approvalWaiter)approvalWaiter(false);};
     row.append(yes,no);ap.append(row);box.append(ap);}
@@ -444,17 +446,17 @@ function browserLabel(name,a){
   if(name==='browser_scroll')return a.direction==='up'?'Rolando para cima':'Rolando para baixo';
   if(name==='browser_back')return 'Voltando';
   return 'Lendo a página';}
-function askApproval(descricao,answer,paint,signal){
+function askApproval(descricao,answer,paint,signal,aviso){
   return new Promise((resolve,reject)=>{
-    const done=v=>{approvalWaiter=null;answer.approval=null;paint(true);signal.removeEventListener('abort',onAbort);resolve(v);};
+    const done=v=>{approvalWaiter=null;answer.approval=null;answer.approvalNote='';paint(true);signal.removeEventListener('abort',onAbort);resolve(v);};
     const onAbort=()=>{approvalWaiter=null;answer.approval=null;const e=Error('cancelado');e.name='AbortError';reject(e);};
     signal.addEventListener('abort',onAbort,{once:true});
-    approvalWaiter=done;answer.approval=descricao;paint(true);
+    approvalWaiter=done;answer.approval=descricao;answer.approvalNote=aviso||'';paint(true);
     setStatus('O modelo pede sua aprovação para continuar.','busy');});
 }
-async function runBrowserTool(call,signal,maxChars,conv,reset,answer,paint){
+async function runBrowserTool(call,signal,maxChars,conv,answer,paint){
   let args={};try{args=JSON.parse(call.args||'{}')||{};}catch{}
-  const body={tool:call.name,args,max:maxChars,conversa:conv,reset:reset,modo:brMode};
+  const body={tool:call.name,args,max:maxChars,conversa:conv,modo:brMode};
   for(;;){
     let r,j={};
     try{r=await fetch('/_chat/browser/act',{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify(body)});try{j=await r.json();}catch{}}
@@ -462,9 +464,9 @@ async function runBrowserTool(call,signal,maxChars,conv,reset,answer,paint){
     if(r.ok)return {step:{kind:'browser',label:j.step||browserLabel(call.name,args)},text:j.text||''};
     if(r.status===409){const e=Error(j.error||'parado');e.name='BrowserStopped';throw e;}
     if(r.status===428&&j.aprovacao){
-      const ok=await askApproval(j.aprovacao.descricao,answer,paint,signal);
+      const ok=await askApproval(j.aprovacao.descricao,answer,paint,signal,j.aprovacao.aviso);
       if(!ok)return {step:{kind:'browser',label:'Recusado: '+j.aprovacao.descricao,error:'você recusou'},text:'O usuário recusou esta ação. Não tente de novo; siga sem ela ou pergunte ao usuário.'};
-      body.aprovado=j.aprovacao.id;body.reset=false;continue;
+      body.aprovado=j.aprovacao.id;continue;
     }
     const err=j.error||('erro '+r.status);
     return {step:{kind:'browser',label:browserLabel(call.name,args),error:err},text:'Não deu certo: '+err};
@@ -491,11 +493,13 @@ async function generate(c){
   persist();render();
   let nodeRef=renderMessage(answer,true);$('messages').append(nodeRef);scrollDown(true);
   const useWeb=webOn&&webCfg.enabled,useBrowser=brOn&&brCfg.enabled&&brCfg.allowed;if(useWeb||useBrowser)answer.steps=[];
-  const toolList=(useWeb?WEB_TOOLS:[]).concat(useBrowser?BROWSER_TOOLS:[]);const maxRounds=useBrowser?BROWSER_ROUNDS:WEB_ROUNDS;let browserFirst=true;
+  const toolList=(useWeb?WEB_TOOLS:[]).concat(useBrowser?BROWSER_TOOLS:[]);const maxRounds=useBrowser?BROWSER_ROUNDS:WEB_ROUNDS;
   const history=[];const sys=[prefs.system.trim(),useWeb?webPrompt():'',useBrowser?browserPrompt():''].filter(Boolean).join('\\n\\n');
   if(sys)history.push({role:'system',content:sys});
   for(const m of c.messages)if(!m.error)history.push({role:m.role,content:m.role==='user'?apiContent(m):m.content});
   controller=new AbortController();busy(true);
+  // Parar vale até a mensagem do usuário: o recomeço vai agora, não na primeira ferramenta (que pode vir depois de Parar).
+  if(useBrowser)try{await fetch('/_chat/browser/act',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tool:'reset',conversa:c.id})});}catch{}
   const started=performance.now();let first=0,chunks=0,done=0,usage=null,finish=null,last=0,used=0;
   // páginas cabem no contexto que sobra; com menos de ~4 mil tokens livres o modelo para de pesquisar e responde
   const room=()=>maxContext?maxContext-used:Infinity;
@@ -541,8 +545,7 @@ async function generate(c){
         const ph=isBrowser?{kind:'browser',label:browserLabel(x.name,a),pending:true}:{kind:x.name==='open_page'?'read':'search',label:String(a.query||a.q||a.url||''),pending:true};answer.steps.push(ph);paint(true);
         setStatus(isBrowser?ph.label+'…':ph.kind==='read'?'Lendo '+ph.label:'Buscando na web: '+ph.label,'busy');
         const maxChars=Math.max(1000,Math.min(12000,Math.floor((room()-3500)*3)));
-        const r=isBrowser?await runBrowserTool(x,controller.signal,maxChars,c.id,browserFirst,answer,paint):await runTool(x,controller.signal,maxChars);
-        if(isBrowser)browserFirst=false;
+        const r=isBrowser?await runBrowserTool(x,controller.signal,maxChars,c.id,answer,paint):await runTool(x,controller.signal,maxChars);
         answer.steps[answer.steps.indexOf(ph)]=r.step;paint(true);used+=tokensOf(r.text)+20;
         history.push({role:'tool',tool_call_id:x.id,content:r.text});
       }
