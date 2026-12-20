@@ -173,3 +173,7 @@ Conclusões para o launcher desta máquina:
 - **Qwen4 + decisor e revisora na GPU integrada (Vulkan0):** o conjunto mais equilibrado (principal 30–36, revisor 15, decisão em ~1,1 s).
 - **Tiel + decisor e revisora na CPU:** o principal mais rápido e mais certeiro, mas a RAM fica no limite (0,2–1 GB livre) e cada decisão leva ~4 s.
 - O revisor configurado hoje (Qwen2.5-Coder-7B na CPU) roda a 8,9 tok/s, abaixo do mínimo de 9; a Gemma 4 E4B é melhor em velocidade e em acerto.
+
+## Combinações exportadas e config do launcher (22:00)
+
+As 5 combinações medidas estão em `combinacoes/combinacoes-rtx3060.json`, no formato de importação do launcher (ver `combinacoes/README.md`). O launcher desta máquina ficou com a revisora Gemma 4 E4B e o decisor lev no `Vulkan0` (GPU integrada) e com a combinação "Qwen4 + revisora Gemma E4B + decisor lev (GPU integrada)". A simulação com `planApply` não apontou falta, aviso ou conflito.

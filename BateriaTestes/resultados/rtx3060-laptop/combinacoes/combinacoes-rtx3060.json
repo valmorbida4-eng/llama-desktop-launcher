@@ -1,0 +1,390 @@
+{
+  "formato": "llama-launcher-combinacoes",
+  "versao": 1,
+  "combinacoes": [
+    {
+      "name": "Qwen4 + revisora Gemma E4B + decisor lev (GPU integrada)",
+      "note": "RTX 3060 6 GB: principal no CUDA (16K, MTP); revisora e decisor no Vulkan0 (Radeon integrada). Medido em 19/12: principal 30–36 tok/s, revisora 15,5 tok/s, decisão ~1,1 s, 9,3 GB de RAM livre.",
+      "createdAt": "2026-12-19T21:30:00.000Z",
+      "measurements": [
+        {
+          "at": "2026-12-20T00:42:30.041Z",
+          "source": "teste",
+          "generationTps": 33,
+          "context": 16384,
+          "note": "trio na GPU integrada; revisora 15,5 tok/s; decisor 1,1 s"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "gpuLayers": "",
+          "device": "",
+          "context": "16384",
+          "cpuMoe": "",
+          "cacheK": "",
+          "cacheV": "",
+          "flash": "on",
+          "threads": "",
+          "batch": "",
+          "ubatch": "",
+          "version": 2,
+          "fitCtx": "",
+          "fitTarget": "256",
+          "splitMode": "",
+          "tensorSplit": "",
+          "noKvOffload": "",
+          "loadMode": "",
+          "moeCacheMib": "",
+          "moeCacheCpuShare": "",
+          "cpuFfn": "",
+          "threadsBatch": "",
+          "swaFull": "",
+          "ctxCheckpoints": "",
+          "cacheReuse": "",
+          "kvUnified": "",
+          "effort": "",
+          "specType": "draft-mtp",
+          "draftModel": "mtp-Qwen4-35B-A3B-Q8_0.gguf",
+          "draftMax": "2",
+          "extraArgs": ""
+        },
+        "family": "cuda-12.4",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 7 6800H with Radeon Graphics",
+        "logicalCores": 16,
+        "ramBytes": 33541349376,
+        "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+        "vramBytes": 6442450944,
+        "family": "cuda-12.4",
+        "build": "b13023"
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "Vulkan0",
+          "context": "4096",
+          "host": "127.0.0.1"
+        },
+        "family": "vulkan"
+      },
+      "reviewer": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 4977171584,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "Vulkan0",
+          "context": "8192",
+          "host": "127.0.0.1",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "vulkan"
+      }
+    },
+    {
+      "name": "Qwen4 + revisora Gemma E4B + decisor lev (CPU)",
+      "note": "RTX 3060 6 GB: principal no CUDA (16K, MTP); revisora e decisor na CPU. Medido em 19/12: principal 31–33 tok/s, revisora 12–13 tok/s, decisão ~4,2 s, 9,5 GB de RAM livre.",
+      "createdAt": "2026-12-19T21:30:00.000Z",
+      "measurements": [
+        {
+          "at": "2026-12-19T21:30:00.000Z",
+          "source": "teste",
+          "generationTps": 32,
+          "context": 16384,
+          "note": "trio na CPU; revisora 12–13 tok/s; decisor 4,2 s"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "gpuLayers": "",
+          "device": "",
+          "context": "16384",
+          "cpuMoe": "",
+          "cacheK": "",
+          "cacheV": "",
+          "flash": "on",
+          "threads": "",
+          "batch": "",
+          "ubatch": "",
+          "version": 2,
+          "fitCtx": "",
+          "fitTarget": "256",
+          "splitMode": "",
+          "tensorSplit": "",
+          "noKvOffload": "",
+          "loadMode": "",
+          "moeCacheMib": "",
+          "moeCacheCpuShare": "",
+          "cpuFfn": "",
+          "threadsBatch": "",
+          "swaFull": "",
+          "ctxCheckpoints": "",
+          "cacheReuse": "",
+          "kvUnified": "",
+          "effort": "",
+          "specType": "draft-mtp",
+          "draftModel": "mtp-Qwen4-35B-A3B-Q8_0.gguf",
+          "draftMax": "2",
+          "extraArgs": ""
+        },
+        "family": "cuda-12.4",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 7 6800H with Radeon Graphics",
+        "logicalCores": 16,
+        "ramBytes": 33541349376,
+        "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+        "vramBytes": 6442450944,
+        "family": "cuda-12.4",
+        "build": "b13023"
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "4096",
+          "host": "127.0.0.1"
+        },
+        "family": "vulkan"
+      },
+      "reviewer": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 4977171584,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "8192",
+          "host": "127.0.0.1",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "vulkan"
+      }
+    },
+    {
+      "name": "Qwen4 sozinho (16K, MTP)",
+      "note": "RTX 3060 6 GB, llama.cpp CUDA b13023. v1 16/16 (revisado), v2 curta 12/12, v2 longa 21/22, contexto 16K/24K 2/2. Contexto até 128K acerta, mas a geração cai: 32K 22–25, 64K 16, 128K 13 tok/s.",
+      "createdAt": "2026-12-19T21:30:00.000Z",
+      "measurements": [
+        {
+          "at": "2026-12-19T21:30:00.000Z",
+          "source": "teste",
+          "generationTps": 35,
+          "context": 16384,
+          "note": "baterias v1/v2"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "gpuLayers": "",
+          "device": "",
+          "context": "16384",
+          "cpuMoe": "",
+          "cacheK": "",
+          "cacheV": "",
+          "flash": "on",
+          "threads": "",
+          "batch": "",
+          "ubatch": "",
+          "version": 2,
+          "fitCtx": "",
+          "fitTarget": "256",
+          "splitMode": "",
+          "tensorSplit": "",
+          "noKvOffload": "",
+          "loadMode": "",
+          "moeCacheMib": "",
+          "moeCacheCpuShare": "",
+          "cpuFfn": "",
+          "threadsBatch": "",
+          "swaFull": "",
+          "ctxCheckpoints": "",
+          "cacheReuse": "",
+          "kvUnified": "",
+          "effort": "",
+          "specType": "draft-mtp",
+          "draftModel": "mtp-Qwen4-35B-A3B-Q8_0.gguf",
+          "draftMax": "2",
+          "extraArgs": ""
+        },
+        "family": "cuda-12.4",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 7 6800H with Radeon Graphics",
+        "logicalCores": 16,
+        "ramBytes": 33541349376,
+        "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+        "vramBytes": 6442450944,
+        "family": "cuda-12.4",
+        "build": "b13023"
+      }
+    },
+    {
+      "name": "Tiel Coder 35B-A3B + revisora Gemma E4B + decisor lev (CPU)",
+      "note": "Melhor modelo nesta máquina: v1 14/16, v2 curta 12/12, v2 longa 22/22, contexto 2/2; sozinho 62–66 tok/s (MTP ~70% aceito). Trio: principal 49–67, revisora 12–13 tok/s, decisão ~4,2 s, RAM livre 0,2–1 GB (no limite). Roda no PolyStrata 0.2.20-poly.16 (motor 0.1.66, CUDA 13) com --vram-pool --vram-reserve-mib 256 e STRATA_WDDM_MARGIN_MIB=256; o launcher ainda não sobe o PolyStrata: use como referência. Decisor e revisora na CPU (na GPU integrada falta memória: o PolyStrata fixa ~13 GB).",
+      "createdAt": "2026-12-19T21:30:00.000Z",
+      "measurements": [
+        {
+          "at": "2026-12-19T21:30:00.000Z",
+          "source": "teste",
+          "generationTps": 62,
+          "context": 16384,
+          "note": "sozinho 62–66; trio 49–67"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL.gguf",
+          "sizeBytes": 17234935648,
+          "engine": "strata"
+        },
+        "settings": {
+          "context": "16384"
+        }
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 7 6800H with Radeon Graphics",
+        "logicalCores": 16,
+        "ramBytes": 33541349376,
+        "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+        "vramBytes": 6442450944,
+        "family": "strata",
+        "build": "b13023"
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "4096",
+          "host": "127.0.0.1"
+        },
+        "family": "vulkan"
+      },
+      "reviewer": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 4977171584,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "8192",
+          "host": "127.0.0.1",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "vulkan"
+      }
+    },
+    {
+      "name": "Inkling 2 Mini + revisora Gemma E4B + decisor lev (CPU)",
+      "note": "v1 14/16, v2 curta 11/12, v2 longa 21/22, contexto 2/2; sozinho 29–30 tok/s (no llama.cpp: 5,3). Trio: principal 27–28, revisora 12 tok/s, decisão ~4,1 s, RAM livre 0,7–1,5 GB. Roda no PolyStrata 0.2.20-poly.16 (motor 0.1.66, CUDA 13) com --vram-pool --vram-reserve-mib 256 e STRATA_WDDM_MARGIN_MIB=256; o launcher ainda não sobe o PolyStrata: use como referência. Decisor e revisora na CPU (na GPU integrada falta memória: o PolyStrata fixa ~13 GB).",
+      "createdAt": "2026-12-19T21:30:00.000Z",
+      "measurements": [
+        {
+          "at": "2026-12-19T21:30:00.000Z",
+          "source": "teste",
+          "generationTps": 29,
+          "context": 16384,
+          "note": "sozinho 29–30; trio 27–28"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Inkling-2-Mini-UD-Q4_K_M.gguf",
+          "sizeBytes": 16610544608,
+          "engine": "strata"
+        },
+        "settings": {
+          "context": "16384"
+        }
+      },
+      "machine": {
+        "platform": "win32",
+        "arch": "x64",
+        "cpu": "AMD Ryzen 7 6800H with Radeon Graphics",
+        "logicalCores": 16,
+        "ramBytes": 33541349376,
+        "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+        "vramBytes": 6442450944,
+        "family": "strata",
+        "build": "b13023"
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "4096",
+          "host": "127.0.0.1"
+        },
+        "family": "vulkan"
+      },
+      "reviewer": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 4977171584,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "8192",
+          "host": "127.0.0.1",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "vulkan"
+      }
+    }
+  ]
+}
