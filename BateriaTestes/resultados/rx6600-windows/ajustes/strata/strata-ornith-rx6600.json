@@ -1,0 +1,25 @@
+{
+ "model_name": "Ornith 1.5 35B-A3B I-Compact (RX 6600)",
+ "exe": "engine/strata-poly.exe",
+ "cwd": ".",
+ "args": [
+  "--model",
+  "MODELOS/Ornith-1.5-35B-A3B-GGUF/Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf",
+  "--max-context",
+  "262144",
+  "--vram-reserve-mib",
+  "256",
+  "--threads",
+  "8",
+  "--window",
+  "6",
+  "--vram-pool"
+ ],
+ "env": {
+  "STRATA_WDDM_MARGIN_MIB": "256"
+ },
+ "tokenizer": "packs/ornith/tokenizer",
+ "lib_dirs": [
+  "engine/rocm/bin"
+ ]
+}

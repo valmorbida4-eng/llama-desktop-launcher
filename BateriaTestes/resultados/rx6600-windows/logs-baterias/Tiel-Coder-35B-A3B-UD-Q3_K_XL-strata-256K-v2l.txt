@@ -1,0 +1,31 @@
+Bateria v2 · nível longa · 27 testes · n_ctx 262144 · MAX_TOKENS 6000 · CTX_LONGO 16k,24k · 42.0 tok/linha (padrão)
+OK c-mat-conta               4.6s   176 tok stop 
+OK c-mat-problema            5.6s   212 tok stop 
+OK c-logica-ordem              4s   124 tok stop 
+OK c-logica-pegadinha        3.5s    86 tok stop 
+OK c-logica-letras           6.5s   209 tok stop 
+OK c-conhecimento            4.9s   117 tok stop 
+OK c-formato-json            4.6s   117 tok stop 
+OK c-formato-lista           6.2s   226 tok stop 
+OK c-extracao               10.5s   385 tok stop 
+OK c-ferramenta              3.4s    73 tok tool_calls 
+OK c-codigo                    5s   163 tok stop 
+OK c-contexto-2k             6.3s   101 tok stop 
+OK l-mat-etapas             15.3s   678 tok stop 
+OK l-logica-grade           48.4s  2239 tok stop 
+OK l-instr-restricoes       15.4s   683 tok stop 
+OK l-extracao-pedido        13.1s   591 tok stop 
+OK l-ferramentas-seq           8s   235 tok stop 
+OK l-ferramentas-multi      10.8s   414 tok stop 
+OK l-codigo-expr            32.8s  1581 tok stop 
+OK l-codigo-bug             10.4s   383 tok stop 
+OK l-codigo-sql             17.4s   720 tok stop 
+OK l-contexto-8k            17.6s   266 tok stop 
+-- l-escrita                55.4s  2889 tok stop | 154 palavras (pedido 150–200); fatos citados: 5/6
+-- l-traducao                4.4s   134 tok stop | 78 palavras (original: 68)
+-- l-resumo                 12.8s   473 tok stop | 4 tópicos (pedido 4); cita 310 mil: sim; 1,2 milhão: sim; reforma aprovada: sim
+OK x-contexto-16k           31.1s   194 tok stop 
+XX x-contexto-24k           56.6s   381 tok stop | esperado Barreiras, 568; resposta final: "Anápolis, 118"
+
+Resumo: 23/24 certos · 1 errados · 0 cortados · 0 com erro · 3 para avaliação manual · 0 pulados · 6.9 min
+Resultado: $SCRATCH

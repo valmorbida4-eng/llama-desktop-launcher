@@ -1,0 +1,19 @@
+OK mat-percent               3.6s    95 tok stop 
+OK mat-problema              3.9s   137 tok stop 
+OK mat-juros                28.1s  1252 tok stop 
+OK logica-ordem              3.6s   110 tok stop 
+OK logica-letras             2.4s    73 tok stop 
+OK logica-pegadinha          4.5s   165 tok stop 
+OK conhecimento-br           2.7s    86 tok stop 
+OK conhecimento-ciencia      2.2s    62 tok stop 
+OK formato-json              1.9s    50 tok stop 
+OK formato-lista             1.6s    38 tok stop 
+OK extracao                  5.7s   217 tok stop 
+OK ferramenta                3.1s    53 tok tool_calls 
+XX codigo-cpf               58.2s  2469 tok stop |     assert is_valid_cpf("529.982.247-25") |            ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^ | AssertionError
+OK codigo-bug                8.8s   345 tok stop | OK
+OK codigo-sql                5.8s   230 tok stop | OK
+OK contexto-longo           13.2s   109 tok stop 
+-- escrita-email             6.1s   185 tok stop 
+-- traducao                  7.4s   273 tok stop 
+-- resumo                    5.8s   205 tok stop 

@@ -1,0 +1,16 @@
+Bateria v2 · nível curta · 12 testes · n_ctx 262144 · MAX_TOKENS 3000 · CTX_LONGO 0 · 42.0 tok/linha (padrão)
+CT c-mat-conta              12.3s   470 tok length | cortado em 3000 tokens (finish=length) · esperado 615,5; resposta final: ""
+CT c-mat-problema           47.9s  3000 tok length | cortado em 3000 tokens (finish=length) · esperado 26; resposta final: "(W-1"
+CT c-logica-ordem           46.6s  3000 tok length | cortado em 3000 tokens (finish=length) · esperado Rui; resposta final: (ambíguo)
+OK c-logica-pegadinha       48.5s  3000 tok length 
+CT c-logica-letras          54.8s  3000 tok length | cortado em 3000 tokens (finish=length) · esperado 6; resposta final: "..."
+XX c-conhecimento            3.6s    66 tok stop 
+OK c-formato-json           37.2s  2308 tok stop 
+OK c-formato-lista          45.9s  2283 tok stop 
+CT c-extracao               40.1s  3000 tok length | cortado em 3000 tokens (finish=length) · campos errados: parcelas, placa
+OK c-ferramenta              5.6s   111 tok tool_calls 
+OK c-codigo                 42.9s  2413 tok stop 
+CT c-contexto-2k            41.6s  2000 tok length | cortado em 2000 tokens (finish=length) · esperado Rio Verde, 649; resposta final: ""unos""
+
+Resumo: 5/12 certos · 1 errados · 6 cortados · 0 com erro · 0 para avaliação manual · 0 pulados · 7.1 min
+Resultado: $SCRATCH

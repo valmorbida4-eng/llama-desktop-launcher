@@ -1,0 +1,11 @@
+lfm25-32k | ok=1 livre antes 25,5 / carregado 22,9 | 35.2(19s) 31.8(21s) 34.8(9s) 30.4(22s)  
+lfm25-128k | ok=1 livre antes 25,5 / carregado 18,4 | 35.4(9s) 32.8(21s) 36.7(9s) 31.6(21s)  
+tiel-32k | ok=1 livre antes 25,5 / carregado 24,5 | 22.9(60s) 41.8(21s) 41.3(8s) 45.7(21s)  
+tiel-128k | ok=1 livre antes 25,5 / carregado 15 | 45.9(8s) 54.5(19s) 42.4(8s) 44.4(21s)  
+ornith-32k | ok=1 livre antes 25,5 / carregado 24,6 | 13.5(59s) 39.1(22s) 43.5(8s) 44.3(21s)  
+ornith-128k | ok=1 livre antes 25,5 / carregado 14,6 | 44.8(7s) 42.3(21s) 44.1(8s) 48.1(20s)  
+llama.cpp lfm25 32K fit | ok=1 livre antes 25,5 / carregado 18,6 | pp/tg:  13/23.6 417/24.1 80/24.6
+llama.cpp tiel 32K fit | ok=1 livre antes 25,5 / carregado 18,7 | pp/tg:  37/17.0 193/17.1 20/17.2
+llama.cpp ornith 32K fit | ok=1 livre antes 25,5 / carregado 18,8 | pp/tg:  27/20.8 216/20.8 72/21.6
+
+[exited with code 0]

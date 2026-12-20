@@ -1,0 +1,31 @@
+Bateria v2 · nível longa · 27 testes · n_ctx 524288 · MAX_TOKENS 6000 · CTX_LONGO 16k,24k · 42.0 tok/linha (padrão)
+OK c-mat-conta              10.3s   267 tok stop 
+OK c-mat-problema            8.9s   219 tok stop 
+OK c-logica-ordem            7.8s   184 tok stop 
+OK c-logica-pegadinha        7.1s   160 tok stop 
+XX c-logica-letras          14.8s   385 tok stop | esperado 6; resposta final: "5"
+OK c-conhecimento            8.4s   197 tok stop 
+OK c-formato-json            8.2s   194 tok stop 
+OK c-formato-lista            29s   746 tok stop 
+OK c-extracao               11.8s   269 tok stop 
+OK c-ferramenta              5.9s    84 tok tool_calls 
+OK c-codigo                 17.3s   400 tok stop 
+OK c-contexto-2k            12.9s   139 tok stop 
+OK l-mat-etapas             25.5s   668 tok stop 
+OK l-logica-grade           49.7s  1302 tok stop 
+OK l-instr-restricoes       19.5s   469 tok stop 
+OK l-extracao-pedido        27.3s   644 tok stop 
+OK l-ferramentas-seq        13.5s   211 tok stop 
+OK l-ferramentas-multi      18.3s   335 tok stop 
+OK l-codigo-expr            89.2s  2347 tok stop 
+OK l-codigo-bug             17.4s   384 tok stop 
+OK l-codigo-sql             26.1s   602 tok stop 
+OK l-contexto-8k            33.3s   282 tok stop 
+-- l-escrita                42.6s  1032 tok stop | 163 palavras (pedido 150–200); fatos citados: 6/6
+-- l-traducao               26.2s   599 tok stop | 79 palavras (original: 68)
+-- l-resumo                 26.5s   601 tok stop | 4 tópicos (pedido 4); cita 310 mil: sim; 1,2 milhão: sim; reforma aprovada: sim
+OK x-contexto-16k           56.3s   255 tok stop 
+OK x-contexto-24k           83.2s   300 tok stop 
+
+Resumo: 23/24 certos · 1 errados · 0 cortados · 0 com erro · 3 para avaliação manual · 0 pulados · 11.6 min
+Resultado: $SCRATCH

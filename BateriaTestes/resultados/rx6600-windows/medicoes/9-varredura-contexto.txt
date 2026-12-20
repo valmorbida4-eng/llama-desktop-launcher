@@ -1,0 +1,30 @@
+qwen4-128k 131072 | livre 23,9 -> 18,7 | geracao 39.5 | leitura 600 tok/s | equilibrada 154.0 | longos 19291ms 19305ms
+qwen4-128k 262144 | livre 24,1 -> 18,1 | geracao 37.0 | leitura 615 tok/s | equilibrada 150.8 | longos 20161ms 18947ms
+qwen4-128k 524288 | livre 24,1 -> 9,8 | geracao 37.6 | leitura 615 tok/s | equilibrada 152.0 | longos 18815ms 20056ms
+qwen4-128k 1048576 | livre 24 -> 9,7 | geracao 43.0 | leitura 615 tok/s | equilibrada 162.5 | longos 19122ms 17783ms
+qwen36 131072 | livre 24 -> 21,9 | geracao 48.0 | leitura 654 tok/s | equilibrada 177.1 | longos 17033ms 16922ms
+qwen36 262144 | livre 24,1 -> 8,2 | geracao 48.0 | leitura 658 tok/s | equilibrada 177.7 | longos 17162ms 16669ms
+qwen36 524288 | livre 24,1 -> 8,1 | geracao 44.8 | leitura 654 tok/s | equilibrada 171.1 | longos 17660ms 17192ms
+qwen36 1048576 | livre 24,1 -> 8,1 | geracao 44.5 | leitura 653 tok/s | equilibrada 170.6 | longos 17749ms 17202ms
+tiel 131072 | livre 24 -> 22,1 | geracao 53.8 | leitura 709 tok/s | equilibrada 195.3 | longos 15217ms 15741ms
+tiel 262144 | livre 24,1 -> 13,3 | geracao 48.6 | leitura 714 tok/s | equilibrada 186.2 | longos 16168ms 15838ms
+tiel 524288 | livre 24,1 -> 13,1 | geracao 52.0 | leitura 711 tok/s | equilibrada 192.2 | longos 15220ms 16112ms
+tiel 1048576 | livre 24,1 -> 13,1 | geracao 57.2 | leitura 711 tok/s | equilibrada 201.7 | longos 15285ms 14946ms
+ornith 131072 | livre 24,1 -> 22,9 | geracao 44.0 | leitura 686 tok/s | equilibrada 173.6 | longos 17275ms 16836ms
+ornith 262144 | livre 24,1 -> 12,9 | geracao 44.7 | leitura 686 tok/s | equilibrada 175.2 | longos 17119ms 16742ms
+ornith 524288 | livre 24,1 -> 12,8 | geracao 45.3 | leitura 687 tok/s | equilibrada 176.4 | longos 17418ms 16333ms
+ornith 1048576 | livre 24,1 -> 12,7 | geracao 43.3 | leitura 686 tok/s | equilibrada 172.5 | longos 17630ms 16712ms
+inkling2 131072 | livre 24,1 -> 22,8 | geracao 25.9 | leitura 382 tok/s | equilibrada 99.4 | longos 30420ms 29539ms
+inkling2 262144 | livre 24,1 -> 13,3 | geracao 25.9 | leitura 384 tok/s | equilibrada 99.8 | longos 30414ms 29283ms
+inkling2 524288 | livre 24,1 -> 17,8 | geracao 27.1 | leitura 381 tok/s | equilibrada 101.6 | longos 29951ms 29048ms
+inkling2 1048576 | livre 24,1 -> 17,2 | geracao 25.8 | leitura 386 tok/s | equilibrada 99.7 | longos 30020ms 29627ms
+gemma4 131072 | livre 24,2 -> 21 | geracao 29.6 | leitura 609 tok/s | equilibrada 134.3 | longos 22044ms 21288ms
+gemma4 262144 | livre 24,1 -> 14,9 | geracao 30.2 | leitura 615 tok/s | equilibrada 136.3 | longos 21621ms 21059ms
+gemma4 524288 | livre 24,1 -> 14,9 | geracao 29.1 | leitura 614 tok/s | equilibrada 133.7 | longos 22871ms 20800ms
+gemma4 1048576 | livre 24,1 -> 14,8 | geracao 29.1 | leitura 615 tok/s | equilibrada 133.9 | longos 22409ms 21078ms
+lfm25 131072 | livre 24,1 -> 20,9 | geracao 31.1 | leitura 977 tok/s | equilibrada 174.4 | longos 17640ms 16088ms
+lfm25 262144 | livre 24,1 -> 18,4 | geracao 29.6 | leitura 969 tok/s | equilibrada 169.4 | longos 17265ms 17473ms
+lfm25 524288 | livre 24,1 -> 17,8 | geracao 30.5 | leitura 973 tok/s | equilibrada 172.3 | longos 17355ms 16740ms
+lfm25 1048576 | livre 24,1 -> 17,9 | geracao 32.3 | leitura 977 tok/s | equilibrada 177.6 | longos 17424ms 15672ms
+
+[exited with code 0]

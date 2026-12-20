@@ -1,0 +1,57 @@
+{
+  "model": "C:/Modelos-GGUF/Inkling2/Inkling-2-Mini-UD-Q4_K_M.gguf",
+  "ctx": 28672,
+  "bateria": "v2",
+  "nivel": "longa",
+  "maxTokens": 6000,
+  "ctxLongo": [
+    "16k",
+    "24k"
+  ],
+  "resumo": {
+    "ok": 2,
+    "errado": 0,
+    "cortado": 0,
+    "manual": 0,
+    "erro": 0,
+    "pulado": 0,
+    "automaticos": 2,
+    "secs": 113.3
+  },
+  "results": [
+    {
+      "id": "x-contexto-16k",
+      "area": "Contexto longo",
+      "nivel": "ctx-16k",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 51.3,
+      "tokens": 234,
+      "promptTokens": 16412,
+      "reasoningChars": 778,
+      "finish": "stop",
+      "tg": 16.2,
+      "pp": 446.5,
+      "answer": "Resposta: Rio Verde, 631",
+      "error": ""
+    },
+    {
+      "id": "x-contexto-24k",
+      "area": "Contexto longo",
+      "nivel": "ctx-24k",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 62,
+      "tokens": 201,
+      "promptTokens": 24527,
+      "reasoningChars": 682,
+      "finish": "stop",
+      "tg": 19.8,
+      "pp": 473.6,
+      "answer": "Resposta: Barreiras, 568",
+      "error": ""
+    }
+  ]
+}

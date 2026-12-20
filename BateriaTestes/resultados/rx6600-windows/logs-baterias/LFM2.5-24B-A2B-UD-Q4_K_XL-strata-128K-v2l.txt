@@ -1,0 +1,31 @@
+Bateria v2 · nível longa · 27 testes · n_ctx 131072 · MAX_TOKENS 6000 · CTX_LONGO 16k,24k · 42.0 tok/linha (padrão)
+OK c-mat-conta              10.1s   351 tok stop 
+OK c-mat-problema           11.7s   383 tok stop 
+OK c-logica-ordem           29.9s   811 tok stop 
+OK c-logica-pegadinha       37.6s  1195 tok stop 
+OK c-logica-letras          17.1s   528 tok stop 
+OK c-conhecimento            6.9s   235 tok stop 
+OK c-formato-json            9.8s   332 tok stop 
+OK c-formato-lista          16.6s   592 tok stop 
+OK c-extracao               30.5s  1067 tok stop 
+OK c-ferramenta              4.6s   112 tok tool_calls 
+OK c-codigo                 27.6s  1054 tok stop 
+OK c-contexto-2k            41.2s  1206 tok stop 
+OK l-mat-etapas             42.5s  1505 tok stop 
+OK l-logica-grade          125.1s  4128 tok stop 
+OK l-instr-restricoes       56.9s  1900 tok stop 
+OK l-extracao-pedido        69.3s  2391 tok stop 
+OK l-ferramentas-seq        10.2s   248 tok stop 
+OK l-ferramentas-multi      26.1s   751 tok stop 
+OK l-codigo-expr           174.7s  5519 tok stop 
+OK l-codigo-bug             43.9s  1452 tok stop 
+OK l-codigo-sql             77.6s  2920 tok stop 
+OK l-contexto-8k              52s  1363 tok stop 
+-- l-escrita                34.3s  1349 tok stop | 151 palavras (pedido 150–200); fatos citados: 5/6
+-- l-traducao               13.8s   576 tok stop | 75 palavras (original: 68)
+-- l-resumo                   39s  1425 tok stop | 4 tópicos (pedido 4); cita 310 mil: sim; 1,2 milhão: sim; reforma aprovada: sim
+OK x-contexto-16k           79.8s  1514 tok stop 
+XX x-contexto-24k           99.6s  1514 tok stop | esperado Barreiras, 568; resposta final: "Rio Verde, 735"
+
+Resumo: 23/24 certos · 1 errados · 0 cortados · 0 com erro · 3 para avaliação manual · 0 pulados · 19.8 min
+Resultado: $SCRATCH

@@ -1,0 +1,68 @@
+{
+  "model": "C:\\Modelos-GGUF\\Qwen3-Coder\\Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf",
+  "ctx": 28672,
+  "bateria": "v2",
+  "nivel": "longa",
+  "maxTokens": 6000,
+  "ctxLongo": [
+    "16k",
+    "24k"
+  ],
+  "resumo": {
+    "ok": 2,
+    "errado": 0,
+    "cortado": 0,
+    "manual": 0,
+    "erro": 0,
+    "pulado": 0,
+    "automaticos": 2,
+    "secs": 123.2
+  },
+  "results": [
+    {
+      "id": "x-contexto-16k",
+      "area": "Contexto longo",
+      "nivel": "ctx-16k",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 51.8,
+      "tokens": 82,
+      "promptTokens": 16477,
+      "reasoningChars": 0,
+      "finish": "stop",
+      "tg": 21.4,
+      "pp": 343.3,
+      "answer": "O caminhão com o selo de prioridade safira foi o de placa **SUK-6152**.  \nSegundo o registro 250, ele saiu de **Sinop** para **Mossoró**, levando **376 caixas** de filtros de óleo.\n\nResposta: Mossoró, 376",
+      "error": ""
+    },
+    {
+      "id": "x-contexto-24k",
+      "area": "Contexto longo",
+      "nivel": "ctx-24k",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 71.4,
+      "tokens": 103,
+      "promptTokens": 24774,
+      "reasoningChars": 0,
+      "finish": "stop",
+      "tg": 18.5,
+      "pp": 378.5,
+      "answer": "Observação da expedição: a carga com o selo de prioridade safira seguiu no caminhão de placa VMH-4171.\n\nRegistro 345: o caminhão de placa VMH-4171 saiu de Londrina para Sorocaba levando 116 caixas de cabos elétricos; conferente: Marcelo.\n\nResposta: Sorocaba, 116 caixas.",
+      "error": ""
+    }
+  ],
+  "machine": "Ryzen 7 6800H · 31 GB · RTX 3060 Laptop 6 GB · Windows 11",
+  "launcher": "0.31.3",
+  "engine": "cuda b13023",
+  "loadSecs": 11,
+  "vramLoadedMiB": 5141,
+  "vramPeakMiB": 5165,
+  "freeRamBeforeGB": 21.9,
+  "freeRamLoadedGB": 17.9,
+  "parallel": 1,
+  "note": "sem perfil salvo; fitTarget 256; candidato a substituir o Qwen2.5-Coder-7B · contexto 28672",
+  "args": "-m C:\\Modelos-GGUF\\Qwen3-Coder\\Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf -fit on -c 28672 -fitt 256 -fa on --alias modelo-local --host 127.0.0.1 --port 8350 --parallel 1"
+}

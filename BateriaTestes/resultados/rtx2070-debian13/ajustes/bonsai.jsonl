@@ -1,0 +1,2 @@
+{"name": "16k-fit-q8", "ctx": 16384, "args": "-c 16384 -fit on -fa on -ctk q8_0 -ctv q8_0", "load_s": 22, "vram_load": 6798, "tg": 8.08, "pp": 359.5, "prompt_tok": 3288, "vram_bench": 6838, "stress": {"prompt": 11003, "pp": 358.6, "tg": 7.85}, "vram_stress": 6842}
+{"name": "32k-fit-q4", "ctx": 32768, "args": "-c 32768 -fit on -fa on -ctk q4_0 -ctv q4_0", "load_s": 5, "vram_load": 6770, "tg": 7.75, "pp": 356.1, "prompt_tok": 3288, "vram_bench": 6808, "stress": {"prompt": 22110, "pp": 328.2, "tg": 7.15}, "vram_stress": 6816}

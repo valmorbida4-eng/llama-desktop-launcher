@@ -1,0 +1,31 @@
+Bateria v2 · nível longa · 27 testes · n_ctx 32768 · MAX_TOKENS 6000 · CTX_LONGO 16k,24k · 43.0 tok/linha (calibrado)
+OK c-mat-conta              34.7s   601 tok stop 
+OK c-mat-problema           52.1s   902 tok stop 
+OK c-logica-ordem           21.9s   368 tok stop 
+OK c-logica-pegadinha         26s   441 tok stop 
+OK c-logica-letras          26.1s   446 tok stop 
+OK c-conhecimento           17.3s   300 tok stop 
+OK c-formato-json           18.9s   306 tok stop 
+OK c-formato-lista          29.6s   491 tok stop 
+OK c-extracao               38.8s   638 tok stop 
+OK c-ferramenta              6.9s   111 tok tool_calls 
+OK c-codigo                 69.5s  1161 tok stop 
+OK c-contexto-2k            38.7s   659 tok stop 
+OK l-mat-etapas            117.1s  2001 tok stop 
+ER l-logica-grade              -s     - tok  | Error: sem resposta em 300s
+ER l-instr-restricoes          -s     - tok  | Error: sem resposta em 300s
+OK l-extracao-pedido       100.3s  1561 tok stop 
+OK l-ferramentas-seq        34.2s   440 tok stop 
+OK l-ferramentas-multi      49.3s   684 tok stop 
+ER l-codigo-expr               -s     - tok  | Error: sem resposta em 300s
+OK l-codigo-bug             92.8s  1440 tok stop 
+OK l-codigo-sql            125.6s  2016 tok stop 
+OK l-contexto-8k            71.6s   458 tok stop 
+-- l-escrita               260.6s  4251 tok stop | 168 palavras (pedido 150–200); fatos citados: 6/6
+-- l-traducao               86.2s  1389 tok stop | 79 palavras (original: 68)
+-- l-resumo                156.4s  2530 tok stop | 4 tópicos (pedido 4); cita 310 mil: sim; 1,2 milhão: sim; reforma aprovada: sim
+OK x-contexto-16k          172.1s   565 tok stop 
+ER x-contexto-24k          195.2s     0 tok  | {"code":500,"message":"decode() failed: vk::Queue::submit: ErrorDeviceLost","type":"server_error"}
+
+Resumo: 20/24 certos · 0 errados · 0 cortados · 4 com erro · 3 para avaliação manual · 0 pulados · 30.7 min
+Resultado: $SCRATCH

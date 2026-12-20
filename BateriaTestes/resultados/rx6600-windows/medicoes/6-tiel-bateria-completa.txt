@@ -1,0 +1,16 @@
+ctx256k | ok=1 livre 22,4 -> 19,5 | 40.5(22s) 45.7(21s) 38.8(9s) 51.9(20s) 
+ctx512k | ok=1 livre 22,4 -> 11,6 | 41.7(8s) 40.7(21s) 37.9(9s) 38.7(22s) 
+base | ok=1 livre 22,4 -> 11,7 | 40.9(8s) 52.5(20s) 41.5(8s) 43.7(21s) 
+vram-pool | ok=1 livre 22,4 -> 11,6 | 38.5(9s) 48.9(16s) 40.5(9s) 44.7(17s) 
+kv-q8 | ok=1 livre 22,4 -> 11,8 | 41.5(8s) 44.4(21s) 30.6(11s) 48.5(21s) 
+draft-leve | ok=0 livre 23,2 -> 23,3 | 
+janela8 | ok=1 livre 23,3 -> 12,5 | 36.3(9s) 49.5(20s) 38.0(9s) 51.0(20s) 
+perfil-grava | ok=1 livre 23,1 -> 12,3 | 43.2(8s) 54.9(19s) 39.2(9s) 50.7(16s) 
+perfil-le | ok=1 livre 23,3 -> 12,5 | 41.9(8s) 43.2(21s) 38.5(9s) 47.1(16s) 
+ram-todos | ok=1 livre 23,3 -> 12,5 | 40.2(9s) 52.5(20s) 39.3(9s) 40.0(22s) 
+decisor | ok=1 livre 19 -> 8,2 | 41.6(8s) 53.3(20s) 41.3(8s) 52.1(20s) 
+  decisao 86 ms
+sessoes 2 | ok=1 | 2 x 300 tokens em 52889 ms = 11.3 tok/s somados
+sessoes 3 | ok=1 | 3 x 300 tokens em 83001 ms = 10.8 tok/s somados
+
+[exited with code 0]

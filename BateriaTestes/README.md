@@ -34,3 +34,9 @@ Os resultados vão para `BateriaTestes\resultados\`. `CONTEXTO` muda o contexto 
 O relatório comparativo está em `relatorio.md`.
 
 Cada linha da saída mostra `OK` (acertou), `XX` (errou) ou `--` (avaliação manual), seguida do tempo e dos tokens.
+
+## Corte por velocidade
+
+`MIN_TG=9 node bateria-testes.js` aborta a bateria quando a média da velocidade de geração das 3 últimas respostas fica abaixo de 9 tok/s, e registra `abortado` no JSON. Abaixo disso o modelo não é usável. Também em `bateria-conjunto.js` e na v2.
+
+`MAX_SECS=120` corta também pela mediana do tempo por pergunta. Usado nas combinações, em que o tempo do Revisor e do Decisor não aparece na velocidade de geração.

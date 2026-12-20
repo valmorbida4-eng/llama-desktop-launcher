@@ -1,0 +1,16 @@
+Bateria v2 · nível longa · 27 testes · n_ctx 262144 · MAX_TOKENS 6000 · CTX_LONGO 16k,24k · 42.0 tok/linha (padrão)
+CT c-mat-conta              70.7s  6000 tok length | cortado em 6000 tokens (finish=length) · esperado 615,5; resposta final: "1. 23% de 1.850:0.8548800-87548800-87548800-87548800-87548800-8754
+CT c-mat-problema           86.9s  6000 tok length | cortado em 6000 tokens (finish=length) · esperado 26; resposta final: "2"
+CT c-logica-ordem          147.6s  6000 tok length | cortado em 6000 tokens (finish=length) · esperado Rui; resposta final: (ambíguo)
+CT c-logica-pegadinha       93.9s  6000 tok length | cortado em 6000 tokens (finish=length) · esperado 3; resposta final: "0 hours"
+OK c-logica-letras          70.7s  4599 tok stop 
+OK c-conhecimento           60.3s  4544 tok stop 
+CT c-formato-json           90.1s  6000 tok length | cortado em 6000 tokens (finish=length) · a resposta não é só um JSON válido
+OK c-formato-lista         116.2s  4533 tok stop 
+CT c-extracao                 40s  2345 tok length | cortado em 6000 tokens (finish=length) · campos errados: cidade
+OK c-ferramenta              5.6s   110 tok tool_calls 
+CT c-codigo                 87.3s  6000 tok length | cortado em 6000 tokens (finish=length) ·                                     ^ | SyntaxError: invalid syntax
+XX c-contexto-2k            33.3s  1563 tok stop | esperado Rio Verde, 649; resposta final: "5. la respuesta es: la opción 4."
+CT l-mat-etapas             91.8s  6000 tok length | cortado em 6000 tokens (finish=length) · esperado 104794,8; resposta final: "<valor""."
+CT l-logica-grade           90.8s  6000 tok length | cortado em 6000 tokens (finish=length) · esperado Cecília, casa 1; resposta final: "Para resolver este problema, vamos organizar as informaç
+XX l-instr-restricoes       71.7s  4570 tok stop | iniciais não formam MARES; 3ª linha não termina com "?"

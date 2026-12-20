@@ -1,0 +1,68 @@
+{
+  "model": "C:\\Modelos-GGUF\\Gemma4\\gemma-4-E4B-it-Q4_K_M.gguf",
+  "ctx": 28672,
+  "bateria": "v2",
+  "nivel": "longa",
+  "maxTokens": 6000,
+  "ctxLongo": [
+    "16k",
+    "24k"
+  ],
+  "resumo": {
+    "ok": 1,
+    "errado": 1,
+    "cortado": 0,
+    "manual": 0,
+    "erro": 0,
+    "pulado": 0,
+    "automaticos": 2,
+    "secs": 62.9
+  },
+  "results": [
+    {
+      "id": "x-contexto-16k",
+      "area": "Contexto longo",
+      "nivel": "ctx-16k",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 15.4,
+      "tokens": 469,
+      "promptTokens": 16555,
+      "reasoningChars": 1539,
+      "finish": "stop",
+      "tg": 61,
+      "pp": 2148.8,
+      "answer": "Resposta: Imperatriz, 637",
+      "error": ""
+    },
+    {
+      "id": "x-contexto-24k",
+      "area": "Contexto longo",
+      "nivel": "ctx-24k",
+      "verdict": false,
+      "status": "errado",
+      "detail": "esperado Sobral, 360; resposta final: \"Rio Verde, 491\"",
+      "secs": 47.5,
+      "tokens": 1852,
+      "promptTokens": 24906,
+      "reasoningChars": 5795,
+      "finish": "stop",
+      "tg": 54.4,
+      "pp": 1861.2,
+      "answer": "O registro de expedição menciona que a carga com o selo de prioridade safira seguiu no caminhão de placa KKV-5553. No entanto, a placa KKV-5553 não aparece nos registros detalhados.\n\nExiste um caminhão com placa similar, KKV-2463 (Registro 553), que transporta 491 caixas de lâmpadas de Petrolina para Rio Verde. Assumindo que houve um erro de digitação no número da placa na observação e que o registro 553 é o caminhão pretendido:\n\nResposta: Rio Verde, 491",
+      "error": ""
+    }
+  ],
+  "machine": "Ryzen 7 6800H · 31 GB · RTX 3060 Laptop 6 GB · Windows 11",
+  "launcher": "0.31.3",
+  "engine": "cuda b13023",
+  "loadSecs": 6,
+  "vramLoadedMiB": 3817,
+  "vramPeakMiB": 3843,
+  "freeRamBeforeGB": 22.1,
+  "freeRamLoadedGB": 18.6,
+  "parallel": 1,
+  "note": "sem perfil salvo; fitTarget 128 · contexto 28672",
+  "args": "-m C:\\Modelos-GGUF\\Gemma4\\gemma-4-E4B-it-Q4_K_M.gguf -fit on -c 28672 -fitt 128 -dev CUDA0 -fa on --alias modelo-local --host 127.0.0.1 --port 8350 --parallel 1"
+}

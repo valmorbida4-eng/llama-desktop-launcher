@@ -1,0 +1,31 @@
+Bateria v2 · nível longa · 27 testes · n_ctx 262144 · MAX_TOKENS 6000 · CTX_LONGO 16k,24k · 42.0 tok/linha (padrão)
+XX c-mat-conta              85.4s  4746 tok stop | esperado 615,5; resposta final: "385,5"
+CT c-mat-problema          103.3s  6000 tok length | cortado em 6000 tokens (finish=length) · esperado 26; resposta final: "2x = y = 4 (no, 4 es el resultado de 2x=4, x=2. El problema dice 41 v
+OK c-logica-ordem           67.1s  4723 tok stop 
+OK c-logica-pegadinha       69.5s  4541 tok stop 
+OK c-logica-letras          63.6s  4559 tok stop 
+OK c-conhecimento             79s  6000 tok length 
+CT c-formato-json           85.6s  6000 tok length | cortado em 6000 tokens (finish=length) · a resposta não é só um JSON válido
+OK c-formato-lista            63s  4533 tok stop 
+OK c-extracao               77.3s  4605 tok stop 
+OK c-ferramenta              4.8s    98 tok tool_calls 
+CT c-codigo                 99.6s  6000 tok length | cortado em 6000 tokens (finish=length) ·      ^ | SyntaxError: unterminated string literal (detected at line 2)
+CT c-contexto-2k            42.9s  2000 tok length | cortado em 2000 tokens (finish=length) · esperado Rio Verde, 649; resposta final: "Para o caminhão de placa LHK-3396, 562, 437, 436, 435, 43
+CT l-mat-etapas            105.6s  6000 tok length | cortado em 6000 tokens (finish=length) · esperado 104794,8; resposta final: "..."
+CT l-logica-grade           84.2s  6000 tok length | cortado em 6000 tokens (finish=length) · esperado Cecília, casa 1; resposta final: "Para resolver este problema, vamos organizar as informaç
+OK l-instr-restricoes       75.2s  4562 tok stop 
+CT l-extracao-pedido        85.3s  6000 tok length | cortado em 6000 tokens (finish=length) · sem JSON válido
+CT l-ferramentas-seq          80s  6346 tok length | cortado em 6000 tokens (finish=length) · resposta final sem o total 1.730,50
+OK l-ferramentas-multi     164.9s 10963 tok length 
+CT l-codigo-expr            22.2s   743 tok length | cortado em 6000 tokens (finish=length) ·                ^^^^^^^ | NameError: name 'avaliar' is not defined
+CT l-codigo-bug             99.6s  6000 tok length | cortado em 6000 tokens (finish=length) ·                                                               ^ | SyntaxError: closing parenthesis
+CT l-codigo-sql            152.8s  6000 tok length | cortado em 6000 tokens (finish=length) ·     COUNT(DISTINCT CASE WHEN v.data BETWEEN '2025-01-01' AND '2025-12-31' THEN p.id END) AS qtd_pro
+CT l-contexto-8k            50.1s  2000 tok length | cortado em 2000 tokens (finish=length) · esperado Dourados, 530; resposta final: "Para encontrar a resposta, precisamos identificar o caminh
+CT l-escrita                87.8s  6000 tok length | cortado em 6000 tokens (finish=length) · 45 palavras (pedido 150–200); fatos citados: 0/6
+-- l-traducao               78.6s  4625 tok stop | 78 palavras (original: 68)
+CT l-resumo                104.7s  6000 tok length | cortado em 6000 tokens (finish=length) · 8 tópicos (pedido 4); cita 310 mil: não; 1,2 milhão: não; reforma aprovada: não
+CT x-contexto-16k           67.7s  1783 tok length | cortado em 2000 tokens (finish=length) · esperado Rio Verde, 631; resposta final: "Para encontrar a resposta, primeiro localizamos a informa
+CT x-contexto-24k             85s  1812 tok length | cortado em 2000 tokens (finish=length) · esperado Barreiras, 568; resposta final: "A observação diz: "a carga com o selo de prioridade safir
+
+Resumo: 9/24 certos · 1 errados · 16 cortados · 0 com erro · 1 para avaliação manual · 0 pulados · 36.4 min
+Resultado: $SCRATCH

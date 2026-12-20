@@ -1,0 +1,16 @@
+Bateria v2 · nível curta · 12 testes · n_ctx 262144 · MAX_TOKENS 3000 · CTX_LONGO 0 · 42.0 tok/linha (padrão)
+CT c-mat-conta              54.6s  3000 tok length | cortado em 3000 tokens (finish=length) · esperado 615,5; resposta final: "23% de 1.850 = 0 = 0 = 0 = 0 = 0 = 0 = 0 = 0 = 0 = 0 = 0 = 0 = 0 =
+OK c-mat-problema           57.9s  2720 tok stop 
+OK c-logica-ordem             13s   413 tok stop 
+CT c-logica-pegadinha       12.5s   448 tok length | cortado em 3000 tokens (finish=length) · esperado 3; resposta final: ""
+OK c-logica-letras          38.3s  2321 tok stop 
+CT c-conhecimento           44.5s  2736 tok length | cortado em 3000 tokens (finish=length)
+CT c-formato-json             40s  3000 tok length | cortado em 3000 tokens (finish=length) · a resposta não é só um JSON válido
+OK c-formato-lista          47.3s  2283 tok stop 
+OK c-extracao                 36s  2355 tok stop 
+OK c-ferramenta              6.9s   152 tok tool_calls 
+CT c-codigo                 60.6s  3000 tok length | cortado em 3000 tokens (finish=length) ·     assert comprimir("aaabccdddd")=="a3bc2d4" | IndentationError: expected an indented block after
+CT c-contexto-2k            15.7s   437 tok length | cortado em 2000 tokens (finish=length) · esperado Rio Verde, 649; resposta final: ""
+
+Resumo: 6/12 certos · 0 errados · 6 cortados · 0 com erro · 0 para avaliação manual · 0 pulados · 7.1 min
+Resultado: $SCRATCH

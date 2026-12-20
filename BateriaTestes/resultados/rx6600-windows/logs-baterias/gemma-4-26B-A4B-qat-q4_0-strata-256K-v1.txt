@@ -1,0 +1,19 @@
+XX mat-percent              36.6s  2275 tok stop 
+XX mat-problema             34.5s  2272 tok stop 
+XX mat-juros                12.5s   449 tok length 
+OK logica-ordem              6.7s   170 tok stop 
+XX logica-letras              28s  2271 tok stop 
+XX logica-pegadinha          2.7s    52 tok stop 
+XX conhecimento-br           6.4s   154 tok stop 
+OK conhecimento-ciencia     51.6s  3000 tok length 
+OK formato-json              3.4s    71 tok stop 
+OK formato-lista             5.9s   166 tok stop 
+OK extracao                 31.2s  2329 tok stop 
+OK ferramenta                4.1s    77 tok tool_calls 
+XX codigo-cpf               44.9s  3000 tok length |     ```python |     ^ | SyntaxError: invalid syntax
+XX codigo-bug               49.5s  3000 tok length |     if (result) { |                 ^ | SyntaxError: invalid syntax
+XX codigo-sql               14.2s   497 tok length |     assert [tuple(r)[:2] for r in rows]==[('Bruno',300.0),('Caio',120.0)], rows |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+OK contexto-longo           49.7s  2279 tok stop 
+-- escrita-email            51.3s  2544 tok stop 
+-- traducao                 55.2s  3000 tok length 
+-- resumo                   39.9s  2329 tok stop 

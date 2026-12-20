@@ -1,0 +1,68 @@
+{
+  "model": "C:\\Modelos-GGUF\\Qwen4-35B-A3B\\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+  "ctx": 28672,
+  "bateria": "v2",
+  "nivel": "longa",
+  "maxTokens": 6000,
+  "ctxLongo": [
+    "16k",
+    "24k"
+  ],
+  "resumo": {
+    "ok": 2,
+    "errado": 0,
+    "cortado": 0,
+    "manual": 0,
+    "erro": 0,
+    "pulado": 0,
+    "automaticos": 2,
+    "secs": 140.7
+  },
+  "results": [
+    {
+      "id": "x-contexto-16k",
+      "area": "Contexto longo",
+      "nivel": "ctx-16k",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 63,
+      "tokens": 161,
+      "promptTokens": 16512,
+      "reasoningChars": 206,
+      "finish": "stop",
+      "tg": 29.8,
+      "pp": 286.6,
+      "answer": "A carga com selo de prioridade **safira** seguiu no caminhão de placa **WAT-4652**, que corresponde ao **Registro 96**: saiu de Barreiras com destino a **Pelotas**, levando **698 caixas de parafusos** (conferente: Zuleica).\n\nResposta: Pelotas, 698",
+      "error": ""
+    },
+    {
+      "id": "x-contexto-24k",
+      "area": "Contexto longo",
+      "nivel": "ctx-24k",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 77.7,
+      "tokens": 165,
+      "promptTokens": 24747,
+      "reasoningChars": 145,
+      "finish": "stop",
+      "tg": 35,
+      "pp": 339.8,
+      "answer": "A observação da expedição indica que a carga com selo de prioridade **safira** seguiu no caminhão de placa **SCP-6820**.\n\nLocalizando esse registro:\n- **Registro 145:** o caminhão de placa SCP-6820 saiu de **Rio Verde** para **Marabá** levando **346 caixas de ração**; conferente: Zuleica.\n\nResposta: Marabá, 346",
+      "error": ""
+    }
+  ],
+  "machine": "Ryzen 7 6800H · 31 GB · RTX 3060 Laptop 6 GB · Windows 11",
+  "launcher": "0.31.3",
+  "engine": "cuda b13023",
+  "loadSecs": 18,
+  "vramLoadedMiB": 5155,
+  "vramPeakMiB": 5255,
+  "freeRamBeforeGB": 22,
+  "freeRamLoadedGB": 16.9,
+  "parallel": 1,
+  "note": "perfil salvo sem mudanças (16K, flash on, fitTarget 256, draft MTP 2) · contexto 28672",
+  "args": "-m C:\\Modelos-GGUF\\Qwen4-35B-A3B\\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf -fit on -c 28672 -fitt 256 -fa on --spec-type draft-mtp -md C:\\Modelos-GGUF\\Qwen4-35B-A3B\\mtp-Qwen4-35B-A3B-Q8_0.gguf --spec-draft-n-max 2 --alias modelo-local --host 127.0.0.1 --port 8350 --parallel 1"
+}
