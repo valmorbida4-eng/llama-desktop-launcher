@@ -16,7 +16,8 @@ test('a página de conversa é um documento único, com o script liberado só pe
   const script=html.match(/<script nonce="abc123">([\s\S]*)<\/script>/)[1];
   assert.doesNotThrow(()=>new Function(script),'o JavaScript da página precisa ser válido');
   const csp=page.chatPageHeaders('abc123')['content-security-policy'];
-  assert.match(csp,/default-src 'none'/);assert.match(csp,/connect-src 'self'/);assert.match(csp,/script-src 'nonce-abc123'/);
+  assert.match(csp,/default-src 'none'/);assert.match(csp,/connect-src 'self'/);assert.match(csp,/frame-src 'self'/);
+  assert.match(html,/id="monitor-frame"/,'o monitor abre dentro da página');assert.match(csp,/script-src 'nonce-abc123'/);
 });
 
 test('rotas: a raiz é a conversa, /monitor é a página do motor e o resto segue para a API',()=>{

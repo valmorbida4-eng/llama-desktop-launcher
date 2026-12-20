@@ -16,7 +16,7 @@ function chatPageHeaders(nonce: string): Record<string,string> {
     'cache-control':'no-store',
     'referrer-policy':'no-referrer',
     'x-content-type-options':'nosniff',
-    'content-security-policy':`default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+    'content-security-policy':`default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
   };
 }
 
@@ -75,9 +75,10 @@ header{display:flex;align-items:center;gap:.75rem;padding:.7rem 1.25rem;border-b
 .dot.ok{background:var(--accent)}.dot.busy{background:#e9c46a}.dot.err{background:var(--danger)}
 #status{color:var(--muted);font-size:.85rem;white-space:nowrap}
 header nav{display:flex;gap:.5rem}
-header nav a{display:inline-flex;align-items:center;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:.45rem .8rem;background:var(--raise)}
-header nav a:hover{border-color:var(--muted)}
 #log{flex:1;overflow:auto;padding:1.5rem 1.25rem 2rem}
+#monitor-frame{flex:1;width:100%;border:0;background:var(--bg)}
+body.monitor #log,body.monitor #composer{display:none}
+#monitor[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
 .column{max-width:780px;margin:0 auto}
 .empty{color:var(--muted);text-align:center;margin-top:18vh}
 .empty h1{font-size:1.35rem;color:var(--text);margin:0 0 .4rem;font-weight:600}
@@ -146,8 +147,9 @@ dialog .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.2re
     <button id="menu" type="button" aria-controls="sidebar" aria-expanded="false">Conversas</button>
     <div class="model"><span class="dot" id="dot" aria-hidden="true"></span><strong id="model">Carregando o modelo…</strong></div>
     <span id="status" role="status" aria-live="polite"></span>
-    <nav><button id="settings" type="button">Ajustes</button><a id="monitor" href="/monitor" target="_blank" rel="noopener" hidden>Monitor</a></nav>
+    <nav><button id="settings" type="button">Ajustes</button><button id="monitor" type="button" aria-pressed="false" hidden>Monitor</button></nav>
   </header>
+  <iframe id="monitor-frame" title="Monitor do motor" hidden></iframe>
   <div id="log" tabindex="-1"><div class="column" id="messages"></div></div>
   <form id="composer">
     <div class="column">
@@ -353,7 +355,12 @@ $('options').addEventListener('close',()=>{if($('options').returnValue!=='save')
   const t=Number($('temperature').value),m=Number($('max-tokens').value);
   prefs={system:$('system').value,temperature:Number.isFinite(t)?Math.min(2,Math.max(0,t)):0.7,maxTokens:Number.isFinite(m)&&m>=16?Math.round(m):4096,showThinking:$('show-thinking').checked};
   try{localStorage.setItem(PREFS,JSON.stringify(prefs));}catch{}render();});
-if(CONFIG.monitor){const a=$('monitor');a.href=CONFIG.monitor;a.textContent='Monitor do '+CONFIG.engine;a.hidden=false;}
+// o monitor abre dentro da página (a conversa continua, inclusive uma resposta em andamento) e o mesmo botão volta
+if(CONFIG.monitor){const b=$('monitor'),frame=$('monitor-frame'),label='Monitor do '+CONFIG.engine;b.textContent=label;b.hidden=false;
+  b.onclick=()=>{const open=!document.body.classList.contains('monitor');
+    if(open&&!frame.getAttribute('src'))frame.src=CONFIG.monitor;
+    document.body.classList.toggle('monitor',open);frame.hidden=!open;b.setAttribute('aria-pressed',String(open));
+    b.textContent=open?'Voltar à conversa':label;if(!open)$('input').focus();};}
 
 // ---- modelo carregado ----
 async function probe(){
