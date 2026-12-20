@@ -81,6 +81,11 @@ header{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.1rem;border-b
 #menu{display:none}
 .model{display:flex;align-items:center;gap:.6rem;min-width:0;flex:1}
 .model strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.who{display:flex;flex-direction:column;gap:.2rem;min-width:0}
+.caps{display:flex;gap:.3rem;list-style:none;margin:0;padding:0;min-width:0;overflow:hidden;flex-shrink:1}
+.caps:empty{display:none}
+.caps li{font-size:.72rem;line-height:1.45;padding:0 .5rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);white-space:nowrap}
+.caps li.on{border-color:var(--accent);color:var(--text)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
 .dot.ok{background:var(--accent)}.dot.busy{background:var(--busy)}.dot.err{background:var(--danger)}
 /* o destaque da página: a velocidade ao vivo enquanto o modelo responde */
@@ -113,7 +118,9 @@ dialog .note{color:var(--muted);font-size:.8rem;margin:.35rem 0 0}
 #ctx .bar{width:56px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
 #ctx .bar i{display:block;height:100%;width:0;background:var(--accent)}
 #ctx.warn .bar i{background:var(--busy)}#ctx.full .bar i{background:var(--danger)}#ctx.full{color:var(--danger)}
-@media (max-width:760px){#ctx .bar,#ctx .unit,#profile-chip{display:none}}
+@media (max-width:760px){#ctx .bar,#ctx .unit,#profile-chip{display:none}.caps li.extra{display:none}}
+@media (max-width:980px){header nav .label{display:none}}
+@media (max-width:520px){.caps{display:none}}
 .acts{display:flex;gap:.2rem;margin-top:.3rem;opacity:0;transition:opacity .15s}
 .msg.user:hover .acts,.acts:focus-within{opacity:1}
 @media (hover:none){.acts{opacity:1}}
@@ -152,6 +159,7 @@ details.think div{white-space:pre-wrap;font-size:.88rem;margin-top:.45rem;line-h
 #browser-mode{font:inherit;font-size:.8rem;color:var(--muted);background:none;border:1px solid var(--line);border-radius:8px;padding:.25rem .35rem}
 .approval{border:1px solid var(--accent);border-radius:12px;padding:.7rem .85rem;margin:0 0 .8rem;background:var(--accent-soft)}
 .approval p{margin:0 0 .55rem}
+.approval .approval-note{color:var(--muted);font-size:.9em}
 .approval .row{display:flex;gap:.5rem}
 .approval button{font:inherit;border-radius:8px;padding:.35rem .9rem;cursor:pointer;border:1px solid var(--line);background:var(--raise);color:var(--text)}
 .approval button.yes{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
@@ -221,7 +229,7 @@ dialog .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.3re
 <main>
   <header>
     <button id="menu" class="quiet" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Conversas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <div class="model"><span class="dot" id="dot" aria-hidden="true"></span><strong id="model">Carregando o modelo…</strong></div>
+    <div class="model"><span class="dot" id="dot" aria-hidden="true"></span><div class="who"><strong id="model">Carregando o modelo…</strong><ul id="caps" class="caps" aria-label="O que o modelo faz"></ul></div></div>
     <span id="status" role="status" aria-live="polite"></span>
     <nav><button id="export" class="quiet" type="button" aria-label="Exportar a conversa" title="Exportar a conversa em Markdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="label">Exportar</span></button><button id="settings" class="quiet" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="label">Ajustes</span></button><button id="monitor" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="label">Monitor</span></button></nav>
   </header>
@@ -272,7 +280,7 @@ const CONFIG=${config};
 if(location.search||location.hash)history.replaceState(null,'',location.pathname);
 const $=id=>document.getElementById(id);
 const STORE='launcher-chat-v1',PREFS='launcher-chat-prefs-v1';
-let model=CONFIG.model,controller=null,editing=null,webCfg={enabled:false,defaultOn:false},webOn=false,brCfg={enabled:false,defaultOn:false,mode:'aprovar',allowed:false},brOn=false,brMode='aprovar',approvalWaiter=null,vision=false,maxContext=0,pdfjs=null,pending=[],state=load(),prefs=Object.assign({system:'',temperature:0.7,maxTokens:4096,showThinking:true},readJson(PREFS));
+let model=CONFIG.model,controller=null,editing=null,webCfg={enabled:false,defaultOn:false},webOn=false,brCfg={enabled:false,defaultOn:false,mode:'aprovar',allowed:false},brOn=false,brMode='aprovar',approvalWaiter=null,vision=false,audio=false,tools=false,reasoningCap=false,imageGen=false,maxContext=0,pdfjs=null,pending=[],state=load(),prefs=Object.assign({system:'',temperature:0.7,maxTokens:4096,showThinking:true},readJson(PREFS));
 function readJson(key){try{return JSON.parse(localStorage.getItem(key)||'null')||{};}catch{return {};}}
 function load(){const s=readJson(STORE);return {list:Array.isArray(s.list)?s.list:[],current:s.current||null};}
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch{setStatus('Não foi possível salvar a conversa neste navegador.');}}
@@ -344,7 +352,8 @@ function renderMessage(m,live,index,isLast){
     box.append(ul);}
   if(m.approval&&live){
     const ap=el('div','approval');ap.setAttribute('role','group');ap.setAttribute('aria-label','Pedido de aprovação');
-    ap.append(el('p',null,'O modelo quer '+m.approval+'.'));
+    if(m.approvalNote)ap.append(el('p','approval-note',m.approvalNote));
+    ap.append(el('p',null,'O modelo quer '+m.approval+'. A aprovação vale por 5 minutos.'));
     const row=el('div','row');const yes=el('button','yes','Permitir');yes.type='button';yes.onclick=()=>{if(approvalWaiter)approvalWaiter(true);};
     const no=el('button',null,'Recusar');no.type='button';no.onclick=()=>{if(approvalWaiter)approvalWaiter(false);};
     row.append(yes,no);ap.append(row);box.append(ap);}
@@ -444,17 +453,17 @@ function browserLabel(name,a){
   if(name==='browser_scroll')return a.direction==='up'?'Rolando para cima':'Rolando para baixo';
   if(name==='browser_back')return 'Voltando';
   return 'Lendo a página';}
-function askApproval(descricao,answer,paint,signal){
+function askApproval(descricao,answer,paint,signal,aviso){
   return new Promise((resolve,reject)=>{
-    const done=v=>{approvalWaiter=null;answer.approval=null;paint(true);signal.removeEventListener('abort',onAbort);resolve(v);};
+    const done=v=>{approvalWaiter=null;answer.approval=null;answer.approvalNote='';paint(true);signal.removeEventListener('abort',onAbort);resolve(v);};
     const onAbort=()=>{approvalWaiter=null;answer.approval=null;const e=Error('cancelado');e.name='AbortError';reject(e);};
     signal.addEventListener('abort',onAbort,{once:true});
-    approvalWaiter=done;answer.approval=descricao;paint(true);
+    approvalWaiter=done;answer.approval=descricao;answer.approvalNote=aviso||'';paint(true);
     setStatus('O modelo pede sua aprovação para continuar.','busy');});
 }
-async function runBrowserTool(call,signal,maxChars,conv,reset,answer,paint){
+async function runBrowserTool(call,signal,maxChars,conv,answer,paint){
   let args={};try{args=JSON.parse(call.args||'{}')||{};}catch{}
-  const body={tool:call.name,args,max:maxChars,conversa:conv,reset:reset,modo:brMode};
+  const body={tool:call.name,args,max:maxChars,conversa:conv,modo:brMode};
   for(;;){
     let r,j={};
     try{r=await fetch('/_chat/browser/act',{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify(body)});try{j=await r.json();}catch{}}
@@ -462,9 +471,9 @@ async function runBrowserTool(call,signal,maxChars,conv,reset,answer,paint){
     if(r.ok)return {step:{kind:'browser',label:j.step||browserLabel(call.name,args)},text:j.text||''};
     if(r.status===409){const e=Error(j.error||'parado');e.name='BrowserStopped';throw e;}
     if(r.status===428&&j.aprovacao){
-      const ok=await askApproval(j.aprovacao.descricao,answer,paint,signal);
+      const ok=await askApproval(j.aprovacao.descricao,answer,paint,signal,j.aprovacao.aviso);
       if(!ok)return {step:{kind:'browser',label:'Recusado: '+j.aprovacao.descricao,error:'você recusou'},text:'O usuário recusou esta ação. Não tente de novo; siga sem ela ou pergunte ao usuário.'};
-      body.aprovado=j.aprovacao.id;body.reset=false;continue;
+      body.aprovado=j.aprovacao.id;continue;
     }
     const err=j.error||('erro '+r.status);
     return {step:{kind:'browser',label:browserLabel(call.name,args),error:err},text:'Não deu certo: '+err};
@@ -491,11 +500,13 @@ async function generate(c){
   persist();render();
   let nodeRef=renderMessage(answer,true);$('messages').append(nodeRef);scrollDown(true);
   const useWeb=webOn&&webCfg.enabled,useBrowser=brOn&&brCfg.enabled&&brCfg.allowed;if(useWeb||useBrowser)answer.steps=[];
-  const toolList=(useWeb?WEB_TOOLS:[]).concat(useBrowser?BROWSER_TOOLS:[]);const maxRounds=useBrowser?BROWSER_ROUNDS:WEB_ROUNDS;let browserFirst=true;
+  const toolList=(useWeb?WEB_TOOLS:[]).concat(useBrowser?BROWSER_TOOLS:[]);const maxRounds=useBrowser?BROWSER_ROUNDS:WEB_ROUNDS;
   const history=[];const sys=[prefs.system.trim(),useWeb?webPrompt():'',useBrowser?browserPrompt():''].filter(Boolean).join('\\n\\n');
   if(sys)history.push({role:'system',content:sys});
   for(const m of c.messages)if(!m.error)history.push({role:m.role,content:m.role==='user'?apiContent(m):m.content});
   controller=new AbortController();busy(true);
+  // Parar vale até a mensagem do usuário: o recomeço vai agora, não na primeira ferramenta (que pode vir depois de Parar).
+  if(useBrowser)try{await fetch('/_chat/browser/act',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tool:'reset',conversa:c.id})});}catch{}
   const started=performance.now();let first=0,chunks=0,done=0,usage=null,finish=null,last=0,used=0;
   // páginas cabem no contexto que sobra; com menos de ~4 mil tokens livres o modelo para de pesquisar e responde
   const room=()=>maxContext?maxContext-used:Infinity;
@@ -522,7 +533,7 @@ async function generate(c){
           if(j.usage)usage=j.usage;
           const ch=j.choices&&j.choices[0];if(!ch)continue;
           const d=ch.delta||{};const piece=d.content||'',think=d.reasoning_content||d.reasoning||'';
-          if(piece||think){if(!first)first=performance.now();chunks++;answer.content+=piece;said+=piece;answer.reasoning+=think;}
+          if(piece||think){if(!first)first=performance.now();chunks++;answer.content+=piece;said+=piece;answer.reasoning+=think;if(think&&!reasoningCap){reasoningCap=true;try{localStorage.setItem(capsKey(),'1');}catch{}showCaps();}}
           if(Array.isArray(d.tool_calls))for(const t of d.tool_calls){const k=Number(t.index)||0;const cur=calls[k]||(calls[k]={id:'',name:'',args:''});
             if(t.id)cur.id=t.id;if(t.function){if(t.function.name)cur.name+=t.function.name;if(t.function.arguments)cur.args+=t.function.arguments;}}
           if(ch.finish_reason)finish=ch.finish_reason;
@@ -541,8 +552,7 @@ async function generate(c){
         const ph=isBrowser?{kind:'browser',label:browserLabel(x.name,a),pending:true}:{kind:x.name==='open_page'?'read':'search',label:String(a.query||a.q||a.url||''),pending:true};answer.steps.push(ph);paint(true);
         setStatus(isBrowser?ph.label+'…':ph.kind==='read'?'Lendo '+ph.label:'Buscando na web: '+ph.label,'busy');
         const maxChars=Math.max(1000,Math.min(12000,Math.floor((room()-3500)*3)));
-        const r=isBrowser?await runBrowserTool(x,controller.signal,maxChars,c.id,browserFirst,answer,paint):await runTool(x,controller.signal,maxChars);
-        if(isBrowser)browserFirst=false;
+        const r=isBrowser?await runBrowserTool(x,controller.signal,maxChars,c.id,answer,paint):await runTool(x,controller.signal,maxChars);
         answer.steps[answer.steps.indexOf(ph)]=r.step;paint(true);used+=tokensOf(r.text)+20;
         history.push({role:'tool',tool_call_id:x.id,content:r.text});
       }
@@ -765,13 +775,33 @@ if(CONFIG.monitor){const b=$('monitor'),frame=$('monitor-frame'),label='Monitor 
     document.body.classList.toggle('monitor',open);frame.hidden=!open;b.setAttribute('aria-pressed',String(open));
     setLabel(open?'Voltar à conversa':label);if(!open)$('input').focus();};}
 
+// ---- o que o modelo faz (menu superior) ----
+function capsKey(){return 'llama-chat-raciocinio:'+(model||'');}
+function showCaps(){
+  const list=$('caps');if(!list)return;list.textContent='';
+  const seen=reasoningCap||localStorage.getItem(capsKey())==='1';
+  const items=[['Texto','Conversa em texto e lê anexos de texto, código e PDF',false,false]];
+  if(vision)items.push(['Visão','Entende imagens anexadas',true,false]);
+  if(audio)items.push(['Áudio','Entende áudio anexado',true,false]);
+  if(tools)items.push(['Ferramentas','Pode usar ferramentas, como a pesquisa na web e o navegador do modelo',true,true]);
+  if(seen)items.push(['Raciocínio','Pensa antes de responder (o raciocínio aparece recolhido na resposta)',true,true]);
+  if(imageGen)items.push(['Gera imagens','O servidor também gera imagens',true,true]);
+  if(maxContext)items.push([Math.round(maxContext/1024)+' mil tokens','Contexto máximo: '+maxContext.toLocaleString('pt-BR')+' tokens por conversa',false,true]);
+  for(const [t,tip,on,extra] of items){const li=el('li',(on?'on':'')+(extra?' extra':''),t);li.title=tip;list.append(li);}
+}
+
 // ---- modelo carregado ----
 async function probe(){
   try{
     const r=await fetch('/v1/models');if(!r.ok)throw Error(String(r.status));
     const j=await r.json();const id=j.data&&j.data[0]&&j.data[0].id;if(id&&!model)model=id;
     $('model').textContent=model||'Modelo local';setStatus('Pronto','ok');
-    try{const h=await fetch('/health');if(h.ok){const j=await h.json();vision=!!j.images;maxContext=Number(j.max_context)||0;}}catch{}
+    try{const h=await fetch('/health');if(h.ok){const j=await h.json();vision=!!j.images;imageGen=!!j.image_generation;maxContext=Number(j.max_context)||0;if(j.service==='strata')tools=true;}}catch{}
+    // llama-server informa visão, áudio, contexto e o que o modelo de conversa aceita em /props
+    try{const p=await fetch('/props');if(p.ok){const j=await p.json();const mo=j.modalities||{};const ct=j.chat_template_caps||{};
+      vision=vision||!!mo.vision;audio=!!mo.audio;tools=tools||!!(ct.supports_tools||ct.supports_tool_calls);reasoningCap=!!(ct.supports_reasoning||ct.supports_thinking);
+      if(!maxContext)maxContext=Number(j.default_generation_settings&&j.default_generation_settings.n_ctx)||0;}}catch{}
+    showCaps();
     try{const w=await fetch('/_chat/web/config');if(w.ok){webCfg=await w.json();webOn=!!webCfg.defaultOn;}}catch{}
     showWeb();
     try{const b=await fetch('/_chat/browser/config');if(b.ok){brCfg=await b.json();brOn=!!(brCfg.defaultOn&&brCfg.allowed);brMode=brCfg.mode==='automatico'?'automatico':'aprovar';}}catch{}

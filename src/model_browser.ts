@@ -28,7 +28,7 @@ function createModelBrowser(getConfig: ()=>any) {
   const stopState=core.createStopState();
   let ses: any=null,proxy: any=null,proxyReady: Promise<any>|null=null;
   let win: any=null,bar: any=null,site: any=null;
-  let generation=0;let lastSnapshot: Map<number,{kind: string; label: string}>=new Map();
+  let generation=0;let lastSnapshot: Map<number,{kind: string; label: string}>=new Map();let snapOwner='';
   let queue: Promise<any>=Promise.resolve();
   let current: {abort: (e: any)=>void}|null=null;
   let busy=false,stoppedFlag=false,lastBlocked='',mainFrameError: any=null,hung=false,navSeq=0;
@@ -124,13 +124,14 @@ function createModelBrowser(getConfig: ()=>any) {
     }
   }
 
-  async function snapshot(max: any) {
+  // A numeração é da conversa que leu a página por último: outra conversa precisa ler de novo antes de clicar.
+  async function snapshot(max: any,conversa: string) {
     const wc=site.webContents;
     if(!wc.getURL()||wc.getURL()==='about:blank')return {text:'Nenhuma página aberta ainda. Use browser_open com um endereço.',truncated:false};
     const gen=++generation;
     let data: any;
     try{data=await run(page.COLLECT_SCRIPT(gen));}catch{throw fail(hung?HUNG:'Não foi possível ler a página agora (ela ainda está carregando ou mudou). Tente browser_read.');}
-    lastSnapshot=new Map();
+    lastSnapshot=new Map();snapOwner=conversa;
     for(const it of data.items||[])if(it.el)lastSnapshot.set(it.el.ref,{kind:it.el.kind,label:it.el.label});
     return core.formatSnapshot({title:data.title,url:data.url},data.items||[],clampMax(max));
   }
@@ -140,7 +141,8 @@ function createModelBrowser(getConfig: ()=>any) {
     return '['+ref+'] '+(s?(KIND_LABEL[s.kind]||s.kind)+(s.label?' '+quoteShort(s.label,50):''):'elemento');
   }
 
-  async function locate(ref: number) {
+  async function locate(ref: number,conversa: string) {
+    if(snapOwner!==conversa)throw fail('A página foi lida por outra conversa depois da sua leitura, e os números mudaram. Use browser_read antes de clicar ou digitar.');
     const t=await run(page.TARGET_SCRIPT(generation,ref));
     if(!t||t.missing)throw fail('O elemento ['+ref+'] não existe mais (a página mudou). Use browser_read para ver os números atuais.');
     await sleep(120);
@@ -155,9 +157,11 @@ function createModelBrowser(getConfig: ()=>any) {
     if(mode!=='aprovar'||!core.isFinalAction(descriptor))return;
     const url=site.webContents.getURL();
     const key=url+'|'+JSON.stringify([descriptor.tag,descriptor.type,descriptor.text,descriptor.ariaLabel,descriptor.value]);
-    if(input.aprovado&&approvals.consume(input.aprovado,input.conversa,input.tool,ref,key))return;
+    const st=input.aprovado?approvals.check(input.aprovado,input.conversa,input.tool,ref,key):'invalida';
+    if(st==='ok')return;
     let host='';try{host=new URL(url).host;}catch{}
-    const p=approvals.request(input.conversa,input.tool,ref,acao(core.describeTarget(ref,descriptor))+(host?' em '+host:''),key);
+    const p: any=approvals.request(input.conversa,input.tool,ref,acao(core.describeTarget(ref,descriptor))+(host?' em '+host:''),key);
+    if(st==='expirada')p.aviso='A aprovação anterior venceu (vale 5 minutos). Aprove de novo se ainda quiser.';
     throw fail('Esta ação precisa da aprovação do usuário: '+p.descricao+'.',428,{aprovacao:p});
   }
 
@@ -195,24 +199,24 @@ function createModelBrowser(getConfig: ()=>any) {
           if(lastBlocked)throw fail(BLOCKED+' (bloqueado: '+lastBlocked+')');
           throw fail('Não foi possível abrir '+shortUrl(url.href)+' ('+String(mainFrameError.description||mainFrameError.code).slice(0,60)+').');
         }
-        return {text:(await snapshot(input.max)).text,step:'Abriu '+shortUrl(wc.getURL()||url.href)};
+        return {text:(await snapshot(input.max,input.conversa)).text,step:'Abriu '+shortUrl(wc.getURL()||url.href)};
       }
-      case 'browser_read':return {text:(await snapshot(input.max)).text,step:'Leu a página'};
+      case 'browser_read':return {text:(await snapshot(input.max,input.conversa)).text,step:'Leu a página'};
       case 'browser_click':{
         const ref=core.parseRef(args.ref);if(ref===null)throw fail('Informe o número do elemento, como em [12].');
-        const t=await locate(ref);
+        const t=await locate(ref,input.conversa);
         if(t.blocked==='arquivo')throw fail('O modelo não envia arquivos. Peça ao usuário para fazer isso na janela do navegador.');
         const label=describeRef(ref);
         needsApproval(input,mode,t.descriptor,ref,alvo=>'clicar em '+alvo);
         guard(signal);
         await mouseClick(t.x,t.y);
         await settle(signal);
-        return {text:(await snapshot(input.max)).text,step:'Clicou em '+label};
+        return {text:(await snapshot(input.max,input.conversa)).text,step:'Clicou em '+label};
       }
       case 'browser_type':{
         const ref=core.parseRef(args.ref);if(ref===null)throw fail('Informe o número do campo, como em [13].');
         const text=typeof args.text==='string'?args.text.slice(0,2000):'';
-        const t=await locate(ref);
+        const t=await locate(ref,input.conversa);
         if(t.blocked==='senha')throw fail('O modelo não digita em campos de senha. Peça ao usuário para preencher na janela do navegador.');
         if(t.blocked==='arquivo')throw fail('O modelo não envia arquivos.');
         const label=describeRef(ref);
@@ -222,7 +226,7 @@ function createModelBrowser(getConfig: ()=>any) {
           if(r&&r.missing)throw fail('O elemento ['+ref+'] não existe mais. Use browser_read.');
           if(!r||!r.chosen)throw fail('Nenhuma opção de '+label+' corresponde a "'+quoteShort(text)+'". Opções: '+((r&&r.options)||[]).join('; ').slice(0,600));
           await settle(signal);
-          return {text:(await snapshot(input.max)).text,step:'Escolheu "'+quoteShort(r.chosen)+'" em '+label};
+          return {text:(await snapshot(input.max,input.conversa)).text,step:'Escolheu "'+quoteShort(r.chosen)+'" em '+label};
         }
         if(!t.editable)throw fail(label+' não é um campo de texto. Use browser_click.');
         const enter=args.enter===true;
@@ -235,13 +239,13 @@ function createModelBrowser(getConfig: ()=>any) {
         else wc.sendInputEvent({type:'keyDown',keyCode:'Delete'});
         if(enter){guard(signal);wc.sendInputEvent({type:'keyDown',keyCode:'Return'});wc.sendInputEvent({type:'char',keyCode:'\r'});wc.sendInputEvent({type:'keyUp',keyCode:'Return'});}
         await settle(signal);
-        return {text:(await snapshot(input.max)).text,step:'Digitou "'+quoteShort(text)+'" em '+label+(enter?' e enviou':'')};
+        return {text:(await snapshot(input.max,input.conversa)).text,step:'Digitou "'+quoteShort(text)+'" em '+label+(enter?' e enviou':'')};
       }
       case 'browser_scroll':{
         const down=args.direction!=='up';
         await run(page.SCROLL_SCRIPT(down));
         await settle(signal);
-        return {text:(await snapshot(input.max)).text,step:down?'Rolou para baixo':'Rolou para cima'};
+        return {text:(await snapshot(input.max,input.conversa)).text,step:down?'Rolou para baixo':'Rolou para cima'};
       }
       case 'browser_back':{
         const h=wc.navigationHistory;
@@ -249,7 +253,7 @@ function createModelBrowser(getConfig: ()=>any) {
         const wasCrashed=hung||wc.isCrashed();hung=false;h.goBack();
         if(wasCrashed)await sleep(1500);
         await settle(signal);
-        return {text:(await snapshot(input.max)).text,step:'Voltou'};
+        return {text:(await snapshot(input.max,input.conversa)).text,step:'Voltou'};
       }
     }
     throw fail('Ferramenta desconhecida.');
@@ -275,6 +279,8 @@ function createModelBrowser(getConfig: ()=>any) {
     const c=cfg();
     if(!c.enabled)return Promise.reject(fail('O navegador do modelo está desligado em Configurações do launcher.',403));
     if(origem==='rede'&&!c.network)return Promise.reject(fail('O navegador do modelo não está liberado para a página aberta pela rede.',403));
+    // Recomeço pedido pela página quando o usuário manda uma mensagem: Parar vale até ali.
+    if(input.tool==='reset'){stopState.reset(input.conversa);return Promise.resolve({text:'',step:''});}
     if(!TOOLS.has(input.tool))return Promise.reject(fail('Ferramenta desconhecida: '+String(input.tool).slice(0,40)+'.'));
     if(input.reset)stopState.reset(input.conversa);
     if(stopState.isStopped(input.conversa))return Promise.reject(fail('O usuário interrompeu o navegador do modelo. Não tente de novo; responda com o que já tem.',409));

@@ -98,13 +98,15 @@ function createApprovals(now: ()=>number=Date.now) {
       pending.set(id,{conversa,tool,ref,key,at:now()});
       return {id,descricao};
     },
-    consume(id: string,conversa: string,tool: string,ref: number|null,key=''){
+    // 'ok' gasta a aprovação; 'expirada' avisa uma vez que passou do prazo; 'invalida' para o resto.
+    check(id: string,conversa: string,tool: string,ref: number|null,key=''): 'ok'|'expirada'|'invalida' {
       const p=pending.get(String(id||''));
-      if(!p)return false;
-      if(now()-p.at>APPROVAL_TTL){pending.delete(id);return false;}
-      if(p.conversa!==conversa||p.tool!==tool||p.ref!==ref||p.key!==key)return false;
-      pending.delete(id);return true;
+      if(!p||p.conversa!==conversa)return 'invalida';
+      if(now()-p.at>APPROVAL_TTL){pending.delete(id);return 'expirada';}
+      if(p.tool!==tool||p.ref!==ref||p.key!==key)return 'invalida';
+      pending.delete(id);return 'ok';
     },
+    consume(id: string,conversa: string,tool: string,ref: number|null,key=''){return this.check(id,conversa,tool,ref,key)==='ok';},
     clear(){pending.clear();}
   };
 }

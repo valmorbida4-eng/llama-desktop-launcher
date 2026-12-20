@@ -12,7 +12,10 @@ function collect(GEN: number) {
   const BLOCK=new Set(['P','DIV','LI','UL','OL','H1','H2','H3','H4','H5','H6','TR','TABLE','SECTION','ARTICLE','HEADER','FOOTER','MAIN','NAV','ASIDE','FORM','FIELDSET','BR','HR','DT','DD','BLOCKQUOTE','PRE','FIGURE','FIGCAPTION','LABEL']);
   const items: any[]=[];let buf='';let n=0;let chars=0;const LIMIT_ITEMS=4000,LIMIT_CHARS=200000;
   const flush=()=>{const t=buf.replace(/\s+/g,' ').trim();buf='';if(t){items.push({text:t});chars+=t.length;}};
-  const shown=(e: any)=>{if(typeof e.checkVisibility==='function'&&!e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))return false;const r=e.getBoundingClientRect();return r.width>=1&&r.height>=1;};
+  // Escondido some com tudo dentro; sem tamanho (display:contents, contêiner de 0 px com filhos posicionados) não
+  // é numerado, mas o que está dentro dele ainda é lido.
+  const hidden=(e: any)=>{if(getComputedStyle(e).display==='contents')return false;return typeof e.checkVisibility==='function'&&!e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});};
+  const sized=(e: any)=>{const r=e.getBoundingClientRect();return r.width>=1&&r.height>=1;};
   const textOf=(e: any)=>String(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim();
   const labelOf=(e: any)=>{
     const aria=e.getAttribute('aria-label');if(aria)return aria;
@@ -45,8 +48,8 @@ function collect(GEN: number) {
     if(node.nodeType===1){
       if(SKIP.has(node.tagName))return;
       if(node.tagName==='IFRAME'||node.tagName==='FRAME'){flush();items.push({text:'[quadro incorporado: o conteúdo dele não aparece aqui]'});return;}
-      if(!shown(node)&&node.tagName!=='BR')return;
-      if(node.matches(INTER)){
+      if(node.tagName!=='BR'&&hidden(node))return;
+      if(node.matches(INTER)&&sized(node)){
         flush();n++;node.setAttribute('data-llama-ref',prefix+n);
         const kind=kindOf(node);
         const el: any={ref:n,kind,label:kind==='senha'?'':labelOf(node).slice(0,160)};

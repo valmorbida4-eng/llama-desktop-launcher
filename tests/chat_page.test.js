@@ -71,6 +71,20 @@ test('com chave, o proxy local continua exigindo destino LAN ou Tailscale; sem c
 test('página de conversa tem o navegador do modelo',()=>{
   const page=require('../build/app/chat_page.js');
   const html=page.chatPage('abc123',{model:'m',engine:'Strata'});
-  for(const s of ['id="browser-toggle"','id="browser-mode"','/_chat/browser/act','/_chat/browser/config','browser_open','browser_read','browser_click','browser_type','browser_scroll','browser_back','Permitir','Recusar','Você parou o navegador do modelo.','WEB_ROUNDS=6','BROWSER_ROUNDS=15','reset:','conversa:','modo:','.replace(/[\\[\\]]/g,']) assert.ok(html.includes(s),s);
+  for(const s of ['id="browser-toggle"','id="browser-mode"','/_chat/browser/act','/_chat/browser/config','browser_open','browser_read','browser_click','browser_type','browser_scroll','browser_back','Permitir','Recusar','Você parou o navegador do modelo.','WEB_ROUNDS=6','BROWSER_ROUNDS=15',"tool:'reset'",'conversa:','modo:','.replace(/[\\[\\]]/g,']) assert.ok(html.includes(s),s);
   assert.doesNotThrow(()=>new Function(html.match(/<script nonce="abc123">([\s\S]*)<\/script>/)[1]),'o script da página é JavaScript válido');
+});
+
+test('Parar vale desde a mensagem do usuário: o recomeço vai no início da geração, não na primeira ferramenta',()=>{
+  const html=require('../build/app/chat_page.js').chatPage('n',{model:null,engine:'Strata'});
+  assert.ok(html.includes("tool:'reset'"),'recomeço no início da geração');
+  assert.ok(!html.includes('browserFirst'),'a primeira ferramenta não desfaz Parar');
+  assert.ok(html.includes('aprovacao.aviso')||html.includes('j.aprovacao.aviso'),'mostra aviso de aprovação vencida');
+});
+
+test('menu superior mostra o que o modelo faz',()=>{
+  const html=require('../build/app/chat_page.js').chatPage('n',{model:null,engine:'Strata'});
+  for(const s of ['id="caps"','aria-label="O que o modelo faz"',"'Texto'","'Visão'","'Áudio'","'Ferramentas'","'Raciocínio'","'Gera imagens'",'/props','mil tokens','function showCaps'])assert.ok(html.includes(s),s);
+  const script=html.match(/<script nonce="n">([\s\S]*?)<\/script>/)[1];
+  assert.doesNotThrow(()=>new Function(script));
 });
