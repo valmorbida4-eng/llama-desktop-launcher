@@ -93,3 +93,26 @@ test('atalhos abrem o cartão antes de rolar até ele', () => {
   assert.ok(lines.length > 0);
   for (const l of lines) assert.ok(l.includes('expandCard('), `atalho sem expandCard: ${l.trim().slice(0, 120)}`);
 });
+
+test('áudio é o último cartão de Modelos, depois de Prompt pronto', () => {
+  const html = read('src/index.html');
+  const view = html.slice(html.indexOf('id="models-view"'), html.indexOf('id="monitor-view"'));
+  const ids = [...view.matchAll(/<section[^>]*\bid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(ids.at(-1), 'audio-card');
+  assert.ok(ids.indexOf('prompt-card') === ids.length - 2, `ordem: ${ids.join(', ')}`);
+  for (const id of ['guidance-card', 'hf-card', 'decision-card', 'engine-models', 'prompt-card']) assert.ok(ids.includes(id), `falta ${id}`);
+});
+
+test('Modelos recolhível e áudio sempre abre recolhido', () => {
+  const src = read('src/renderer.ts');
+  assert.match(src, /makeCollapsible\('audio-card',\{alwaysClosed:true\}\)/);
+  assert.match(src, /makeCollapsible\('guidance-card',\{plain:true,defaultOpen:true\}\)/);
+  for (const id of ['hf-card', 'decision-card', 'engine-models', 'prompt-card']) assert.ok(src.includes(`makeCollapsible('${id}',{plain:true})`), `${id} não é recolhível`);
+});
+
+test('Modelos encontrados recolhível com contagem', () => {
+  const src = read('src/renderer.ts');
+  assert.match(src, /local-models-details/);
+  assert.match(src, /localFound\(snapshot\.models\.length\)/);
+  assert.match(src, /launcher\.collapse\.local-models/);
+});
