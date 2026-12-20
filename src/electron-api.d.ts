@@ -21,6 +21,10 @@ interface RendererApi {
   abrirVideoLocal(): Promise<void>;
   state(): Promise<any>;
   setControlApi(enabled: boolean): Promise<any>;
+  webSet(value: any): Promise<any>;
+  webKeySave(key: string): Promise<any>;
+  webKeyRemove(): Promise<any>;
+  webTest(): Promise<{count: number; first: {title: string; url: string}|null}>;
   copyControlToken(): Promise<'env' | 'file'>;
   rotateControlToken(): Promise<any>;
   onControlChanged(callback: () => void): void;

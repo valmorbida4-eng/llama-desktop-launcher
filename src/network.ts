@@ -63,7 +63,7 @@ function upstreamRequestDetails(request,localPort,authority,key) {
   return {path:url.pathname+url.search,headers};
 }
 // chatPage: o motor não tem página de conversa (Strata); a raiz mostra a do launcher e o monitor do motor vai para /monitor.
-function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,options: {chatPage?: {model?: string|null; engine?: string}|null}={}) {
+function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,options: {chatPage?: {model?: string|null; engine?: string; web?: any}|null}={}) {
   const scope=scopeOf(targetHost);
   if(key?!['LAN','Tailscale'].includes(scope):scope!=='Local')throw Error('Destino remoto inválido.');
   const authority=`${targetHost}:${targetPort}`;
@@ -90,6 +90,8 @@ function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,optio
       return;
     }
     if(options.chatPage){
+      const web=chatWebRoute(req.method,path);
+      if(web){handleChatWeb(req,res,web,options.chatPage.web);return;}
       const page=chatRoute(req.method,path);
       if(page==='chat'){sendChatPage(res,options.chatPage,setCookieHeader);return;}
       if(page==='asset'){sendChatAsset(res,path,req.method);return;}
@@ -141,6 +143,33 @@ function chatRoute(method,path) {
   if(Object.prototype.hasOwnProperty.call(CHAT_ASSETS,pathname))return 'asset';
   return null;
 }
+// Pesquisa na web da página de conversa: o launcher busca e lê páginas pelo modelo (web_tools.ts).
+// config é GET; search e read são POST com JSON (de outra origem o navegador exige preflight, que o proxy não atende).
+const CHAT_WEB: Record<string,string>={'/_chat/web/config':'config','/_chat/web/search':'search','/_chat/web/read':'read'};
+function chatWebRoute(method,path) {
+  const route=CHAT_WEB[String(path||'').split('?')[0]];
+  if(!route)return null;
+  if(route==='config'?method!=='GET':method!=='POST')return null;
+  return route;
+}
+function handleChatWeb(req,res,route,web) {
+  const reply=(status,body)=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(body));};
+  if(route==='config'){reply(200,web?web.config():{enabled:false,defaultOn:false});return;}
+  if(!web||!web.config().enabled){reply(403,{error:'A pesquisa na web está desligada em Configurações do launcher.'});return;}
+  if(!String(req.headers['content-type']||'').startsWith('application/json')){reply(415,{error:'Envie JSON.'});return;}
+  let body='',tooLarge=false;
+  const abort=new AbortController();
+  res.on('close',()=>{if(!res.writableFinished)abort.abort();});
+  req.on('data',chunk=>{if(tooLarge)return;body+=chunk;if(body.length>4096){tooLarge=true;reply(413,{error:'Pedido grande demais.'});}});
+  req.on('end',async()=>{
+    if(tooLarge)return;
+    let input;try{input=JSON.parse(body);}catch{reply(400,{error:'JSON inválido.'});return;}
+    try{
+      const out=route==='search'?await web.search(input&&input.q,abort.signal):await web.read(input&&input.url,abort.signal,input&&input.max);
+      reply(200,out);
+    }catch(e){reply(502,{error:e&&e.message?String(e.message).slice(0,300):'Falha na pesquisa.'});}
+  });
+}
 function sendChatPage(res,options,setCookie=null) {
   const page=require('./chat_page');
   const nonce=crypto.randomBytes(16).toString('base64');
@@ -168,4 +197,4 @@ function hasBrowser(env: Record<string,string|undefined>=process.env,platform: s
   const found=(name: string)=>dirs.some(d=>exists(require('node:path').join(d,name)));
   return BROWSERS.some(found);
 }
-module.exports={remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,sendChatPage,sendChatAsset};
+module.exports={remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,sendChatPage,sendChatAsset};

@@ -231,7 +231,7 @@ async function refresh(preferred?: string){snapshot=await window.llama.state();c
   // Um refresh no meio (outro modelo iniciando) não apaga o endereço e as sessões escolhidos e ainda não usados.
   const access=$('access-host'),typedHost=access.value,savedAccess=`${s.config.accessHost}|${s.config.parallel}`,keepTyped=access.dataset.saved===savedAccess;access.dataset.saved=savedAccess;
   const wantedHost=keepTyped?typedHost:s.config.accessHost;
-  $('access-host').replaceChildren(...s.accessOptions.map(item=>{const o=document.createElement('option');o.value=item.host;o.textContent=item.name;return o;}));$('access-host').value=s.accessOptions.some(x=>x.host===wantedHost)?wantedHost:'127.0.0.1';if(!keepTyped)$('parallel').value=s.config.parallel||1;$('access-host').disabled=s.running;$('parallel').disabled=s.running;$('rotate-key').disabled=s.running;updateNetwork();showConnection(s.active);showVerdict('main-resources',s.active?.resources);fillReviewer(s);fillDecider(s);fillOrigins(s);fillControlApi(s);comboStopState();
+  $('access-host').replaceChildren(...s.accessOptions.map(item=>{const o=document.createElement('option');o.value=item.host;o.textContent=item.name;return o;}));$('access-host').value=s.accessOptions.some(x=>x.host===wantedHost)?wantedHost:'127.0.0.1';if(!keepTyped)$('parallel').value=s.config.parallel||1;$('access-host').disabled=s.running;$('parallel').disabled=s.running;$('rotate-key').disabled=s.running;updateNetwork();showConnection(s.active);showVerdict('main-resources',s.active?.resources);fillReviewer(s);fillDecider(s);fillOrigins(s);fillControlApi(s);fillWeb(s);comboStopState();
   await loadGuidance();comboPreview();
 }
 
@@ -730,6 +730,24 @@ function fillControlApi(s: any){const c=s.controlApi||{};$('control-api').checke
   address.textContent=c.error?c.error:c.running?`${c.address}/v1/control`:'Desligada: nenhuma porta aberta.';
   $('control-api-detail').textContent=c.tokenSource==='env'?`Token: variável ${c.envVar} deste usuário (o cliente precisa ter o mesmo valor). Para trocar, mude a variável e reabra o launcher.`:`Token: gerado pelo launcher. Copie-o e defina ${c.envVar} com esse valor no DepTriagem.`;
   $('rotate-control-token').disabled=c.tokenSource==='env';}
+const WEB_DETAIL: Record<string,string>={duckduckgo:'Sem chave e sem cadastro, mas o DuckDuckGo costuma recusar a busca completa vinda de programas: aí só vêm respostas rápidas (resumos da Wikipédia e sites oficiais). Para resultados completos, use a Brave Search ou o SearXNG.',brave:'Crie a chave gratuita em api-dashboard.search.brave.com (plano Free). A chave fica cifrada neste computador e só vai para a Brave.',searxng:'Seu próprio buscador, por exemplo no Docker: docker run -d -p 8888:8080 searxng/searxng. No settings.yml dele, inclua json em search.formats.'};
+function fillWeb(s: any){const w=s.web;if(!w)return;const c=w.config;
+  $('web-enabled').checked=c.enabled;$('web-default').checked=c.defaultOn;$('web-default').disabled=!c.enabled;
+  const sel=$('web-provider');if(sel.options.length!==w.providers.length)sel.replaceChildren(...w.providers.map((p: any)=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.label;return o;}));sel.value=c.provider;
+  if(document.activeElement!==$('web-searxng-url'))$('web-searxng-url').value=c.searxngUrl;
+  const brave=c.provider==='brave',searx=c.provider==='searxng';
+  $('web-brave-field').hidden=!brave;$('web-key-save').hidden=!brave;$('web-key-remove').hidden=!brave||w.braveKey==='none';$('web-searxng-field').hidden=!searx;$('web-searxng-save').hidden=!searx;
+  $('web-brave-key').placeholder=w.braveKey==='saved'?'Chave salva (cifrada). Digite outra para trocar.':w.braveKey==='session'?'Chave só desta sessão (sem cofre do sistema).':'Cole a chave aqui';
+  $('web-provider-detail').textContent=WEB_DETAIL[c.provider]||'';
+  const badge=$('web-badge');badge.textContent=c.enabled?(c.defaultOn?'Ligada por padrão':'Ligada'):'Desligada';badge.classList.toggle('off',!c.enabled);}
+async function webAction(fn: ()=>Promise<any>,ok?: string){const box=$('web-message');box.classList.remove('error');box.textContent='';try{const w=await fn();if(w&&w.config){snapshot.web=w;fillWeb(snapshot);}if(ok)box.textContent=ok;}catch(e){box.textContent=String(e.message||e).replace(/^Error invoking remote method '[^']+': (Error: )?/,'');box.classList.add('error');}}
+$('web-enabled').onchange=()=>webAction(()=>window.llama.webSet({enabled:$('web-enabled').checked}),$('web-enabled').checked?'Pesquisa liberada. Na página de conversa, use o botão Web.':'Pesquisa desligada: a página de conversa não acessa a internet.');
+$('web-default').onchange=()=>webAction(()=>window.llama.webSet({defaultOn:$('web-default').checked}));
+$('web-provider').onchange=()=>webAction(()=>window.llama.webSet({provider:$('web-provider').value}));
+$('web-searxng-save').onclick=()=>webAction(()=>window.llama.webSet({searxngUrl:$('web-searxng-url').value}),'Endereço salvo.');
+$('web-key-save').onclick=()=>webAction(async()=>{const w=await window.llama.webKeySave($('web-brave-key').value);$('web-brave-key').value='';return w;},'Chave salva.');
+$('web-key-remove').onclick=()=>webAction(()=>window.llama.webKeyRemove(),'Chave removida.');
+$('web-test').onclick=()=>webAction(async()=>{$('web-test').disabled=true;$('web-message').textContent='Buscando…';try{const r=await window.llama.webTest();if(!r.count)throw Error('A busca respondeu, mas sem resultados.');$('web-message').textContent='Busca funcionando: '+r.count+' resultados. Primeiro: '+r.first.title;}finally{$('web-test').disabled=false;}});
 async function controlAction(fn){const box=$('control-api-message');box.classList.remove('error');box.textContent='';try{await fn();}catch(e){box.textContent=e.message||String(e);box.classList.add('error');}}
 $('control-api').onchange=()=>controlAction(async()=>{try{fillControlApi((snapshot=await window.llama.setControlApi($('control-api').checked)));}finally{await refresh();}});
 $('copy-control-token').onclick=()=>controlAction(async()=>{const source=await window.llama.copyControlToken();$('control-api-message').textContent=source==='env'?'Token copiado (o mesmo da variável de ambiente).':'Token copiado. Defina-o na variável DEPTRIAGEM_LAUNCHER_TOKEN do DepTriagem; não o compartilhe.';});
