@@ -110,4 +110,4 @@ Um arquivo `.jsonl` por modelo, com cada variante medida: argumentos, geração 
 
 ### Combinações salvas no launcher (`ajustes/combinacoes-rtx2070.json`)
 
-Exportação das 17 combinações salvas nesta máquina, no mesmo formato da RX 6600 (`llama-launcher-combinacoes`, versão 1), com ajuste, nota e medições de cada uma. Caminhos pessoais trocados por `~`; nenhuma chave de API. As 4 combinações cortadas por lentidão foram removidas do launcher; os resultados delas continuam em `v1-conjuntos/`.
+Exportação das 17 combinações salvas nesta máquina, no mesmo formato da RX 6600 (`llama-launcher-combinacoes`, versão 1), com ajuste, nota e medições de cada uma. Caminhos pessoais trocados por `~` e o IP da máquina remota por `IP-DA-MAQUINA-REMOTA` (troque pelo seu antes de importar); nenhuma chave de API. As 4 combinações cortadas por lentidão foram removidas do launcher; os resultados delas continuam em `v1-conjuntos/`.
