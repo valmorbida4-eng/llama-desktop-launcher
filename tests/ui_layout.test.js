@@ -69,3 +69,27 @@ test('textos dos vídeos nos dois idiomas', () => {
   assert.match(src, /async function openHelpVideos\(\)/);
   assert.match(src, /videosNewer:/);
 });
+
+test('ids únicos nos cartões', () => {
+  const ids = [...read('src/index.html').matchAll(/<section[^>]*\bid="([^"]+)"/g)].map(m => m[1]);
+  const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
+  assert.deepEqual(dup, [], `ids repetidos: ${dup.join(', ')}`);
+});
+
+test('Configurações recolhíveis, com Abrir tudo e Recolher tudo', () => {
+  const html = read('src/index.html'), src = read('src/renderer.ts');
+  const loop = (src.match(/for\(const id of \[([^\]]*)\]\)makeCollapsible\(id,\{plain:true\}\)/) || ['', ''])[1];
+  for (const id of ['engine-card', 'other-engines', 'folders-card', 'profile-card', 'profiles-io-card', 'update-card', 'diagnostics-card', 'control-api-card', 'firewall-rules-card', 'web-card', 'browser-card', 'model-folders-card']) {
+    assert.ok(html.includes(`id="${id}"`), `falta o cartão ${id}`);
+    assert.ok(loop.includes(`'${id}'`), `${id} não é recolhível`);
+  }
+  assert.ok(html.includes('id="settings-expand-all"') && html.includes('id="settings-collapse-all"'), 'faltam Abrir tudo e Recolher tudo');
+  assert.match(src, /alwaysClosed\?: boolean/);
+  assert.match(src, /function expandCard\(id: string\)/);
+});
+
+test('atalhos abrem o cartão antes de rolar até ele', () => {
+  const lines = read('src/renderer.ts').split('\n').filter(l => l.includes('.scrollIntoView('));
+  assert.ok(lines.length > 0);
+  for (const l of lines) assert.ok(l.includes('expandCard('), `atalho sem expandCard: ${l.trim().slice(0, 120)}`);
+});
