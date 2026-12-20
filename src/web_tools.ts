@@ -287,4 +287,4 @@ function createWebApi(getConfig: ()=>WebConfig,getBraveKey: ()=>string|null) {
   };
 }
 
-module.exports={PROVIDERS,DEFAULTS,normalizeWebConfig,isPublicAddress,fetchUrl,htmlToText,decodeEntities,parseDuckDuckGo,parseDuckDuckGoInstant,parseBrave,parseSearxng,search,formatResults,readPage,formatPage,createWebKeyStore,createWebApi,MAX_PAGE_TEXT};
+module.exports={PROVIDERS,DEFAULTS,normalizeWebConfig,isPublicAddress,publicLookup,fetchUrl,htmlToText,decodeEntities,parseDuckDuckGo,parseDuckDuckGoInstant,parseBrave,parseSearxng,search,formatResults,readPage,formatPage,createWebKeyStore,createWebApi,MAX_PAGE_TEXT};
