@@ -63,7 +63,7 @@ function upstreamRequestDetails(request,localPort,authority,key) {
   return {path:url.pathname+url.search,headers};
 }
 // chatPage: o motor não tem página de conversa (Strata); a raiz mostra a do launcher e o monitor do motor vai para /monitor.
-function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,options: {chatPage?: {model?: string|null; engine?: string; web?: any; browser?: any; folders?: any}|null}={}) {
+function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,options: {chatPage?: {model?: string|null; engine?: string; web?: any; browser?: any; folders?: any; [k: string]: any}|null; mcp?: any}={}) {
   const scope=scopeOf(targetHost);
   if(key?!['LAN','Tailscale'].includes(scope):scope!=='Local')throw Error('Destino remoto inválido.');
   const authority=`${targetHost}:${targetPort}`;
@@ -89,7 +89,9 @@ function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,optio
       res.end('Pedido inválido.');
       return;
     }
+    if(options.mcp&&handleLauncherMcp(req,res,path,options.mcp,'local',`http://127.0.0.1:${localPort}/_launcher/mcp`,{host:targetHost,port:targetPort,headers}))return;
     if(options.chatPage){
+      if(req.method==='GET'&&String(path).split('?')[0]==='/_chat/model'){handleChatModel(res,options.chatPage,{host:targetHost,port:targetPort,headers});return;}
       const web=chatWebRoute(req.method,path);
       if(web){handleChatWeb(req,res,web,options.chatPage.web);return;}
       const browserRoute=chatBrowserRoute(req.method,path);
@@ -101,7 +103,7 @@ function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,optio
       const page=chatRoute(req.method,path);
       if(page==='chat'){sendChatPage(res,options.chatPage,setCookieHeader);return;}
       if(page==='asset'){sendChatAsset(res,path,req.method);return;}
-      if(page==='monitor')path='/';
+      if(page==='monitor')path=options.chatPage.monitorPath||'/';
     }
     const upstream=http.request({hostname:targetHost,port:targetPort,method:req.method,path,headers},incoming=>{
       const outgoing={...incoming.headers};delete outgoing['access-control-allow-origin'];delete outgoing['access-control-allow-credentials'];
@@ -220,6 +222,88 @@ function handleChatEngineGuard(res,guard) {
   if(guard==='hide'){jsonReply(res,200,{models:[],current:null});return;}
   jsonReply(res,403,{error:{type:'permission_error',message:'Pela página aberta no launcher o modelo não é trocado aqui. Troque o modelo no launcher.'}});
 }
+// Interface do llama.cpp aberta pelo launcher: apagar, baixar, carregar e descarregar modelos ficam com o launcher
+// (no modo de um modelo só o llama-server já recusa; isto protege se uma versão futura mudar).
+const MODEL_ADMIN='Pela interface aberta no launcher os modelos não são apagados, baixados nem trocados. Use o launcher.';
+function modelAdminGuard(method,path): boolean {
+  const p=String(path||'').split('?')[0].replace(/\/+$/,'');
+  if(method==='DELETE')return p==='/models';
+  if(method==='POST')return p==='/models'||p==='/models/load'||p==='/models/unload';
+  return false;
+}
+// Acrescenta o servidor MCP do launcher às configurações que o llama-server manda à interface (/props).
+// mcpServers é uma string JSON; uma entrada antiga do launcher é trocada pela atual.
+function injectMcpServer(props: any,url: string): any {
+  const out={...(props||{})};
+  const key=out.webui_settings?'webui_settings':out.ui_settings?'ui_settings':'webui_settings';
+  const settings={...(out[key]||{})};
+  let list: any[]=[];
+  try{const v=settings.mcpServers;const parsed=typeof v==='string'?JSON.parse(v):v;if(Array.isArray(parsed))list=parsed;}catch{}
+  list=list.filter(s=>!(s&&s.id==='launcher'));
+  list.push({id:'launcher',name:'Launcher',displayName:'Launcher',url,enabled:true,useProxy:false});
+  settings.mcpServers=JSON.stringify(list);out[key]=settings;
+  return out;
+}
+// Rotas do launcher na frente da interface do llama.cpp. Devolve true quando respondeu.
+function handleLauncherMcp(req,res,path,mcp,origem: 'local'|'rede',mcpUrl: string,upstream: {host: string; port: number; headers: any}): boolean {
+  const p=String(path||'').split('?')[0];
+  if(p==='/_launcher/mcp'){mcp.handle(req,res,origem);return true;}
+  if(modelAdminGuard(req.method,path)){jsonReply(res,403,{error:{type:'permission_error',message:MODEL_ADMIN}});return true;}
+  if(req.method!=='GET'||p!=='/props'||!mcp.hasTools(origem))return false;
+  const r=http.request({hostname:upstream.host,port:upstream.port,method:'GET',path,headers:{...upstream.headers,'accept-encoding':'identity'}},incoming=>{
+    const chunks: Buffer[]=[];let size=0;
+    incoming.on('data',c=>{chunks.push(c);size+=c.length;});
+    incoming.on('end',()=>{
+      const body=Buffer.concat(chunks);
+      const headers: any={...incoming.headers};delete headers['access-control-allow-origin'];delete headers['access-control-allow-credentials'];
+      let out: string|null=null;
+      if(incoming.statusCode===200&&String(headers['content-encoding']||'identity')==='identity'&&size<=2*1024*1024){
+        try{out=JSON.stringify(injectMcpServer(JSON.parse(body.toString('utf8')),mcpUrl));}catch{}
+      }
+      if(out===null){res.writeHead(incoming.statusCode||502,headers);res.end(body);return;}
+      delete headers['content-length'];headers['content-type']='application/json; charset=utf-8';headers['cache-control']='no-store';
+      res.writeHead(200,headers);res.end(out);
+    });
+    incoming.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end();});
+  });
+  r.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end();});r.end();
+  return true;
+}
+// Porta do proxy local por motor: uma faixa fixa faz a interface abrir sempre na mesma origem, e o navegador
+// mantém as conversas e as configurações dela (guardadas por origem) entre um início e outro.
+function localProxyRange(info: any): [number,number] {
+  if(info&&info.id==='llamacpp')return [8300,8339];
+  if(info&&info.id==='strata')return [8340,8379];
+  return [8380,8419];
+}
+// Cabeçalho da página: o modelo que o motor está rodando (pode ter sido trocado fora do launcher).
+// Nomes equivalentes ("Qwen4 35B A3B" e "Qwen4-35B-A3B IQ4_XS (RX 6600)") contam como o mesmo modelo.
+function modelHeader(rodando: string|null,iniciado: string): string {
+  const n=(v: any)=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const a=n(rodando),b=n(iniciado);
+  if(!a||!b||a.includes(b)||b.includes(a))return iniciado||rodando||'';
+  return rodando+' · iniciado como '+iniciado;
+}
+// GET /_chat/model: pergunta ao motor (Strata: /api/models/current; OpenAI: /v1/models) e responde {rodando, iniciado}.
+function handleChatModel(res,chatPage,upstream: {host: string; port: number; headers: any}) {
+  const iniciado=String(chatPage.model||'');
+  const strata=chatPage.modelProbe==='strata';
+  const done=(rodando: string|null)=>jsonReply(res,200,{rodando,iniciado});
+  const r=http.request({hostname:upstream.host,port:upstream.port,method:'GET',path:strata?'/api/models/current':'/v1/models',headers:{...upstream.headers,'accept-encoding':'identity'},timeout:5000},incoming=>{
+    const chunks: Buffer[]=[];let size=0;
+    incoming.on('data',c=>{size+=c.length;if(size<=256*1024)chunks.push(c);});
+    incoming.on('end',()=>{
+      try{
+        if(incoming.statusCode!==200)throw Error();
+        const j=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        const name=strata?(j.model&&(j.model.display_name||j.model.id))||j.name:j.data&&j.data[0]&&j.data[0].id;
+        done(typeof name==='string'&&name.trim()?name.trim().slice(0,120):null);
+      }catch{done(null);}
+    });
+    incoming.on('error',()=>done(null));
+  });
+  r.on('timeout',()=>r.destroy());r.on('error',()=>done(null));r.end();
+}
 // Pastas do modelo: listar, ler, buscar, criar pasta e gravar arquivo dentro das pastas escolhidas em Configurações.
 const CHAT_FOLDERS: Record<string,[string,string]>={'/_chat/folders/config':['GET','config'],'/_chat/folders/act':['POST','act']};
 function chatFoldersRoute(method,path) {
@@ -246,7 +330,7 @@ function sendChatPage(res,options,setCookie=null) {
   const nonce=crypto.randomBytes(16).toString('base64');
   const headers=page.chatPageHeaders(nonce);
   if(setCookie)headers['set-cookie']=setCookie;
-  res.writeHead(200,headers);res.end(page.chatPage(nonce,{model:options?.model||null,engine:options?.engine||'Strata'}));
+  res.writeHead(200,headers);res.end(page.chatPage(nonce,{model:options?.model||null,engine:options?.engine||'Strata',tools:options?.tools!==false,monitorLabel:options?.monitorLabel||null}));
 }
 // Sem navegador na máquina (VPS, Colab, VM sem interface): o que mostrar para abrir a interface de outro computador.
 // A interface sempre escuta em 127.0.0.1 (com a chave, por um proxy local com token na URL), então o túnel
@@ -268,4 +352,4 @@ function hasBrowser(env: Record<string,string|undefined>=process.env,platform: s
   const found=(name: string)=>dirs.some(d=>exists(require('node:path').join(d,name)));
   return BROWSERS.some(found);
 }
-module.exports={remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,chatBrowserRoute,handleChatBrowser,chatFoldersRoute,handleChatFolders,chatEngineGuard,handleChatEngineGuard,sendChatPage,sendChatAsset};
+module.exports={localProxyRange,modelHeader,handleChatModel,modelAdminGuard,injectMcpServer,handleLauncherMcp,readJsonBody,jsonReply,remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,chatBrowserRoute,handleChatBrowser,chatFoldersRoute,handleChatFolders,chatEngineGuard,handleChatEngineGuard,sendChatPage,sendChatAsset};

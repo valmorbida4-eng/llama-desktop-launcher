@@ -26,10 +26,10 @@ function vllmMode(platform=process.platform) {return platform==='linux'?'venv':p
 function engineCatalog(platform=process.platform) {
   const strataSupported=platform==='win32'||platform==='linux';
   return [
-    {id:'llamacpp',label:'llama.cpp',formats:'GGUF',supported:true,mode:'binary',browserPath:'/',features:{chat:true,cli:true,bench:true,tuning:true}},
-    {id:'vllm',label:'vLLM',formats:'pasta Hugging Face (safetensors, AWQ, GPTQ)',supported:!!vllmMode(platform),mode:vllmMode(platform),browserPath:'/docs',features:{chat:false,cli:false,bench:false,tuning:false},
+    {id:'llamacpp',label:'llama.cpp',formats:'GGUF',supported:true,mode:'binary',browserPath:'/',alwaysProxy:true,mcp:true,features:{chat:true,cli:true,bench:true,tuning:true}},
+    {id:'vllm',label:'vLLM',formats:'pasta Hugging Face (safetensors, AWQ, GPTQ)',supported:!!vllmMode(platform),mode:vllmMode(platform),browserPath:'/',chatPage:true,tools:false,monitorPath:'/docs',monitorLabel:'API do vLLM',modelProbe:'openai',features:{chat:false,cli:false,bench:false,tuning:false},
       unsupportedReason:'O vLLM roda no Linux (ambiente Python do launcher) e no Windows (Docker Desktop). No macOS ele não é oferecido.'},
-    {id:'strata',label:'Strata / PolyStrata',formats:'configurações strata-*.json da pasta instalada',supported:strataSupported,mode:'folder',browserPath:'/',chatPage:true,features:{chat:false,cli:false,bench:false,tuning:false},
+    {id:'strata',label:'Strata / PolyStrata',formats:'configurações strata-*.json da pasta instalada',supported:strataSupported,mode:'folder',browserPath:'/',chatPage:true,modelProbe:'strata',features:{chat:false,cli:false,bench:false,tuning:false},
       unsupportedReason:'Strata e PolyStrata são oferecidos no Windows e no Linux.'}
   ];
 }

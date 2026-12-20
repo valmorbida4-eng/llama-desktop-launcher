@@ -102,6 +102,8 @@ let modelBrowser: any=null;
 function browserState() {return {config:browserConfig()};}
 const foldersConfig=()=>foldersCore.normalizeFoldersConfig(configuration?.folders);
 let modelFolders: any=null;
+// Servidor MCP do launcher (Pesquisa na web, Navegador e Pastas) para a interface do llama.cpp.
+let launcherMcp: any=null;
 function foldersState() {return {config:foldersConfig()};}
 const keyArea=(role: OriginRole)=>role==='decider'?'decisor':'funcoes';
 function originRole(role: any): OriginRole {if(!ORIGIN_ROLES.includes(role))throw Error('Função inválida.');return role;}
@@ -395,7 +397,7 @@ if(!singleInstance)app.quit();
 // Quem inicia o launcher oculto (ex.: windowsHide de outro app) deixa a janela invisível: abrir de novo precisa mostrá-la.
 else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();if(!win.isVisible())win.show();win.focus();}});
 {const libs=core.nvidiaLibraryPath();if(libs)process.env.LD_LIBRARY_PATH=libs;}
-app.whenReady().then(()=>{if(!singleInstance)return;cliRun.sweepOldTempDirs();load();keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});webKeys=webTools.createWebKeyStore(path.join(app.getPath('userData'),'web-search-key.json'),keyCipher());modelBrowser=modelBrowserModule.createModelBrowser(browserConfig);modelFolders=modelFoldersModule.createModelFolders(foldersConfig);createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
+app.whenReady().then(()=>{if(!singleInstance)return;cliRun.sweepOldTempDirs();load();keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});webKeys=webTools.createWebKeyStore(path.join(app.getPath('userData'),'web-search-key.json'),keyCipher());modelBrowser=modelBrowserModule.createModelBrowser(browserConfig);modelFolders=modelFoldersModule.createModelFolders(foldersConfig);launcherMcp=require('./launcher_mcp').createLauncherMcp({web:webApi,browser:modelBrowser,folders:modelFolders,version:app.getVersion()});createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin') app.quit();});
 app.on('before-quit',()=>{modelBrowser?.close();conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}cliRun.cleanupLeftovers();});
 
@@ -719,17 +721,20 @@ ${memoryLine(admitted.result)}`);
     const modelId=model.engine==='strata'?model.modelName:core.apiModelId;
     // Motor sem página de conversa (Strata): os proxies servem a do launcher na raiz e o monitor do motor em /monitor.
     // Sem chave (só 127.0.0.1) também passa por um proxy local, que é quem serve a página.
-    const chatPage=info.chatPage?{model:modelId,engine:info.label.split(' /')[0],web:webApi,browser:modelBrowser,folders:modelFolders}:null;
+    const chatPage=info.chatPage?{model:modelId,engine:info.label.split(' /')[0],web:webApi,browser:modelBrowser,folders:modelFolders,tools:info.tools!==false,monitorPath:info.monitorPath||'/',monitorLabel:info.monitorLabel||null,modelProbe:info.modelProbe||'openai'}:null;
     let interfaceUrl=`http://${access.host}:${port}${info.browserPath}`;
-    if(key||chatPage){
-      const localPort=await freePort();
+    // llama.cpp: o launcher fica sempre na frente da interface (MCP do launcher e bloqueio do gerenciamento de modelos).
+    const mcp=info.mcp?launcherMcp:null;
+    if(key||chatPage||info.alwaysProxy){
+      const [firstLocal,lastLocal]=network.localProxyRange(info);
+      const localPort=await freePort('127.0.0.1',firstLocal,lastLocal).catch(()=>freePort());
       const sessionToken=crypto.randomBytes(24).toString('hex');
-      proxy=await network.createProxy(access.host,port,key,localPort,sessionToken,{chatPage});sockets.watch(proxy,'proxy');
+      proxy=await network.createProxy(access.host,port,key,localPort,sessionToken,{chatPage,mcp});sockets.watch(proxy,'proxy');
       browserUrl=`http://127.0.0.1:${localPort}${info.browserPath}?token=${sessionToken}`;
-      if(chatPage&&!key)interfaceUrl=browserUrl;
+      if((chatPage||info.alwaysProxy)&&!key)interfaceUrl=browserUrl;
     }
-    if(key){const sharePort=await freePort(access.host,8181,8280);shareProxy=await sharing.createShareProxy(access.host,port,key,sharePort,{chatPage});sockets.watch(shareProxy.server,'share');
-      if(chatPage)interfaceUrl=`http://${access.host}:${shareProxy.port}/`;}
+    if(key){const sharePort=await freePort(access.host,8181,8280);shareProxy=await sharing.createShareProxy(access.host,port,key,sharePort,{chatPage,mcp});sockets.watch(shareProxy.server,'share');
+      if(chatPage||info.alwaysProxy)interfaceUrl=`http://${access.host}:${shareProxy.port}/`;}
     // Valores em uso: registro do motor e, no llama.cpp, o /props (contexto real quando o -fit escolheu).
     const runtime=params.parseRuntimeLog(model.engine,engineLog.text());
     if(model.engine==='llamacpp'){try{const props=await new Promise<any>((resolve,reject)=>{http.get({hostname:access.host,port,path:'/props',headers:key?{Authorization:`Bearer ${key}`}:{},timeout:3000},r=>{let body='';r.on('data',d=>body+=d);r.on('end',()=>{try{resolve(JSON.parse(body));}catch(err){reject(err);}});}).on('error',reject);});
@@ -738,7 +743,7 @@ ${memoryLine(admitted.result)}`);
     // PolyStrata não aceita --parallel: vale o número de sessões da configuração dele.
     const effectiveParallel=command.parallel??(model.engine==='strata'?model.parallel||1:parallel);
     if(signal.aborted||server!==child)throw Error('O motor encerrou antes de ficar pronto.');
-    active={modelPath,resources:admitted.result,engine:model.engine,engineLabel:info.label,containerName,sharingEndpoint:shareProxy?.endpoint||null,context,modelId,host:access.host,scope:access.scope,port,parallel:effectiveParallel,runtime,executable:containerName?null:command.file,firewallProgram:containerName?null:(command.firewallProgram===undefined?command.file:command.firewallProgram),browserUrl,endpoint:`http://${access.host}:${port}/v1`,remoteUrl:interfaceUrl,chatPage:!!chatPage};
+    active={modelPath,resources:admitted.result,engine:model.engine,engineLabel:info.label,containerName,sharingEndpoint:shareProxy?.endpoint||null,context,modelId,host:access.host,scope:access.scope,port,parallel:effectiveParallel,runtime,executable:containerName?null:command.file,firewallProgram:containerName?null:(command.firewallProgram===undefined?command.file:command.firewallProgram),browserUrl,endpoint:`http://${access.host}:${port}/v1`,remoteUrl:interfaceUrl,chatPage:!!(chatPage||info.alwaysProxy)};
   }catch(e){log(`
 [launcher] Falha ao iniciar ${info.label}: ${e.message}
 `);mainFailed=true;shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;cleanupServer(null);stopContainer(containerName);try{child.kill();}catch{}await waitExit(child);throw e;}
