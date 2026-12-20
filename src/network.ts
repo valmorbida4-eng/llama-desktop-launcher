@@ -63,7 +63,7 @@ function upstreamRequestDetails(request,localPort,authority,key) {
   return {path:url.pathname+url.search,headers};
 }
 // chatPage: o motor não tem página de conversa (Strata); a raiz mostra a do launcher e o monitor do motor vai para /monitor.
-function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,options: {chatPage?: {model?: string|null; engine?: string; web?: any; browser?: any; folders?: any}|null}={}) {
+function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,options: {chatPage?: {model?: string|null; engine?: string; web?: any; browser?: any; folders?: any; [k: string]: any}|null; mcp?: any}={}) {
   const scope=scopeOf(targetHost);
   if(key?!['LAN','Tailscale'].includes(scope):scope!=='Local')throw Error('Destino remoto inválido.');
   const authority=`${targetHost}:${targetPort}`;
@@ -89,6 +89,7 @@ function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,optio
       res.end('Pedido inválido.');
       return;
     }
+    if(options.mcp&&handleLauncherMcp(req,res,path,options.mcp,'local',`http://127.0.0.1:${localPort}/_launcher/mcp`,{host:targetHost,port:targetPort,headers}))return;
     if(options.chatPage){
       const web=chatWebRoute(req.method,path);
       if(web){handleChatWeb(req,res,web,options.chatPage.web);return;}
@@ -220,6 +221,53 @@ function handleChatEngineGuard(res,guard) {
   if(guard==='hide'){jsonReply(res,200,{models:[],current:null});return;}
   jsonReply(res,403,{error:{type:'permission_error',message:'Pela página aberta no launcher o modelo não é trocado aqui. Troque o modelo no launcher.'}});
 }
+// Interface do llama.cpp aberta pelo launcher: apagar, baixar, carregar e descarregar modelos ficam com o launcher
+// (no modo de um modelo só o llama-server já recusa; isto protege se uma versão futura mudar).
+const MODEL_ADMIN='Pela interface aberta no launcher os modelos não são apagados, baixados nem trocados. Use o launcher.';
+function modelAdminGuard(method,path): boolean {
+  const p=String(path||'').split('?')[0].replace(/\/+$/,'');
+  if(method==='DELETE')return p==='/models';
+  if(method==='POST')return p==='/models'||p==='/models/load'||p==='/models/unload';
+  return false;
+}
+// Acrescenta o servidor MCP do launcher às configurações que o llama-server manda à interface (/props).
+// mcpServers é uma string JSON; uma entrada antiga do launcher é trocada pela atual.
+function injectMcpServer(props: any,url: string): any {
+  const out={...(props||{})};
+  const key=out.webui_settings?'webui_settings':out.ui_settings?'ui_settings':'webui_settings';
+  const settings={...(out[key]||{})};
+  let list: any[]=[];
+  try{const v=settings.mcpServers;const parsed=typeof v==='string'?JSON.parse(v):v;if(Array.isArray(parsed))list=parsed;}catch{}
+  list=list.filter(s=>!(s&&s.id==='launcher'));
+  list.push({id:'launcher',name:'Launcher',displayName:'Launcher',url,enabled:true,useProxy:false});
+  settings.mcpServers=JSON.stringify(list);out[key]=settings;
+  return out;
+}
+// Rotas do launcher na frente da interface do llama.cpp. Devolve true quando respondeu.
+function handleLauncherMcp(req,res,path,mcp,origem: 'local'|'rede',mcpUrl: string,upstream: {host: string; port: number; headers: any}): boolean {
+  const p=String(path||'').split('?')[0];
+  if(p==='/_launcher/mcp'){mcp.handle(req,res,origem);return true;}
+  if(modelAdminGuard(req.method,path)){jsonReply(res,403,{error:{type:'permission_error',message:MODEL_ADMIN}});return true;}
+  if(req.method!=='GET'||p!=='/props'||!mcp.hasTools(origem))return false;
+  const r=http.request({hostname:upstream.host,port:upstream.port,method:'GET',path,headers:{...upstream.headers,'accept-encoding':'identity'}},incoming=>{
+    const chunks: Buffer[]=[];let size=0;
+    incoming.on('data',c=>{chunks.push(c);size+=c.length;});
+    incoming.on('end',()=>{
+      const body=Buffer.concat(chunks);
+      const headers: any={...incoming.headers};delete headers['access-control-allow-origin'];delete headers['access-control-allow-credentials'];
+      let out: string|null=null;
+      if(incoming.statusCode===200&&String(headers['content-encoding']||'identity')==='identity'&&size<=2*1024*1024){
+        try{out=JSON.stringify(injectMcpServer(JSON.parse(body.toString('utf8')),mcpUrl));}catch{}
+      }
+      if(out===null){res.writeHead(incoming.statusCode||502,headers);res.end(body);return;}
+      delete headers['content-length'];headers['content-type']='application/json; charset=utf-8';headers['cache-control']='no-store';
+      res.writeHead(200,headers);res.end(out);
+    });
+    incoming.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end();});
+  });
+  r.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end();});r.end();
+  return true;
+}
 // Pastas do modelo: listar, ler, buscar, criar pasta e gravar arquivo dentro das pastas escolhidas em Configurações.
 const CHAT_FOLDERS: Record<string,[string,string]>={'/_chat/folders/config':['GET','config'],'/_chat/folders/act':['POST','act']};
 function chatFoldersRoute(method,path) {
@@ -268,4 +316,4 @@ function hasBrowser(env: Record<string,string|undefined>=process.env,platform: s
   const found=(name: string)=>dirs.some(d=>exists(require('node:path').join(d,name)));
   return BROWSERS.some(found);
 }
-module.exports={readJsonBody,jsonReply,remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,chatBrowserRoute,handleChatBrowser,chatFoldersRoute,handleChatFolders,chatEngineGuard,handleChatEngineGuard,sendChatPage,sendChatAsset};
+module.exports={modelAdminGuard,injectMcpServer,handleLauncherMcp,readJsonBody,jsonReply,remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,chatBrowserRoute,handleChatBrowser,chatFoldersRoute,handleChatFolders,chatEngineGuard,handleChatEngineGuard,sendChatPage,sendChatAsset};
