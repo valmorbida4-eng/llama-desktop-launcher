@@ -119,20 +119,22 @@ function decodeEntities(s: string): string {
     return Object.prototype.hasOwnProperty.call(ENTITIES,e)?ENTITIES[e]:m;
   });
 }
-function stripTags(s: string): string {return decodeEntities(s.replace(/<[^>]*>/g,'')).replace(/\s+/g,' ').trim();}
+// Repete a troca até não mudar mais: tags aninhadas ou cortadas ("<scr<script>ipt>") não sobram pela metade.
+function untilStable(s: string,fn: (x: string)=>string): string {let prev;do{prev=s;s=fn(s);}while(s!==prev);return s;}
+const removeTags=(s: string)=>untilStable(s,x=>x.replace(/<[^>]*>/g,'')).replace(/[<>]/g,' ');
+function stripTags(s: string): string {return decodeEntities(removeTags(s)).replace(/\s+/g,' ').trim();}
 function htmlToText(html: string): {title: string; text: string} {
   const title=stripTags((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||'');
-  let body=html.replace(/<!--[\s\S]*?-->/g,' ')
-    .replace(/<(script|style|noscript|svg|template|iframe|head|nav|footer|form|aside)\b[\s\S]*?<\/\1>/gi,' ');
+  let body=untilStable(html,x=>x.replace(/<!--[\s\S]*?-->/g,' ')
+    .replace(/<(script|style|noscript|svg|template|iframe|head|nav|footer|form|aside)\b[\s\S]*?<\/\1\s*>/gi,' '));
   const main=body.match(/<(article|main)\b[\s\S]*?<\/\1>/i);
   if(main&&stripTags(main[0]).length>400)body=main[0];
-  const text=decodeEntities(body
+  const text=decodeEntities(removeTags(body
     .replace(/<(br|hr)\b[^>]*>/gi,'\n')
     .replace(/<li\b[^>]*>/gi,'\n- ')
     .replace(/<\/(p|div|section|article|main|h[1-6]|tr|table|ul|ol|blockquote|pre|header)>/gi,'\n')
     .replace(/<(h[1-6])\b[^>]*>/gi,'\n## ')
-    .replace(/<t[dh]\b[^>]*>/gi,' | ')
-    .replace(/<[^>]*>/g,''))
+    .replace(/<t[dh]\b[^>]*>/gi,' | ')))
     .replace(/[ \t\f\v\r]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
   return {title,text};
 }
