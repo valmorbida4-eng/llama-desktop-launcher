@@ -226,7 +226,7 @@ async function refresh(preferred?: string){snapshot=await window.llama.state();c
   $('memory').textContent=bytes(s.hardware.memoryBytes);$('cpu').textContent=`${s.hardware.logicalCores} threads`;$('models-memory').textContent=bytes(s.hardware.memoryBytes);$('models-cpu').textContent=`${s.hardware.logicalCores} threads`;$('local-count').textContent=String(s.models.length);
   $('firewall-rules-card').hidden=s.platform!=='win32';$('platform').textContent=({win32:'Windows',linux:'Linux',darwin:'macOS'})[s.platform]||s.platform;$('engine-status').textContent=s.engineReady?'Pronto':'Pendente';$('settings-engine-status').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('engine-badge').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('settings-engine-badge').textContent=s.engineReady?'Pronto':'Pendente';$('engine-path').textContent=s.config.engineDir||'Nenhuma pasta selecionada';{const llama=s.engines?.find(e=>e.id==='llamacpp');$('engine-build').textContent=llama?.build?`Motor principal: ${llama.version}`:'';$('engine-build').hidden=!llama?.build;}fillBackends(s);fillInstalledEngines(s);$('folder-0').textContent=s.config.modelDirs[0]||'Não configurado';$('folder-1').textContent=s.config.modelDirs[1]||'Não configurado';
   fillModelSelectors(s.models.filter(m=>!m.decision),old,!preferred);$('setup-hint').hidden=(anyEngineReady(s)&&s.models.length>0)||['api','cli'].includes(s.origins?.chat?.origin);updateModelDetail();fillEngines(s);
-  $('assistant-download').hidden=!s.assistant?.model||!!s.assistant?.modelInstalled;$('stop').hidden=!s.running;$('main-badge').textContent=s.running?'Em execução':'Parado';$('main-badge').classList.toggle('off',!s.running);updateEngineControls();$('save-settings-profile').disabled=!s.models.length;$('stop-chat').hidden=!s.chatRunning;chatBadge(!!s.chatRunning);if(!s.chatRunning)$('stop-chat').disabled=false;$('send-chat').disabled=!s.chatReady;
+  $('assistant-download').hidden=!s.assistant?.model||!!s.assistant?.modelInstalled;assistantInfo=s.assistant;assistantBadge();$('stop').hidden=!s.running;$('main-badge').textContent=s.running?'Em execução':'Parado';$('main-badge').classList.toggle('off',!s.running);updateEngineControls();$('save-settings-profile').disabled=!s.models.length;$('stop-chat').hidden=!s.chatRunning;chatBadge(!!s.chatRunning);if(!s.chatRunning)$('stop-chat').disabled=false;$('send-chat').disabled=!s.chatReady;
   // Um refresh no meio (outro modelo iniciando) não apaga o endereço e as sessões escolhidos e ainda não usados.
   const access=$('access-host'),typedHost=access.value,savedAccess=`${s.config.accessHost}|${s.config.parallel}`,keepTyped=access.dataset.saved===savedAccess;access.dataset.saved=savedAccess;
   const wantedHost=keepTyped?typedHost:s.config.accessHost;
@@ -895,7 +895,7 @@ const TEXTS={
     count:(d,t)=>`${d} de ${t} concluídos`,done:'Concluído',pending:'Pendente',learnMore:'Saiba mais',
     steps:{engine:['Instale o motor','Baixe o llama.cpp para o seu computador em Configurações.','Abrir motor'],folder:['Escolha a pasta de modelos','Indique onde ficam (ou ficarão) os arquivos GGUF.','Escolher pasta'],model:['Baixe um modelo','Veja sugestões que cabem no seu hardware e baixe um GGUF.','Ver modelos'],start:['Inicie o modelo','Na tela Llama, escolha o modelo e clique em iniciar.','Ir para Llama'],assistant:['Ative o assistente','Um modelo pequeno, na CPU, que responde dúvidas sobre o launcher.','Baixar assistente']},
     unavailable:'O assistente ainda não está disponível nesta versão.',downloading:(d,t)=>`Baixando… ${gb(d)} de ${gb(t)}`,downloadStart:'Baixando o modelo do assistente…',downloaded:'Modelo do assistente instalado.',
-    answering:'Respondendo…',idle:'—',running:'Ativo',stopped:'Interrompido.',
+    answering:'Respondendo…',idle:'—',running:'Ativo',stopped:'Interrompido.',asstRunning:'Rodando',asstParked:'Modelo baixado · parado',asstMissing:'Modelo não baixado',asstViaMain:'Modelo não baixado · usa o principal',
     errors:{ASSISTANT_NO_MEMORY:'Memória insuficiente para o assistente agora. Pare outro modelo ou pergunte com o servidor principal ativo.',ASSISTANT_MAIN_GONE:'O servidor principal parou durante a resposta. Inicie-o de novo ou pergunte com ele parado.',ASSISTANT_STOPPED:'Resposta interrompida.',ASSISTANT_BUSY:'Já há uma pergunta em andamento. Aguarde ou clique em Parar.',ASSISTANT_NO_MODEL:'Para responder, o assistente precisa do modelo principal ligado ou do modelo próprio dele. Inicie o modelo principal ou clique em "Baixar modelo do assistente".'},
     yielded:'O assistente parou para liberar memória para outro modelo.',idleStop:'O assistente parou após 10 minutos sem uso.'},
   en:{openOnboarding:'Getting started',onbEyebrow:'GETTING STARTED',onbTitle:'From zero to your first model.',onbIntro:'Follow the steps in order. Each button takes you to the screen where it is done.',skip:'Skip',finish:'Finish',
@@ -904,7 +904,7 @@ const TEXTS={
     count:(d,t)=>`${d} of ${t} done`,done:'Done',pending:'Pending',learnMore:'Learn more',
     steps:{engine:['Install the engine','Download llama.cpp for your computer in Settings.','Open engine'],folder:['Choose the models folder','Tell where your GGUF files are (or will be).','Choose folder'],model:['Download a model','See suggestions that fit your hardware and download a GGUF.','See models'],start:['Start the model','On the Llama screen, pick the model and click start.','Go to Llama'],assistant:['Enable the assistant','A small CPU model that answers questions about the launcher.','Download assistant']},
     unavailable:'The assistant is not available in this version yet.',downloading:(d,t)=>`Downloading… ${gb(d)} of ${gb(t)}`,downloadStart:'Downloading the assistant model…',downloaded:'Assistant model installed.',
-    answering:'Answering…',idle:'—',running:'Active',stopped:'Stopped.',
+    answering:'Answering…',idle:'—',running:'Active',stopped:'Stopped.',asstRunning:'Running',asstParked:'Model downloaded · stopped',asstMissing:'Model not downloaded',asstViaMain:'Model not downloaded · uses the main model',
     errors:{ASSISTANT_NO_MEMORY:'Not enough memory for the assistant right now. Stop another model or ask while the main server is running.',ASSISTANT_MAIN_GONE:'The main server stopped during the answer. Start it again or ask with it stopped.',ASSISTANT_STOPPED:'Answer stopped.',ASSISTANT_BUSY:'A question is already in progress. Wait or click Stop.',ASSISTANT_NO_MODEL:'To answer, the assistant needs the main model running or its own small model. Start the main model or click "Download the assistant model".'},
     yielded:'The assistant stopped to free memory for another model.',idleStop:'The assistant stopped after 10 minutes without use.'}
 }[LANG];
@@ -965,12 +965,21 @@ $('onboarding-skip').onclick=()=>action(closeOnboarding);$('onboarding-finish').
 $('open-onboarding').onclick=()=>action(async()=>{await refresh();showView('onboarding');});
 // Painel do assistente: resposta em streaming numa região aria-live="polite".
 let assistantBusy=false,assistantGotChunk=false;
-function setAssistantBusy(busy){assistantBusy=busy;$('assistant-stop').hidden=!busy;$('assistant-ask').disabled=busy;$('assistant-badge').textContent=busy?TEXTS.answering:TEXTS.idle;$('assistant-answer').setAttribute('aria-busy',String(busy));if(!busy)$('assistant-via').hidden=true;}
+// Selo do cartão: baixado/parado, rodando ou não baixado; durante a resposta mostra "Respondendo…".
+let assistantInfo: any=null;
+function assistantBadge(){const b=$('assistant-badge');let text: string,on=false;
+  if(assistantBusy){text=TEXTS.answering;on=true;}
+  else if(assistantInfo?.running){text=TEXTS.asstRunning;on=true;}
+  else if(assistantInfo?.modelInstalled)text=TEXTS.asstParked;
+  else text=snapshot?.running?TEXTS.asstViaMain:TEXTS.asstMissing;
+  b.textContent=text;b.classList.toggle('off',!on);}
+function refreshAssistantBadge(){window.llama.assistantStatus().then(st=>{assistantInfo=st;assistantBadge();}).catch(()=>{});}
+function setAssistantBusy(busy){assistantBusy=busy;$('assistant-stop').hidden=!busy;$('assistant-ask').disabled=busy;assistantBadge();if(!busy)refreshAssistantBadge();$('assistant-answer').setAttribute('aria-busy',String(busy));if(!busy)$('assistant-via').hidden=true;}
 function assistantNote(text,error=false){const box=$('assistant-message');box.textContent=text;box.classList.toggle('error',error);}
 window.llama.onAssistantChunk(text=>{if(!assistantBusy)return;$('assistant-answer').append(document.createTextNode(String(text)));
   if(!assistantGotChunk){assistantGotChunk=true;window.llama.assistantStatus().then(st=>{if(assistantBusy)$('assistant-via').hidden=st.via!=='main';}).catch(()=>{});}});
 window.llama.onAssistantDone(()=>setAssistantBusy(false));
-window.llama.onAssistantStopped(info=>{if(info?.reason==='yield')assistantNote(TEXTS.yielded);else if(info?.reason==='idle')assistantNote(TEXTS.idleStop);});
+window.llama.onAssistantStopped(info=>{refreshAssistantBadge();if(info?.reason==='yield')assistantNote(TEXTS.yielded);else if(info?.reason==='idle')assistantNote(TEXTS.idleStop);});
 $('assistant-form').addEventListener('submit',ev=>{ev.preventDefault();
   const question=String($('assistant-question').value||'').trim();if(!question||assistantBusy)return;
   $('assistant-answer').replaceChildren();assistantNote('');assistantGotChunk=false;setAssistantBusy(true);
@@ -1069,7 +1078,12 @@ function field(body: HTMLElement,id: string,label: string,type='text',value=''){
   const l=document.createElement('label');l.className='stack';l.textContent=label;const i=document.createElement('input');i.id=id;i.type=type;i.value=value;if(type==='number'){i.min='0';i.step='0.1';}l.append(i);body.append(l);return i;
 }
 // Parar tudo vale para o que está ligado, qualquer que seja a combinação escolhida.
-function comboStopState(){const s=snapshot,btn=document.getElementById('combo-stop') as HTMLButtonElement|null;if(btn)btn.disabled=!(s?.running||s?.reviewer?.running||s?.decider?.running);}
+// Com algum papel ligado (ou a combinação subindo), Parar tudo fica vermelho e Iniciar tudo perde o destaque.
+let comboStarting=false;
+function comboStopState(){const s=snapshot,stop=document.getElementById('combo-stop') as HTMLButtonElement|null,start=document.getElementById('combo-start');
+  const running=!!(s?.running||s?.reviewer?.running||s?.decider?.running),active=running||comboStarting;
+  if(stop){stop.disabled=!running;stop.classList.toggle('danger',active);stop.classList.toggle('secondary',!active);}
+  if(start){start.classList.toggle('primary',!active);start.classList.toggle('secondary',active);}}
 function comboSelected(){return comboState.list.find(c=>c.name===($('combo-select')).value);}
 function missingText(name: string){const st=comboState.status[name];return st&&!st.ok?`faltam: ${st.missing.join(', ')}`:'';}
 function comboSummary(){const card=$('combos'),line=card.querySelector('.collapse-summary') as HTMLElement|null;if(!line||!card.classList.contains('collapsed'))return;const n=pickedText('combo-select');line.textContent=n?`Selecionada: ${n}`:'Nenhuma combinação salva.';line.hidden=false;}
@@ -1159,8 +1173,11 @@ $('combo-apply').onclick=()=>comboAction(async()=>{const c=comboSelected();if(!c
   comboMessage(['Combinação aplicada. Confira os cartões e use Iniciar tudo ou inicie cada papel.',...p.warnings].join(' '));});
 $('combo-start').onclick=()=>comboAction(async()=>{const c=comboSelected();if(!c)return;const p=await comboPrepare(c.name);if(!p)return;
   ($('combo-start')).disabled=true;comboMessage('Subindo Principal, depois Decisor, depois Revisor…');
+  comboStarting=true;comboStopState();
+  // Acompanha a subida: assim que um papel liga, Parar tudo fica disponível.
+  const watch=setInterval(()=>{window.llama.state().then(st=>{snapshot=st;comboStopState();}).catch(()=>{});},1500);
   try{await window.llama.combinationsStart(c.name,p.choices,p.overwrite);comboMessage(['Combinação em execução.',...p.warnings].join(' '));}
-  finally{resetRoleCards();await refresh();await loadCombos();}});
+  finally{clearInterval(watch);comboStarting=false;resetRoleCards();await refresh();await loadCombos();}});
 $('combo-stop').onclick=()=>comboAction(async()=>{
   ($('combo-stop')).disabled=true;comboMessage('Parando Revisor, Decisor e Principal…');
   try{await window.llama.combinationsStop();comboMessage('Funções paradas.');}
