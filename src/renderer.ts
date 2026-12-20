@@ -192,7 +192,8 @@ function showUpdate(info?){
 }
 async function updateAction(fn){const box=$('update-message');box.classList.remove('error');try{await fn();}catch(e){box.textContent=plainError(e);box.classList.add('error');}}
 async function loadGuidance(){if(typeof window.llama.modelGuidance!=='function')return;try{renderGuidance(await window.llama.modelGuidance());}catch(e){$('guidance-summary').textContent=`Falha ao ler o hardware: ${e.message||e}`;}}
-function updateNetwork(){$('network-controls').hidden=$('access-host').value==='127.0.0.1';$('key-value').hidden=true;$('key-value').textContent='';}
+function showKey(text: string){$('key-value').textContent=text;$('key-value').hidden=!text;$('show-key').textContent=text?'Esconder chave':'Mostrar chave';$('show-key').setAttribute('aria-expanded',String(!!text));}
+function updateNetwork(){$('network-controls').hidden=$('access-host').value==='127.0.0.1';showKey('');}
 function updateReplaceNote(){const id=String($('engine-backend').value||''),family=id.replace(/-.*$/,''),root=String(snapshot?.enginesRoot||'').toLowerCase().replace(/[\\/]+$/,'');
   const old=installedEngines().filter(e=>e.key===family&&root&&e.dir.toLowerCase().startsWith(root)&&/^[\\/]/.test(e.dir.slice(root.length)));
   const note=$('engine-replace-note');note.textContent=old.length?`Se você instalar este motor, ele toma o lugar de ${old.map(e=>e.label).join(' e ')}: a pasta antiga é apagada, e os perfis salvos continuam valendo.`:'';note.hidden=!old.length;}
@@ -346,8 +347,8 @@ $('save-settings-profile').onclick=()=>action(async()=>{const box=$('save-messag
   catch(error){box.textContent=error.message;box.classList.add('error');throw error;}
   const text=`Perfil de ${m.name} para ${keyLabel(profileKeyFor(m,dir))} salvo às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.`;box.textContent=text;$('settings-message').textContent=text;$('message').textContent=text;});
 $('access-host').onchange=updateNetwork;
-$('show-key').onclick=()=>action(async()=>{if(!$('key-value').hidden){$('key-value').hidden=true;$('key-value').textContent='';return;}$('key-value').textContent=await window.llama.getKey();$('key-value').hidden=false;});
-$('copy-key').onclick=()=>action(async()=>{await window.llama.copyKey();message('Chave copiada. Evite colá-la em locais públicos.');});$('rotate-key').onclick=()=>action(async()=>{$('key-value').textContent=await window.llama.rotateKey();$('key-value').hidden=false;message('Nova chave criada. A anterior deixou de funcionar.');});
+$('show-key').onclick=()=>action(async()=>{if(!$('key-value').hidden){showKey('');return;}showKey(await window.llama.getKey());});
+$('copy-key').onclick=()=>action(async()=>{await window.llama.copyKey();message('Chave copiada. Evite colá-la em locais públicos.');});$('rotate-key').onclick=()=>action(async()=>{showKey(await window.llama.rotateKey());message('Nova chave criada. A anterior deixou de funcionar.');});
 for(const platform of ['bash','powershell'] as const)$('copy-opencode-'+platform).onclick=()=>action(async()=>{await window.llama.copyClientSetup($('client-application').value,platform,false);message('Comando copiado. Execute na pasta do projeto; a chave será solicitada no terminal.');});
   const clientHints={opencode:'Cole o comando no terminal dentro da pasta do projeto. Requer OpenCode instalado.',aider:'Cole o comando no terminal dentro da pasta do projeto. Requer Aider instalado.',pi:'Mescle a configuração em ~/.pi/agent/models.json e selecione o modelo do provider llama-local em /model.',hermes:'Mescle o bloco model no config.yaml do Hermes. Versões atuais exigem ao menos 64000 tokens por sessão para ferramentas; ajuste o servidor antes de usar.',continue:'Mescle o bloco models no config.yaml do Continue, preservando os modelos existentes.',cline:'Escolha OpenAI Compatible nas configurações do Cline e preencha os campos copiados.',codex:'Experimental: mescle em ~/.codex/config.toml e defina LLAMA_API_KEY. Requer Responses API; conexão ainda não validada com este motor.',generic:'Use os campos copiados em outro cliente OpenAI Compatible. A compatibilidade de ferramentas depende do modelo.'};
   function updateClient(){const selected=$('client-application').value,commands=['opencode','aider'].includes(selected);$('client-hint').textContent=clientHints[selected];for(const id of ['copy-opencode-bash','copy-opencode-powershell','copy-shared-bash','copy-shared-powershell'])$(id).hidden=!commands;}
@@ -910,7 +911,8 @@ const TEXTS={
 }[LANG];
 function gb(n){return `${(Number(n||0)/1e9).toFixed(2)} GB`;}
 const STEP_DOC={engine:'MANUAL',folder:'MANUAL',model:'MANUAL',start:'MANUAL',assistant:'MANUAL'} as const;
-document.querySelectorAll<HTMLElement>('[data-t]').forEach(el=>{const v=TEXTS[el.dataset.t as string];if(typeof v==='string')el.textContent=v;});
+// Mantém a seta da descrição (.desc-toggle) que setupDescriptions já pôs no título.
+document.querySelectorAll<HTMLElement>('[data-t]').forEach(el=>{const v=TEXTS[el.dataset.t as string];if(typeof v!=='string')return;const keep=Array.from(el.querySelectorAll(':scope>.desc-toggle'));el.textContent=v;el.append(...keep);});
 document.documentElement.lang=LANG;
 function assistantError(e){const raw=String(e?.message||e);const code=Object.keys(TEXTS.errors).find(k=>raw.includes(k));return code?TEXTS.errors[code]:raw.replace(/^Error invoking remote method '[^']+': (Error: )?/,'');}
 function goStep(id){
@@ -1082,7 +1084,8 @@ function field(body: HTMLElement,id: string,label: string,type='text',value=''){
 let comboStarting=false;
 function comboStopState(){const s=snapshot,stop=document.getElementById('combo-stop') as HTMLButtonElement|null,start=document.getElementById('combo-start');
   const running=!!(s?.running||s?.reviewer?.running||s?.decider?.running),active=running||comboStarting;
-  if(stop){stop.disabled=!running;stop.classList.toggle('danger',active);stop.classList.toggle('secondary',!active);}
+  // Sem combinação salva e nada rodando, "Parar tudo" não tem o que fazer: some em vez de ficar sozinho e desligado.
+  if(stop){stop.disabled=!running;stop.hidden=!comboState.list.length&&!active;stop.classList.toggle('danger',active);stop.classList.toggle('secondary',!active);}
   if(start){start.classList.toggle('primary',!active);start.classList.toggle('secondary',active);}}
 function comboSelected(){return comboState.list.find(c=>c.name===($('combo-select')).value);}
 function missingText(name: string){const st=comboState.status[name];return st&&!st.ok?`faltam: ${st.missing.join(', ')}`:'';}
