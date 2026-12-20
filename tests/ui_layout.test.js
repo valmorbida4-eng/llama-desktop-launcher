@@ -159,3 +159,14 @@ test('todo cartão de Configurações recolhe e o 01B não ganha margem no cabe�
   for (const id of ids) assert.ok(loop.includes(`'${id}'`), `${id} não é recolhível`);
   assert.doesNotMatch(css, /#other-engines \.section-head\{margin-top/);
 });
+
+test('botão da janela de vídeos diz que baixa o vídeo', () => {
+  const html = read('src/index.html'), src = read('src/renderer.ts');
+  assert.match(html, /data-t="videosOpenBrowser">Baixar vídeo</);
+  assert.match(src, /videosOpenBrowser:'Baixar vídeo'/);
+  assert.match(src, /videosOpenBrowser:'Download video'/);
+  for (const f of ['docs/MANUAL-pt-BR.md', 'docs/MANUAL-en.md']) {
+    const line = read(f).split('\n').find(l => l.includes('Vídeos de ajuda'));
+    assert.ok(line && line.includes('Baixar vídeo') && !line.includes('Abrir no navegador'), `${f} ainda cita Abrir no navegador nos vídeos`);
+  }
+});
