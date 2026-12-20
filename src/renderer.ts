@@ -762,6 +762,10 @@ let theme='system';try{theme=localStorage.getItem('theme')||'system';}catch{}
 theme=applyTheme(theme);
 $('theme-toggle').onclick=()=>{theme=applyTheme(THEMES[(THEMES.findIndex(([id])=>id===theme)+1)%THEMES.length][0]);};
 setupDescriptions();
+// Zoom da interface (50% a 200%): os botões do cabeçalho e os atalhos passam pelo processo principal, que guarda o valor.
+function showZoom(factor: number){const pct=Math.round(factor*100);$('zoom-reset').textContent=`${pct}%`;$('zoom-reset').setAttribute('aria-label',`Zoom ${pct}%. Clique para voltar a 100%`);$('zoom-out').disabled=factor<=0.5;$('zoom-in').disabled=factor>=2;}
+for(const [id,direction] of [['zoom-out','out'],['zoom-reset','reset'],['zoom-in','in']] as const)$(id).onclick=()=>{window.llama.zoomStep(direction).then(showZoom).catch(e=>message(e.message,true));};
+window.llama.onZoomChanged(showZoom);window.llama.zoomGet().then(showZoom).catch(()=>{});
 refresh().catch(e=>message(e.message,true));
 
 // Tela Monitor: lê o processo principal a cada 3 s só enquanto está aberta.
