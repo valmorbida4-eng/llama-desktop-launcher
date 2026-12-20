@@ -1,0 +1,1053 @@
+{
+  "formato": "llama-launcher-combinacoes",
+  "versao": 1,
+  "combinacoes": [
+    {
+      "name": "Qwen4 sozinho (2 sessões × 64K, cache de especialistas)",
+      "note": "Usar com Sessões = 2 (64K por conversa). KV q4_0, -ub 768, cache de especialistas 3100 MiB, pico 7,76 GB de VRAM. Prompt de 52 mil tokens: leitura 519 tok/s, geração 23,5. Antes (2×16K, q8, ub1024, cache 3600): 33,9/267 sozinho e 21,0 cada com duas conversas.",
+      "createdAt": "2026-12-14T20:30:20.584Z",
+      "measurements": [
+        {
+          "at": "2026-12-15T20:43:33.569Z",
+          "source": "teste",
+          "promptTps": 229.6,
+          "generationTps": 32.45,
+          "context": 131072,
+          "note": "chat com streaming, uma conversa"
+        },
+        {
+          "at": "2026-12-15T20:43:33.569Z",
+          "source": "teste",
+          "generationTps": 18.6,
+          "context": 131072,
+          "note": "duas conversas simultâneas (17,4 + 19,8)"
+        },
+        {
+          "at": "2026-12-15T20:43:33.569Z",
+          "source": "teste",
+          "promptTps": 519,
+          "generationTps": 23.5,
+          "context": 131072,
+          "note": "prompt de 52 mil tokens"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "131072",
+          "cpuMoe": "38",
+          "device": "CUDA0",
+          "gpuLayers": "",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "kvUnified": "off",
+          "specType": "none",
+          "draftModel": "",
+          "draftMax": "",
+          "extraArgs": "",
+          "flash": "on",
+          "moeCacheMib": "3100",
+          "moeCacheCpuShare": "0.95",
+          "ubatch": "768",
+          "version": 2
+        },
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "usage": {
+        "applied": 1,
+        "started": 0,
+        "lastUsedAt": "2026-12-15T14:56:29.670Z"
+      }
+    },
+    {
+      "name": "Inkling 2 sozinho (PolyStrata)",
+      "note": "Sem decisor e sem revisor. GSQ-RCO IQ3_S, PolyStrata v0.2.20-poly.15, 32K, 1 sessão.",
+      "createdAt": "2026-12-14T20:30:20.584Z",
+      "measurements": [
+        {
+          "at": "2026-12-14T20:30:20.591Z",
+          "source": "teste",
+          "promptTps": 516.3,
+          "generationTps": 35.28,
+          "context": 32768,
+          "note": "chat com streaming, sozinho, cache 93%"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-inkling-2-mini-poly.json",
+          "engine": "strata"
+        },
+        "settings": {}
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592
+      },
+      "usage": {
+        "applied": 2,
+        "started": 1,
+        "lastUsedAt": "2026-12-15T15:01:39.535Z"
+      }
+    },
+    {
+      "name": "Qwen4 + decisor",
+      "note": "Sem revisor. Usar com Sessões = 2 (2×64K). Decisor lev na CPU (~3,4 s por decisão). Principal com o mesmo ajuste do Qwen4 sozinho.",
+      "createdAt": "2026-12-14T22:54:24.028Z",
+      "measurements": [
+        {
+          "at": "2026-12-15T21:05:37.112Z",
+          "source": "teste",
+          "promptTps": 226,
+          "generationTps": 30.74,
+          "context": 131072,
+          "note": "principal com o decisor carregado"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "131072",
+          "cpuMoe": "38",
+          "device": "CUDA0",
+          "gpuLayers": "",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "kvUnified": "off",
+          "specType": "none",
+          "draftModel": "",
+          "draftMax": "",
+          "extraArgs": "",
+          "flash": "on",
+          "moeCacheMib": "3100",
+          "moeCacheCpuShare": "0.95",
+          "ubatch": "768",
+          "version": 2
+        },
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "4096",
+          "host": "100.102.20.25"
+        },
+        "family": "cpu"
+      }
+    },
+    {
+      "name": "Inkling 2 + decisor (PolyStrata)",
+      "note": "Sem revisor. Decisor lev na CPU (~3,4 s por decisão). Melhor combinação com decisor.",
+      "createdAt": "2026-12-14T22:54:24.028Z",
+      "measurements": [
+        {
+          "at": "2026-12-14T22:54:24.037Z",
+          "source": "teste",
+          "promptTps": 509.3,
+          "generationTps": 34.09,
+          "context": 32768,
+          "note": "principal com o decisor carregado"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-inkling-2-mini-poly.json",
+          "engine": "strata"
+        },
+        "settings": {}
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "4096",
+          "host": "100.102.20.25"
+        },
+        "family": "cpu"
+      }
+    },
+    {
+      "name": "Inkling 2 + revisor Qwen3-4B (CPU)",
+      "note": "Revisor Qwen3-4B na CPU: ~5,4 tok/s, prompt ~41 tok/s. Principal quase sem perda.",
+      "createdAt": "2026-12-14T22:54:24.028Z",
+      "measurements": [
+        {
+          "at": "2026-12-14T22:54:24.037Z",
+          "source": "teste",
+          "promptTps": 501.8,
+          "generationTps": 33.12,
+          "context": 32768,
+          "note": "principal com o revisor carregado"
+        },
+        {
+          "at": "2026-12-14T22:54:24.037Z",
+          "source": "teste",
+          "promptTps": 40.6,
+          "generationTps": 5.41,
+          "context": 8192,
+          "note": "revisor Qwen3-4B na CPU"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-inkling-2-mini-poly.json",
+          "engine": "strata"
+        },
+        "settings": {}
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "reviewer": {
+        "model": {
+          "file": "Qwen3-4B-Q4_K_M.gguf",
+          "sizeBytes": 2497280256,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "8192",
+          "host": "100.102.20.25",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "cuda"
+      }
+    },
+    {
+      "name": "Qwen4 + revisor Qwen3-4B (CPU)",
+      "note": "Usar com Sessões = 2 (2×64K). Revisor Qwen3-4B na CPU: ~5,4 tok/s. Logo depois de o revisor trabalhar, o principal cai para ~19 tok/s até a RAM se acomodar.",
+      "createdAt": "2026-12-14T22:54:24.028Z",
+      "measurements": [
+        {
+          "at": "2026-12-15T21:05:37.112Z",
+          "source": "teste",
+          "promptTps": 223.7,
+          "generationTps": 30.41,
+          "context": 131072,
+          "note": "principal com o revisor carregado"
+        },
+        {
+          "at": "2026-12-15T21:05:37.112Z",
+          "source": "teste",
+          "promptTps": 151.4,
+          "generationTps": 18.99,
+          "context": 131072,
+          "note": "principal logo depois do revisor"
+        },
+        {
+          "at": "2026-12-15T21:05:37.112Z",
+          "source": "teste",
+          "promptTps": 24.8,
+          "generationTps": 5.38,
+          "context": 8192,
+          "note": "revisor Qwen3-4B na CPU"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "131072",
+          "cpuMoe": "38",
+          "device": "CUDA0",
+          "gpuLayers": "",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "kvUnified": "off",
+          "specType": "none",
+          "draftModel": "",
+          "draftMax": "",
+          "extraArgs": "",
+          "flash": "on",
+          "moeCacheMib": "3100",
+          "moeCacheCpuShare": "0.95",
+          "ubatch": "768",
+          "version": 2
+        },
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "reviewer": {
+        "model": {
+          "file": "Qwen3-4B-Q4_K_M.gguf",
+          "sizeBytes": 2497280256,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "8192",
+          "host": "100.102.20.25",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "cuda"
+      }
+    },
+    {
+      "name": "Qwen4 + revisor Qwen3-4B (GPU)",
+      "note": "Revisor rápido na GPU (~72 tok/s, prompt ~1900). Principal com -ncmoe 40 e cache 1000 MiB: ~20 tok/s. Revisor com 12K de contexto: cache K/V q8_0 e flash on no perfil do Qwen3-4B (CUDA).",
+      "createdAt": "2026-12-16T11:03:51.032Z",
+      "measurements": [
+        {
+          "at": "2026-12-14T22:54:24.038Z",
+          "source": "teste",
+          "promptTps": 166.4,
+          "generationTps": 20.3,
+          "context": 32768,
+          "note": "principal com o revisor na GPU"
+        },
+        {
+          "at": "2026-12-14T22:54:24.038Z",
+          "source": "teste",
+          "promptTps": 1887.6,
+          "generationTps": 72.26,
+          "context": 8192,
+          "note": "revisor Qwen3-4B na GPU"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "32768",
+          "cpuMoe": "40",
+          "device": "CUDA0",
+          "gpuLayers": "",
+          "cacheK": "q8_0",
+          "cacheV": "q8_0",
+          "kvUnified": "off",
+          "specType": "none",
+          "draftModel": "",
+          "draftMax": "",
+          "extraArgs": "",
+          "flash": "on",
+          "moeCacheMib": "1000",
+          "moeCacheCpuShare": "0.95",
+          "ubatch": "1024",
+          "version": 2
+        },
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "reviewer": {
+        "model": {
+          "file": "Qwen3-4B-Q4_K_M.gguf",
+          "sizeBytes": 2497280256,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "CUDA0",
+          "context": "12288",
+          "host": "100.102.20.25",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "cuda"
+      },
+      "usage": {
+        "applied": 2,
+        "started": 1,
+        "lastUsedAt": "2026-12-16T11:05:12.285Z"
+      }
+    },
+    {
+      "name": "Qwen4 LoRA sozinho (1 sessão, 128K)",
+      "note": "Use Sessões = 1. LoRA Multilingual-Fix, KV q4_0, -ub 512, -ncmoe 38, cache de especialistas 2700 MiB (fração 0,95), MTP desligado (com LoRA e cache, o MTP derrubou para 16 tok/s).",
+      "createdAt": "2026-12-15T15:52:24.825Z",
+      "measurements": [
+        {
+          "at": "2026-12-15T15:52:24.830Z",
+          "source": "teste",
+          "promptTps": 184.3,
+          "generationTps": 25.35,
+          "context": 131072,
+          "note": "chat com streaming, sozinho"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-1-sessao-MTP-LoRA-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "131072",
+          "cpuMoe": "38",
+          "device": "CUDA0",
+          "gpuLayers": "",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "kvUnified": "off",
+          "specType": "none",
+          "draftModel": "",
+          "draftMax": "",
+          "extraArgs": "--lora \"~/.local/state/qwen4-download/unsloth-updated/shards/qwen4-35b-a3b-multilingual-fix.gguf\"",
+          "flash": "on",
+          "moeCacheMib": "2700",
+          "moeCacheCpuShare": "0.95",
+          "ubatch": "512",
+          "version": 2
+        },
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13023"
+      }
+    },
+    {
+      "name": "Qwen3-4B sozinho (32K, cache f16)",
+      "note": "Usar com Sessões = 1. Inteiro na GPU, 32K, KV f16, -ub 1024: 7,3 GB de VRAM, ~89 tok/s, leitura ~2500 tok/s; com 26K de prompt, 53 tok/s. KV q8 caía para 33 tok/s com prompt longo. Raciocínio limitado a 1024 tokens: na bateria v1 subiu de 12/16 para 14/16 e de 3,3 para 2,3 min (nenhuma resposta cortada).",
+      "createdAt": "2026-12-17T12:14:05.208Z",
+      "measurements": [
+        {
+          "at": "2026-12-17T12:14:05.208Z",
+          "source": "teste",
+          "promptTps": 2531.9,
+          "generationTps": 88.7,
+          "context": 32768,
+          "note": "prompt de 3,9K tokens"
+        },
+        {
+          "at": "2026-12-17T12:14:05.208Z",
+          "source": "teste",
+          "promptTps": 1358.7,
+          "generationTps": 52.69,
+          "context": 32768,
+          "note": "prompt de 26K tokens"
+        },
+        {
+          "at": "2026-12-17T17:14:08.868Z",
+          "source": "bateria v1 (19 perguntas)",
+          "generationTps": 102.3,
+          "context": 32768,
+          "note": "--reasoning-budget 1024: 14/16 em 2,3 min; sem limite: 12/16 em 3,3 min"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen3-4B-Q4_K_M.gguf",
+          "sizeBytes": 2497280256,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "32768",
+          "cpuMoe": "",
+          "device": "CUDA0",
+          "gpuLayers": "99",
+          "cacheK": "f16",
+          "cacheV": "f16",
+          "kvUnified": "",
+          "specType": "none",
+          "draftModel": "",
+          "draftMax": "",
+          "extraArgs": "--reasoning-budget 1024 --reasoning-budget-message \"Tempo de raciocínio esgotado. Vou responder agora.\"",
+          "flash": "on",
+          "moeCacheMib": "",
+          "moeCacheCpuShare": "",
+          "ubatch": "1024",
+          "version": 2
+        },
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13023"
+      }
+    },
+    {
+      "name": "Qwen2.5-Coder-7B sozinho (32K, cache f16)",
+      "note": "Usar com Sessões = 1. Inteiro na GPU, 32K, KV f16, -ub 1024: 6,5 GB de VRAM, ~67 tok/s, leitura ~1660 tok/s; com 26K de prompt, 56 tok/s (com KV q8: 60 e 35 tok/s).",
+      "createdAt": "2026-12-17T12:14:05.208Z",
+      "measurements": [
+        {
+          "at": "2026-12-17T12:14:05.208Z",
+          "source": "teste",
+          "promptTps": 1662.5,
+          "generationTps": 66.91,
+          "context": 32768,
+          "note": "prompt de 3,9K tokens"
+        },
+        {
+          "at": "2026-12-17T12:14:05.208Z",
+          "source": "teste",
+          "promptTps": 1161.5,
+          "generationTps": 55.63,
+          "context": 32768,
+          "note": "prompt de 26K tokens"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf",
+          "sizeBytes": 4683074336,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "32768",
+          "cpuMoe": "",
+          "device": "CUDA0",
+          "gpuLayers": "99",
+          "cacheK": "f16",
+          "cacheV": "f16",
+          "kvUnified": "",
+          "specType": "none",
+          "draftModel": "",
+          "draftMax": "",
+          "extraArgs": "",
+          "flash": "on",
+          "moeCacheMib": "",
+          "moeCacheCpuShare": "",
+          "ubatch": "1024",
+          "version": 2
+        },
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13023"
+      }
+    },
+    {
+      "name": "Jan-Nano sozinho (16K, cache f16)",
+      "note": "Usar com Sessões = 1. Inteiro na GPU (CUDA), 16K, KV f16, -ub 1024: 6,7 GB de VRAM, ~62 tok/s, leitura ~1600 tok/s; com 13K de prompt, 52 tok/s. 24K f16 não cabe; 32K q8 cai para 28 tok/s com prompt longo.",
+      "createdAt": "2026-12-17T12:14:05.208Z",
+      "measurements": [
+        {
+          "at": "2026-12-17T12:14:05.208Z",
+          "source": "teste",
+          "promptTps": 1599,
+          "generationTps": 61.73,
+          "context": 16384,
+          "note": "prompt de 3,9K tokens"
+        },
+        {
+          "at": "2026-12-17T12:14:05.208Z",
+          "source": "teste",
+          "promptTps": 1315.1,
+          "generationTps": 51.52,
+          "context": 16384,
+          "note": "prompt de 13K tokens"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen3-MOE-2x4B-8B-Jan-Nano-Instruct-II.Q4_K_M.gguf",
+          "sizeBytes": 4126490208,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "16384",
+          "cpuMoe": "",
+          "device": "CUDA0",
+          "gpuLayers": "99",
+          "cacheK": "f16",
+          "cacheV": "f16",
+          "kvUnified": "",
+          "specType": "none",
+          "draftModel": "",
+          "draftMax": "",
+          "extraArgs": "",
+          "flash": "on",
+          "moeCacheMib": "",
+          "moeCacheCpuShare": "",
+          "ubatch": "1024",
+          "version": 2
+        },
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13023"
+      }
+    },
+    {
+      "name": "Qwen3-Coder-30B sozinho (64K)",
+      "note": "Usar com Sessões = 1. 64K, -ncmoe 25, KV q4_0, -ub 768: 7,6 GB de VRAM (no limite: -ncmoe 23 ou cache de especialistas não cabem), ~28 tok/s, leitura ~600 tok/s; com 53K de prompt, 12 tok/s. Alternativa: 32K com -ncmoe 23 dá ~30 tok/s.",
+      "createdAt": "2026-12-17T12:14:05.208Z",
+      "measurements": [
+        {
+          "at": "2026-12-17T12:14:05.208Z",
+          "source": "teste",
+          "promptTps": 605.8,
+          "generationTps": 28.02,
+          "context": 65536,
+          "note": "prompt de 3,9K tokens"
+        },
+        {
+          "at": "2026-12-17T12:14:05.208Z",
+          "source": "teste",
+          "promptTps": 396.3,
+          "generationTps": 12.07,
+          "context": 65536,
+          "note": "prompt de 53K tokens"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen3-Coder-30B-A3B-Instruct-Q2_K.gguf",
+          "sizeBytes": 11258611392,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "65536",
+          "cpuMoe": "25",
+          "device": "CUDA0",
+          "gpuLayers": "",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "kvUnified": "",
+          "specType": "none",
+          "draftModel": "",
+          "draftMax": "",
+          "extraArgs": "",
+          "flash": "on",
+          "moeCacheMib": "",
+          "moeCacheCpuShare": "",
+          "ubatch": "768",
+          "version": 2
+        },
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13023"
+      }
+    },
+    {
+      "name": "Ornith 1.5 sozinho (64K, cache de especialistas)",
+      "note": "Usar com Sessões = 1. -ncmoe 38, cache de especialistas 3100 MiB, KV q4_0, -ub 768: 6,2 GB de VRAM, 45 tok/s (33 com 45K de prompt). Bateria v1 15/16 em 3,2 min; v2 longa 23/24 em 11,7 min (43 tok/s). O MTP deixou mais lento (32 tok/s) e não melhorou a nota.",
+      "createdAt": "2026-12-17T22:24:39.431Z",
+      "measurements": [
+        {
+          "at": "2026-12-17T22:24:39.431Z",
+          "source": "teste",
+          "generationTps": 45.4,
+          "context": 65536,
+          "note": "ajuste, prompt curto"
+        },
+        {
+          "at": "2026-12-17T22:24:39.431Z",
+          "source": "teste",
+          "generationTps": 43.3,
+          "context": 65536,
+          "note": "bateria v2 longa, mediana"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf",
+          "sizeBytes": 17437861408,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "65536",
+          "cpuMoe": "38",
+          "device": "CUDA0",
+          "gpuLayers": "",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "kvUnified": "",
+          "specType": "none",
+          "draftModel": "",
+          "draftMax": "",
+          "extraArgs": "",
+          "flash": "on",
+          "moeCacheMib": "3100",
+          "moeCacheCpuShare": "0.95",
+          "ubatch": "768",
+          "version": 2
+        },
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13023"
+      }
+    },
+    {
+      "name": "Gemma 4 E4B sozinho (32K, cache f16)",
+      "note": "Usar com Sessões = 1. Inteiro na GPU, KV f16, -ub 1024: 3,9 GB de VRAM, 78 tok/s (68 com 22K de prompt). Bateria v1 16/16 em 2,2 min; v2 longa 20/24 em 5,1 min. Melhor opção leve.",
+      "createdAt": "2026-12-17T22:24:39.431Z",
+      "measurements": [
+        {
+          "at": "2026-12-17T22:24:39.431Z",
+          "source": "teste",
+          "generationTps": 77.6,
+          "context": 32768,
+          "note": "ajuste, prompt curto"
+        },
+        {
+          "at": "2026-12-17T22:24:39.431Z",
+          "source": "teste",
+          "generationTps": 80.2,
+          "context": 32768,
+          "note": "bateria v2 longa, mediana"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 4977171584,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "32768",
+          "cpuMoe": "",
+          "device": "CUDA0",
+          "gpuLayers": "99",
+          "cacheK": "f16",
+          "cacheV": "f16",
+          "kvUnified": "",
+          "specType": "none",
+          "draftModel": "",
+          "draftMax": "",
+          "extraArgs": "",
+          "flash": "on",
+          "moeCacheMib": "",
+          "moeCacheCpuShare": "",
+          "ubatch": "1024",
+          "version": 2
+        },
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13023"
+      }
+    },
+    {
+      "name": "Gemma 4 26B sozinho (32K, cache q4)",
+      "note": "Usar com Sessões = 1. Divisão automática (-fit on), KV q4_0, -ub 768: 6,7 GB de VRAM, 21 tok/s. Bateria v1 15/16 em 10,1 min; v2 longa 16/24 em 18,8 min, falha nos contextos de 16K e 24K. Abaixo do Ornith e do Gemma E4B.",
+      "createdAt": "2026-12-17T22:24:39.431Z",
+      "measurements": [
+        {
+          "at": "2026-12-17T22:24:39.431Z",
+          "source": "teste",
+          "generationTps": 21.3,
+          "context": 32768,
+          "note": "ajuste, prompt curto"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "gemma-4-26B_q4_0-it.gguf",
+          "sizeBytes": 14439363584,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "32768",
+          "cpuMoe": "",
+          "device": "CUDA0",
+          "gpuLayers": "",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "kvUnified": "",
+          "specType": "none",
+          "draftModel": "",
+          "draftMax": "",
+          "extraArgs": "",
+          "flash": "on",
+          "moeCacheMib": "",
+          "moeCacheCpuShare": "",
+          "ubatch": "768",
+          "version": 2
+        },
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13023"
+      }
+    },
+    {
+      "name": "LFM2.5 8B sozinho (32K, cache f16)",
+      "note": "Usar com Sessões = 1. Inteiro na GPU, KV f16, -ub 1024: 5,6 GB de VRAM, 205 tok/s (183 com 22K de prompt). Bateria v1 12/16 em 0,8 min; v2 longa 14/24 em 2,7 min. Muito rápido, fraco em lógica, código e contexto longo.",
+      "createdAt": "2026-12-17T22:24:39.431Z",
+      "measurements": [
+        {
+          "at": "2026-12-17T22:24:39.431Z",
+          "source": "teste",
+          "generationTps": 205,
+          "context": 32768,
+          "note": "ajuste, prompt curto"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "LFM2.5-8B-A1B-Q4_K_M.gguf",
+          "sizeBytes": 5155564768,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "32768",
+          "cpuMoe": "",
+          "device": "CUDA0",
+          "gpuLayers": "99",
+          "cacheK": "f16",
+          "cacheV": "f16",
+          "kvUnified": "",
+          "specType": "none",
+          "draftModel": "",
+          "draftMax": "",
+          "extraArgs": "",
+          "flash": "on",
+          "moeCacheMib": "",
+          "moeCacheCpuShare": "",
+          "ubatch": "1024",
+          "version": 2
+        },
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13023"
+      }
+    },
+    {
+      "name": "Tiel Coder 35B sozinho (64K, cache de especialistas)",
+      "note": "Usar com Sessões = 1. UD-IQ3_XXS, -ncmoe 38, cache de especialistas 3100 MiB, KV q4_0, -ub 768: 6,2 GB de VRAM, 45 tok/s (33 com 45K de prompt). Bateria v1 14/16 em 3,0 min; v2 longa 21/24 em 10,6 min. Abaixo do Ornith 1.5 (23/24), do qual é derivado.",
+      "createdAt": "2026-12-17T23:20:33.311Z",
+      "measurements": [
+        {
+          "at": "2026-12-17T23:20:33.311Z",
+          "source": "teste",
+          "generationTps": 44.9,
+          "context": 65536,
+          "note": "ajuste, prompt curto"
+        },
+        {
+          "at": "2026-12-17T23:20:33.311Z",
+          "source": "teste",
+          "generationTps": 43,
+          "context": 65536,
+          "note": "bateria v2 longa, mediana"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Tiel-Coder-35B-A3B-MTP-UD-IQ3_XXS.gguf",
+          "sizeBytes": 13600579424,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "65536",
+          "cpuMoe": "38",
+          "device": "CUDA0",
+          "gpuLayers": "",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "kvUnified": "",
+          "specType": "none",
+          "draftModel": "",
+          "draftMax": "",
+          "extraArgs": "",
+          "flash": "on",
+          "moeCacheMib": "3100",
+          "moeCacheCpuShare": "0.95",
+          "ubatch": "768",
+          "version": 2
+        },
+        "family": "cuda",
+        "build": "b13023"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+        "physicalCores": 2,
+        "logicalCores": 4,
+        "ramBytes": 16685948928,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13023"
+      }
+    }
+  ]
+}
