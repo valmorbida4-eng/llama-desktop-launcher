@@ -1097,6 +1097,9 @@ makeCollapsible('hf-card',{plain:true});makeCollapsible('decision-card',{plain:t
 makeCollapsible('audio-card',{alwaysClosed:true});
 $('settings-expand-all').onclick=()=>setAllCards('settings-view',true);
 $('settings-collapse-all').onclick=()=>setAllCards('settings-view',false);
+for(const id of ['monitor-resources-card','monitor-processes-card','monitor-slots-card','monitor-connections-card','monitor-origins-card','monitor-conjunto-card'])makeCollapsible(id,{plain:true,defaultOpen:true});
+$('monitor-expand-all').onclick=()=>setAllCards('monitor-view',true);
+$('monitor-collapse-all').onclick=()=>setAllCards('monitor-view',false);
 makeCollapsible('chat-card',{summary:()=>`Em conversa: ${pickedText('model')}`});
 window.llama.state().then(renderAudio).catch(()=>{});
 const openAppLink=(kind,box)=>async()=>{try{await window.llama.openEngineLink(kind);}catch(e){const m=$(box);m.textContent=e.message||String(e);m.classList.add('error');}};

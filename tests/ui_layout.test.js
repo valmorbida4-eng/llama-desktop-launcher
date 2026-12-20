@@ -170,3 +170,16 @@ test('botão da janela de vídeos diz que baixa o vídeo', () => {
     assert.ok(line && line.includes('Baixar vídeo') && !line.includes('Abrir no navegador'), `${f} ainda cita Abrir no navegador nos vídeos`);
   }
 });
+
+test('Monitor recolhível, com Abrir tudo e Recolher tudo', () => {
+  const html = read('src/index.html'), src = read('src/renderer.ts');
+  const start = html.indexOf('id="monitor-view"'), view = html.slice(start, html.indexOf('id="onboarding-view"'));
+  const cards = [...view.matchAll(/<section[^>]*class="card[^"]*"[^>]*>/g)].map(m => (m[0].match(/id="([^"]+)"/) || [])[1]);
+  assert.equal(cards.length, 6);
+  assert.ok(cards.every(Boolean), 'todo cartão do Monitor precisa de id');
+  const loop = (src.match(/for\(const id of \[([^\]]*)\]\)makeCollapsible\(id,\{plain:true,defaultOpen:true\}\)/) || ['', ''])[1];
+  for (const id of cards) assert.ok(loop.includes(`'${id}'`), `${id} não é recolhível`);
+  assert.ok(view.includes('id="monitor-expand-all"') && view.includes('id="monitor-collapse-all"'));
+  assert.match(src, /\$\('monitor-expand-all'\)\.onclick=\(\)=>setAllCards\('monitor-view',true\)/);
+  assert.match(src, /\$\('monitor-collapse-all'\)\.onclick=\(\)=>setAllCards\('monitor-view',false\)/);
+});
