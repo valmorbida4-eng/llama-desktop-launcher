@@ -12,9 +12,13 @@ As versões PDF ficam em `docs/`, acompanham o instalador e abrem pelo rodapé d
 
 **Vídeo de apresentação (v0.42.0, 3 min):** instalação com SHA-256, motores (llama.cpp, forks, vLLM e Strata), perfis e autotuning, Principal, Revisor e Decisor com origem Local, API ou CLI, integrações, rede e as ferramentas do modelo no llama.cpp e no Strata (Pesquisa na web, Navegador e Pastas do modelo).
 
-VIDEO_PT_BR
+https://github.com/user-attachments/assets/28966055-56fa-48be-aa05-d990ac484b99
 
-Versão com legendas em inglês: VIDEO_EN
+<details><summary>Versão com legendas em inglês / English subtitles</summary>
+
+https://github.com/user-attachments/assets/f67a97d7-671d-42c8-8fc6-4bed4929fe0c
+
+</details>
 
 Aplicativo instalável para executar modelos de linguagem locais no Windows, Linux e macOS, com [llama.cpp](https://github.com/ggml-org/llama.cpp) (GGUF), [vLLM](https://github.com/vllm-project/vllm) (pastas Hugging Face) e [Strata](https://github.com/Niko1221/Strata)/[PolyStrata](https://github.com/simplexai-labs/PolyStrata). Derivado das ideias e dos ajustes do launcher WinForms feito para Célio em `Laucher Ollama.cpp com vulkan`. Este aplicativo **não é o Ollama** e não é um produto oficial da ggml-org, do vLLM ou do Strata.
 
