@@ -103,3 +103,14 @@ test('revisão: modo inicial é o mais restritivo entre navegador e pastas, e a 
   assert.ok(html.includes("modes.every(m=>m==='automatico')"),'Automático só quando todos estão em Automático');
   assert.ok(html.includes('approvalPreview'),'cartão de aprovação mostra o começo do conteúdo');
 });
+
+test('vLLM: página do launcher sem ferramentas e botão da API do vLLM',()=>{
+  const html=page.chatPage('n',{engine:'vLLM',tools:false,monitorLabel:'API do vLLM'});
+  const cfg=JSON.parse(html.match(/const CONFIG=(\{.*?\});\r?\n/)[1].replace(/\\u003c/g,'<'));
+  assert.equal(cfg.tools,false);assert.equal(cfg.monitorLabel,'API do vLLM');
+  assert.ok(html.includes('O vLLM só aceita ferramentas com um ajuste próprio para cada família de modelo.'));
+  assert.match(html,/CONFIG\.tools===false/);
+  assert.match(html,/CONFIG\.monitorLabel\|\|'Monitor do '\+CONFIG\.engine/);
+  const padrao=JSON.parse(page.chatPage('n',{}).match(/const CONFIG=(\{.*?\});\r?\n/)[1].replace(/\\u003c/g,'<'));
+  assert.equal(padrao.tools,true);
+});

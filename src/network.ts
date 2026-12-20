@@ -102,7 +102,7 @@ function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,optio
       const page=chatRoute(req.method,path);
       if(page==='chat'){sendChatPage(res,options.chatPage,setCookieHeader);return;}
       if(page==='asset'){sendChatAsset(res,path,req.method);return;}
-      if(page==='monitor')path='/';
+      if(page==='monitor')path=options.chatPage.monitorPath||'/';
     }
     const upstream=http.request({hostname:targetHost,port:targetPort,method:req.method,path,headers},incoming=>{
       const outgoing={...incoming.headers};delete outgoing['access-control-allow-origin'];delete outgoing['access-control-allow-credentials'];
@@ -294,7 +294,7 @@ function sendChatPage(res,options,setCookie=null) {
   const nonce=crypto.randomBytes(16).toString('base64');
   const headers=page.chatPageHeaders(nonce);
   if(setCookie)headers['set-cookie']=setCookie;
-  res.writeHead(200,headers);res.end(page.chatPage(nonce,{model:options?.model||null,engine:options?.engine||'Strata'}));
+  res.writeHead(200,headers);res.end(page.chatPage(nonce,{model:options?.model||null,engine:options?.engine||'Strata',tools:options?.tools!==false,monitorLabel:options?.monitorLabel||null}));
 }
 // Sem navegador na máquina (VPS, Colab, VM sem interface): o que mostrar para abrir a interface de outro computador.
 // A interface sempre escuta em 127.0.0.1 (com a chave, por um proxy local com token na URL), então o túnel

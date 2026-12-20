@@ -46,3 +46,14 @@ test('monitor pela rede também não troca o modelo',async()=>{
     assert.deepEqual(hits,[]);
   }finally{share.close();up.close();}
 });
+
+test('o botão do motor abre o caminho do motor (/docs no vLLM)',async()=>{
+  const hits=[];const up=http.createServer((req,res)=>{hits.push(req.url);res.end('ok');});const upPort=await listen(up);
+  const token='tok'+'z'.repeat(40);const opts={chatPage:{model:'m',engine:'vLLM',monitorPath:'/docs',tools:false}};
+  const first=await network.createProxy('127.0.0.1',upPort,null,0,token,opts);const port=first.address().port;first.close();
+  const proxy=await network.createProxy('127.0.0.1',upPort,null,port,token,opts);
+  try{
+    await new Promise((ok,fail)=>http.get({host:'127.0.0.1',port,path:'/monitor',headers:{host:'127.0.0.1:'+port,cookie:'llama_token='+token}},res=>{res.resume();res.on('end',ok);}).on('error',fail));
+    assert.deepEqual(hits,['/docs']);
+  }finally{proxy.close();up.close();}
+});

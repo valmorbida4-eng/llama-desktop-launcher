@@ -20,8 +20,8 @@ function chatPageHeaders(nonce: string): Record<string,string> {
   };
 }
 
-function chatPage(nonce: string,options: {model?: string|null; engine?: string; monitor?: boolean}={}): string {
-  const config=jsonForScript({model:options.model||null,engine:options.engine||'Strata',monitor:options.monitor!==false?MONITOR_PATH:null,toolDefs:require('./model_tools').toolDefs()});
+function chatPage(nonce: string,options: {model?: string|null; engine?: string; monitor?: boolean; tools?: boolean; monitorLabel?: string|null}={}): string {
+  const config=jsonForScript({model:options.model||null,engine:options.engine||'Strata',monitor:options.monitor!==false?MONITOR_PATH:null,tools:options.tools!==false,monitorLabel:options.monitorLabel||null,toolDefs:require('./model_tools').toolDefs()});
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -751,23 +751,26 @@ document.addEventListener('dragleave',e=>{if(hasFiles(e)&&dragDepth&&--dragDepth
 document.addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault();});
 document.addEventListener('drop',e=>{dragDepth=0;document.body.classList.remove('dragging');if(hasFiles(e)){e.preventDefault();addFiles(e.dataTransfer.files);}});
 $('new').onclick=()=>{if(editing)endEdit(true);state.current=null;webOn=!!webCfg.defaultOn;showWeb();brOn=!!brCfg.defaultOn;fdOn=!!(fdCfg.defaultOn&&fdCfg.allowed);fdWork=fdCfg.trabalho||'';brMode=initialMode();showBrowser();persist();render();closeMenu();input.focus();};
-function showWeb(){const b=$('web-toggle');b.hidden=!webCfg.enabled;b.setAttribute('aria-pressed',String(!!webOn&&!!webCfg.enabled));
-  b.title=webOn?'Pesquisa na web ligada nesta conversa ('+(webCfg.providerLabel||'')+'). Clique para desligar.':'Deixar o modelo pesquisar na internet nesta conversa';}
+// Motor sem ferramentas (vLLM): os botões aparecem desligados, com o motivo.
+const NO_TOOLS_WHY='O vLLM só aceita ferramentas com um ajuste próprio para cada família de modelo.';
+function noTools(b){if(CONFIG.tools===false){b.disabled=true;b.setAttribute('aria-pressed','false');b.title=NO_TOOLS_WHY;}}
+function showWeb(){if(CONFIG.tools===false)webOn=false;const b=$('web-toggle');b.hidden=!webCfg.enabled;b.setAttribute('aria-pressed',String(!!webOn&&!!webCfg.enabled));
+  b.title=webOn?'Pesquisa na web ligada nesta conversa ('+(webCfg.providerLabel||'')+'). Clique para desligar.':'Deixar o modelo pesquisar na internet nesta conversa';noTools(b);}
 // O modo (Aprovar/Automático) vale para o navegador e para as pastas; começa em Automático só se todos os liberados estão em Automático.
 function initialMode(){const modes=[];if(brCfg.enabled&&brCfg.allowed)modes.push(brCfg.mode);if(fdCfg.enabled&&fdCfg.allowed)modes.push(fdCfg.mode);return modes.length&&modes.every(m=>m==='automatico')?'automatico':'aprovar';}
 function showMode(){const sel=$('browser-mode');const on=!!(brCfg.enabled&&brCfg.allowed&&brOn)||!!(fdCfg.enabled&&fdCfg.allowed&&fdOn);sel.hidden=!on;sel.value=brMode;}
-function showFolders(){const b=$('folders-toggle');const can=!!(fdCfg.enabled&&fdCfg.allowed);
+function showFolders(){if(CONFIG.tools===false)fdOn=false;const b=$('folders-toggle');const can=!!(fdCfg.enabled&&fdCfg.allowed);
   b.hidden=!can;b.setAttribute('aria-pressed',String(can&&fdOn));
   b.title=fdOn?'Pastas ligadas nesta conversa: '+(fdCfg.folders||[]).map(f=>f.nome).join(', ')+'. Clique para desligar.':'Deixar o modelo usar as pastas escolhidas no launcher nesta conversa';
   const w=$('folders-work');w.hidden=!(can&&fdOn);
   const opts=[['','Sem pasta de trabalho']].concat((fdCfg.folders||[]).map(f=>[f.nome,'Trabalho: '+f.nome]));
   w.replaceChildren(...opts.map(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o;}));
-  if(!(fdCfg.folders||[]).some(f=>f.nome===fdWork))fdWork='';w.value=fdWork;showMode();}
+  if(!(fdCfg.folders||[]).some(f=>f.nome===fdWork))fdWork='';w.value=fdWork;noTools(b);showMode();}
 $('folders-work').onchange=e=>{fdWork=e.target.value;setStatus(fdWork?'Pasta de trabalho: '+fdWork+'.':'Sem pasta de trabalho.');};
 $('folders-toggle').onclick=()=>{fdOn=!fdOn;showFolders();setStatus(fdOn?'Pastas ligadas: o modelo lê '+(fdCfg.folders||[]).map(f=>f.nome).join(', ')+(brMode==='automatico'?' e grava sem pedir aprovação.':' e pede aprovação antes de gravar.'):'Pastas desligadas.','ok');input.focus();};
-function showBrowser(){const b=$('browser-toggle');const can=!!(brCfg.enabled&&brCfg.allowed);
+function showBrowser(){if(CONFIG.tools===false)brOn=false;const b=$('browser-toggle');const can=!!(brCfg.enabled&&brCfg.allowed);
   b.hidden=!can;b.setAttribute('aria-pressed',String(can&&brOn));showMode();showFolders();
-  b.title=brOn?'Navegador ligado nesta conversa: o modelo abre sites numa janela do launcher. Clique para desligar.':'Deixar o modelo usar o navegador nesta conversa';}
+  b.title=brOn?'Navegador ligado nesta conversa: o modelo abre sites numa janela do launcher. Clique para desligar.':'Deixar o modelo usar o navegador nesta conversa';noTools(b);}
 $('browser-toggle').onclick=()=>{brOn=!brOn;showBrowser();setStatus(brOn?'Navegador ligado: o modelo abre sites numa janela do launcher, '+(brMode==='automatico'?'sem pedir aprovação.':'pedindo aprovação antes de ações finais.'):'Navegador desligado.','ok');input.focus();};
 $('browser-mode').onchange=()=>{brMode=$('browser-mode').value==='automatico'?'automatico':'aprovar';setStatus(brMode==='automatico'?'Modo automático: o modelo age sem pedir aprovação nesta conversa.':'Modo aprovar: o modelo pede aprovação antes de ações finais e de gravar arquivos.','ok');};
 $('web-toggle').onclick=()=>{webOn=!webOn;showWeb();setStatus(webOn?'Pesquisa na web ligada: o modelo pode buscar e ler páginas.':'Pesquisa na web desligada.','ok');input.focus();};
@@ -806,7 +809,7 @@ $('options').addEventListener('close',()=>{if($('options').returnValue!=='save')
   prefs={profiles:prefs.profiles||[],system:$('system').value,temperature:Number.isFinite(t)?Math.min(2,Math.max(0,t)):0.7,maxTokens:Number.isFinite(m)&&m>=16?Math.round(m):4096,showThinking:$('show-thinking').checked};
   try{localStorage.setItem(PREFS,JSON.stringify(prefs));}catch{}render();});
 // o monitor abre dentro da página (a conversa continua, inclusive uma resposta em andamento) e o mesmo botão volta
-if(CONFIG.monitor){const b=$('monitor'),frame=$('monitor-frame'),label='Monitor do '+CONFIG.engine,setLabel=s=>{b.querySelector('.label').textContent=s;b.setAttribute('aria-label',s);};setLabel(label);b.hidden=false;
+if(CONFIG.monitor){const b=$('monitor'),frame=$('monitor-frame'),label=CONFIG.monitorLabel||'Monitor do '+CONFIG.engine,setLabel=s=>{b.querySelector('.label').textContent=s;b.setAttribute('aria-label',s);};setLabel(label);b.hidden=false;
   b.onclick=()=>{const open=!document.body.classList.contains('monitor');
     if(open&&!frame.getAttribute('src'))frame.src=CONFIG.monitor;
     document.body.classList.toggle('monitor',open);frame.hidden=!open;b.setAttribute('aria-pressed',String(open));
