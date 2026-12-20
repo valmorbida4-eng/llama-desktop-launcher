@@ -139,3 +139,12 @@ test('estilos de filho direto valem dentro do corpo recolhível', () => {
   assert.match(css, /#update-card small\.update-note|#update-card \.collapse-body>small/);
   assert.match(css, /#model-folders-card \.check\{margin:8px 0\}/);
 });
+
+test('janela de vídeos cabe na tela com o player aberto', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'style.css'), 'utf8');
+  const list = css.match(/#videos-list\{([^}]*)\}/);
+  assert.ok(list && /max-height:\s*(\d+)vh/.test(list[1]) && /overflow(-y)?:\s*auto/.test(list[1]), 'a lista precisa rolar sozinha');
+  const player = css.match(/#videos-player\{[^}]*max-height:\s*(\d+)vh/);
+  const listVh = Number(list[1].match(/max-height:\s*(\d+)vh/)[1]);
+  assert.ok(player && Number(player[1]) + listVh <= 72, 'lista e player juntos deixam espaço para título e botões');
+});
