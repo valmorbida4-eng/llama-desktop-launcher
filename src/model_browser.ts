@@ -31,7 +31,7 @@ function createModelBrowser(getConfig: ()=>any) {
   let generation=0;let lastSnapshot: Map<number,{kind: string; label: string}>=new Map();
   let queue: Promise<any>=Promise.resolve();
   let current: {abort: (e: any)=>void}|null=null;
-  let busy=false,stoppedFlag=false,lastBlocked='';
+  let busy=false,stoppedFlag=false,lastBlocked='',mainFrameError: any=null;
   const cfg=()=>core.normalizeBrowserConfig(getConfig());
 
   ipcMain.on('navegador-modelo-parar',(e: any)=>{if(bar&&e.sender===bar.webContents)stop();});
@@ -82,6 +82,7 @@ function createModelBrowser(getConfig: ()=>any) {
     await bar.webContents.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(page.BAR_HTML()));
     const wc=site.webContents;
     wc.setWindowOpenHandler(({url}: any)=>{if(/^https?:/i.test(url))wc.loadURL(url).catch(()=>{});return {action:'deny'};});
+    wc.on('did-fail-load',(_e: any,code: number,description: string,url: string,isMainFrame: boolean)=>{if(isMainFrame&&code!==-3)mainFrameError={code,description,url};});
     for(const ev of ['did-navigate','did-navigate-in-page','page-title-updated'])wc.on(ev,()=>{sendState();if(win&&!win.isDestroyed())win.setTitle('Navegador do modelo — '+(wc.getTitle()||shortUrl(wc.getURL())));});
     win.on('closed',()=>{
       const c=current;win=null;bar=null;site=null;lastSnapshot=new Map();
@@ -145,6 +146,12 @@ function createModelBrowser(getConfig: ()=>any) {
   }
 
   async function perform(input: any,mode: string,signal: AbortSignal): Promise<{text: string; step: string}> {
+    lastBlocked='';mainFrameError=null;
+    const r=await performTool(input,mode,signal);
+    if(mainFrameError&&lastBlocked)r.text='Aviso: a página tentou ir para um endereço fora da internet pública ('+lastBlocked+') e o navegador bloqueou.\n'+r.text;
+    return r;
+  }
+  async function performTool(input: any,mode: string,signal: AbortSignal): Promise<{text: string; step: string}> {
     const wc=site.webContents;const args=input.args||{};
     switch(input.tool){
       case 'browser_open':{
@@ -153,12 +160,11 @@ function createModelBrowser(getConfig: ()=>any) {
         if(url.username||url.password)throw fail('Endereços com usuário e senha não são abertos.');
         const host=url.hostname.replace(/^\[|\]$/g,'');
         if((require('node:net').isIP(host)&&!webTools.isPublicAddress(host))||host==='localhost'||host.endsWith('.localhost'))throw fail(BLOCKED);
-        lastBlocked='';let loadError: any=null;
-        wc.loadURL(url.href).catch((e: any)=>{loadError=e;});
+        wc.loadURL(url.href).catch(()=>{});
         await settle(signal);
-        if(loadError&&loadError.code!=='ERR_ABORTED'&&loadError.errno!==-3){
-          if(lastBlocked)throw fail(BLOCKED);
-          throw fail('Não foi possível abrir '+shortUrl(url.href)+' ('+String(loadError.code||loadError.message||'erro').slice(0,60)+').');
+        if(mainFrameError){
+          if(lastBlocked)throw fail(BLOCKED+' (bloqueado: '+lastBlocked+')');
+          throw fail('Não foi possível abrir '+shortUrl(url.href)+' ('+String(mainFrameError.description||mainFrameError.code).slice(0,60)+').');
         }
         return {text:(await snapshot(input.max)).text,step:'Abriu '+shortUrl(wc.getURL()||url.href)};
       }
