@@ -14,6 +14,8 @@ const MAX_READ_BYTES=5*1024*1024,MAX_WRITE_BYTES=1024*1024,MAX_LIST=500,MAX_SCAN
 const SKIP_DIRS=new Set(['.git','node_modules']);
 const TOOLS=new Set(['folder_list','file_read','file_search','folder_create','file_write']);
 const fail=(message: string,status?: number,extra: any={})=>Object.assign(Error(message),status?{status}:{},extra);
+const SEARCH_BYTES=200*1024*1024,SEARCH_MS=20000;
+const aborted=()=>Object.assign(Error('cancelado'),{name:'AbortError'});
 const OUTSIDE='Caminho fora das pastas liberadas: atalhos e junções que apontam para fora não são seguidos.';
 
 function within(root: string,p: string): boolean {
@@ -57,6 +59,19 @@ function createModelFolders(getConfig: ()=>any,opts: {trash?: (p: string)=>Promi
     return {entry,root,target,display,stat};
   }
 
+  // Gravação vale pela pasta configurada mais específica que contém o alvo: uma pasta só leitura dentro de uma pasta
+  // com gravação continua só leitura, qualquer que seja o apelido usado.
+  async function canWrite(r: any,c: any) {
+    let best: any=null,bestLen=-1;
+    for(const f of c.list){
+      let real: string;try{real=await fsp.realpath(f.path);}catch{continue;}
+      if(within(sameCase(real),sameCase(r.target))&&real.length>bestLen){best=f;bestLen=real.length;}
+    }
+    return !!(best&&best.write);
+  }
+  function guardWrite(r: any,parts: string[],isFile: boolean) {
+    const blocked=core.writeBlocked(parts,isFile);if(blocked)throw fail(blocked);
+  }
   async function list(args: any,c: any,max: number) {
     const p=String(args.path||'').trim();
     if(!p||p==='/'||p==='.'){
@@ -101,7 +116,7 @@ function createModelFolders(getConfig: ()=>any,opts: {trash?: (p: string)=>Promi
     return {text:head+text.trimEnd()+tail,step:'Leu '+r.display+(from>1||last<lines.length?' (linhas '+from+'–'+last+')':'')};
   }
 
-  async function search(args: any,c: any,max: number) {
+  async function search(args: any,c: any,max: number,signal?: AbortSignal) {
     const q=String(args.query||'').trim();
     if(!q)throw fail('Informe o que buscar (query).');
     const needle=q.toLowerCase();
@@ -109,11 +124,12 @@ function createModelFolders(getConfig: ()=>any,opts: {trash?: (p: string)=>Promi
     const p=String(args.path||'').trim();
     if(p&&p!=='/'&&p!=='.'){const r=await resolve(p,c);if(!r.stat||!r.stat.isDirectory())throw fail(r.display+' não é uma pasta.');starts.push({dir:r.target,display:r.display,root:r.root});}
     else for(const f of core.aliasesOf(c.list)){try{const root=await fsp.realpath(f.path);starts.push({dir:root,display:f.alias,root});}catch{}}
-    const results: string[]=[];let scanned=0,capped=false;
+    const results: string[]=[];let scanned=0,capped=false,bytes=0;const deadline=Date.now()+SEARCH_MS;
     const walk=async(dir: string,display: string,root: string)=>{
       let dirents: any[]=[];try{dirents=await fsp.readdir(dir,{withFileTypes:true});}catch{return;}
       for(const d of dirents){
-        if(results.length>=MAX_RESULTS||scanned>=MAX_SCAN){capped=true;return;}
+        if(signal?.aborted)throw aborted();
+        if(results.length>=MAX_RESULTS||scanned>=MAX_SCAN||bytes>=SEARCH_BYTES||Date.now()>deadline){capped=true;return;}
         const full=nodePath.join(dir,d.name),shown=display+'/'+d.name;
         if(d.isSymbolicLink())continue; // atalhos e junções não são seguidos na busca
         if(d.isDirectory()){if(!SKIP_DIRS.has(d.name))await walk(full,shown,root);continue;}
@@ -123,6 +139,7 @@ function createModelFolders(getConfig: ()=>any,opts: {trash?: (p: string)=>Promi
         let st: any;try{st=await fsp.stat(full);}catch{continue;}
         if(st.size>MAX_SEARCH_FILE)continue;
         let buf: Buffer;try{buf=await fsp.readFile(full);}catch{continue;}
+        bytes+=buf.length;
         if(core.looksBinary(buf))continue;
         const lines=buf.toString('utf8').split(/\r?\n/);
         for(let i=0;i<lines.length&&results.length<MAX_RESULTS;i++)if(lines[i].toLowerCase().includes(needle))results.push(shown+':'+(i+1)+': '+lines[i].trim().slice(0,200));
@@ -138,7 +155,8 @@ function createModelFolders(getConfig: ()=>any,opts: {trash?: (p: string)=>Promi
 
   async function create(args: any,c: any) {
     const r=await resolve(args.path,c);
-    if(!r.entry.write)throw fail('A pasta '+r.entry.alias+' é só leitura. O usuário pode liberar a gravação em Configurações do launcher.');
+    guardWrite(r,core.splitModelPath(args.path).rest,false);
+    if(!r.entry.write||!await canWrite(r,c))throw fail('A pasta '+r.display.split('/').slice(0,-1).join('/')+' é só leitura. O usuário pode liberar a gravação em Configurações do launcher.');
     if(r.stat&&!r.stat.isDirectory())throw fail(r.display+' já existe e é um arquivo.');
     await fsp.mkdir(r.target,{recursive:true});
     return {text:'Pasta '+r.display+' pronta.',step:'Criou a pasta '+r.display};
@@ -150,8 +168,10 @@ function createModelFolders(getConfig: ()=>any,opts: {trash?: (p: string)=>Promi
     const content=args.content;
     if(Buffer.byteLength(content,'utf8')>MAX_WRITE_BYTES)throw fail('Conteúdo grande demais para gravar (o limite é 1 MB por arquivo).');
     const r=await resolve(args.path,c);
-    if(!r.entry.write)throw fail('A pasta '+r.entry.alias+' é só leitura. O usuário pode liberar a gravação em Configurações do launcher.');
-    if(!core.splitModelPath(args.path).rest.length)throw fail('Informe o nome do arquivo dentro da pasta, como '+r.entry.alias+'/notas.txt.');
+    const rest=core.splitModelPath(args.path).rest;
+    guardWrite(r,rest,true);
+    if(!r.entry.write||!await canWrite(r,c))throw fail('A pasta '+r.display.split('/').slice(0,-1).join('/')+' é só leitura. O usuário pode liberar a gravação em Configurações do launcher.');
+    if(!rest.length)throw fail('Informe o nome do arquivo dentro da pasta, como '+r.entry.alias+'/notas.txt.');
     if(r.stat&&r.stat.isDirectory())throw fail(r.display+' é uma pasta.');
     const exists=!!r.stat;
     if(mode==='aprovar'){
@@ -159,6 +179,7 @@ function createModelFolders(getConfig: ()=>any,opts: {trash?: (p: string)=>Promi
       const st=input.aprovado?approvals.check(input.aprovado,input.conversa,'file_write',null,key):'invalida';
       if(st!=='ok'){
         const p: any=approvals.request(input.conversa,'file_write',null,core.describeWrite(r.display,content.length,exists),key);
+        p.previa=core.writePreview(content);
         if(st==='expirada')p.aviso='A aprovação anterior venceu (vale 5 minutos). Aprove de novo se ainda quiser.';
         throw fail('Esta gravação precisa da aprovação do usuário: '+p.descricao+'.',428,{aprovacao:p});
       }
@@ -170,7 +191,7 @@ function createModelFolders(getConfig: ()=>any,opts: {trash?: (p: string)=>Promi
       step:(exists?'Substituiu ':'Gravou ')+r.display+(exists?' (versão anterior na Lixeira)':'')};
   }
 
-  async function act(input: any,origem: 'local'|'rede'): Promise<{text: string; step: string}> {
+  async function act(input: any,origem: 'local'|'rede',signal?: AbortSignal): Promise<{text: string; step: string}> {
     const c=cfg();
     if(!c.enabled)throw fail('As pastas do modelo estão desligadas em Configurações do launcher.',403);
     if(origem==='rede'&&!c.network)throw fail('As pastas do modelo não estão liberadas para a página aberta pela rede.',403);
@@ -179,12 +200,22 @@ function createModelFolders(getConfig: ()=>any,opts: {trash?: (p: string)=>Promi
     const args=input.args&&typeof input.args==='object'?input.args:{};
     const max=Math.max(1000,Math.min(12000,Math.floor(Number(input.max)||12000)));
     const mode=input.modo==='automatico'||input.modo==='aprovar'?input.modo:c.mode;
-    switch(input.tool){
-      case 'folder_list':return list(args,c,max);
-      case 'file_read':return read(args,c,max);
-      case 'file_search':return search(args,c,max);
-      case 'folder_create':return create(args,c);
-      default:return write({...input,args},c,mode);
+    try{
+      switch(input.tool){
+        case 'folder_list':return await list(args,c,max);
+        case 'file_read':return await read(args,c,max);
+        case 'file_search':return await search(args,c,max,signal);
+        case 'folder_create':return await create(args,c);
+        default:return await write({...input,args},c,mode);
+      }
+    }catch(e: any){
+      // Erros do sistema (EEXIST, EPERM...) trazem o caminho completo do computador: o modelo e a página pela rede
+      // recebem só o caminho que o modelo pediu e o código do erro.
+      if(e&&e.code&&e.syscall){
+        const shown=String(args.path||'').replace(/[\\]+/g,'/').trim().slice(0,200)||'a pasta';
+        throw fail('Não foi possível concluir em '+shown+' ('+e.code+').');
+      }
+      throw e;
     }
   }
 

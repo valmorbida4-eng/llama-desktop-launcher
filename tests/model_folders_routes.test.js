@@ -56,3 +56,22 @@ test('página aberta pela rede só usa as pastas com permissão',async()=>{
     r=await call('POST','/_chat/folders/act',JSON.stringify({tool:'folder_list',conversa:'c'}));assert.equal(r.status,200);
   }finally{share.close();up.close();}
 });
+
+test('revisão: corpo grande em vários pedaços não corrompe acentos',async()=>{
+  const {cfg,root,api}=folders();cfg.enabled=true;cfg.mode='automatico';
+  const up=http.createServer((req,res)=>res.end('upstream'));const upPort=await listen(up);
+  const token='tok'+'y'.repeat(40);
+  const first=await network.createProxy('127.0.0.1',upPort,null,0,token,{chatPage:{model:'m',engine:'Strata',folders:api}});
+  const port=first.address().port;first.close();
+  const proxy=await network.createProxy('127.0.0.1',upPort,null,port,token,{chatPage:{model:'m',engine:'Strata',folders:api}});
+  const alias=api.config('local').folders[0].nome;
+  const content='ação '.repeat(40000);
+  const body=Buffer.from(JSON.stringify({tool:'file_write',args:{path:alias+'/acentos.txt',content},conversa:'c'}),'utf8');
+  const cut=body.indexOf(Buffer.from('ç','utf8'),70000)+1;
+  try{
+    const r=await new Promise((ok,fail)=>{const req=http.request({host:'127.0.0.1',port,method:'POST',path:'/_chat/folders/act',headers:{host:'127.0.0.1:'+port,cookie:'llama_token='+token,'content-type':'application/json'}},res=>{let b='';res.on('data',d=>b+=d);res.on('end',()=>ok({status:res.statusCode,body:b}));});req.on('error',fail);
+      req.write(body.subarray(0,cut));setTimeout(()=>{req.end(body.subarray(cut));},30);});
+    assert.equal(r.status,200,r.body);
+    assert.equal(fs.readFileSync(path.join(root,'acentos.txt'),'utf8'),content);
+  }finally{proxy.close();up.close();}
+});

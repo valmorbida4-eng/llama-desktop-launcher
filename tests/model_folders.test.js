@@ -107,3 +107,49 @@ test('Configurações tem a seção Pastas do modelo',()=>{
   const p=fs.readFileSync(path.join(__dirname,'..','src','preload.ts'),'utf8');
   for(const s of ['foldersSet:','foldersAdd:','foldersRemove:','foldersWrite:'])assert.ok(p.includes(s),s);
 });
+
+test('revisão: erro do sistema não mostra o caminho completo',async()=>{
+  const {act,base}=setup(true,'automatico');
+  for(const [tool,args] of [['file_write',{path:'Docs/a.txt/x.md',content:'x'}],['folder_create',{path:'Docs/a.txt/sub'}]]){
+    const r=await act(tool,args);assert.equal(r.ok,false,tool);
+    assert.ok(!r.error.includes(base)&&!/[A-Za-z]:\\/.test(r.error),'sem caminho: '+r.error);
+    assert.match(r.error,/Docs\/a\.txt/);
+  }
+});
+
+test('revisão: .git, .vscode, executáveis e caracteres de direção recusados',async()=>{
+  const {act}=setup(true,'automatico');
+  for(const p of ['Docs/.git/config','Docs/sub/.GIT/hooks/pre-commit','Docs/.vscode/tasks.json','Docs/run.bat','Docs/x.PS1','Docs/a.js','Docs/l.url','Docs/s.hta','Docs/p.cmd'])
+    assert.match((await act('file_write',{path:p,content:'x'})).error,/não é permitido/,p);
+  assert.match((await act('folder_create',{path:'Docs/.git'})).error,/não é permitido/);
+  assert.throws(()=>core.splitModelPath('Docs/notas\u202Etxt.bat'),/não é permitido/);
+  assert.ok((await act('file_write',{path:'Docs/notas.md',content:'ok'})).ok);
+});
+
+test('revisão: pasta só leitura dentro de pasta com gravação continua só leitura',async()=>{
+  const base=fs.mkdtempSync(path.join(os.tmpdir(),'aninhada-'));const outer=path.join(base,'Projetos'),inner=path.join(outer,'cliente');
+  fs.mkdirSync(inner,{recursive:true});
+  const f=createModelFolders(()=>({enabled:true,mode:'automatico',list:[{path:outer,write:true},{path:inner,write:false}]}),{trash:async()=>{}});
+  const r=await f.act({tool:'file_write',args:{path:'Projetos/cliente/a.md',content:'x'},conversa:'c'},'local').catch(e=>e);
+  assert.match(r.message,/só leitura/);assert.ok(!fs.existsSync(path.join(inner,'a.md')));
+  const c=await f.act({tool:'folder_create',args:{path:'Projetos/cliente/nova'},conversa:'c'},'local').catch(e=>e);assert.match(c.message,/só leitura/);
+  assert.ok((await f.act({tool:'file_write',args:{path:'Projetos/b.md',content:'x'},conversa:'c'},'local')).text);
+});
+
+test('revisão: aprovação mostra o começo do conteúdo',async()=>{
+  const {act}=setup();
+  const r=await act('file_write',{path:'Docs/n.md',content:Array.from({length:30},(_,i)=>'linha '+(i+1)).join('\n')});
+  assert.equal(r.status,428);assert.match(r.aprovacao.previa,/^linha 1\nlinha 2/);assert.ok(!r.aprovacao.previa.includes('linha 21'));assert.match(r.aprovacao.previa,/mais 10 linhas/);
+});
+
+test('revisão: busca para com o sinal e com o orçamento',async()=>{
+  const {f}=setup(true,'automatico');
+  const ac=new AbortController();ac.abort();
+  const r=await f.act({tool:'file_search',args:{query:'linha'},conversa:'c'},'local',ac.signal).catch(e=>e);
+  assert.equal(r.name,'AbortError');
+});
+
+test('revisão: Configurações recusa pastas do motor e do Strata',()=>{
+  const m=fs.readFileSync(path.join(__dirname,'..','src','main.ts'),'utf8');
+  assert.ok(m.includes('Essa pasta tem programas que o launcher executa'),'recusa pastas de motores');
+});

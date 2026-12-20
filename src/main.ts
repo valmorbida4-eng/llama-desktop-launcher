@@ -1508,6 +1508,9 @@ ipcMain.handle('folders-add',async e=>{validateSender(e);const c=foldersConfig()
   if(installRoot&&core.isWithin(installRoot,dir))throw Error('Escolha uma pasta fora da instalação do aplicativo.');
   if(core.isWithin(app.getPath('userData'),dir)||core.isWithin(dir,app.getPath('userData')))throw Error('Essa pasta contém os dados internos do launcher (chaves e configurações). Escolha outra.');
   if(path.parse(dir).root===path.resolve(dir))throw Error('Escolha uma pasta, não a unidade inteira.');
+  // Motores e o Strata rodam código dessas pastas (um .pth no .venv, por exemplo): gravar nelas viraria execução.
+  const runs=[enginesRoot(),configuration.engineDir,configuration.strataDir,configuration.vllmDir].filter((d: any)=>typeof d==='string'&&d);
+  if(runs.some((d: string)=>core.isWithin(d,dir)||core.isWithin(dir,d)))throw Error('Essa pasta tem programas que o launcher executa (motores). Escolha outra.');
   return saveFolders({...c,list:[...c.list,{path:dir,write:false}]});});
 ipcMain.handle('folders-remove',(e,index)=>{validateSender(e);const c=foldersConfig();if(!Number.isInteger(index)||!c.list[index])throw Error('Pasta inválida.');return saveFolders({...c,list:c.list.filter((_: any,i: number)=>i!==index)});});
 ipcMain.handle('folders-write',(e,index,write)=>{validateSender(e);const c=foldersConfig();if(!Number.isInteger(index)||!c.list[index])throw Error('Pasta inválida.');return saveFolders({...c,list:c.list.map((f: any,i: number)=>i===index?{...f,write:write===true}:f)});});

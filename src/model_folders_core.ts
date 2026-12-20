@@ -32,8 +32,26 @@ function aliasesOf(list: FolderEntry[]): (FolderEntry&{alias: string})[] {
 }
 
 const RESERVED=/^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$/i;
+// Caracteres de direção do texto fazem "notas\u202Etxt.bat" parecer "notas.bat.txt" no pedido de aprovação.
+const BIDI=/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
 function isUnsafeName(n: string): boolean {
-  return /[<>:"|?*\x00-\x1f]/.test(n)||RESERVED.test(n)||/[. ]$/.test(n);
+  return /[<>:"|?*\x00-\x1f]/.test(n)||BIDI.test(n)||RESERVED.test(n)||/[. ]$/.test(n);
+}
+// Gravar aqui pode virar execução de código: configuração do git (hooks, fsmonitor), tarefas do editor que rodam ao
+// abrir a pasta, scripts e atalhos que o Windows executa com um clique duplo.
+const NO_WRITE_DIRS=new Set(['.git','.vscode']);
+const NO_WRITE_EXT=/\.(bat|cmd|com|exe|scr|pif|cpl|msi|msp|ps1|psm1|psd1|vbs|vbe|js|jse|wsf|wsh|hta|url|lnk|reg|inf|scf|appref-ms|jar)$/i;
+function writeBlocked(parts: string[],isFile: boolean): string|null {
+  for(const p of parts)if(NO_WRITE_DIRS.has(p.toLowerCase()))return 'Gravar dentro de '+p+' não é permitido: essa pasta guarda configurações que podem executar programas.';
+  const last=parts[parts.length-1]||'';
+  if(isFile&&NO_WRITE_EXT.test(last))return 'Gravar '+last+' não é permitido: esse tipo de arquivo pode executar programas. Use um arquivo de texto, como .txt ou .md.';
+  return null;
+}
+// Começo do conteúdo para o pedido de aprovação: até 20 linhas de até 200 caracteres.
+function writePreview(content: string): string {
+  const lines=content.split(/\r?\n/);
+  const shown=lines.slice(0,20).map(l=>l.length>200?l.slice(0,200)+'…':l);
+  return shown.join('\n')+(lines.length>20?'\n… (mais '+(lines.length-20)+' linhas)':'');
 }
 
 const OUTSIDE='Caminho fora das pastas liberadas. Use o nome de uma pasta da lista (folder_list) seguido do caminho dentro dela, como Docs/notas.txt.';
@@ -73,4 +91,4 @@ function describeWrite(display: string,chars: number,exists: boolean): string {
   return exists?'substituir o arquivo '+display+' ('+chars+' caracteres; a versão atual vai para a Lixeira)':'criar o arquivo '+display+' ('+chars+' caracteres)';
 }
 
-module.exports={normalizeFoldersConfig,aliasesOf,splitModelPath,isUnsafeName,looksBinary,formatListing,describeWrite,sizeText,MAX_FOLDERS};
+module.exports={normalizeFoldersConfig,aliasesOf,splitModelPath,isUnsafeName,writeBlocked,writePreview,looksBinary,formatListing,describeWrite,sizeText,MAX_FOLDERS};

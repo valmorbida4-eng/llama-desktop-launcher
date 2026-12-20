@@ -160,6 +160,7 @@ details.think div{white-space:pre-wrap;font-size:.88rem;margin-top:.45rem;line-h
 .approval{border:1px solid var(--accent);border-radius:12px;padding:.7rem .85rem;margin:0 0 .8rem;background:var(--accent-soft)}
 .approval p{margin:0 0 .55rem}
 .approval .approval-note{color:var(--muted);font-size:.9em}
+.approval .approval-preview{max-height:12rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82em;margin:.4rem 0;padding:.5rem .6rem;border:1px solid var(--line);border-radius:8px}
 .approval .row{display:flex;gap:.5rem}
 .approval button{font:inherit;border-radius:8px;padding:.35rem .9rem;cursor:pointer;border:1px solid var(--line);background:var(--raise);color:var(--text)}
 .approval button.yes{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
@@ -355,6 +356,7 @@ function renderMessage(m,live,index,isLast){
     const ap=el('div','approval');ap.setAttribute('role','group');ap.setAttribute('aria-label','Pedido de aprovação');
     if(m.approvalNote)ap.append(el('p','approval-note',m.approvalNote));
     ap.append(el('p',null,'O modelo quer '+m.approval+'. A aprovação vale por 5 minutos.'));
+    if(m.approvalPreview){const pv=el('pre','approval-preview',m.approvalPreview);pv.setAttribute('aria-label','Começo do conteúdo');ap.append(pv);}
     const row=el('div','row');const yes=el('button','yes','Permitir');yes.type='button';yes.onclick=()=>{if(approvalWaiter)approvalWaiter(true);};
     const no=el('button',null,'Recusar');no.type='button';no.onclick=()=>{if(approvalWaiter)approvalWaiter(false);};
     row.append(yes,no);ap.append(row);box.append(ap);}
@@ -454,12 +456,12 @@ function browserLabel(name,a){
   if(name==='browser_scroll')return a.direction==='up'?'Rolando para cima':'Rolando para baixo';
   if(name==='browser_back')return 'Voltando';
   return 'Lendo a página';}
-function askApproval(descricao,answer,paint,signal,aviso){
+function askApproval(descricao,answer,paint,signal,aviso,previa){
   return new Promise((resolve,reject)=>{
-    const done=v=>{approvalWaiter=null;answer.approval=null;answer.approvalNote='';paint(true);signal.removeEventListener('abort',onAbort);resolve(v);};
+    const done=v=>{approvalWaiter=null;answer.approval=null;answer.approvalNote='';answer.approvalPreview='';paint(true);signal.removeEventListener('abort',onAbort);resolve(v);};
     const onAbort=()=>{approvalWaiter=null;answer.approval=null;const e=Error('cancelado');e.name='AbortError';reject(e);};
     signal.addEventListener('abort',onAbort,{once:true});
-    approvalWaiter=done;answer.approval=descricao;answer.approvalNote=aviso||'';paint(true);
+    approvalWaiter=done;answer.approval=descricao;answer.approvalNote=aviso||'';answer.approvalPreview=previa||'';paint(true);
     setStatus('O modelo pede sua aprovação para continuar.','busy');});
 }
 async function runBrowserTool(call,signal,maxChars,conv,answer,paint){
@@ -506,7 +508,7 @@ async function runFolderTool(call,signal,maxChars,conv,answer,paint){
     catch(e){if(e.name==='AbortError')throw e;return {step:{kind:'folder',label:folderLabel(call.name,args),error:'sem conexão com o launcher'},text:'Não deu certo: sem conexão com o launcher.'};}
     if(r.ok)return {step:{kind:'folder',label:j.step||folderLabel(call.name,args)},text:j.text||''};
     if(r.status===428&&j.aprovacao){
-      const ok=await askApproval(j.aprovacao.descricao,answer,paint,signal,j.aprovacao.aviso);
+      const ok=await askApproval(j.aprovacao.descricao,answer,paint,signal,j.aprovacao.aviso,j.aprovacao.previa);
       if(!ok)return {step:{kind:'folder',label:'Recusado: '+j.aprovacao.descricao,error:'você recusou'},text:'O usuário recusou esta gravação. Não tente de novo; siga sem ela ou pergunte ao usuário.'};
       body.aprovado=j.aprovacao.id;continue;
     }
@@ -763,8 +765,8 @@ document.addEventListener('drop',e=>{dragDepth=0;document.body.classList.remove(
 $('new').onclick=()=>{if(editing)endEdit(true);state.current=null;webOn=!!webCfg.defaultOn;showWeb();brOn=!!brCfg.defaultOn;fdOn=!!(fdCfg.defaultOn&&fdCfg.allowed);brMode=initialMode();showBrowser();persist();render();closeMenu();input.focus();};
 function showWeb(){const b=$('web-toggle');b.hidden=!webCfg.enabled;b.setAttribute('aria-pressed',String(!!webOn&&!!webCfg.enabled));
   b.title=webOn?'Pesquisa na web ligada nesta conversa ('+(webCfg.providerLabel||'')+'). Clique para desligar.':'Deixar o modelo pesquisar na internet nesta conversa';}
-// O modo (Aprovar/Automático) vale para o navegador e para as pastas; começa pelo do navegador se ele está liberado.
-function initialMode(){const m=brCfg.enabled&&brCfg.allowed?brCfg.mode:fdCfg.mode;return m==='automatico'?'automatico':'aprovar';}
+// O modo (Aprovar/Automático) vale para o navegador e para as pastas; começa em Automático só se todos os liberados estão em Automático.
+function initialMode(){const modes=[];if(brCfg.enabled&&brCfg.allowed)modes.push(brCfg.mode);if(fdCfg.enabled&&fdCfg.allowed)modes.push(fdCfg.mode);return modes.length&&modes.every(m=>m==='automatico')?'automatico':'aprovar';}
 function showMode(){const sel=$('browser-mode');const on=!!(brCfg.enabled&&brCfg.allowed&&brOn)||!!(fdCfg.enabled&&fdCfg.allowed&&fdOn);sel.hidden=!on;sel.value=brMode;}
 function showFolders(){const b=$('folders-toggle');const can=!!(fdCfg.enabled&&fdCfg.allowed);
   b.hidden=!can;b.setAttribute('aria-pressed',String(can&&fdOn));
