@@ -18,8 +18,9 @@ function helpVideoUrl(file: unknown): string|null {
   return VIDEOS_BASE+file;
 }
 
+// Só X.Y.Z conta: um sufixo como -beta.1 na versão instalada não pode estragar a comparação.
 function compareVersions(a: string,b: string): number {
-  const x=a.split('.').map(Number),y=b.split('.').map(Number);
+  const x=a.split('-')[0].split('.').map(Number),y=b.split('-')[0].split('.').map(Number);
   for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];
   return 0;
 }
@@ -27,7 +28,8 @@ function compareVersions(a: string,b: string): number {
 function pick(map: unknown,lang: Lang): unknown {
   if(!map||typeof map!=='object')return undefined;
   const m=map as Record<string,unknown>;
-  return m[lang]??m['pt-BR'];
+  const v=m[lang];
+  return typeof v==='string'&&v.trim()?v:m['pt-BR'];
 }
 
 function parseHelpVideos(text: string,lang: Lang,appVersion: string): HelpVideo[] {
@@ -60,10 +62,35 @@ function parseHelpVideos(text: string,lang: Lang,appVersion: string): HelpVideo[
     .map(({order: _order,...v})=>v);
 }
 
+// Lê um endereço https com prazo e limite em bytes. Segue até 5 redirecionamentos, só para https. No prazo,
+// a requisição em andamento é cancelada. Os bytes são juntados antes de decodificar (UTF-8 partido não quebra).
+type Get=(url: string,opts: object,cb: (res: any)=>void)=>any;
+function readLimited(url: string,limit: number,timeoutMs: number,get: Get=require('node:https').get): Promise<string> {
+  return new Promise((resolve,reject)=>{
+    let req: any=null,res: any=null,done=false;
+    const finish=(err: Error|null,value?: string)=>{if(done)return;done=true;clearTimeout(timer);if(err){res?.destroy?.();req?.destroy?.();reject(err);}else resolve(value as string);};
+    const timer=setTimeout(()=>finish(Error('Prazo esgotado.')),timeoutMs);
+    const open=(target: string,redirects: number)=>{
+      if(redirects>5||!target.startsWith('https://'))return finish(Error('Redirecionamento inválido.'));
+      req=get(target,{headers:{'User-Agent':'Llama-Desktop-Launcher'}},(r: any)=>{
+        if(done){r.destroy?.();return;}
+        if([301,302,303,307,308].includes(r.statusCode)&&r.headers?.location){r.resume?.();return open(new URL(r.headers.location,target).href,redirects+1);}
+        if(r.statusCode!==200){r.resume?.();return finish(Error(`HTTP ${r.statusCode}`));}
+        res=r;const parts: Buffer[]=[];let size=0;
+        r.on('data',(chunk: Buffer)=>{size+=chunk.length;if(size>limit)return finish(Error('Resposta grande demais.'));parts.push(chunk);});
+        r.on('end',()=>finish(null,Buffer.concat(parts).toString('utf8')));
+        r.on('error',(err: Error)=>finish(err));
+      });
+      req?.on?.('error',(err: Error)=>finish(err));
+    };
+    open(url,0);
+  });
+}
+
 async function fetchHelpVideos(lang: Lang,appVersion: string,read: (url: string,limit: number,timeoutMs: number)=>Promise<string>):
   Promise<{ok: true; videos: HelpVideo[]}|{ok: false; error: string}> {
   try{return {ok:true,videos:parseHelpVideos(await read(VIDEOS_LIST_URL,LIST_LIMIT,LIST_TIMEOUT),lang,appVersion)};}
   catch{return {ok:false,error:'Não foi possível carregar a lista de vídeos.'};}
 }
 
-module.exports={VIDEOS_BASE,VIDEOS_LIST_URL,helpVideoUrl,parseHelpVideos,fetchHelpVideos,compareVersions};
+module.exports={VIDEOS_BASE,VIDEOS_LIST_URL,helpVideoUrl,parseHelpVideos,fetchHelpVideos,compareVersions,readLimited};

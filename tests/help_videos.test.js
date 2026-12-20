@@ -78,3 +78,66 @@ test('IPC dos vídeos',()=>{
   assert.match(preload,/helpVideos:/);
   assert.match(preload,/openHelpVideo:/);
 });
+
+// v0.43.1
+const {EventEmitter}=require('node:events');
+function fakeGet(plan){
+  // plan: lista de respostas {status, location?, chunks?: Buffer[], hang?: true}
+  const calls=[];
+  const get=(url,opts,cb)=>{
+    const req=new EventEmitter();req.destroyed=false;req.destroy=()=>{req.destroyed=true;};
+    calls.push({url,req});
+    const p=plan[calls.length-1];
+    if(!p.hang)setImmediate(()=>{
+      const res=new EventEmitter();res.statusCode=p.status;res.headers={location:p.location};res.resume=()=>{};res.destroy=()=>{res.destroyed=true;};
+      cb(res);
+      for(const c of p.chunks||[])res.emit('data',c);
+      res.emit('end');
+    });
+    return req;
+  };
+  return {get,calls};
+}
+
+test('leitura junta os bytes antes de decodificar e limita por bytes',async()=>{
+  const bytes=Buffer.from('{"t":"Combinações"}','utf8');
+  const cut=bytes.indexOf(Buffer.from('ç'))+1; // parte o ç ao meio
+  const {get}=fakeGet([{status:200,chunks:[bytes.subarray(0,cut),bytes.subarray(cut)]}]);
+  assert.equal(await hv.readLimited('https://x/a',1000,1000,get),'{"t":"Combinações"}');
+  const {get:get2}=fakeGet([{status:200,chunks:[Buffer.from('ééééé')]}]); // 10 bytes, 5 caracteres
+  await assert.rejects(hv.readLimited('https://x/a',8,1000,get2),/grande demais/);
+});
+
+test('leitura segue redirecionamento https e recusa http',async()=>{
+  const {get,calls}=fakeGet([{status:302,location:'https://y/b'},{status:200,chunks:[Buffer.from('ok')]}]);
+  assert.equal(await hv.readLimited('https://x/a',100,1000,get),'ok');
+  assert.equal(calls[1].url,'https://y/b');
+  const {get:g2}=fakeGet([{status:302,location:'http://y/b'}]);
+  await assert.rejects(hv.readLimited('https://x/a',100,1000,g2));
+  const {get:g3}=fakeGet([{status:404}]);
+  await assert.rejects(hv.readLimited('https://x/a',100,1000,g3),/HTTP 404/);
+});
+
+test('prazo cancela a requisição em andamento',async()=>{
+  const {get,calls}=fakeGet([{hang:true}]);
+  await assert.rejects(hv.readLimited('https://x/a',100,30,get),/Prazo/);
+  assert.equal(calls[0].req.destroyed,true);
+});
+
+test('título vazio no idioma cai para o pt-BR',()=>{
+  const out=hv.parseHelpVideos(list([entry({title:{'pt-BR':'Título','en':'  '}})]),'en','0.43.0');
+  assert.equal(out[0].title,'Título');
+});
+
+test('versão com sufixo ainda compara',()=>{
+  assert.equal(hv.compareVersions('0.44.1','0.44.0-beta.1'),1);
+  assert.equal(hv.compareVersions('0.44.0','0.44.0-beta.1'),0);
+  const out=hv.parseHelpVideos(list([entry({version:'0.44.1'})]),'pt-BR','0.44.0-beta.1');
+  assert.equal(out[0].newer,true);
+});
+
+test('main lê a lista com readLimited (prazo cancela a requisição)',()=>{
+  const main=read('src/main.ts');
+  assert.match(main,/fetchHelpVideos\(.*,helpVideos\.readLimited\)/);
+  assert.doesNotMatch(main,/function readHelpList/);
+});
