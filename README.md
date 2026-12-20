@@ -10,7 +10,7 @@
 
 As versões PDF ficam em `docs/`, acompanham o instalador e abrem pelo rodapé do aplicativo.
 
-**Vídeo de apresentação (v0.42.0, 3 min):** instalação com SHA-256, motores (llama.cpp, forks, vLLM e Strata), perfis e autotuning, Principal, Revisor e Decisor com origem Local, API ou CLI, integrações, rede e as ferramentas do modelo (Pesquisa na web, Navegador e Pastas do modelo).
+**Vídeo de apresentação (v0.42.0, 3 min):** instalação com SHA-256, motores (llama.cpp, forks, vLLM e Strata), perfis e autotuning, Principal, Revisor e Decisor com origem Local, API ou CLI, integrações, rede e as ferramentas do modelo no llama.cpp e no Strata (Pesquisa na web, Navegador e Pastas do modelo).
 
 VIDEO_PT_BR
 
