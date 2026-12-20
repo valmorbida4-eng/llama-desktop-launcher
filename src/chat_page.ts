@@ -398,7 +398,7 @@ function renderList(){
     if(!matches(c,q))continue;shown++;
     const li=el('li',c.id===state.current?'current':'');
     const open=el('button','open',c.title||'Conversa sem título');open.type='button';open.title=c.title||'';
-    open.onclick=()=>{if(editing)endEdit(true);state.current=c.id;persist();render();closeMenu();$('input').focus();};
+    open.onclick=()=>{if(editing)endEdit(true);state.current=c.id;fdWork=c.trabalho!==undefined?c.trabalho:(fdCfg.trabalho||'');showFolders();persist();render();closeMenu();$('input').focus();};
     const rm=el('button','remove','✕');rm.type='button';rm.setAttribute('aria-label','Excluir a conversa '+(c.title||''));
     rm.onclick=()=>{if(!confirm('Excluir esta conversa deste navegador?'))return;state.list=state.list.filter(x=>x.id!==c.id);if(state.current===c.id)state.current=state.list[0]?.id||null;persist();render();};
     li.append(open,rm);list.append(li);
@@ -428,7 +428,7 @@ function scrollDown(force){const log=$('log');if(force||log.scrollHeight-log.scr
 // ---- envio com streaming (SSE do /v1/chat/completions) ----
 async function send(text,files){
   let c=current();
-  if(!c){c={id:newId(),title:'',messages:[]};state.list.unshift(c);state.current=c.id;}
+  if(!c){c={id:newId(),title:'',messages:[],trabalho:fdWork||''};state.list.unshift(c);state.current=c.id;}
   if(!c.title)c.title=(text||files[0].name).replace(/\\s+/g,' ').slice(0,60);
   c.messages.push(files?{role:'user',content:text,files}:{role:'user',content:text});
   return generate(c);
@@ -766,7 +766,7 @@ function showFolders(){if(CONFIG.tools===false)fdOn=false;const b=$('folders-tog
   const opts=[['','Sem pasta de trabalho']].concat((fdCfg.folders||[]).map(f=>[f.nome,'Trabalho: '+f.nome]));
   w.replaceChildren(...opts.map(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o;}));
   if(!(fdCfg.folders||[]).some(f=>f.nome===fdWork))fdWork='';w.value=fdWork;noTools(b);showMode();}
-$('folders-work').onchange=e=>{fdWork=e.target.value;setStatus(fdWork?'Pasta de trabalho: '+fdWork+'.':'Sem pasta de trabalho.');};
+$('folders-work').onchange=e=>{fdWork=e.target.value;const c=current();if(c){c.trabalho=fdWork;persist();}setStatus(fdWork?'Pasta de trabalho: '+fdWork+'.':'Sem pasta de trabalho.');};
 $('folders-toggle').onclick=()=>{fdOn=!fdOn;showFolders();setStatus(fdOn?'Pastas ligadas: o modelo lê '+(fdCfg.folders||[]).map(f=>f.nome).join(', ')+(brMode==='automatico'?' e grava sem pedir aprovação.':' e pede aprovação antes de gravar.'):'Pastas desligadas.','ok');input.focus();};
 function showBrowser(){if(CONFIG.tools===false)brOn=false;const b=$('browser-toggle');const can=!!(brCfg.enabled&&brCfg.allowed);
   b.hidden=!can;b.setAttribute('aria-pressed',String(can&&brOn));showMode();showFolders();

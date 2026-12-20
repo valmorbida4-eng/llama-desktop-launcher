@@ -114,3 +114,10 @@ test('vLLM: página do launcher sem ferramentas e botão da API do vLLM',()=>{
   const padrao=JSON.parse(page.chatPage('n',{}).match(/const CONFIG=(\{.*?\});\r?\n/)[1].replace(/\\u003c/g,'<'));
   assert.equal(padrao.tools,true);
 });
+
+test('a pasta de trabalho fica salva em cada conversa',()=>{
+  const html=page.chatPage('n',{});
+  assert.ok(html.includes("trabalho:fdWork||''"),'conversa nova guarda a pasta escolhida');
+  assert.ok(html.includes('c.trabalho=fdWork;persist();'),'trocar a pasta grava na conversa');
+  assert.ok(html.includes("fdWork=c.trabalho!==undefined?c.trabalho:(fdCfg.trabalho||'');"),'abrir a conversa restaura a pasta dela');
+});

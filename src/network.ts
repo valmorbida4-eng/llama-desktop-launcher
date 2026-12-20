@@ -269,6 +269,13 @@ function handleLauncherMcp(req,res,path,mcp,origem: 'local'|'rede',mcpUrl: strin
   r.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end();});r.end();
   return true;
 }
+// Porta do proxy local por motor: uma faixa fixa faz a interface abrir sempre na mesma origem, e o navegador
+// mantém as conversas e as configurações dela (guardadas por origem) entre um início e outro.
+function localProxyRange(info: any): [number,number] {
+  if(info&&info.id==='llamacpp')return [8300,8339];
+  if(info&&info.id==='strata')return [8340,8379];
+  return [8380,8419];
+}
 // Cabeçalho da página: o modelo que o motor está rodando (pode ter sido trocado fora do launcher).
 function modelHeader(rodando: string|null,iniciado: string): string {
   if(!rodando||rodando.toLowerCase()===String(iniciado||'').toLowerCase())return iniciado;
@@ -342,4 +349,4 @@ function hasBrowser(env: Record<string,string|undefined>=process.env,platform: s
   const found=(name: string)=>dirs.some(d=>exists(require('node:path').join(d,name)));
   return BROWSERS.some(found);
 }
-module.exports={modelHeader,handleChatModel,modelAdminGuard,injectMcpServer,handleLauncherMcp,readJsonBody,jsonReply,remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,chatBrowserRoute,handleChatBrowser,chatFoldersRoute,handleChatFolders,chatEngineGuard,handleChatEngineGuard,sendChatPage,sendChatAsset};
+module.exports={localProxyRange,modelHeader,handleChatModel,modelAdminGuard,injectMcpServer,handleLauncherMcp,readJsonBody,jsonReply,remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,chatBrowserRoute,handleChatBrowser,chatFoldersRoute,handleChatFolders,chatEngineGuard,handleChatEngineGuard,sendChatPage,sendChatAsset};

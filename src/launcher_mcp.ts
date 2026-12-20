@@ -13,7 +13,7 @@ const DECLINED='O usuário recusou esta ação. Não tente de novo; siga sem ela
 const NO_ELICIT='Gravações pedem aprovação. Mude o modo para Automático em Configurações ou use a página do launcher.';
 const EXPIRED='A aprovação expirou.';
 
-type Session={id: string; elicit: boolean; pending: Map<string,(action: string)=>void>; seq: number};
+type Session={id: string; elicit: boolean; pending: Map<string,(action: string)=>void>; calls: Map<string,AbortController>; seq: number};
 
 function createLauncherMcp(o: {web: any; browser: any; folders: any; version: string; approvalTimeoutMs?: number}) {
   const timeout=o.approvalTimeoutMs??5*60*1000;
@@ -67,7 +67,7 @@ function createLauncherMcp(o: {web: any; browser: any; folders: any; version: st
       if(Array.isArray(msg)){rpcError(res,400,null,-32600,'Lotes JSON-RPC não são aceitos.');return;}
       if(msg.method==='initialize'){
         const asked=msg.params&&msg.params.protocolVersion;
-        const s: Session={id:crypto.randomBytes(16).toString('hex'),elicit:!!(msg.params&&msg.params.capabilities&&msg.params.capabilities.elicitation),pending:new Map(),seq:0};
+        const s: Session={id:crypto.randomBytes(16).toString('hex'),elicit:!!(msg.params&&msg.params.capabilities&&msg.params.capabilities.elicitation),pending:new Map(),calls:new Map(),seq:0};
         sessions.set(s.id,s);
         while(sessions.size>MAX_SESSIONS)sessions.delete(sessions.keys().next().value as string);
         res.setHeader('mcp-session-id',s.id);
@@ -83,28 +83,40 @@ function createLauncherMcp(o: {web: any; browser: any; folders: any; version: st
         if(done){s.pending.delete(String(msg.id));done(msg.result&&typeof msg.result.action==='string'?msg.result.action:'cancel');}
         res.writeHead(202);res.end();return;
       }
-      if(msg.id===undefined||msg.id===null){res.writeHead(202);res.end();return;}
+      if(msg.id===undefined||msg.id===null){
+        // O cliente desistiu de um pedido (o SDK do MCP desiste depois de ~60 s): para a ferramenta e a aprovação pendente.
+        if(msg.method==='notifications/cancelled'&&msg.params&&msg.params.requestId!==undefined){const c=s.calls.get(String(msg.params.requestId));if(c)c.abort();}
+        res.writeHead(202);res.end();return;
+      }
       if(msg.method==='ping'){network.jsonReply(res,200,{jsonrpc:'2.0',id:msg.id,result:{}});return;}
       if(msg.method==='tools/list'){network.jsonReply(res,200,{jsonrpc:'2.0',id:msg.id,result:{tools:available(origem).map(mcpTool)}});return;}
       if(msg.method!=='tools/call'){rpcError(res,200,msg.id,-32601,'Método desconhecido: '+String(msg.method).slice(0,60)+'.');return;}
       // A resposta vira um fluxo SSE só quando precisamos perguntar algo ao cliente (elicitação).
       let sse=false;
+      const ctl=new AbortController();const callKey=String(msg.id);
+      const onClose=()=>ctl.abort();if(signal.aborted)ctl.abort();else signal.addEventListener('abort',onClose,{once:true});
+      s.calls.set(callKey,ctl);
+      const callSignal=ctl.signal;
       const send=(body: any)=>{res.write('event: message\ndata: '+JSON.stringify(body)+'\n\n');};
       const ask=(message: string)=>new Promise<string>(resolve=>{
         if(!sse){sse=true;res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-store','mcp-session-id':s.id});}
         const id='aprovacao-'+(++s.seq);
-        const finish=(action: string)=>{clearTimeout(timer);signal.removeEventListener('abort',onAbort);s.pending.delete(id);resolve(action);};
+        if(callSignal.aborted){resolve('cancel');return;}
+        const finish=(action: string)=>{clearTimeout(timer);callSignal.removeEventListener('abort',onAbort);s.pending.delete(id);resolve(action);};
         const timer=setTimeout(()=>finish('expired'),timeout);
         const onAbort=()=>finish('cancel');
-        signal.addEventListener('abort',onAbort,{once:true});
+        callSignal.addEventListener('abort',onAbort,{once:true});
         s.pending.set(id,finish);
         send({jsonrpc:'2.0',id,method:'elicitation/create',params:{message,requestedSchema:{type:'object',properties:{}}}});
       });
       const p=msg.params||{};
       let result: any;
-      try{result=await runTool(String(p.name||''),p.arguments&&typeof p.arguments==='object'?p.arguments:{},origem,s,signal,ask);}
+      try{result=await runTool(String(p.name||''),p.arguments&&typeof p.arguments==='object'?p.arguments:{},origem,s,callSignal,ask);}
       catch(e: any){result=text(e&&e.message?String(e.message).slice(0,400):'Falha na ferramenta.',true);}
+      finally{if(s.calls.get(callKey)===ctl)s.calls.delete(callKey);signal.removeEventListener('abort',onClose);}
       if(signal.aborted)return;
+      // Cancelado pelo cliente: não há resultado a mandar; fecha a resposta.
+      if(callSignal.aborted){if(sse)res.end();else rpcError(res,200,msg.id,-32800,'Pedido cancelado.');return;}
       if(sse){send({jsonrpc:'2.0',id:msg.id,result});res.end();}
       else network.jsonReply(res,200,{jsonrpc:'2.0',id:msg.id,result});
     },3*1024*1024);

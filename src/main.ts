@@ -726,7 +726,8 @@ ${memoryLine(admitted.result)}`);
     // llama.cpp: o launcher fica sempre na frente da interface (MCP do launcher e bloqueio do gerenciamento de modelos).
     const mcp=info.mcp?launcherMcp:null;
     if(key||chatPage||info.alwaysProxy){
-      const localPort=await freePort();
+      const [firstLocal,lastLocal]=network.localProxyRange(info);
+      const localPort=await freePort('127.0.0.1',firstLocal,lastLocal).catch(()=>freePort());
       const sessionToken=crypto.randomBytes(24).toString('hex');
       proxy=await network.createProxy(access.host,port,key,localPort,sessionToken,{chatPage,mcp});sockets.watch(proxy,'proxy');
       browserUrl=`http://127.0.0.1:${localPort}${info.browserPath}?token=${sessionToken}`;

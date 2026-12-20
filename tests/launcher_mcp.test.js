@@ -154,3 +154,18 @@ test('notificação, lote, GET, sessão desconhecida e limite de sessões',async
     assert.equal(t.mcp.sessions(),50);
   }finally{t.close();}
 });
+
+test('notifications/cancelled encerra a espera da aprovação e não grava',async()=>{
+  const t=await start();
+  try{
+    const {session}=await t.init({elicitation:{}});
+    let sawAsk;const asked=new Promise(r=>{sawAsk=r;});
+    const call=t.send({jsonrpc:'2.0',id:7,method:'tools/call',params:{name:'file_write',arguments:{path:'Docs/a.md',content:'abc'}}},session,'POST',b=>{if(b.includes('elicitation/create'))sawAsk();});
+    await asked;
+    const c=await t.send({jsonrpc:'2.0',method:'notifications/cancelled',params:{requestId:7,reason:'timeout'}},session);
+    assert.equal(c.status,202);
+    const r=await call;
+    assert.ok(!events(r.body).some(e=>e.id===7&&e.result&&!e.result.isError),'nenhum resultado de sucesso depois do cancelamento');
+    assert.equal(t.f.calls.filter(i=>i.tool==='file_write').length,1,'o act não é repetido');
+  }finally{t.close();}
+});
