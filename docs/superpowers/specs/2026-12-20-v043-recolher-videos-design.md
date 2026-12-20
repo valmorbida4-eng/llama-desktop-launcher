@@ -33,6 +33,7 @@ As telas Configurações (12 cartões) e Modelos (6 cartões) ficaram longas: ac
   ```
 - Regras: limite de tamanho e prazo na leitura; entradas inválidas são descartadas; nomes de arquivo só com `[A-Za-z0-9._-]`, terminando em `.mp4`; o endereço de cada vídeo é montado pelo app como asset da mesma release (nunca vem pronto do JSON). Sem arquivo para o idioma do app, usa o `pt-BR`.
 - Na v0.43 a lista começa com a apresentação da v0.42 (os dois mp4 já conferidos). Vídeos novos entram só atualizando a release.
+- **Por versão** (pedido do usuário: "os vídeos serão atualizados no gh, por versão"): cada vídeo traz a versão do launcher que mostra. A janela agrupa os vídeos por versão, a mais nova primeiro. Vídeo de uma versão mais nova que a instalada aparece com o aviso "Mostra a vX.Y. Atualize o launcher para ter o que o vídeo mostra." Um vídeo que substitui outro do mesmo assunto usa o mesmo `id`; de cada `id` o app mostra a entrada de versão mais alta que não passe da instalada; se todas forem mais novas, mostra a mais nova com o aviso.
 
 ## Segurança
 
