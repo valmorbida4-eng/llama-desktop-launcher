@@ -35,7 +35,7 @@ function resolvePublic(host: string,lookup: any,allowed: (ip: string)=>boolean):
 }
 
 // isAllowed só existe para os testes conectarem num servidor local depois de um lookup falso.
-function createFilterProxy(opts: {lookup?: any; isAllowed?: (ip: string)=>boolean}={}): Promise<{port: number; user: string; secret: string; close(): void}> {
+function createFilterProxy(opts: {lookup?: any; isAllowed?: (ip: string)=>boolean; onBlock?: (host: string)=>void}={}): Promise<{port: number; user: string; secret: string; close(): void}> {
   const lookup=opts.lookup||webTools.publicLookup;
   const allowed=opts.isAllowed||webTools.isPublicAddress;
   const user='modelo';
@@ -56,7 +56,7 @@ function createFilterProxy(opts: {lookup?: any; isAllowed?: (ip: string)=>boolea
       const up=http.request({host:address,family,port:target.port,method:req.method,path:url.pathname+url.search,headers,setHost:false},(r: any)=>{res.writeHead(r.statusCode,r.headers);r.pipe(res);});
       up.on('error',()=>fail(502,'O site não respondeu.'));
       req.pipe(up);
-    },(e: any)=>fail(e.code==='EPRIVATE'?403:502,e.code==='EPRIVATE'?BLOCKED:'Não foi possível encontrar o site.'));
+    },(e: any)=>{if(e.code==='EPRIVATE')opts.onBlock?.(target.host);fail(e.code==='EPRIVATE'?403:502,e.code==='EPRIVATE'?BLOCKED:'Não foi possível encontrar o site.');});
   });
 
   server.on('connect',(req: any,client: any,head: Buffer)=>{
@@ -74,7 +74,7 @@ function createFilterProxy(opts: {lookup?: any; isAllowed?: (ip: string)=>boolea
       sockets.add(up);up.on('close',()=>{sockets.delete(up);client.destroy();});
       up.on('error',()=>{if(!client.destroyed)reply('502 Bad Gateway');});
       client.on('close',()=>up.destroy());
-    },(e: any)=>reply(e.code==='EPRIVATE'?'403 Forbidden':'502 Bad Gateway'));
+    },(e: any)=>{if(e.code==='EPRIVATE')opts.onBlock?.(target.host);reply(e.code==='EPRIVATE'?'403 Forbidden':'502 Bad Gateway');});
   });
   // websocket sem túnel (ws:// direto pelo proxy): o Chromium usa CONNECT; qualquer outro upgrade é recusado.
   server.on('upgrade',(req: any,socket: any)=>{socket.end('HTTP/1.1 501 Not Implemented\r\nContent-Length: 0\r\n\r\n');});

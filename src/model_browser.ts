@@ -1,0 +1,262 @@
+'use strict';
+// Navegador do modelo: uma janela do launcher, visível, que o modelo da página de conversa controla por ferramentas
+// (abrir, ler, clicar, digitar, rolar, voltar). O site roda num perfil separado ('navegador-modelo', sem persistência),
+// com todo o tráfego passando pelo proxy de filtragem (só internet pública). Uma ação de cada vez; o botão Parar da
+// janela interrompe na hora. No modo Aprovar, ações finais (envio de formulário, comprar, excluir...) pedem aprovação.
+const path = require('node:path');
+const {BrowserWindow,WebContentsView,session,app,ipcMain}=require('electron');
+const core = require('./model_browser_core');
+const page = require('./model_browser_page');
+const {createFilterProxy,BLOCKED} = require('./filter_proxy');
+const webTools = require('./web_tools');
+
+const PARTITION='navegador-modelo';
+const WORLD=1009;
+const BAR_HEIGHT=44;
+const SETTLE_MAX_MS=8000,SETTLE_QUIET_MS=600;
+const TOOLS=new Set(['browser_open','browser_read','browser_click','browser_type','browser_scroll','browser_back']);
+
+const fail=(message: string,status?: number,extra: any={})=>Object.assign(Error(message),status?{status}:{},extra);
+const sleep=(ms: number)=>new Promise(r=>setTimeout(r,ms));
+const shortUrl=(u: string)=>{try{const x=new URL(u);return (x.host+x.pathname+x.search).replace(/\/$/,'').slice(0,90);}catch{return String(u).slice(0,90);}};
+const clampMax=(m: any)=>Math.max(1000,Math.min(12000,Math.floor(Number(m)||12000)));
+const quoteShort=(s: string,n=40)=>{const t=String(s).replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1)+'…':t;};
+const KIND_LABEL: Record<string,string>={link:'link',botao:'botão',campo:'campo',senha:'campo de senha',arquivo:'campo de arquivo',caixa:'caixa',opcao:'opção',lista:'lista',texto:'texto editável'};
+
+function createModelBrowser(getConfig: ()=>any) {
+  const approvals=core.createApprovals();
+  const stopState=core.createStopState();
+  let ses: any=null,proxy: any=null,proxyReady: Promise<any>|null=null;
+  let win: any=null,bar: any=null,site: any=null;
+  let generation=0;let lastSnapshot: Map<number,{kind: string; label: string}>=new Map();
+  let queue: Promise<any>=Promise.resolve();
+  let current: {abort: (e: any)=>void}|null=null;
+  let busy=false,stoppedFlag=false,lastBlocked='';
+  const cfg=()=>core.normalizeBrowserConfig(getConfig());
+
+  ipcMain.on('navegador-modelo-parar',(e: any)=>{if(bar&&e.sender===bar.webContents)stop();});
+  app.on('login',(event: any,_wc: any,_details: any,authInfo: any,callback: any)=>{
+    if(proxy&&authInfo&&authInfo.isProxy&&authInfo.host==='127.0.0.1'&&Number(authInfo.port)===proxy.port){event.preventDefault();callback(proxy.user,proxy.secret);}
+  });
+
+  async function ensureSession() {
+    if(ses&&proxy)return ses;
+    if(!proxyReady)proxyReady=createFilterProxy({onBlock:(host: string)=>{lastBlocked=host;}});
+    proxy=await proxyReady;
+    ses=session.fromPartition(PARTITION);
+    await ses.setProxy({proxyRules:'127.0.0.1:'+proxy.port,proxyBypassRules:'<-loopback>'});
+    ses.webRequest.onBeforeRequest((details: any,cb: any)=>{
+      const scheme=String(details.url).split(':')[0].toLowerCase();
+      cb({cancel:!['http','https','ws','wss','data','blob'].includes(scheme)});
+    });
+    ses.on('will-download',(e: any)=>e.preventDefault());
+    ses.setPermissionRequestHandler((_wc: any,_p: any,cb: any)=>cb(false));
+    ses.setPermissionCheckHandler(()=>false);
+    return ses;
+  }
+
+  function sendState() {
+    if(!bar||bar.webContents.isDestroyed())return;
+    bar.webContents.send('navegador-modelo-estado',{url:site&&!site.webContents.isDestroyed()?site.webContents.getURL():'',ocupado:busy,parado:stoppedFlag});
+  }
+  function layout() {
+    if(!win||win.isDestroyed())return;
+    const [w,h]=win.getContentSize();
+    bar.setBounds({x:0,y:0,width:w,height:BAR_HEIGHT});
+    site.setBounds({x:0,y:BAR_HEIGHT,width:w,height:Math.max(0,h-BAR_HEIGHT)});
+  }
+  async function ensureWindow(show: 'inactive'|'focus'='inactive') {
+    await ensureSession();
+    if(win&&!win.isDestroyed()){
+      if(show==='focus'){win.show();win.focus();}else if(!win.isVisible())win.showInactive();
+      return;
+    }
+    win=new BrowserWindow({width:1200,height:860,minWidth:640,minHeight:420,title:'Navegador do modelo',show:false,autoHideMenuBar:true,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});
+    bar=new WebContentsView({webPreferences:{preload:path.join(__dirname,'model_browser_bar_preload.js'),sandbox:true,contextIsolation:true,nodeIntegration:false}});
+    site=new WebContentsView({webPreferences:{session:ses,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
+    win.contentView.addChildView(bar);win.contentView.addChildView(site);
+    layout();win.on('resize',layout);
+    bar.webContents.on('will-navigate',(e: any)=>e.preventDefault());
+    bar.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+    bar.webContents.on('did-finish-load',sendState);
+    await bar.webContents.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(page.BAR_HTML()));
+    const wc=site.webContents;
+    wc.setWindowOpenHandler(({url}: any)=>{if(/^https?:/i.test(url))wc.loadURL(url).catch(()=>{});return {action:'deny'};});
+    for(const ev of ['did-navigate','did-navigate-in-page','page-title-updated'])wc.on(ev,()=>{sendState();if(win&&!win.isDestroyed())win.setTitle('Navegador do modelo — '+(wc.getTitle()||shortUrl(wc.getURL())));});
+    win.on('closed',()=>{
+      const c=current;win=null;bar=null;site=null;lastSnapshot=new Map();
+      if(c)c.abort(fail('A janela do navegador do modelo foi fechada. Na próxima ação ela abre de novo.'));
+    });
+    if(show==='focus')win.show();else win.showInactive();
+  }
+
+  const run=(code: string)=>site.webContents.executeJavaScriptInIsolatedWorld(WORLD,[{code}]);
+
+  async function settle(signal: AbortSignal) {
+    const wc=site.webContents;const start=Date.now();let last=-1,lastChange=Date.now();
+    while(Date.now()-start<SETTLE_MAX_MS){
+      if(signal.aborted)return;
+      await sleep(150);
+      if(!site||wc.isDestroyed())return;
+      if(wc.isLoading()){lastChange=Date.now();continue;}
+      let n=-2;try{n=await run(page.MUTATIONS_SCRIPT());}catch{n=-2;}
+      if(n!==last){last=n;lastChange=Date.now();continue;}
+      if(Date.now()-lastChange>=SETTLE_QUIET_MS)return;
+    }
+  }
+
+  async function snapshot(max: any) {
+    const wc=site.webContents;
+    if(!wc.getURL()||wc.getURL()==='about:blank')return {text:'Nenhuma página aberta ainda. Use browser_open com um endereço.',truncated:false};
+    const gen=++generation;
+    let data: any;
+    try{data=await run(page.COLLECT_SCRIPT(gen));}catch{throw fail('Não foi possível ler a página agora (ela ainda está carregando ou mudou). Tente browser_read.');}
+    lastSnapshot=new Map();
+    for(const it of data.items||[])if(it.el)lastSnapshot.set(it.el.ref,{kind:it.el.kind,label:it.el.label});
+    return core.formatSnapshot({title:data.title,url:data.url},data.items||[],clampMax(max));
+  }
+
+  function describeRef(ref: number) {
+    const s=lastSnapshot.get(ref);
+    return '['+ref+'] '+(s?(KIND_LABEL[s.kind]||s.kind)+(s.label?' '+quoteShort(s.label,50):''):'elemento');
+  }
+
+  async function locate(ref: number) {
+    const t=await run(page.TARGET_SCRIPT(generation,ref));
+    if(!t||t.missing)throw fail('O elemento ['+ref+'] não existe mais (a página mudou). Use browser_read para ver os números atuais.');
+    await sleep(120);
+    const again=await run(page.TARGET_SCRIPT(generation,ref));
+    return again&&!again.missing?again:t;
+  }
+
+  function needsApproval(input: any,mode: string,descriptor: any,ref: number,acao: string) {
+    if(mode!=='aprovar'||!core.isFinalAction(descriptor))return;
+    if(input.aprovado&&approvals.consume(input.aprovado,input.conversa,input.tool,ref))return;
+    let host='';try{host=new URL(site.webContents.getURL()).host;}catch{}
+    const p=approvals.request(input.conversa,input.tool,ref,acao+(host?' em '+host:''));
+    throw fail('Esta ação precisa da aprovação do usuário: '+p.descricao+'.',428,{aprovacao:p});
+  }
+
+  async function mouseClick(x: number,y: number) {
+    const wc=site.webContents;const X=Math.round(x),Y=Math.round(y);
+    wc.sendInputEvent({type:'mouseMove',x:X,y:Y});
+    wc.sendInputEvent({type:'mouseDown',x:X,y:Y,button:'left',clickCount:1});
+    wc.sendInputEvent({type:'mouseUp',x:X,y:Y,button:'left',clickCount:1});
+  }
+
+  async function perform(input: any,mode: string,signal: AbortSignal): Promise<{text: string; step: string}> {
+    const wc=site.webContents;const args=input.args||{};
+    switch(input.tool){
+      case 'browser_open':{
+        let url: URL;try{url=new URL(String(args.url||'').trim());}catch{throw fail('Endereço inválido. Use um endereço completo, como https://exemplo.com.');}
+        if(url.protocol!=='http:'&&url.protocol!=='https:')throw fail('Só endereços http e https.');
+        if(url.username||url.password)throw fail('Endereços com usuário e senha não são abertos.');
+        const host=url.hostname.replace(/^\[|\]$/g,'');
+        if((require('node:net').isIP(host)&&!webTools.isPublicAddress(host))||host==='localhost'||host.endsWith('.localhost'))throw fail(BLOCKED);
+        lastBlocked='';let loadError: any=null;
+        wc.loadURL(url.href).catch((e: any)=>{loadError=e;});
+        await settle(signal);
+        if(loadError&&loadError.code!=='ERR_ABORTED'&&loadError.errno!==-3){
+          if(lastBlocked)throw fail(BLOCKED);
+          throw fail('Não foi possível abrir '+shortUrl(url.href)+' ('+String(loadError.code||loadError.message||'erro').slice(0,60)+').');
+        }
+        return {text:(await snapshot(input.max)).text,step:'Abriu '+shortUrl(wc.getURL()||url.href)};
+      }
+      case 'browser_read':return {text:(await snapshot(input.max)).text,step:'Leu a página'};
+      case 'browser_click':{
+        const ref=core.parseRef(args.ref);if(ref===null)throw fail('Informe o número do elemento, como em [12].');
+        const t=await locate(ref);
+        if(t.blocked==='arquivo')throw fail('O modelo não envia arquivos. Peça ao usuário para fazer isso na janela do navegador.');
+        const label=describeRef(ref);
+        needsApproval(input,mode,t.descriptor,ref,'clicar em '+label);
+        await mouseClick(t.x,t.y);
+        await settle(signal);
+        return {text:(await snapshot(input.max)).text,step:'Clicou em '+label};
+      }
+      case 'browser_type':{
+        const ref=core.parseRef(args.ref);if(ref===null)throw fail('Informe o número do campo, como em [13].');
+        const text=typeof args.text==='string'?args.text.slice(0,2000):'';
+        const t=await locate(ref);
+        if(t.blocked==='senha')throw fail('O modelo não digita em campos de senha. Peça ao usuário para preencher na janela do navegador.');
+        if(t.blocked==='arquivo')throw fail('O modelo não envia arquivos.');
+        const label=describeRef(ref);
+        if(t.isSelect){
+          const r=await run(page.SELECT_SCRIPT(generation,ref,text));
+          if(r&&r.missing)throw fail('O elemento ['+ref+'] não existe mais. Use browser_read.');
+          if(!r||!r.chosen)throw fail('Nenhuma opção de '+label+' corresponde a "'+quoteShort(text)+'". Opções: '+((r&&r.options)||[]).join('; ').slice(0,600));
+          await settle(signal);
+          return {text:(await snapshot(input.max)).text,step:'Escolheu "'+quoteShort(r.chosen)+'" em '+label};
+        }
+        if(!t.editable)throw fail(label+' não é um campo de texto. Use browser_click.');
+        const enter=args.enter===true;
+        if(enter)needsApproval(input,mode,{...t.descriptor,submits:t.descriptor.inForm},ref,'digitar "'+quoteShort(text)+'" em '+label+' e enviar');
+        await mouseClick(t.x,t.y);
+        await run(page.FOCUS_SCRIPT(generation,ref));
+        if(text)await wc.insertText(text);
+        else wc.sendInputEvent({type:'keyDown',keyCode:'Delete'});
+        if(enter){wc.sendInputEvent({type:'keyDown',keyCode:'Return'});wc.sendInputEvent({type:'char',keyCode:'\r'});wc.sendInputEvent({type:'keyUp',keyCode:'Return'});}
+        await settle(signal);
+        return {text:(await snapshot(input.max)).text,step:'Digitou "'+quoteShort(text)+'" em '+label+(enter?' e enviou':'')};
+      }
+      case 'browser_scroll':{
+        const down=args.direction!=='up';
+        await run(page.SCROLL_SCRIPT(down));
+        await settle(signal);
+        return {text:(await snapshot(input.max)).text,step:down?'Rolou para baixo':'Rolou para cima'};
+      }
+      case 'browser_back':{
+        const h=wc.navigationHistory;
+        if(!h||!h.canGoBack())throw fail('Não há página anterior neste navegador.');
+        h.goBack();
+        await settle(signal);
+        return {text:(await snapshot(input.max)).text,step:'Voltou'};
+      }
+    }
+    throw fail('Ferramenta desconhecida.');
+  }
+
+  async function runOne(input: any,signal: AbortSignal) {
+    if(stopState.isStopped(input.conversa))throw fail('O usuário interrompeu o navegador do modelo. Não tente de novo; responda com o que já tem.',409);
+    if(signal.aborted)throw fail('Pedido cancelado.');
+    const c=cfg();
+    const mode=input.modo==='automatico'||input.modo==='aprovar'?input.modo:c.mode;
+    await ensureWindow('inactive');
+    const ac=new AbortController();
+    const abortFromClient=()=>ac.abort();signal.addEventListener('abort',abortFromClient);
+    let rejectNow: (e: any)=>void=()=>{};
+    const interrupted=new Promise<never>((_r,rej)=>{rejectNow=rej;});
+    current={abort:(e: any)=>{ac.abort();rejectNow(e);}};
+    busy=true;stoppedFlag=false;sendState();
+    try{return await Promise.race([perform(input,mode,ac.signal),interrupted]);}
+    finally{current=null;busy=false;signal.removeEventListener('abort',abortFromClient);sendState();}
+  }
+
+  function act(input: any,origem: 'local'|'rede',signal: AbortSignal): Promise<{text: string; step: string}> {
+    const c=cfg();
+    if(!c.enabled)return Promise.reject(fail('O navegador do modelo está desligado em Configurações do launcher.',403));
+    if(origem==='rede'&&!c.network)return Promise.reject(fail('O navegador do modelo não está liberado para a página aberta pela rede.',403));
+    if(!TOOLS.has(input.tool))return Promise.reject(fail('Ferramenta desconhecida: '+String(input.tool).slice(0,40)+'.'));
+    if(input.reset)stopState.reset(input.conversa);
+    if(stopState.isStopped(input.conversa))return Promise.reject(fail('O usuário interrompeu o navegador do modelo. Não tente de novo; responda com o que já tem.',409));
+    const job=queue.then(()=>runOne(input,signal));
+    queue=job.catch(()=>{});
+    return job;
+  }
+
+  function stop() {
+    stopState.stop();approvals.clear();stoppedFlag=true;
+    try{site?.webContents.stop();}catch{}
+    current?.abort(fail('O usuário interrompeu o navegador do modelo. Não tente de novo; responda com o que já tem.',409));
+    sendState();
+  }
+
+  return {
+    config(origem: 'local'|'rede'){const c=cfg();return {enabled:c.enabled,defaultOn:c.defaultOn,mode:c.mode,allowed:c.enabled&&(origem==='local'||c.network)};},
+    act,stop,
+    async open(){await ensureWindow('focus');},
+    async clearData(){const s=ses||session.fromPartition(PARTITION);await s.clearStorageData();await s.clearCache();await s.clearAuthCache();},
+    close(){try{if(win&&!win.isDestroyed())win.destroy();}catch{}try{proxy?.close();}catch{}proxy=null;proxyReady=null;ses=null;}
+  };
+}
+
+module.exports={createModelBrowser,PARTITION};
