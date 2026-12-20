@@ -77,6 +77,12 @@ function target(GEN: number,REF: number) {
   const blocked=tag==='input'&&type==='password'?'senha':tag==='input'&&type==='file'?'arquivo':null;
   e.scrollIntoView({block:'center',inline:'center',behavior:'instant'});
   const r=e.getBoundingClientRect();
+  // O clique vai por coordenada: confere que nesse ponto está o próprio elemento (ou algo dentro dele), e não uma
+  // camada da página por cima. Caixa e opção escondidas sob o próprio rótulo são clicadas pelo rótulo.
+  const owns=(hit: any,el: any)=>!!hit&&(hit===el||el.contains(hit)||(hit.closest&&hit.closest('label')&&hit.closest('label').control===el));
+  const hitAt=(el: any,x: number,y: number)=>{const root=el.getRootNode&&el.getRootNode().elementFromPoint?el.getRootNode():d;return root.elementFromPoint(x,y);};
+  let x=r.left+r.width/2,y=r.top+r.height/2,covered=!owns(hitAt(e,x,y),e);
+  if(covered&&e.labels&&e.labels.length){const lr=e.labels[0].getBoundingClientRect();const lx=lr.left+lr.width/2,ly=lr.top+lr.height/2;if(owns(hitAt(e.labels[0],lx,ly),e.labels[0])||owns(hitAt(e,lx,ly),e)){x=lx;y=ly;covered=false;}}
   const form=e.form||e.closest('form');
   let formIsSearch=false;
   if(form){
@@ -85,8 +91,10 @@ function target(GEN: number,REF: number) {
   }
   const submits=(tag==='button'&&(type===''||type==='submit')&&!!form)||(tag==='input'&&(type==='submit'||type==='image'));
   const editable=(tag==='input'&&!['button','submit','reset','image','checkbox','radio','file','range','color'].includes(type))||tag==='textarea'||e.isContentEditable;
-  return {x:r.left+r.width/2,y:r.top+r.height/2,blocked,editable,isSelect:tag==='select',
-    descriptor:{tag,type,text:String(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim().slice(0,160),ariaLabel:e.getAttribute('aria-label')||'',value:tag==='input'?String(e.value||''):'',inForm:!!form,formIsSearch,submits}};
+  const role=String(e.getAttribute('role')||'').toLowerCase();
+  const searchField=type==='search'||role==='searchbox'||role==='combobox'||!!e.closest('[role=search]')||/^(q|query|search|s|busca|pesquisa|search_query|k|keyword)$/i.test(String(e.getAttribute('name')||''));
+  return {x,y,covered,blocked,editable,isSelect:tag==='select',
+    descriptor:{tag,type,text:String(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim().slice(0,160),ariaLabel:e.getAttribute('aria-label')||'',value:tag==='input'?String(e.value||''):'',inForm:!!form,formIsSearch,submits,searchField}};
 }
 
 // Foca o campo e seleciona o conteúdo atual: o texto inserido depois substitui o que havia.

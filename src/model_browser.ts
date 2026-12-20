@@ -13,7 +13,7 @@ const webTools = require('./web_tools');
 const PARTITION='navegador-modelo';
 const WORLD=1009;
 const BAR_HEIGHT=44;
-const SETTLE_MAX_MS=8000,SETTLE_QUIET_MS=600;
+const SETTLE_MAX_MS=8000,SETTLE_QUIET_MS=600,SCRIPT_TIMEOUT_MS=5000;
 const TOOLS=new Set(['browser_open','browser_read','browser_click','browser_type','browser_scroll','browser_back']);
 
 const fail=(message: string,status?: number,extra: any={})=>Object.assign(Error(message),status?{status}:{},extra);
@@ -31,7 +31,7 @@ function createModelBrowser(getConfig: ()=>any) {
   let generation=0;let lastSnapshot: Map<number,{kind: string; label: string}>=new Map();
   let queue: Promise<any>=Promise.resolve();
   let current: {abort: (e: any)=>void}|null=null;
-  let busy=false,stoppedFlag=false,lastBlocked='',mainFrameError: any=null;
+  let busy=false,stoppedFlag=false,lastBlocked='',mainFrameError: any=null,hung=false,navSeq=0;
   const cfg=()=>core.normalizeBrowserConfig(getConfig());
 
   ipcMain.on('navegador-modelo-parar',(e: any)=>{if(bar&&e.sender===bar.webContents)stop();});
@@ -81,17 +81,35 @@ function createModelBrowser(getConfig: ()=>any) {
     bar.webContents.on('did-finish-load',sendState);
     await bar.webContents.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(page.BAR_HTML()));
     const wc=site.webContents;
+    // WebRTC só por proxy: sem UDP direto, a página não descobre os endereços da máquina nem fala com a rede local.
+    wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
     wc.setWindowOpenHandler(({url}: any)=>{if(/^https?:/i.test(url))wc.loadURL(url).catch(()=>{});return {action:'deny'};});
+    for(const ev of ['did-start-navigation','did-navigate','did-fail-load','did-stop-loading','did-start-loading'])wc.on(ev,(...a: any[])=>{if(ev!=='did-start-navigation'||a[0]?.isMainFrame!==false)navSeq++;});
     wc.on('did-fail-load',(_e: any,code: number,description: string,url: string,isMainFrame: boolean)=>{if(isMainFrame&&code!==-3)mainFrameError={code,description,url};});
     for(const ev of ['did-navigate','did-navigate-in-page','page-title-updated'])wc.on(ev,()=>{sendState();if(win&&!win.isDestroyed())win.setTitle('Navegador do modelo — '+(wc.getTitle()||shortUrl(wc.getURL())));});
     win.on('closed',()=>{
-      const c=current;win=null;bar=null;site=null;lastSnapshot=new Map();
+      const c=current;win=null;bar=null;site=null;lastSnapshot=new Map();hung=false;
       if(c)c.abort(fail('A janela do navegador do modelo foi fechada. Na próxima ação ela abre de novo.'));
     });
     if(show==='focus')win.show();else win.showInactive();
   }
 
-  const run=(code: string)=>site.webContents.executeJavaScriptInIsolatedWorld(WORLD,[{code}]);
+  const HUNG='A página parou de responder (um script dela travou) e foi fechada. Use browser_open para abrir de novo.';
+  // Script da página com tempo-limite: uma página travada não pode prender a fila. Um script pedido no meio de uma
+  // navegação só responde quando a página nova entra, então estourar o tempo só conta como travamento se nada
+  // navegou nem carregou no período; aí o processo da página é derrubado e a próxima navegação cria outro.
+  const run=(code: string)=>{
+    const wc=site.webContents;
+    if(hung)return Promise.reject(fail(HUNG));
+    const seq=navSeq;
+    return core.withTimeout(wc.executeJavaScriptInIsolatedWorld(WORLD,[{code}]),SCRIPT_TIMEOUT_MS,()=>{
+      if(navSeq!==seq||wc.isLoading()||wc.isWaitingForResponse())return fail('A página ainda está carregando. Use browser_read em seguida.');
+      hung=true;try{wc.forcefullyCrashRenderer();}catch{}
+      return fail(HUNG);
+    });
+  };
+  const STOPPED='O usuário interrompeu o navegador do modelo. Não tente de novo; responda com o que já tem.';
+  const guard=(signal: AbortSignal)=>{if(signal.aborted)throw fail(STOPPED,409);};
 
   async function settle(signal: AbortSignal) {
     const wc=site.webContents;const start=Date.now();let last=-1,lastChange=Date.now();
@@ -111,7 +129,7 @@ function createModelBrowser(getConfig: ()=>any) {
     if(!wc.getURL()||wc.getURL()==='about:blank')return {text:'Nenhuma página aberta ainda. Use browser_open com um endereço.',truncated:false};
     const gen=++generation;
     let data: any;
-    try{data=await run(page.COLLECT_SCRIPT(gen));}catch{throw fail('Não foi possível ler a página agora (ela ainda está carregando ou mudou). Tente browser_read.');}
+    try{data=await run(page.COLLECT_SCRIPT(gen));}catch{throw fail(hung?HUNG:'Não foi possível ler a página agora (ela ainda está carregando ou mudou). Tente browser_read.');}
     lastSnapshot=new Map();
     for(const it of data.items||[])if(it.el)lastSnapshot.set(it.el.ref,{kind:it.el.kind,label:it.el.label});
     return core.formatSnapshot({title:data.title,url:data.url},data.items||[],clampMax(max));
@@ -127,14 +145,19 @@ function createModelBrowser(getConfig: ()=>any) {
     if(!t||t.missing)throw fail('O elemento ['+ref+'] não existe mais (a página mudou). Use browser_read para ver os números atuais.');
     await sleep(120);
     const again=await run(page.TARGET_SCRIPT(generation,ref));
-    return again&&!again.missing?again:t;
+    const r=again&&!again.missing?again:t;
+    if(r.covered)throw fail('O elemento ['+ref+'] está coberto por outra coisa na página (um aviso, janela ou camada). Não cliquei. Feche o aviso ou use browser_read para ver a página de novo.');
+    return r;
   }
 
-  function needsApproval(input: any,mode: string,descriptor: any,ref: number,acao: string) {
+  // A descrição e a chave vêm do elemento que vai receber a ação agora: a aprovação não vale se a página trocar o alvo.
+  function needsApproval(input: any,mode: string,descriptor: any,ref: number,acao: (alvo: string)=>string) {
     if(mode!=='aprovar'||!core.isFinalAction(descriptor))return;
-    if(input.aprovado&&approvals.consume(input.aprovado,input.conversa,input.tool,ref))return;
-    let host='';try{host=new URL(site.webContents.getURL()).host;}catch{}
-    const p=approvals.request(input.conversa,input.tool,ref,acao+(host?' em '+host:''));
+    const url=site.webContents.getURL();
+    const key=url+'|'+JSON.stringify([descriptor.tag,descriptor.type,descriptor.text,descriptor.ariaLabel,descriptor.value]);
+    if(input.aprovado&&approvals.consume(input.aprovado,input.conversa,input.tool,ref,key))return;
+    let host='';try{host=new URL(url).host;}catch{}
+    const p=approvals.request(input.conversa,input.tool,ref,acao(core.describeTarget(ref,descriptor))+(host?' em '+host:''),key);
     throw fail('Esta ação precisa da aprovação do usuário: '+p.descricao+'.',428,{aprovacao:p});
   }
 
@@ -160,7 +183,13 @@ function createModelBrowser(getConfig: ()=>any) {
         if(url.username||url.password)throw fail('Endereços com usuário e senha não são abertos.');
         const host=url.hostname.replace(/^\[|\]$/g,'');
         if((require('node:net').isIP(host)&&!webTools.isPublicAddress(host))||host==='localhost'||host.endsWith('.localhost'))throw fail(BLOCKED);
-        wc.loadURL(url.href).catch(()=>{});
+        const wasCrashed=hung||wc.isCrashed();hung=false;
+        if(wasCrashed){
+          // Depois de uma página travada o processo dela foi derrubado e o primeiro carregamento falha na hora
+          // (ERR_FAILED): tenta uma segunda vez, já com um processo novo.
+          const ok=await core.withTimeout(wc.loadURL(url.href).then(()=>true,()=>false),SETTLE_MAX_MS,()=>Error('lento')).catch(()=>true);
+          if(!ok){mainFrameError=null;wc.loadURL(url.href).catch(()=>{});}
+        }else wc.loadURL(url.href).catch(()=>{});
         await settle(signal);
         if(mainFrameError){
           if(lastBlocked)throw fail(BLOCKED+' (bloqueado: '+lastBlocked+')');
@@ -174,7 +203,8 @@ function createModelBrowser(getConfig: ()=>any) {
         const t=await locate(ref);
         if(t.blocked==='arquivo')throw fail('O modelo não envia arquivos. Peça ao usuário para fazer isso na janela do navegador.');
         const label=describeRef(ref);
-        needsApproval(input,mode,t.descriptor,ref,'clicar em '+label);
+        needsApproval(input,mode,t.descriptor,ref,alvo=>'clicar em '+alvo);
+        guard(signal);
         await mouseClick(t.x,t.y);
         await settle(signal);
         return {text:(await snapshot(input.max)).text,step:'Clicou em '+label};
@@ -187,6 +217,7 @@ function createModelBrowser(getConfig: ()=>any) {
         if(t.blocked==='arquivo')throw fail('O modelo não envia arquivos.');
         const label=describeRef(ref);
         if(t.isSelect){
+          guard(signal);
           const r=await run(page.SELECT_SCRIPT(generation,ref,text));
           if(r&&r.missing)throw fail('O elemento ['+ref+'] não existe mais. Use browser_read.');
           if(!r||!r.chosen)throw fail('Nenhuma opção de '+label+' corresponde a "'+quoteShort(text)+'". Opções: '+((r&&r.options)||[]).join('; ').slice(0,600));
@@ -195,12 +226,14 @@ function createModelBrowser(getConfig: ()=>any) {
         }
         if(!t.editable)throw fail(label+' não é um campo de texto. Use browser_click.');
         const enter=args.enter===true;
-        if(enter)needsApproval(input,mode,{...t.descriptor,submits:t.descriptor.inForm},ref,'digitar "'+quoteShort(text)+'" em '+label+' e enviar');
+        if(enter)needsApproval(input,mode,core.enterDescriptor(t.descriptor),ref,alvo=>'digitar "'+quoteShort(text)+'" em '+alvo+' e enviar');
+        guard(signal);
         await mouseClick(t.x,t.y);
         await run(page.FOCUS_SCRIPT(generation,ref));
+        guard(signal);
         if(text)await wc.insertText(text);
         else wc.sendInputEvent({type:'keyDown',keyCode:'Delete'});
-        if(enter){wc.sendInputEvent({type:'keyDown',keyCode:'Return'});wc.sendInputEvent({type:'char',keyCode:'\r'});wc.sendInputEvent({type:'keyUp',keyCode:'Return'});}
+        if(enter){guard(signal);wc.sendInputEvent({type:'keyDown',keyCode:'Return'});wc.sendInputEvent({type:'char',keyCode:'\r'});wc.sendInputEvent({type:'keyUp',keyCode:'Return'});}
         await settle(signal);
         return {text:(await snapshot(input.max)).text,step:'Digitou "'+quoteShort(text)+'" em '+label+(enter?' e enviou':'')};
       }
@@ -213,7 +246,8 @@ function createModelBrowser(getConfig: ()=>any) {
       case 'browser_back':{
         const h=wc.navigationHistory;
         if(!h||!h.canGoBack())throw fail('Não há página anterior neste navegador.');
-        h.goBack();
+        const wasCrashed=hung||wc.isCrashed();hung=false;h.goBack();
+        if(wasCrashed)await sleep(1500);
         await settle(signal);
         return {text:(await snapshot(input.max)).text,step:'Voltou'};
       }
@@ -252,7 +286,7 @@ function createModelBrowser(getConfig: ()=>any) {
   function stop() {
     stopState.stop();approvals.clear();stoppedFlag=true;
     try{site?.webContents.stop();}catch{}
-    current?.abort(fail('O usuário interrompeu o navegador do modelo. Não tente de novo; responda com o que já tem.',409));
+    current?.abort(fail(STOPPED,409));
     sendState();
   }
 

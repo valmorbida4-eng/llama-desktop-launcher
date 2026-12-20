@@ -63,3 +63,34 @@ test('Configurações tem a seção Navegador do modelo',()=>{
   const m=fs.readFileSync(path.join(__dirname,'..','src','main.ts'),'utf8');
   for(const s of ["ipcMain.handle('browser-set'","ipcMain.handle('browser-open'","ipcMain.handle('browser-clear'",'browser:modelBrowser','modelBrowser?.close()'])assert.ok(m.includes(s),s);
 });
+
+test('revisão: página de um bloco só ainda mostra texto e o aviso cabe no limite',()=>{
+  const big='x'.repeat(50000);
+  const r=core.formatSnapshot({title:'RFC',url:'https://exemplo.com/rfc.txt'},[{text:big}],2000);
+  assert.ok(r.truncated);
+  assert.ok(r.text.includes('xxxxxxxxxx'),'o começo do bloco grande aparece');
+  assert.ok(r.text.length<=2000,'cabe no limite: '+r.text.length);
+  assert.match(r.text,/\[texto cortado em 2000 caracteres/);
+});
+
+test('revisão: Enter fora de formulário é ação final, exceto em campo de busca',()=>{
+  const chat={tag:'textarea',type:'',text:'',ariaLabel:'Mensagem',value:'',inForm:false,formIsSearch:false,submits:false,searchField:false};
+  assert.equal(core.isFinalAction(core.enterDescriptor(chat)),true);
+  assert.equal(core.isFinalAction(core.enterDescriptor({...chat,searchField:true})),false);
+  assert.equal(core.isFinalAction(core.enterDescriptor({...chat,inForm:true,formIsSearch:true})),false);
+});
+
+test('revisão: aprovação descreve o elemento atual e fica presa ao que foi aprovado',()=>{
+  assert.equal(core.describeTarget(5,{tag:'button',type:'submit',text:'Pagar agora',ariaLabel:'',value:''}),'[5] botão "Pagar agora"');
+  assert.equal(core.describeTarget(7,{tag:'a',type:'',text:'',ariaLabel:'Ler mais',value:''}),'[7] link "Ler mais"');
+  assert.equal(core.describeTarget(8,{tag:'input',type:'submit',text:'',ariaLabel:'',value:'Enviar'}),'[8] botão "Enviar"');
+  const a=core.createApprovals();
+  const p=a.request('c1','browser_click',5,'clicar em [5] botão "Ler mais"','https://x/|ler mais');
+  assert.equal(a.consume(p.id,'c1','browser_click',5,'https://x/|pagar'),false,'outro alvo não vale');
+  assert.equal(a.consume(p.id,'c1','browser_click',5,'https://x/|ler mais'),true);
+});
+
+test('revisão: tempo-limite para script da página',async()=>{
+  await assert.rejects(core.withTimeout(new Promise(()=>{}),30,()=>Error('travou')),/travou/);
+  assert.equal(await core.withTimeout(Promise.resolve(4),30,()=>Error('x')),4);
+});

@@ -41,3 +41,14 @@ test('repassa HTTP e CONNECT para endereço aprovado',async()=>{
     assert.equal(await connectStatus(p,'publico.test:'+port,auth(p)),200);
   }finally{p.close();target.close();}
 });
+
+test('revisão: endereços públicos da própria máquina e da mesma rede IPv6 são recusados',()=>{
+  const {createLocalAddressCheck}=require('../build/app/filter_proxy.js');
+  const isLocal=createLocalAddressCheck(()=>({eth:[{address:'2804:14c:5b80:8a10:1234:5678:9abc:def0',family:'IPv6',internal:false},{address:'187.52.1.9',family:'IPv4',internal:false},{address:'fe80::1',family:'IPv6',internal:false}]}));
+  assert.equal(isLocal('187.52.1.9'),true);
+  assert.equal(isLocal('2804:14c:5b80:8a10:1234:5678:9abc:def0'),true);
+  assert.equal(isLocal('2804:14c:5b80:8a10::42'),true,'mesmo /64');
+  assert.equal(isLocal('2804:14c:5b80:8a11::42'),false);
+  assert.equal(isLocal('8.8.8.8'),false);
+  assert.equal(isLocal('2001:4860:4860::8888'),false);
+});

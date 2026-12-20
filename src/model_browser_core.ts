@@ -44,20 +44,44 @@ function describe(e: SnapElement): string {
 function formatSnapshot(meta: {title: string; url: string},items: SnapItem[],max: number): {text: string; truncated: boolean} {
   const limit=Math.max(200,Math.floor(Number(max)||0));
   const head=[HEADER,'Título: '+String(meta.title||'').slice(0,200),'Endereço: '+String(meta.url||'').slice(0,500),''].join('\n');
+  const note='[texto cortado em '+limit+' caracteres para caber no contexto]';
   let text=head,truncated=false;
   for(const it of items){
     const line='el' in it?describe(it.el):String(it.text||'').replace(/\s+/g,' ').trim();
     if(!line)continue;
-    if(text.length+line.length+1>limit){truncated=true;break;}
+    if(text.length+line.length+1>limit){
+      // Corta o bloco que não cabe inteiro (página de um bloco só, como um .txt), deixando espaço para o aviso.
+      const room=limit-text.length-note.length-2;
+      if(room>80&&!('el' in it))text+=line.slice(0,room)+'\n';
+      truncated=true;break;
+    }
     text+=line+'\n';
   }
-  if(truncated)text+='[texto cortado em '+limit+' caracteres para caber no contexto]';
+  if(truncated){if(text.length+note.length>limit)text=text.slice(0,Math.max(0,limit-note.length-1))+'\n';text+=note;}
   return {text:text.trimEnd(),truncated};
 }
 
 const FINAL_WORDS=['comprar','compra','pagar','pagamento','finalizar','confirmar','enviar','publicar','postar','excluir','apagar','deletar','remover','assinar','contratar','transferir','doar','cancelar assinatura','buy','pay','checkout','order','confirm','submit','send','post','publish','delete','remove','subscribe'];
 const plain=(s: any)=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const FINAL_RE=new RegExp('(^|[^a-z0-9])('+FINAL_WORDS.map(w=>w.replace(/ /g,'\\s+')).join('|')+')([^a-z0-9]|$)');
+
+// Enter num campo envia o que foi digitado mesmo fora de <form> (chats, comentários): só campo de busca dispensa aprovação.
+function enterDescriptor(d: any): any {
+  return {...d,submits:true,inForm:true,formIsSearch:!!(d&&(d.formIsSearch||d.searchField))};
+}
+
+// Descrição do elemento que vai de fato receber a ação, montada na hora (não da leitura anterior da página).
+function describeTarget(ref: number,d: any): string {
+  const tag=String(d&&d.tag||''),type=String(d&&d.type||'');
+  const kind=tag==='a'?'link':tag==='button'||(tag==='input'&&['submit','button','image','reset'].includes(type))?'botão':tag==='select'?'lista':tag==='input'||tag==='textarea'?'campo':'elemento';
+  const label=String(d&&(d.text||d.ariaLabel||d.value)||'').replace(/\s+/g,' ').trim();
+  return '['+ref+'] '+kind+(label?' "'+(label.length>50?label.slice(0,49)+'…':label)+'"':'');
+}
+
+function withTimeout<T>(p: Promise<T>,ms: number,makeError: ()=>any): Promise<T> {
+  let t: any;
+  return Promise.race([p,new Promise<never>((_r,rej)=>{t=setTimeout(()=>rej(makeError()),ms);})]).finally(()=>clearTimeout(t));
+}
 
 function isFinalAction(d: {tag: string; type?: string; text?: string; ariaLabel?: string; value?: string; inForm?: boolean; formIsSearch?: boolean; submits?: boolean}): boolean {
   if(d.submits&&d.inForm&&!d.formIsSearch)return true;
@@ -66,18 +90,19 @@ function isFinalAction(d: {tag: string; type?: string; text?: string; ariaLabel?
 
 const APPROVAL_TTL=5*60*1000;
 function createApprovals(now: ()=>number=Date.now) {
-  const pending=new Map<string,{conversa: string; tool: string; ref: number|null; at: number}>();
+  const pending=new Map<string,{conversa: string; tool: string; ref: number|null; key: string; at: number}>();
   return {
-    request(conversa: string,tool: string,ref: number|null,descricao: string){
+    // key amarra a aprovação ao alvo aprovado (endereço e elemento): se a página trocar o alvo, pede de novo.
+    request(conversa: string,tool: string,ref: number|null,descricao: string,key=''){
       const id=crypto.randomBytes(9).toString('base64url');
-      pending.set(id,{conversa,tool,ref,at:now()});
+      pending.set(id,{conversa,tool,ref,key,at:now()});
       return {id,descricao};
     },
-    consume(id: string,conversa: string,tool: string,ref: number|null){
+    consume(id: string,conversa: string,tool: string,ref: number|null,key=''){
       const p=pending.get(String(id||''));
       if(!p)return false;
       if(now()-p.at>APPROVAL_TTL){pending.delete(id);return false;}
-      if(p.conversa!==conversa||p.tool!==tool||p.ref!==ref)return false;
+      if(p.conversa!==conversa||p.tool!==tool||p.ref!==ref||p.key!==key)return false;
       pending.delete(id);return true;
     },
     clear(){pending.clear();}
@@ -94,4 +119,4 @@ function createStopState() {
   };
 }
 
-module.exports={BROWSER_DEFAULTS,normalizeBrowserConfig,parseRef,formatSnapshot,isFinalAction,createApprovals,createStopState,HEADER,FINAL_WORDS};
+module.exports={BROWSER_DEFAULTS,normalizeBrowserConfig,parseRef,formatSnapshot,isFinalAction,enterDescriptor,describeTarget,withTimeout,createApprovals,createStopState,HEADER,FINAL_WORDS};

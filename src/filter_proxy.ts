@@ -6,6 +6,7 @@
 const http = require('node:http');
 const net = require('node:net');
 const crypto = require('node:crypto');
+const os = require('node:os');
 const webTools = require('./web_tools');
 
 const REALM='Basic realm="navegador-do-modelo"';
@@ -25,7 +26,7 @@ function blockedName(host: string): boolean {
 function resolvePublic(host: string,lookup: any,allowed: (ip: string)=>boolean): Promise<{address: string; family: number}> {
   return new Promise((resolve,reject)=>{
     if(blockedName(host))return reject(Object.assign(Error(BLOCKED),{code:'EPRIVATE'}));
-    if(net.isIP(host))return resolve({address:host,family:net.isIP(host)});
+    if(net.isIP(host))return allowed(host)?resolve({address:host,family:net.isIP(host)}):reject(Object.assign(Error(BLOCKED),{code:'EPRIVATE'}));
     lookup(host,{},(err: any,address: string,family: number)=>{
       if(err)return reject(err.code==='EPRIVATE'?Object.assign(Error(BLOCKED),{code:'EPRIVATE'}):err);
       if(!allowed(address))return reject(Object.assign(Error(BLOCKED),{code:'EPRIVATE'}));
@@ -34,10 +35,36 @@ function resolvePublic(host: string,lookup: any,allowed: (ip: string)=>boolean):
   });
 }
 
+// Endereços da própria máquina, mesmo os públicos (IPv4 público direto, IPv6 global), e o /64 IPv6 da rede local:
+// um site não pode alcançar serviços deste computador nem dos aparelhos da mesma rede pelo endereço global deles.
+function v6groups(ip: string): number[]|null {
+  const v=ip.toLowerCase().split('%')[0];
+  if(net.isIP(v)!==6||v.includes('.'))return null;
+  const [a,b]=v.split('::');
+  const head=a?a.split(':'):[],tail=b!==undefined&&b?b.split(':'):[];
+  const fill=b!==undefined?8-head.length-tail.length:0;
+  const g=[...head,...Array(Math.max(0,fill)).fill('0'),...tail].map(x=>parseInt(x||'0',16));
+  return g.length===8?g:null;
+}
+function createLocalAddressCheck(getInterfaces: ()=>any=os.networkInterfaces): (ip: string)=>boolean {
+  return (ip: string)=>{
+    const target=String(ip).toLowerCase().replace(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/,'$1');
+    const tg=v6groups(target);
+    for(const list of Object.values(getInterfaces()||{}) as any[])for(const it of list||[]){
+      const addr=String(it.address||'').toLowerCase().split('%')[0];
+      if(addr===target)return true;
+      const ag=tg&&v6groups(addr);
+      if(ag&&!/^fe[89ab]/.test(addr)&&ag.slice(0,4).every((x,i)=>x===tg![i]))return true;
+    }
+    return false;
+  };
+}
+
 // isAllowed só existe para os testes conectarem num servidor local depois de um lookup falso.
 function createFilterProxy(opts: {lookup?: any; isAllowed?: (ip: string)=>boolean; onBlock?: (host: string)=>void}={}): Promise<{port: number; user: string; secret: string; close(): void}> {
   const lookup=opts.lookup||webTools.publicLookup;
-  const allowed=opts.isAllowed||webTools.isPublicAddress;
+  const isLocal=createLocalAddressCheck();
+  const allowed=opts.isAllowed||((ip: string)=>webTools.isPublicAddress(ip)&&!isLocal(ip));
   const user='modelo';
   const secret=crypto.randomBytes(24).toString('base64url');
   const expected=Buffer.from('Basic '+Buffer.from(user+':'+secret).toString('base64'));
@@ -86,4 +113,4 @@ function createFilterProxy(opts: {lookup?: any; isAllowed?: (ip: string)=>boolea
   });
 }
 
-module.exports={createFilterProxy,BLOCKED};
+module.exports={createFilterProxy,createLocalAddressCheck,BLOCKED};
