@@ -73,7 +73,7 @@ function bindDevices(listed: any[],{adapters=[],nvidia=[],platform=process.platf
     const nth=listed.slice(0,index).filter((x: any)=>x.description===d.description&&String(x.name).replace(/\d+$/,'')===backend).length;
     const adapter=adapters.filter((a: any)=>sameName(a.name,d.description)).sort((a: any,b: any)=>a.luid.localeCompare(b.luid))[nth];
     const card=nvidia.filter((g: any)=>sameName(g.name,d.description))[nth];
-    const integrated=platform==='darwin'||(adapter?adapter.total<2048&&d.totalMiB>adapter.total*2:INTEGRATED.test(d.description));
+    const integrated=platform==='darwin'||(adapter?adapter.total<2048&&d.totalMiB>adapter.total*2:d.integrated===true||INTEGRATED.test(d.description));
     const free=integrated?null:adapter?Math.max(0,adapter.total-adapter.used):card?card.freeBytes/MIB:null;
     return {name:d.name,description:d.description,total:d.totalMiB,budget:d.freeMiB,free,kind:integrated?'shared':'dedicated',luid:adapter?.luid||null};
   });

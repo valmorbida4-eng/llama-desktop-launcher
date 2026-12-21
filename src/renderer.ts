@@ -231,7 +231,7 @@ async function refresh(preferred?: string){snapshot=await window.llama.state();c
   // Um refresh no meio (outro modelo iniciando) não apaga o endereço e as sessões escolhidos e ainda não usados.
   const access=$('access-host'),typedHost=access.value,savedAccess=`${s.config.accessHost}|${s.config.parallel}`,keepTyped=access.dataset.saved===savedAccess;access.dataset.saved=savedAccess;
   const wantedHost=keepTyped?typedHost:s.config.accessHost;
-  $('access-host').replaceChildren(...s.accessOptions.map(item=>{const o=document.createElement('option');o.value=item.host;o.textContent=item.name;return o;}));$('access-host').value=s.accessOptions.some(x=>x.host===wantedHost)?wantedHost:'127.0.0.1';if(!keepTyped)$('parallel').value=s.config.parallel||1;$('access-host').disabled=s.running;$('parallel').disabled=s.running;$('rotate-key').disabled=s.running;updateNetwork();showConnection(s.active);showVerdict('main-resources',s.active?.resources);fillReviewer(s);fillDecider(s);fillOrigins(s);fillControlApi(s);fillWeb(s);fillBrowser(s);fillFolders(s);comboStopState();
+  $('access-host').replaceChildren(...s.accessOptions.map(item=>{const o=document.createElement('option');o.value=item.host;o.textContent=item.name;return o;}));$('access-host').value=s.accessOptions.some(x=>x.host===wantedHost)?wantedHost:'127.0.0.1';if(!keepTyped)$('parallel').value=s.config.parallel||1;$('access-host').disabled=s.running;$('parallel').disabled=s.running;$('rotate-key').disabled=s.running;updateNetwork();showConnection(s.active);showVerdict('main-resources',s.active?.resources);fillReviewer(s);fillDecider(s);fillOrigins(s);fillControlApi(s);fillWeb(s);fillBrowser(s);fillFolders(s);fillGuard(s);comboStopState();
   await loadGuidance();comboPreview();
 }
 
@@ -397,12 +397,12 @@ $('analyze-model').onclick=()=>action(async()=>{const m=selected()||snapshot?.mo
 window.llama.onProgress(p=>{for(const [bar,text] of [['progress-bar','progress-text'],['engine-progress-bar','engine-progress-text']]){$(bar).style.width=`${Math.min(100,p.percent)}%`;$(text).textContent=`${p.label}: ${p.percent}%`;}});window.llama.onEnginesChanged(()=>{refresh().catch(()=>{});});window.llama.onTuneProgress(text=>{$('tuning-message').textContent=text;});
 window.llama.onUpdateAvailable(info=>showUpdate(info));window.llama.onUpdateProgress(p=>{$('update-progress-bar').style.width=`${Math.min(100,p.percent)}%`;$('update-progress-text').textContent=`${p.label}: ${p.percent}%`;if(p.message)$('update-message').textContent=p.message;});
 window.llama.onLog(line=>{const box=$('log');const current=box.textContent.startsWith('Nenhum registro ainda')?'':box.textContent;box.textContent=(current+line).slice(-30000);box.scrollTop=box.scrollHeight;});
-window.llama.onStopped(code=>{$('main-badge').textContent='Parado';$('main-badge').classList.add('off');message(`Servidor encerrado (${code??'sem código'}).`);snapshot.active=null;showConnection(null);$('stop').hidden=true;$('launch').disabled=false;$('access-host').disabled=false;$('parallel').disabled=false;$('rotate-key').disabled=false;refresh().catch(e=>message(e.message,true));});
+window.llama.onStopped(code=>{$('main-badge').textContent='Parado';$('main-badge').classList.add('off');if(guardNotes.chat){message(guardNotes.chat,true);guardNotes.chat='';}else message(`Servidor encerrado (${code??'sem código'}).`);snapshot.active=null;showConnection(null);$('stop').hidden=true;$('launch').disabled=false;$('access-host').disabled=false;$('parallel').disabled=false;$('rotate-key').disabled=false;refresh().catch(e=>message(e.message,true));});
 window.llama.onChatOutput(data=>chatWrite(data.text));
 window.llama.onChatStopped(result=>{chatBadge(false);chatWrite(`\n[Conversa encerrada: ${result.code??result.signal??'sem código'}]\n`);$('stop-chat').hidden=true;$('stop-chat').disabled=false;$('send-chat').disabled=true;$('start-chat').disabled=false;$('launch').disabled=false;refresh().catch(e=>message(e.message,true));});
 // Decisor: segundo llama-server para modelos de decisão (d1-Omni, Julia-1, Kev-4B…), ao lado do principal.
 // Cada papel pode usar outro motor llama.cpp: a lista de dispositivos é a do motor de cada um.
-type EngineDevice={name: string; description: string; totalMiB: number; freeMiB: number};
+type EngineDevice={name: string; description: string; totalMiB: number; freeMiB: number; integrated?: boolean};
 type Role='reviewer'|'decider';
 const roleDevices: Record<Role,{dir: string; list: EngineDevice[] | null; loading: boolean}>={reviewer:{dir:'',list:null,loading:false},decider:{dir:'',list:null,loading:false}};
 function roleEngineDir(s: any,role: Role){return String(s?.roleEngines?.[role]?.dir||s?.config?.engineDir||'');}
@@ -534,6 +534,20 @@ function wireOrigin(card: OriginCard){
     fillOrigins(snapshot);});
   $(`${card}-key-remove`).onclick=()=>originAction(card,async()=>{snapshot=await window.llama.originKeyRemove(role,$(`${card}-provider`).value);$(`${card}-key-save`).dataset.reveal='';cardMessage(card,'Chave removida.');fillOrigins(snapshot);});
 }
+// GPU integrada: também desenha a tela; se travar no cálculo, o PC inteiro congela (sem tela azul nem registro).
+// Com Automático, avisa quando há uma integrada entre as placas do motor desse papel.
+function showIntegratedWarning(role: Role,device: string){
+  const list=roleDevices[role].list||[],box=$(`${role}-igpu`),who=role==='decider'?'o decisor':'o revisor';
+  const chosen=device&&device!=='cpu'?list.find(d=>d.name===device):undefined;
+  const gpu=chosen?(chosen.integrated?chosen:undefined):device?undefined:list.find(d=>d.integrated);
+  box.hidden=!gpu;if(!gpu){box.textContent='';return;}
+  const lead=chosen?'Atenção':'Atenção: no Automático o llama.cpp pode usar a GPU integrada';
+  const batch=/^vulkan/i.test(gpu.name)?'limita o lote (-ub 128) e ':'';
+  box.textContent=`${lead}. ${gpu.name} (${gpu.description}) é a GPU integrada, que também desenha a tela: se ela travar no cálculo, o PC inteiro congela. O launcher ${batch}vigia a RAM livre, a memória compartilhada da placa, os reinícios do driver de vídeo e pedidos travados, e para ${who} se algo sair do normal. Para não arriscar, escolha Só CPU${chosen?'':' ou uma placa dedicada'}.`;
+}
+// Motivo da última parada feita pelo vigia: a mensagem de "encerrado" que vem depois não a apaga.
+const guardNotes: Record<Role|'chat',string>={reviewer:'',decider:'',chat:''};
+window.llama.onGuardStop(({role,text}: {role: Role|'chat'; text: string})=>{guardNotes[role]=text;(role==='decider'?deciderMessage:role==='reviewer'?reviewerMessage:message)(text,true);});
 function deciderMessage(text: string,error=false){const box=$('decider-message');box.textContent=text;box.classList.toggle('error',error);}
 async function deciderAction(fn: () => Promise<any>){try{await fn();}catch(e){deciderMessage(e.message||String(e),true);}}
 function option(value: string,text: string){const o=document.createElement('option');o.value=value;o.textContent=text;return o;}
@@ -573,6 +587,7 @@ function fillDecider(s: any){
   $('decider-hint').textContent=!s.engineReady?'Instale o llama.cpp em Configurações para usar o decisor.':!models.length?'Nenhum GGUF de decisão nas pastas de modelos. Baixe um dos modelos sugeridos abaixo para uma das pastas e clique em Atualizar lista.':
     small?(deviceSelect.value==='cpu'?'Modelo muito pequeno: responde rápido na CPU e deixa as GPUs para o principal e o revisor.':'Este modelo é muito pequeno: escolha Só CPU. Ele responde rápido e deixa as GPUs para o principal e o revisor.'):
     mainDevice&&mainDevice===deviceSelect.value?`O modelo principal também usa ${mainDevice}: os dois dividem a memória dessa placa. Prefira outra GPU (como a integrada) ou Só CPU.`:'Escolha uma placa que o modelo principal não usa (a GPU integrada, por exemplo) ou Só CPU, para os dois rodarem juntos sem disputar memória.';
+  showIntegratedWarning('decider',running?String(d.active?.device??cfg.device??''):deviceSelect.value);
   renderDeciderModels($('decider-models'),s);renderDeciderModels($('models-decider-list'),s);
 }
 for(const id of ['decider-model','decider-device'])$(id).addEventListener('change',()=>{if(snapshot)fillDecider(snapshot);});
@@ -645,6 +660,7 @@ function fillReviewer(s: any){
   $('start-reviewer').hidden=running;$('check-reviewer').hidden=running;$('stop-reviewer').hidden=!running;$('copy-reviewer-endpoint').hidden=!ready;
   $('reviewer-badge').textContent=ready?`Ativo · ${r.active.scope||'Local'}`:running?'Carregando…':'Parado';
   $('reviewer-endpoint').hidden=!ready;$('reviewer-endpoint').textContent=ready?`API: ${r.active.endpoint} · Modelo API: ${r.active.modelId} · ${r.active.name} · ${deviceName(r.active.device)} · contexto ${r.active.context}${r.active.effort?` · esforço ${effortText[r.active.effort]||r.active.effort}`:''}`:'';
+  showIntegratedWarning('reviewer',running&&r.active?String(r.active.device||''):deviceSelect.value);
   scheduleReviewerCheck();fillTrio(s);
 }
 // O esforço é do perfil do modelo: o card só dá acesso ao perfil de quem é o revisor, sem trocar o principal.
@@ -723,7 +739,7 @@ const applyTrio=(cpu: boolean)=>reviewerAction(async()=>{
 $('use-trio').onclick=()=>applyTrio(false);
 $('use-trio-cpu').onclick=()=>applyTrio(true);
 window.llama.onReviewerLog(line=>{const box=$('reviewer-log');const current=box.textContent.startsWith('Nenhum registro ainda')?'':box.textContent;box.textContent=(current+line).slice(-30000);box.scrollTop=box.scrollHeight;});
-window.llama.onReviewerStopped(code=>{reviewerMessage(code==null?'Revisor encerrado.':`Revisor encerrado (${code}).`);refresh().catch(e=>message(e.message,true));});
+window.llama.onReviewerStopped(code=>{if(guardNotes.reviewer){reviewerMessage(guardNotes.reviewer,true);guardNotes.reviewer='';}else reviewerMessage(code==null?'Revisor encerrado.':`Revisor encerrado (${code}).`);refresh().catch(e=>message(e.message,true));});
 function fillControlApi(s: any){const c=s.controlApi||{};$('control-api').checked=!!c.enabled;
   const badge=$('control-api-badge');badge.textContent=c.running?'Ativa':c.enabled?'Com erro':'Desligada';badge.classList.toggle('off',!c.enabled);badge.classList.toggle('error',!!c.enabled&&!c.running);
   const address=$('control-api-address');address.classList.toggle('error',!!c.error);
@@ -731,6 +747,23 @@ function fillControlApi(s: any){const c=s.controlApi||{};$('control-api').checke
   $('control-api-detail').textContent=c.tokenSource==='env'?`Token: variável ${c.envVar} deste usuário (o cliente precisa ter o mesmo valor). Para trocar, mude a variável e reabra o launcher.`:`Token: gerado pelo launcher. Copie-o e defina ${c.envVar} com esse valor no DepTriagem.`;
   $('rotate-control-token').disabled=c.tokenSource==='env';}
 const WEB_DETAIL: Record<string,string>={duckduckgo:'Sem chave e sem cadastro, mas o DuckDuckGo costuma recusar a busca completa vinda de programas: aí só vêm respostas rápidas (resumos da Wikipédia e sites oficiais). Para resultados completos, use a Brave Search ou o SearXNG.',brave:'Crie a chave gratuita em api-dashboard.search.brave.com (plano Free). A chave fica cifrada neste computador e só vai para a Brave.',searxng:'Seu próprio buscador, por exemplo no Docker: docker run -d -p 8888:8080 searxng/searxng. No settings.yml dele, inclua json em search.formats.'};
+// Vigia: liga/desliga, limites e a última leitura. Os campos não são sobrescritos enquanto a pessoa digita.
+const GUARD_FIELDS: [string,string][]=[['min-ram','minRamFreeMb'],['min-commit','minCommitFreeMb'],['min-vram','minVramFreeMb'],['min-shared','minGpuSharedFreeMb'],['max-temp','maxGpuTempC'],['warn-temp','warnGpuTempC'],['timeout-chat','chatTimeoutSec'],['timeout-reviewer','reviewerTimeoutSec'],['timeout-decider','deciderTimeoutSec']];
+function guardMessage(text: string,error=false){const box=$('guard-message');box.textContent=text;box.classList.toggle('error',error);}
+function showGuardStatus(status: any,enabled: boolean){$('guard-status').textContent=!enabled?'Vigia desligado: nenhuma checagem roda.':status?.lines?.length?`Última leitura ${new Date(status.at).toLocaleTimeString()}\n${status.lines.join('\n')}`:'Nenhuma leitura ainda: o vigia começa quando um modelo local fica pronto.';}
+function fillGuard(s: any){const g=s.guard;if(!g)return;const c=g.config;
+  $('guard-enabled').checked=c.enabled;$('guard-stop-main').checked=c.stopMain;$('guard-stop-main').disabled=!c.enabled;
+  for(const [id,key] of GUARD_FIELDS){const input=$(`guard-${id}`);if(document.activeElement!==input&&!input.dataset.dirty)input.value=String(c[key]);input.disabled=!c.enabled;}
+  const badge=$('guard-badge');badge.textContent=c.enabled?'Ligado':'Desligado';badge.classList.toggle('off',!c.enabled);
+  showGuardStatus(g.status,c.enabled);}
+async function guardAction(fn: ()=>Promise<any>,ok?: string){try{const g=await fn();snapshot.guard=g;for(const [id] of GUARD_FIELDS)delete $(`guard-${id}`).dataset.dirty;fillGuard(snapshot);guardMessage(ok||'');}catch(e){guardMessage(plainError(e),true);}}
+for(const [id] of GUARD_FIELDS)$(`guard-${id}`).addEventListener('input',()=>{$(`guard-${id}`).dataset.dirty='1';});
+$('guard-enabled').onchange=()=>guardAction(()=>window.llama.guardSet({enabled:$('guard-enabled').checked}),$('guard-enabled').checked?'Vigia ligado.':'Vigia desligado: nenhuma checagem roda.');
+$('guard-stop-main').onchange=()=>guardAction(()=>window.llama.guardSet({stopMain:$('guard-stop-main').checked}),'Salvo.');
+$('guard-save').onclick=()=>guardAction(()=>window.llama.guardSet(Object.fromEntries(GUARD_FIELDS.map(([id,key])=>[key,$(`guard-${id}`).value.trim()]))),'Limites salvos. Valem na próxima leitura.');
+$('guard-reset').onclick=()=>guardAction(()=>window.llama.guardReset(),'Limites padrão restaurados.');
+window.llama.onGuardStatus(status=>{if(snapshot?.guard){snapshot.guard.status=status;showGuardStatus(status,snapshot.guard.config.enabled);}});
+window.llama.onGuardWarn(({role,text})=>{guardMessage(text,true);if(role==='reviewer')reviewerMessage(text,true);else if(role==='decider')deciderMessage(text,true);else if(role==='chat')message(text,true);});
 function fillWeb(s: any){const w=s.web;if(!w)return;const c=w.config;
   $('web-enabled').checked=c.enabled;$('web-default').checked=c.defaultOn;$('web-default').disabled=!c.enabled;
   const sel=$('web-provider');if(sel.options.length!==w.providers.length)sel.replaceChildren(...w.providers.map((p: any)=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.label;return o;}));sel.value=c.provider;
@@ -792,7 +825,7 @@ $('control-api').onchange=()=>controlAction(async()=>{try{fillControlApi((snapsh
 $('copy-control-token').onclick=()=>controlAction(async()=>{const source=await window.llama.copyControlToken();$('control-api-message').textContent=source==='env'?'Token copiado (o mesmo da variável de ambiente).':'Token copiado. Defina-o na variável DEPTRIAGEM_LAUNCHER_TOKEN do DepTriagem; não o compartilhe.';});
 $('rotate-control-token').onclick=()=>controlAction(async()=>{await window.llama.rotateControlToken();await refresh();$('control-api-message').textContent='Novo token gerado; o anterior deixou de valer. Atualize DEPTRIAGEM_LAUNCHER_TOKEN no DepTriagem.';});
 window.llama.onControlChanged(()=>{refresh().catch(e=>message(e.message,true));});
-window.llama.onDeciderStopped(code=>{deciderMessage(`Decisor encerrado (${code??'sem código'}).`);$('decider-result').hidden=true;refresh().catch(e=>message(e.message,true));});
+window.llama.onDeciderStopped(code=>{if(guardNotes.decider){deciderMessage(guardNotes.decider,true);guardNotes.decider='';}else deciderMessage(`Decisor encerrado (${code??'sem código'}).`);$('decider-result').hidden=true;refresh().catch(e=>message(e.message,true));});
 // Cada card mostra só o título (a função); a descrição abre pela seta ao lado do título.
 function setupDescriptions(){
   for(const title of Array.from(document.querySelectorAll<HTMLElement>('.card h2, .tune-head h3'))){
@@ -1094,7 +1127,7 @@ makeCollapsible('assistant-card');
 // Abre o cartão que contém o elemento (se estiver recolhido) e rola até o elemento.
 function expandCard(id: string){const el=document.getElementById(id);const card=el?.closest('section.card');if(card?.classList.contains('collapsed'))(card.querySelector('.collapse-toggle') as HTMLElement|null)?.click();}
 function reveal(id: string,opts: ScrollIntoViewOptions={behavior:'smooth'}){expandCard(id);document.getElementById(id)?.scrollIntoView(opts);}
-for(const id of ['engine-card','other-engines','folders-card','profile-card','profiles-io-card','update-card','diagnostics-card','control-api-card','firewall-rules-card','web-card','browser-card','model-folders-card','video-settings'])makeCollapsible(id,{plain:true});
+for(const id of ['engine-card','other-engines','folders-card','profile-card','profiles-io-card','update-card','diagnostics-card','control-api-card','firewall-rules-card','web-card','browser-card','model-folders-card','guard-card','video-settings'])makeCollapsible(id,{plain:true});
 function setAllCards(view: string,open: boolean){document.querySelectorAll<HTMLElement>(`#${view} section.card:not([hidden]) .collapse-toggle`).forEach(b=>{if((b.getAttribute('aria-expanded')==='true')!==open)b.click();});}
 makeCollapsible('guidance-card',{plain:true,defaultOpen:true});
 makeCollapsible('hf-card',{plain:true});makeCollapsible('decision-card',{plain:true});makeCollapsible('engine-models',{plain:true});makeCollapsible('prompt-card',{plain:true});
