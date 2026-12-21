@@ -40,12 +40,22 @@ function deviceArgs(device: string) {return device==='cpu'?['-dev','none','-ngl'
 // até 512: igual ao contexto, o buffer de cálculo não cabia em GPUs pequenas (T4 com 2048 pedia mais que a placa;
 // -ub 512 usou 3,8 GB e funcionou).
 const UBATCH_MAX=512;
-function batchArgs(context: string) {return ['-b',context,'-ub',String(Math.min(Number(context),UBATCH_MAX))];}
-function memoryArgs(options: any) {const o=validateOptions(options);return ['-c',o.context,...batchArgs(o.context),...deviceArgs(o.device)];}
-function serverArgs(model: any, options: any, port: number, keyPath: string | null=null) {
+// No Vulkan vale o teto do revisor (VULKAN_UBATCH): o driver da AMD reinicia quando um lote passa de 2 s na placa
+// e, numa GPU integrada que também desenha a tela, isso pode congelar o PC inteiro. Quem define o tempo de cada
+// envio à placa é o -ub; o -b é o lote lógico (vários -ub em sequência) e continua igual ao contexto, para a
+// pergunta caber num lote só.
+const {VULKAN_UBATCH}=require('./reviewer');
+const isVulkan=(device: string)=>/^vulkan/i.test(String(device||''));
+function batchArgs(context: string,device='') {
+  const n=Number(context);
+  return ['-b',context,'-ub',String(Math.min(n,isVulkan(device)?VULKAN_UBATCH:UBATCH_MAX))];
+}
+function memoryArgs(options: any) {const o=validateOptions(options);return ['-c',o.context,...batchArgs(o.context,o.device),...deviceArgs(o.device)];}
+// vulkan: o motor do decisor usa Vulkan mesmo com o dispositivo em Automático (o teto do -ub vale também).
+function serverArgs(model: any, options: any, port: number, keyPath: string | null=null, {vulkan=false}: {vulkan?: boolean}={}) {
   const o=validateOptions(options);
   if(!Number.isInteger(port)||port<1||port>65535) throw Error('Porta do decisor inválida.');
-  const a=['-m',model.path,'-c',o.context,...batchArgs(o.context),'--alias',ALIAS,'--host',o.host,'--port',String(port)];
+  const a=['-m',model.path,'-c',o.context,...batchArgs(o.context,vulkan&&!o.device?'Vulkan':o.device),'--alias',ALIAS,'--host',o.host,'--port',String(port)];
   a.push(...deviceArgs(o.device));
   if(model.projector) a.push('--mmproj',model.projector);
   if(o.host!=='127.0.0.1') {if(!keyPath) throw Error('Chave de API obrigatória na rede.');a.push('--api-key-file',keyPath);}
@@ -94,4 +104,4 @@ const links=Object.freeze({
   deciderAll:'https://huggingface.co/blog/ggml-org/decision-models-in-llamacpp',
 });
 
-module.exports={UBATCH_MAX,ALIAS,PORTS,DEFAULTS,CPU_MAX_BYTES,runsWellOnCpu,decisionType,validateOptions,memoryArgs,serverArgs,testRequest,describeAnswer,MODELS,links};
+module.exports={UBATCH_MAX,VULKAN_UBATCH,batchArgs,ALIAS,PORTS,DEFAULTS,CPU_MAX_BYTES,runsWellOnCpu,decisionType,validateOptions,memoryArgs,serverArgs,testRequest,describeAnswer,MODELS,links};
