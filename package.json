@@ -1,6 +1,6 @@
 {
   "name": "llama-desktop-launcher",
-  "version": "0.31.4",
+  "version": "0.44.0",
   "private": true,
   "license": "MIT",
   "author": "valmorbida4-eng <279383975+valmorbida4-eng@users.noreply.github.com>",
@@ -29,9 +29,9 @@
     "@types/node": "^22.20.8",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
-    "typescript": "^7.0.2",
+    "node-gyp": "file:tools/node-gyp-backport/package",
     "temp": "file:tools/winstaller-temp",
-    "node-gyp": "file:tools/node-gyp-backport/package"
+    "typescript": "^7.0.2"
   },
   "build": {
     "appId": "br.celio.llamadesktoplauncher",

@@ -1,7 +1,7 @@
 'use strict';
 // Antes de qualquer outro módulo: nada é executado da pasta de onde o app foi aberto.
 require('./safe_exec').hardenExecutableSearch();
-const {app,BrowserWindow,ipcMain,dialog,shell,clipboard,safeStorage}=require('electron');
+const {app,BrowserWindow,ipcMain,dialog,shell,clipboard,safeStorage,Notification}=require('electron');
 const fs=require('node:fs');
 const path=require('node:path');
 const os=require('node:os');
@@ -25,6 +25,8 @@ const guidance=require('./guidance');
 const hardware=require('./hardware');
 const firewall=require('./firewall');
 const updater=require('./updater');
+const helpVideos=require('./help_videos');
+const contextTest=require('./context_test');
 const diagnostics=require('./diagnostics');
 const {parseLegacyProfiles}=require('./profile_import');
 const profileTransfer=require('./profile_transfer');
@@ -39,6 +41,11 @@ const conjuntoMod=require('./conjunto');
 const apiChatMod=require('./api_chat');
 const apiProviders=require('./api_providers');
 const apiKeys=require('./api_keys');
+const webTools=require('./web_tools');
+const browserCore=require('./model_browser_core');
+const modelBrowserModule=require('./model_browser');
+const foldersCore=require('./model_folders_core');
+const modelFoldersModule=require('./model_folders');
 const apiOrigin=require('./api_origin');
 const cliOriginMod=require('./cli_origin');
 // Tipos escritos à mão: o require devolve any e o tsc não conferiria o formato das chamadas (checkIsolation e listCliModels pedem o id, não o programa).
@@ -51,6 +58,7 @@ const assistantKnowledge=require('./assistant_knowledge');
 const assistantPrompt=require('./assistant_prompt');
 const assistantModel=require('./assistant_model');
 const {onboardingSteps}=require('./onboarding');
+const zoomMod=require('./zoom');
 let audioGguf: any[]=[];
 let conjunto: any=null,conjuntoActive: any=null,conjuntoStarting=false,conjuntoCounts={direto:0,conferido:0,refeito:0};
 const sockets=monitor.createSocketTracker();
@@ -85,6 +93,20 @@ function cliProgramsState() {
 const originUsage: Record<OriginRole,{prompt: number; completion: number}|null>={chat:null,reviewer:null,decider:null};
 // Criado depois do app pronto (safeStorage e userData só existem então).
 let keyStore: any=null;
+// Pesquisa na web da página de conversa: chave da Brave cifrada à parte; a API lê a configuração atual a cada pedido.
+let webKeys: any=null;
+const webConfig=()=>webTools.normalizeWebConfig(configuration?.web);
+const webApi=webTools.createWebApi(webConfig,()=>webKeys?webKeys.get():null);
+function webState() {return {config:webConfig(),providers:webTools.PROVIDERS,braveKey:webKeys?webKeys.status():'none'};}
+// Navegador do modelo: janela que o modelo da página de conversa controla (criada depois do app pronto).
+const browserConfig=()=>browserCore.normalizeBrowserConfig(configuration?.browser);
+let modelBrowser: any=null;
+function browserState() {return {config:browserConfig()};}
+const foldersConfig=()=>foldersCore.normalizeFoldersConfig(configuration?.folders);
+let modelFolders: any=null;
+// Servidor MCP do launcher (Pesquisa na web, Navegador e Pastas) para a interface do llama.cpp.
+let launcherMcp: any=null;
+function foldersState() {return {config:foldersConfig()};}
 const keyArea=(role: OriginRole)=>role==='decider'?'decisor':'funcoes';
 function originRole(role: any): OriginRole {if(!ORIGIN_ROLES.includes(role))throw Error('Função inválida.');return role;}
 // Papéis com início pendente (checagem de memória, fila ou carga): chat, decider, reviewer e conversation.
@@ -199,7 +221,7 @@ function deciderState() {return {running:deciderBusy(),active:deciderActive,conf
 function audioState() {const voz=audio.findVoz();return {models:[...audioGguf,...audio.scanHfAudio(audio.hfCacheDir())],voz:!!voz,vozMissing:voz?'':audio.vozNotFoundMessage(),videoReady:!!resolveVideoLocal(configuration.hyperFramesDir),platform:process.platform};}
 // Um modelo de voz salvo como modelo principal (versões antigas) é ignorado aqui, sem reescrever o settings.json.
 function stateConfig(models: any[]) {return models.some((m: any)=>m.path===configuration.selectedModelPath)||!configuration.selectedModelPath?configuration:{...configuration,selectedModelPath:''};}
-function state() {const models=allModels();const s={appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
+function state() {const models=allModels();const s={guard:guardState(),appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),web:webState(),browser:browserState(),folders:foldersState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
 function freePort(host: string='127.0.0.1',first=0,last=0): Promise<number> {return new Promise<number>((resolve,reject)=>{let port=first;const tryNext=()=>{const s=net.createServer();s.once('error',e=>{if(e.code==='EADDRINUSE'&&port<last){port++;tryNext();}else reject(e);});s.listen(port,host,()=>{const found=s.address().port;s.close(()=>resolve(found));});};tryNext();});}
 // 8081–8089 são do revisor e 8090–8098 do decisor: com a 8080 ocupada, o principal vai para 8100–8180.
 async function mainPort(host: string) {
@@ -288,10 +310,19 @@ async function checkSettings(model: any,settings: any,dir: string=configuration.
 function fitKey(model: any,settings: any,dir: string) {return dir+'|'+model.path+'|'+params.llamaArgs(settings,'fit').join(' ');}
 async function gpuDetails(){gpuProbe ||= hardware.detectGpu().catch(()=>({name:null,memoryBytes:null,source:null}));return gpuProbe;}
 async function modelGuidance(model=null,settings=null){return guidance.buildGuidance({hardware:core.detectHardware(),gpu:await gpuDetails(),availableDiskBytes:availableModelDiskBytes(),model,settings});}
+// Aplica o zoom na janela, guarda nas configurações e avisa a tela para atualizar o rótulo.
+function setZoom(value: unknown,persist=true){const factor=zoomMod.clampZoom(value);if(win&&!win.isDestroyed()){win.webContents.setZoomFactor(factor);win.webContents.send('zoom-changed',factor);}if(persist&&configuration.zoom!==factor){configuration.zoom=factor;save();}return factor;}
 function createWindow() {
   // Sem o menu nativo (Arquivo/Editar/Exibir...): todas as funções estão na própria tela.
-  win=new BrowserWindow({width:1100,height:850,minWidth:860,minHeight:650,autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+  win=new BrowserWindow({width:1100,height:850,minWidth:860,minHeight:650,autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true,zoomFactor:zoomMod.clampZoom(configuration.zoom)}});
   win.removeMenu();
+  // Fechar a janela principal fecha também a do navegador do modelo (senão o app ficaria aberto só com ela).
+  win.on('closed',()=>{modelBrowser?.close();});
+  // Zoom: sem o menu nativo, os atalhos Ctrl + +, Ctrl + - e Ctrl + 0 e a roda do mouse com Ctrl são tratados aqui.
+  win.webContents.on('before-input-event',(event,input)=>{const direction=zoomMod.zoomKey(input);if(!direction)return;event.preventDefault();setZoom(zoomMod.stepZoom(configuration.zoom,direction));});
+  // Um clique da roda pode chegar como dois eventos seguidos: um degrau por clique.
+  let lastWheel=0;win.webContents.on('zoom-changed',(_event,direction)=>{const now=Date.now();if(now-lastWheel<80)return;lastWheel=now;setZoom(zoomMod.stepZoom(configuration.zoom,direction));});
+  win.webContents.on('did-finish-load',()=>setZoom(configuration.zoom,false));
   // O primeiro ShowWindow do Windows segue o modo de início do processo pai (SW_HIDE com windowsHide); o segundo, não.
   win.once('ready-to-show',()=>{if(!win?.isDestroyed()&&!win.isVisible())win.show();});
   win.loadFile(path.join(__dirname,'index.html'));
@@ -368,9 +399,9 @@ if(!singleInstance)app.quit();
 // Quem inicia o launcher oculto (ex.: windowsHide de outro app) deixa a janela invisível: abrir de novo precisa mostrá-la.
 else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();if(!win.isVisible())win.show();win.focus();}});
 {const libs=core.nvidiaLibraryPath();if(libs)process.env.LD_LIBRARY_PATH=libs;}
-app.whenReady().then(()=>{if(!singleInstance)return;cliRun.sweepOldTempDirs();load();keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
+app.whenReady().then(()=>{if(!singleInstance)return;cliRun.sweepOldTempDirs();load();keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});webKeys=webTools.createWebKeyStore(path.join(app.getPath('userData'),'web-search-key.json'),keyCipher());modelBrowser=modelBrowserModule.createModelBrowser(browserConfig);modelFolders=modelFoldersModule.createModelFolders(foldersConfig);launcherMcp=require('./launcher_mcp').createLauncherMcp({web:webApi,browser:modelBrowser,folders:modelFolders,version:app.getVersion()});createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin') app.quit();});
-app.on('before-quit',()=>{conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}cliRun.cleanupLeftovers();});
+app.on('before-quit',()=>{stopGuard();modelBrowser?.close();conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}cliRun.cleanupLeftovers();});
 
 ipcMain.handle('choose-video-local',async e=>{
   validateSender(e);
@@ -398,6 +429,8 @@ ipcMain.handle('abrir-video-local',async e=>{
 ipcMain.handle('state',e=>{validateSender(e);return state();});
 ipcMain.handle('check-update',e=>{validateSender(e);return checkUpdates();});
 ipcMain.handle('install-update',e=>{validateSender(e);return installUpdate();});
+ipcMain.handle('zoom-get',e=>{validateSender(e);return zoomMod.clampZoom(configuration.zoom);});
+ipcMain.handle('zoom-step',(e,direction)=>{validateSender(e);if(!['in','out','reset'].includes(direction))throw Error('Valor inválido.');return setZoom(zoomMod.stepZoom(configuration.zoom,direction));});
 ipcMain.handle('set-update-check',(e,enabled)=>{validateSender(e);if(typeof enabled!=='boolean')throw Error('Valor inválido.');configuration.updateCheck=enabled;save();return state();});
 ipcMain.handle('select-model',(e,modelPath)=>{validateSender(e);selectedModel(modelPath);configuration.selectedModelPath=modelPath;save();return state();});
 ipcMain.handle('complete-setup',e=>{validateSender(e);configuration.firstRun=false;save();return state();});
@@ -687,14 +720,23 @@ ${memoryLine(admitted.result)}`);
     // vLLM e Strata carregam mais devagar (compilação de grafos, modelos grandes): até 30 minutos.
     await waitReady(access.host,port,child,key,model.engine==='llamacpp'?300:1800);
     let browserUrl=`http://127.0.0.1:${port}${info.browserPath}`;
-    if(key){
-      const localPort=await freePort();
-      const sessionToken=crypto.randomBytes(24).toString('hex');
-      proxy=await network.createProxy(access.host,port,key,localPort,sessionToken);sockets.watch(proxy,'proxy');
-      browserUrl=`http://127.0.0.1:${localPort}${info.browserPath}?token=${sessionToken}`;
-    }
-    if(key){const sharePort=await freePort(access.host,8181,8280);shareProxy=await sharing.createShareProxy(access.host,port,key,sharePort);sockets.watch(shareProxy.server,'share');}
     const modelId=model.engine==='strata'?model.modelName:core.apiModelId;
+    // Motor sem página de conversa (Strata): os proxies servem a do launcher na raiz e o monitor do motor em /monitor.
+    // Sem chave (só 127.0.0.1) também passa por um proxy local, que é quem serve a página.
+    const chatPage=info.chatPage?{model:modelId,engine:info.label.split(' /')[0],web:webApi,browser:modelBrowser,folders:modelFolders,tools:info.tools!==false,monitorPath:info.monitorPath||'/',monitorLabel:info.monitorLabel||null,modelProbe:info.modelProbe||'openai'}:null;
+    let interfaceUrl=`http://${access.host}:${port}${info.browserPath}`;
+    // llama.cpp: o launcher fica sempre na frente da interface (MCP do launcher e bloqueio do gerenciamento de modelos).
+    const mcp=info.mcp?launcherMcp:null;
+    if(key||chatPage||info.alwaysProxy){
+      const [firstLocal,lastLocal]=network.localProxyRange(info);
+      const localPort=await freePort('127.0.0.1',firstLocal,lastLocal).catch(()=>freePort());
+      const sessionToken=crypto.randomBytes(24).toString('hex');
+      proxy=await network.createProxy(access.host,port,key,localPort,sessionToken,{chatPage,mcp});sockets.watch(proxy,'proxy');
+      browserUrl=`http://127.0.0.1:${localPort}${info.browserPath}?token=${sessionToken}`;
+      if((chatPage||info.alwaysProxy)&&!key)interfaceUrl=browserUrl;
+    }
+    if(key){const sharePort=await freePort(access.host,8181,8280);shareProxy=await sharing.createShareProxy(access.host,port,key,sharePort,{chatPage,mcp});sockets.watch(shareProxy.server,'share');
+      if(chatPage||info.alwaysProxy)interfaceUrl=`http://${access.host}:${shareProxy.port}/`;}
     // Valores em uso: registro do motor e, no llama.cpp, o /props (contexto real quando o -fit escolheu).
     const runtime=params.parseRuntimeLog(model.engine,engineLog.text());
     if(model.engine==='llamacpp'){try{const props=await new Promise<any>((resolve,reject)=>{http.get({hostname:access.host,port,path:'/props',headers:key?{Authorization:`Bearer ${key}`}:{},timeout:3000},r=>{let body='';r.on('data',d=>body+=d);r.on('end',()=>{try{resolve(JSON.parse(body));}catch(err){reject(err);}});}).on('error',reject);});
@@ -703,7 +745,9 @@ ${memoryLine(admitted.result)}`);
     // PolyStrata não aceita --parallel: vale o número de sessões da configuração dele.
     const effectiveParallel=command.parallel??(model.engine==='strata'?model.parallel||1:parallel);
     if(signal.aborted||server!==child)throw Error('O motor encerrou antes de ficar pronto.');
-    active={modelPath,resources:admitted.result,engine:model.engine,engineLabel:info.label,containerName,sharingEndpoint:shareProxy?.endpoint||null,context,modelId,host:access.host,scope:access.scope,port,parallel:effectiveParallel,runtime,executable:containerName?null:command.file,firewallProgram:containerName?null:(command.firewallProgram===undefined?command.file:command.firewallProgram),browserUrl,endpoint:`http://${access.host}:${port}/v1`,remoteUrl:`http://${access.host}:${port}${info.browserPath}`};
+    active={modelPath,resources:admitted.result,engine:model.engine,engineLabel:info.label,containerName,sharingEndpoint:shareProxy?.endpoint||null,context,modelId,host:access.host,scope:access.scope,port,parallel:effectiveParallel,runtime,executable:containerName?null:command.file,firewallProgram:containerName?null:(command.firewallProgram===undefined?command.file:command.firewallProgram),browserUrl,endpoint:`http://${access.host}:${port}/v1`,remoteUrl:interfaceUrl,chatPage:!!(chatPage||info.alwaysProxy)};
+    active.place=model.engine==='llamacpp'?placeOf((await llamaDevices(configuration.engineDir))||[],String(admitted.settings?.device||'')):'dedicated';
+    startGuard();
   }catch(e){log(`
 [launcher] Falha ao iniciar ${info.label}: ${e.message}
 `);mainFailed=true;shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;cleanupServer(null);stopContainer(containerName);try{child.kill();}catch{}await waitExit(child);throw e;}
@@ -750,7 +794,8 @@ async function launchDecider(model: any,opts: any,access: any,persist: boolean,s
   signal.throwIfAborted();
   const executable=roleEngines.hasServer(dir)?path.join(dir,process.platform==='win32'?'llama-server.exe':'llama-server'):'';
   if(!executable)throw Error('O motor do decisor não foi encontrado. Escolha outro em Motor, no card do decisor.');
-  const args=decisions.serverArgs(model,opts,port,key?apiKeyPath():null);
+  const devices=(await llamaDevices(dir))||[];
+  const args=decisions.serverArgs(model,opts,port,key?apiKeyPath():null,{vulkan:devices.some((d: any)=>/^vulkan/i.test(d.name))});
   if(persist){configuration.decider={modelPath,...opts};save();}
   const child=spawn(executable,args,{cwd:dir,env:process.env,windowsHide:true,stdio:['ignore','pipe','pipe']});deciderProcess=child;
   deciderLog.clear();deciderLogText(`[launcher] Iniciando o decisor · ${model.name} · ${access.scope} ${access.host}:${port}${roleEngineNote('decider')}\n${memoryLine(checked.result)}`);
@@ -763,7 +808,8 @@ async function launchDecider(model: any,opts: any,access: any,persist: boolean,s
     await waitReady(access.host,port,child,key,180);
     if(signal.aborted||deciderProcess!==child)throw Error('O decisor encerrou antes de ficar pronto.');
     deciderActive={modelPath,resources:checked.result,name:model.name,type:model.decision,host:access.host,scope:access.scope,port,device:opts.device,context:opts.context,
-      endpoint:`http://${access.host}:${port}/v1/systemone`};
+      endpoint:`http://${access.host}:${port}/v1/systemone`,place:placeOf(devices,opts.device)};
+    startGuard();
   } catch(error) {deciderLogText(`\n[launcher] Falha ao iniciar o decisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw error;}
 }
 function stopDecider(): Promise<void> {const pending=starts.cancel('decider');deciderProcess?.kill();stopApiOrigin('decider');return pending;}
@@ -821,12 +867,66 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
     await waitReady(access.host,port,child,key);
     if(signal.aborted||reviewerProcess!==child)throw Error('O revisor encerrou antes de ficar pronto.');
     reviewerActive={modelPath:model.path,name:model.name,host:access.host,scope:access.scope,port,device,context:opts.context,fit:opts.fit||'off',cpuMoe:opts.cpuMoe||'',moeCacheMib:opts.moeCacheMib||'',effort:profile.effort||'',modelId:review.ALIAS,resources:result,
-      endpoint:`http://${access.host}:${port}/v1`};
+      endpoint:`http://${access.host}:${port}/v1`,place:placeOf((await llamaDevices(dir))||[],device)};
+    startGuard();
   } catch(error) {reviewerLogText(`\n[launcher] Falha ao iniciar o revisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw error;}
 }
 function stopReviewer(): Promise<void> {const pending=starts.cancel('reviewer');reviewerProcess?.kill();stopApiOrigin('reviewer');return pending;}
 ipcMain.handle('reviewer-start',(e,modelPath,options: any={})=>{validateSender(e);return startReviewer(modelPath,options);});
 ipcMain.handle('reviewer-stop',e=>{validateSender(e);stopReviewer();return true;});
+
+// ---- Vigia dos modelos locais (regras em monitor.guardCheck, relógio em monitor.createGuard) ----
+// Roda no processo principal enquanto o principal, o revisor ou o decisor locais estão no ar, com ou sem o Monitor aberto.
+// Liga, desliga e limites em Configurações › Vigia (chave "guard" do settings.json). Desligado, nenhuma leitura roda.
+// Automático: o llama.cpp pode usar qualquer placa do motor, então conta como integrada se houver uma na lista.
+function onIntegrated(devices: any[],device: string) {
+  if(device==='cpu')return false;
+  return device?!!devices.find((d: any)=>d.name===device)?.integrated:devices.some((d: any)=>d.integrated);
+}
+function placeOf(devices: any[],device: string): 'integrated'|'dedicated'|'cpu' {return device==='cpu'?'cpu':onIntegrated(devices,device)?'integrated':'dedicated';}
+let guardStatus: {at: string; lines: string[]}|null=null;
+function guardTargets() {
+  const keyFor=(scope: string)=>scope==='Local'?null:network.ensureKey(apiKeyPath());
+  const out: any[]=[];
+  if(server&&active)out.push({role:'chat',place:active.place||'dedicated',slots:active.engine==='llamacpp'&&!active.containerName,host:active.host,port:active.port,key:keyFor(active.scope)});
+  if(reviewerProcess&&reviewerActive)out.push({role:'reviewer',place:reviewerActive.place||'dedicated',slots:true,host:reviewerActive.host,port:reviewerActive.port,key:keyFor(reviewerActive.scope)});
+  if(deciderProcess&&deciderActive)out.push({role:'decider',place:deciderActive.place||'dedicated',slots:true,host:deciderActive.host,port:deciderActive.port,key:keyFor(deciderActive.scope)});
+  return out;
+}
+const guard=monitor.createGuard({
+  config:()=>configuration.guard,
+  targets:guardTargets,
+  readRam:()=>os.freemem()/1024**2,
+  readWindows:process.platform==='win32'?async(since: number)=>{const out=await monitor.runScript(monitor.guardScript(since),15000);return out?monitor.parseGuard(out):null;}:undefined,
+  readNvidia:()=>monitor.readNvidia(),
+  readSlots:async(t: any)=>{const r=await monitor.fetchSlots(t.host,t.port,t.key,5000);return r.slots?monitor.slotStates(r.slots):r.noAnswer?null:undefined;},
+  onStop:guardStop,
+  onWarn:guardWarn,
+  onStatus:(status: any)=>{guardStatus=status;send('guard-status',status);},
+});
+function startGuard() {guard.start();}
+function stopGuard() {guard.stop();}
+const GUARD_NAMES: Record<string,string>={chat:'Principal',reviewer:'Revisor',decider:'Decisor'};
+function guardLog(role: string,text: string) {(role==='reviewer'?reviewerLogText:role==='decider'?deciderLogText:log)(`\n[launcher] ${text}\n`);}
+function guardNotify(text: string) {try{if(Notification.isSupported())new Notification({title:'Llama Desktop Launcher',body:text}).show();}catch{}}
+function guardStop(role: string,reason: string) {
+  const text=`Vigia: ${GUARD_NAMES[role]||role} parado porque ${reason}.`;
+  guardLog(role,text);send('guard-stop',{role,text});guardNotify(text);
+  (role==='reviewer'?stopReviewer():role==='decider'?stopDecider():stopServer()).catch(()=>{});
+}
+function guardWarn(role: string|null,text: string) {
+  const line=`Vigia: ${text}`;
+  if(role)guardLog(role,line);
+  send('guard-warn',{role,text:line});guardNotify(line);
+}
+function guardState() {return {config:monitor.guardConfig(configuration.guard),defaults:monitor.GUARD_DEFAULTS,limits:monitor.GUARD_LIMITS,status:guardStatus,running:guard.running()};}
+ipcMain.handle('guard-set',(e,value)=>{
+  validateSender(e);
+  configuration.guard=monitor.validateGuard(value,configuration.guard);save();
+  if(configuration.guard.enabled)guard.start();else{guard.stop();guardStatus=null;}
+  return guardState();
+});
+ipcMain.handle('guard-reset',e=>{validateSender(e);const enabled=monitor.guardConfig(configuration.guard).enabled;configuration.guard={...monitor.guardConfig({}),enabled};save();if(enabled)guard.start();return guardState();});
 
 // ---- Funções de nuvem (origem API): repasse em processo, mesmo host e faixa de portas da função local ----
 const originLog=(role: OriginRole)=>role==='chat'?log:role==='reviewer'?reviewerLogText:deciderLogText;
@@ -1071,9 +1171,12 @@ ipcMain.handle('combinations-save',async(e,name,note,current,replace=false)=>{va
   return comboListState();});
 ipcMain.handle('combinations-plan',async(e,name,choices={})=>{validateSender(e);return comboPlan(comboFind(name),choices);});
 ipcMain.handle('combinations-apply',async(e,name,choices={},overwrite=false)=>{validateSender(e);await comboApply(name,choices,overwrite);save();return state();});
+// Parar tudo durante a partida impede que os papéis seguintes subam.
+let comboCancel=false;
 ipcMain.handle('combinations-start',async(e,name,choices={},overwrite=false)=>{validateSender(e);
   const applied=await comboApply(name,choices,overwrite);save();
-  const step=async(label: string,run: ()=>Promise<any>)=>{try{await run();}catch(err: any){throw Error(`${label} não subiu: ${err.message}`);}};
+  comboCancel=false;
+  const step=async(label: string,run: ()=>Promise<any>)=>{if(comboCancel)throw Error('Partida interrompida por Parar tudo.');try{await run();}catch(err: any){throw Error(`${label} não subiu: ${err.message}`);}};
   const host=network.accessOptions().some((x: any)=>x.host===configuration.accessHost)?configuration.accessHost:'127.0.0.1';
   // Papel de API: liga o repasse no host salvo da função (ou 127.0.0.1) sem gravar o endereço.
   const apiHost=(role: OriginRole)=>{const saved=configuration.origins?.[role]?.host;return network.accessOptions().some((x: any)=>x.host===saved)?saved:'127.0.0.1';};
@@ -1086,7 +1189,7 @@ ipcMain.handle('combinations-start',async(e,name,choices={},overwrite=false)=>{v
   comboReplace(combos.touch(comboFind(name),'started',new Date().toISOString()));
   return state();});
 // Parar tudo: Revisor, Decisor e Principal (ordem inversa da partida), cada um só se estiver ligado ou subindo; local ou nuvem.
-ipcMain.handle('combinations-stop',async e=>{validateSender(e);
+ipcMain.handle('combinations-stop',async e=>{validateSender(e);comboCancel=true;
   if(reviewerBusy())await stopReviewer();
   if(deciderBusy())await stopDecider();
   if(serverBusy())await stopServer();
@@ -1332,7 +1435,7 @@ ipcMain.handle('copy-conjunto-setup',async(e,application,format)=>{
 ipcMain.handle('copy-shared-link',async(e)=>{validateSender(e);if(!shareProxy)throw Error('Inicie o servidor em LAN ou Tailscale.');await clipboard.writeText(shareProxy.link());return true;});
 ipcMain.handle('revoke-shared-access',e=>{validateSender(e);if(!shareProxy)throw Error('Nenhum acesso compartilhado ativo.');shareProxy.revoke();return true;});
 ipcMain.handle('copy-shared-command',async(e,platform)=>{validateSender(e);if(!shareProxy||!active)throw Error('Inicie o servidor em LAN ou Tailscale.');const command=clientCommands.openCodeCommand({...active,endpoint:shareProxy.endpoint},platform,shareProxy.accessKey());await clipboard.writeText(command);return true;});
-ipcMain.handle('copy-browser-link',e=>{validateSender(e);if(!active)throw Error('Inicie o servidor primeiro.');if(isRemote(active))throw Error(CLOUD_MAIN_NO_CLI);clipboard.writeText(active.remoteUrl);return active.remoteUrl;});
+ipcMain.handle('copy-browser-link',e=>{validateSender(e);if(!active)throw Error('Inicie o servidor primeiro.');if(isRemote(active))throw Error(CLOUD_MAIN_NO_CLI);const link=active.chatPage&&shareProxy?shareProxy.link():active.remoteUrl;clipboard.writeText(link);return active.remoteUrl;});
 ipcMain.handle('list-firewall-rules',async e=>{validateSender(e);return firewall.listRules();});
 // Remove todas as regras LlamaDesktopLauncher-…; o Windows pede autorização de administrador só se houver alguma.
 ipcMain.handle('remove-firewall-rules',async e=>{validateSender(e);return firewall.removeRules();});
@@ -1359,6 +1462,25 @@ ipcMain.handle('create-firewall-rule',async(e,remoteAddress)=>{
 ipcMain.handle('open-hf',async(e,kind)=>{validateSender(e);const url=guidance.links[kind];if(!url)throw Error('Filtro inválido.');await shell.openExternal(url);return url;});
 ipcMain.handle('open-model-example',async(e,url)=>{validateSender(e);if(typeof url!=='string'||!/^https:\/\/huggingface\.co\/Qwen\/Qwen2\.5-(?:0\.5|1\.5|3|7|14)B-Instruct-GGUF$/.test(url))throw Error('Link de modelo inválido.');await shell.openExternal(url);return url;});
 ipcMain.handle('open-model-dir',async(e,index)=>{validateSender(e);const dir=configuration.modelDirs[index];if(!dir)throw Error('Localização vazia.');fs.mkdirSync(dir,{recursive:true});await shell.openPath(dir);return true;});
+// Vídeos de ajuda: lista lida da release videos-ajuda, com prazo e limite; abrir no navegador só endereços dessa release.
+// Teste de contexto cheio no principal em execução: 3 códigos num texto do tamanho escolhido (25%, 50% ou o contexto inteiro).
+let contextTestRunning=false;
+ipcMain.handle('context-test',async(e,fill)=>{validateSender(e);
+  if(!server||!active||isRemote(active))throw Error('Inicie o servidor principal (modelo local) primeiro.');
+  const share=[0.25,0.5,1].includes(Number(fill))?Number(fill):1,context=Number(active.context);
+  if(!Number.isSafeInteger(context)||context<2048)throw Error('O launcher não sabe o contexto deste servidor: defina o contexto no perfil e inicie de novo.');
+  if(contextTestRunning)throw Error('Já há um teste de contexto em andamento.');
+  contextTestRunning=true;
+  const key=active.scope==='Local'?null:network.ensureKey(apiKeyPath());
+  try{
+    log(`\n[launcher] Teste de contexto: ${Math.round(context*share)} de ${context} tokens…\n`);
+    const r=await contextTest.runContextTest({host:active.host,port:active.port,key,model:active.modelId,context,fill:share});
+    log(`[launcher] Teste de contexto ${r.pass?'passou':'falhou'} · ${r.promptTokens} tokens · leitura ${Math.round(r.promptTps)} tok/s · primeiro token em ${(r.firstTokenMs/1000).toFixed(1)} s · geração ${r.genTps.toFixed(1)} tok/s\n`);
+    return r;
+  }finally{contextTestRunning=false;}
+});
+ipcMain.handle('help-videos',async(e,lang)=>{validateSender(e);return helpVideos.fetchHelpVideos(lang==='en'?'en':'pt-BR',app.getVersion(),helpVideos.readLimited);});
+ipcMain.handle('open-help-video',async(e,url)=>{validateSender(e);if(typeof url!=='string'||!url.startsWith(helpVideos.VIDEOS_BASE)||helpVideos.helpVideoUrl(url.slice(helpVideos.VIDEOS_BASE.length))!==url)throw Error('Endereço de vídeo inválido.');await shell.openExternal(url);return true;});
 ipcMain.handle('open-manual',async(e,language,doc='MANUAL')=>{validateSender(e);if(!['pt-BR','en'].includes(language))throw Error('Idioma inválido.');if(!['MANUAL','INTEGRATION','DIAGNOSTICS'].includes(doc))throw Error('Documento inválido.');const resourcesPath=(process as NodeJS.Process & {resourcesPath: string}).resourcesPath;const base=app.isPackaged?path.join(resourcesPath,'docs'):path.join(app.getAppPath(),'docs');const error=await shell.openPath(path.join(base,`${doc}-${language}.pdf`));if(error)throw Error(error);return true;});
 async function diagnosticData() {
   const s=state(),selected=s.models.find((m: any)=>m.path===configuration.selectedModelPath);
@@ -1456,6 +1578,29 @@ async function controlStop(role: string) {
   await Promise.all([waitExit(child),Promise.race([pending,new Promise<void>(resolve=>setTimeout(resolve,15000))])]);
   send('control-changed',null);
 }
+ipcMain.handle('web-set',(e,value)=>{validateSender(e);if(!value||typeof value!=='object')throw Error('Valor inválido.');configuration.web=webTools.normalizeWebConfig({...webConfig(),...value});save();return webState();});
+ipcMain.handle('web-key-save',(e,key)=>{validateSender(e);if(!webKeys)throw Error('Cofre indisponível.');webKeys.save(key);return webState();});
+ipcMain.handle('web-key-remove',e=>{validateSender(e);if(webKeys)webKeys.remove();return webState();});
+ipcMain.handle('browser-set',(e,value)=>{validateSender(e);if(!value||typeof value!=='object')throw Error('Valor inválido.');configuration.browser=browserCore.normalizeBrowserConfig({...browserConfig(),...value});save();if(!configuration.browser.enabled)modelBrowser?.stop();return browserState();});
+ipcMain.handle('browser-open',async e=>{validateSender(e);if(!browserConfig().enabled)throw Error('Ligue o navegador do modelo primeiro.');await modelBrowser.open();return browserState();});
+// Pastas do modelo: só o launcher escolhe as pastas (diálogo do sistema); a página de conversa vê apenas os apelidos.
+function saveFolders(next: any) {configuration.folders=foldersCore.normalizeFoldersConfig(next);save();return foldersState();}
+ipcMain.handle('folders-set',(e,value)=>{validateSender(e);if(!value||typeof value!=='object')throw Error('Valor inválido.');const {list,...rest}=value;return saveFolders({...foldersConfig(),...rest});});
+ipcMain.handle('folders-add',async e=>{validateSender(e);const c=foldersConfig();if(c.list.length>=foldersCore.MAX_FOLDERS)throw Error('Limite de '+foldersCore.MAX_FOLDERS+' pastas.');
+  const result=await dialog.showOpenDialog(win,{properties:['openDirectory','createDirectory'],title:'Pasta que o modelo pode usar'});if(result.canceled)return foldersState();
+  const dir=result.filePaths[0];const installRoot=app.isPackaged?path.dirname(process.execPath):null;
+  if(installRoot&&core.isWithin(installRoot,dir))throw Error('Escolha uma pasta fora da instalação do aplicativo.');
+  if(core.isWithin(app.getPath('userData'),dir)||core.isWithin(dir,app.getPath('userData')))throw Error('Essa pasta contém os dados internos do launcher (chaves e configurações). Escolha outra.');
+  if(path.parse(dir).root===path.resolve(dir))throw Error('Escolha uma pasta, não a unidade inteira.');
+  // Motores e o Strata rodam código dessas pastas (um .pth no .venv, por exemplo): gravar nelas viraria execução.
+  const runs=[enginesRoot(),configuration.engineDir,configuration.strataDir,configuration.vllmDir].filter((d: any)=>typeof d==='string'&&d);
+  if(runs.some((d: string)=>core.isWithin(d,dir)||core.isWithin(dir,d)))throw Error('Essa pasta tem programas que o launcher executa (motores). Escolha outra.');
+  return saveFolders({...c,list:[...c.list,{path:dir,write:false}]});});
+ipcMain.handle('folders-remove',(e,index)=>{validateSender(e);const c=foldersConfig();if(!Number.isInteger(index)||!c.list[index])throw Error('Pasta inválida.');return saveFolders({...c,list:c.list.filter((_: any,i: number)=>i!==index)});});
+ipcMain.handle('folders-write',(e,index,write)=>{validateSender(e);const c=foldersConfig();if(!Number.isInteger(index)||!c.list[index])throw Error('Pasta inválida.');return saveFolders({...c,list:c.list.map((f: any,i: number)=>i===index?{...f,write:write===true}:f)});});
+ipcMain.handle('folders-open',async(e,index)=>{validateSender(e);const f=foldersConfig().list[index];if(!f)throw Error('Pasta inválida.');const err=await shell.openPath(f.path);if(err)throw Error(err);return foldersState();});
+ipcMain.handle('browser-clear',async e=>{validateSender(e);await modelBrowser.clearData();return browserState();});
+ipcMain.handle('web-test',async e=>{validateSender(e);const c=webConfig();const results=await webTools.search('llama.cpp',{config:c,braveKey:webKeys?webKeys.get():null});return {count:results.length,first:results[0]?{title:results[0].title,url:results[0].url}:null};});
 ipcMain.handle('set-control-api',async(e,enabled)=>{validateSender(e);if(typeof enabled!=='boolean')throw Error('Valor inválido.');configuration.controlApi=enabled;save();await refreshControlApi();return state();});
 ipcMain.handle('copy-control-token',e=>{validateSender(e);const token=control.ensureToken(controlTokenPath());if(!token.token)throw Error(token.error||'Token indisponível.');clipboard.writeText(token.token);return token.source;});
 ipcMain.handle('rotate-control-token',e=>{validateSender(e);const current=control.resolveToken(controlTokenPath());if(current.source==='env')throw Error(`O token vem da variável ${current.envVar}; troque o valor dela e reabra o launcher.`);control.rotateToken(controlTokenPath());return state();});

@@ -76,7 +76,11 @@ Suggested route:
 3. **Get a model.** The **Models** screen shows what fits your hardware and opens the Hugging Face search. Download through the browser into one of the folders and click **Atualizar lista** (Refresh list).
 4. **Select the model** on the **Llama** screen and click **Conversar aqui** (Chat here, GGUF only) or **Iniciar servidor** (Start server).
 
-The window has no native menu (File, Edit…): everything lives in the **Llama**, **Models** and **Settings** tabs. The theme button in the top-right corner cycles through **Sistema** (System, follows the OS), **Claro** (Light) and **Escuro** (Dark); the choice is saved on this computer. In each card, the ▸ arrow next to the title opens its description.
+The window has no native menu (File, Edit…): everything lives in the **Llama**, **Models** and **Settings** tabs. The theme button in the top-right corner cycles through **Sistema** (System, follows the OS), **Claro** (Light) and **Escuro** (Dark); the choice is saved on this computer. Next to it, the **−**, **100%** and **+** buttons change the interface zoom between 50% and 200% (also with Ctrl + +, Ctrl + -, Ctrl + 0 or Ctrl + mouse wheel); the zoom is saved in the settings and comes back the same when the app reopens. In each card, the ▸ arrow next to the title opens its description.
+
+**Collapsible cards.** In **Settings**, **Models** and **Monitor**, click a card's title to open or collapse it. In Settings every card starts collapsed; **Abrir tudo** (Expand all) and **Recolher tudo** (Collapse all), at the top of the screen, change all of them at once. In Models, only **Comece por aqui** (Start here) starts open, and the **Modelos encontrados nestas pastas** (Models found in these folders) list is collapsed, with the number of models in its title. The audio card sits at the end of the screen, after **Prompt pronto** (Ready prompt), and always opens collapsed. In Monitor every card starts open, and the screen also has **Abrir tudo** and **Recolher tudo**. The launcher remembers what you opened or collapsed (except audio). Shortcuts that lead to a card, such as **Abrir motor** (Open engine) in Getting started, open the card before scrolling to it.
+
+**Help videos.** The **Vídeos de ajuda** (Help videos) button, next to **Primeiros passos** (Getting started), and the footer link open the video list, grouped by launcher version with the newest on top. Click a video to watch it in the window itself. **Baixar vídeo** (Download video) saves the file to watch later, offline. The videos live on GitHub and are updated with each version without updating the launcher. When a video shows a newer version than the one installed, a note asks you to update. Without internet, the window shows the manuals (Usage, Integration and Diagnostics), which ship with the app.
 
 ## 5. llama.cpp engine
 
@@ -163,7 +167,7 @@ The pip package only supports NVIDIA CUDA. For AMD (ROCm), install vLLM followin
 
 - The vLLM profile has its own fields: GPU memory utilization, KV cache type, tensor parallelism, speculative decoding and more (section 10). **Simultaneous sessions** become `--max-num-seqs`.
 - The first load can take several minutes (graph compilation). The launcher waits up to 30 minutes.
-- **Abrir no navegador** (Open in browser) opens the API documentation (`/docs`), because vLLM has no chat interface.
+- **Abrir no navegador** (Open in browser) opens the launcher's chat page, because vLLM has no chat interface. The **API do vLLM** button on that page opens the API documentation (`/docs`).
 - vLLM is not offered on macOS.
 
 ## 7. Strata and PolyStrata
@@ -299,10 +303,57 @@ Each role card (Main, Reviewer and Decider) has an **Origin** selector: **Local*
 | Integrated chat and CLI | Yes | No | No |
 | Initial suggestion | Yes | Yes | No |
 | Autotuning | `llama-bench` and a short `llama-server` run | Optional; reloads the model on each attempt | No |
-| Open in browser | `llama-server` web interface | API documentation (`/docs`) | Strata server page |
+| Open in browser | `llama-server` web interface, with the launcher tools | Launcher chat page, without tools | Launcher chat page, with the tools |
 | Profile settings | llama.cpp's | vLLM's | Sessions (Strata only) and options the installed `server.py` accepts |
 | Maximum load wait | 5 minutes | 30 minutes | 30 minutes |
 | Model ID in the API | `modelo-local` | `modelo-local` | `model_name` from the config |
+
+### Chat page and model tools
+
+Strata, PolyStrata and vLLM have no chat interface of their own. For them, **Abrir no navegador** (Open in browser) opens the launcher's chat page. llama.cpp keeps its own interface.
+
+On the chat page:
+
+- **Header:** shows the model the engine is actually running. If it was switched outside the launcher, the header also shows the model the launcher started (`<running> · iniciado como <started>`).
+- **Conversations:** saved in the browser. The page always opens at the same local address (port 8300 and up for llama.cpp, 8340 for Strata, 8380 for vLLM), so conversations are still there after restarting the server or the launcher.
+- **Anexar** (Attach): text, code, PDF and, when the model supports them, images.
+- **Exportar** saves the conversation as Markdown. **Ajustes** keeps temperature, the response limit and instruction profiles.
+- **Monitor do Strata** (or **API do vLLM**) opens the engine's own screen inside the page, without the model list.
+
+#### Web, Browser and Folders
+
+The three buttons below the message box only appear after they are allowed in **Settings**. Each conversation turns each one on or off.
+
+- **Web** (**09 · Pesquisa na web**): the model searches and reads pages before answering. The source can be DuckDuckGo (no key), Brave Search (free key) or your own SearXNG server. The launcher does the internet access, on public addresses only.
+- **Navegador** (**10 · Navegador do modelo**): the model opens sites in a launcher window, reads, clicks and types while you watch. The window has its own profile, without your accounts, and forgets everything when the launcher closes. **Parar** stops the model at once.
+- **Pastas** (**11 · Pastas do modelo**): the model lists, reads and searches text files in the chosen folders (up to 20). In folders with write access it also creates folders and writes files; when it replaces a file, the previous version goes to the Recycle Bin. It never deletes or moves anything and never leaves the chosen folders. The page shows only each folder's name, not the full path.
+
+The **mode** applies to Browser and Folders:
+
+- **Aprovar** (Approve): before a final action (send, buy, write a file), the page shows what will happen and waits for your approval.
+- **Automático** (Automatic): the model acts without asking.
+
+**Working folder:** with Folders on, the selector next to the mode picks a working folder for the conversation. Paths without the name of an allowed folder are read inside it: `notes.md` becomes `Project/notes.md`. The choice is saved with each conversation. The default working folder, used by new conversations and by the llama.cpp interface, is set in **11 · Pastas do modelo**.
+
+**Over the network:** by default only the page opened on this computer uses Browser and Folders. Each card's **Também pela página aberta pela rede** option (also from the network page) extends that to anyone with the network or Tailscale link.
+
+On vLLM the three buttons appear disabled. vLLM only accepts tools with a dedicated setting for each model family.
+
+#### Launcher tools in the llama.cpp interface
+
+With llama.cpp, Web, Browser and Folders reach llama.cpp's own interface as tools, through a launcher MCP server. Nothing needs to be configured:
+
+1. Allow the tools in **Settings** (cards 09, 10 and 11).
+2. Start the server and click **Abrir no navegador**.
+3. In the llama.cpp interface, the **+ > Tools** menu shows the **Launcher** group. The interface asks for permission on each use (**Allow once**).
+
+Differences from the launcher's page:
+
+- In the llama.cpp interface, **writes in Approve mode are refused**, because it does not accept the launcher's approval request. To write from it, use **Automático** mode in **11 · Pastas do modelo**, or use the launcher's page.
+- The working folder is the default one from **11 · Pastas do modelo**.
+- Models cannot be deleted, downloaded, loaded or unloaded from the interface opened by the launcher. Do that in the launcher.
+
+**Older llama.cpp interface conversations:** up to version 0.41 the interface opened at the llama-server address (`http://127.0.0.1:8080`). Since the browser keeps conversations per address, the old ones are still there. While the server is running, open that address directly in the browser and export the conversations you want to keep.
 
 ## 10. Per-model profiles
 
@@ -406,7 +457,7 @@ On the network, use **Mostrar chave** (Show key), **Copiar chave** (Copy key) or
 - **Copiar Bash/PowerShell com acesso** and **Copiar configuração com acesso:** carry a temporary credential.
 - **Revogar acesso compartilhado:** invalidates everything shared and drops open connections. Stopping the server or closing the launcher also ends sharing.
 
-Whoever receives a link or command with access can use the model, but cannot reach the files on your computer. On Windows, the **Firewall do Windows** section creates the inbound rule for the active port. The rule stays after the server stops; remove it in **Settings > 08 · Firewall do Windows**. Ports, keys, clients and firewall details are in the **Integration guide**.
+Whoever receives a link or command with access can use the model, but cannot reach the files on your computer, unless **Pastas do modelo** (model folders) is also allowed over the network (section 9). On Windows, the **Firewall do Windows** section creates the inbound rule for the active port. The rule stays after the server stops; remove it in **Settings > 08 · Firewall do Windows**. Ports, keys, clients and firewall details are in the **Integration guide**.
 
 ### Local control API
 

@@ -89,6 +89,28 @@ test('dispositivos do --list-devices e GPUs do nvidia-smi',()=>{
   assert.equal(gpus.length,2);assert.equal(gpus[1].memoryBytes,24576*1024*1024);
 });
 
+test('marca a GPU integrada pelo uma do Vulkan ou, sem ele, pelo nome', () => {
+  const out = [
+    'ggml_vulkan: Found 2 Vulkan devices:',
+    'ggml_vulkan: 0 = AMD Radeon(TM) Graphics (AMD proprietary driver) | uma: 1 | fp16: 1 | bf16: 0 | warp size: 64 | shared memory: 32768 | int dot: 1 | matrix cores: none',
+    'ggml_vulkan: 1 = NVIDIA GeForce RTX 3060 Laptop GPU (NVIDIA) | uma: 0 | fp16: 1 | bf16: 1 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: NV_coopmat2',
+    'Available devices:',
+    '  CUDA0: NVIDIA GeForce RTX 3060 Laptop GPU (6143 MiB, 5200 MiB free)',
+    '  Vulkan0: AMD Radeon(TM) Graphics (16384 MiB, 15000 MiB free)',
+    '  Vulkan1: NVIDIA GeForce RTX 3060 Laptop GPU (6143 MiB, 5100 MiB free)',
+  ].join('\n');
+  assert.deepEqual(params.parseDevices(out).map(d => [d.name, d.integrated]), [['CUDA0', false], ['Vulkan0', true], ['Vulkan1', false]]);
+  // Sem as linhas do ggml_vulkan (outro backend ou saída cortada): pelo nome.
+  const named = params.parseDevices('  Vulkan0: AMD Radeon RX 6600 (8176 MiB, 7378 MiB free)\n  Vulkan1: AMD Radeon(TM) Graphics (16328 MiB, 15511 MiB free)\n  SYCL0: Intel(R) UHD Graphics 770 (8000 MiB, 7000 MiB free)\n');
+  assert.deepEqual(named.map(d => d.integrated), [false, true, true]);
+  for (const name of ['AMD Radeon 780M Graphics', 'AMD Radeon(TM) 680M', 'AMD Radeon(TM) Vega 8 Graphics', 'Intel(R) Iris(R) Xe Graphics', 'Intel(R) Arc(TM) Graphics', 'Intel(R) Graphics'])
+    assert.equal(params.isIntegratedGpu('Vulkan0', name), true, name);
+  for (const name of ['AMD Radeon RX 7900 XTX', 'Intel(R) Arc(TM) A770 Graphics', 'NVIDIA GeForce RTX 4090', 'AMD Radeon Pro W7900'])
+    assert.equal(params.isIntegratedGpu('Vulkan0', name), false, name);
+  assert.equal(params.isIntegratedGpu('CUDA0', 'AMD Radeon(TM) Graphics'), false);
+  assert.equal(params.isIntegratedGpu('Vulkan0', 'AMD Radeon RX 6600', true), true);
+});
+
 test('perfil antigo migra sem mudar o comportamento: -ngl auto e -fa auto viram automático',()=>{
   const old={gpuLayers:'auto',device:'',context:'8192',cpuMoe:'',cacheK:'q4_0',cacheV:'q4_0',flash:'auto',threads:'6',batch:512,ubatch:256};
   const next=params.migrateProfile(old);

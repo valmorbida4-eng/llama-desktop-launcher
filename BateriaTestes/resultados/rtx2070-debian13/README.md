@@ -1,4 +1,6 @@
-# Resultados: RTX 2070 8 GB · i3-8100 · 16 GB · Debian 13
+# Resultados: RTX 2070 8 GB · Debian 13 (agora em i7 · 32 GB; antes i3-8100 · 16 GB)
+
+A máquina da RTX 2070 trocou de processador e memória: os resultados até 19/12/2026 foram feitos com i3-8100 e 16 GB de RAM; o teste de contexto dos 3 códigos e os seguintes, com i7 e 32 GB.
 
 Parciais, salvos para revisão antes de subir para a `main`. Launcher 0.31.3, motor CUDA b13023.
 

@@ -101,7 +101,7 @@ function hfDisplayName(dir: string) {
 // (o cache do Hugging Face aponta os pesos para ../../blobs); links para pastas não, para evitar ciclos.
 // Dentro de uma pasta HF já reconhecida, subpastas não viram outro modelo HF (ex.: text_encoder/).
 function walkModels(roots: string[], {hf=false}: {hf?: boolean}={}) {
-  const gguf=[],hfModels=[]; const seen=new Set(),seenHf=new Set();
+  const gguf=[],hfModels=[],basalt=[],ninfer=[]; const seen=new Set(),seenHf=new Set();
   for (const root of (roots||[]).filter(Boolean)) {
     if (!fs.existsSync(root)) continue;
     const todo: {dir: string; insideHf: boolean}[]=[{dir:root,insideHf:false}];
@@ -117,6 +117,13 @@ function walkModels(roots: string[], {hf=false}: {hf?: boolean}={}) {
       }
       const sizeOf=f=>{try{return fs.statSync(f).size;}catch{return 0;}};
       const projectors=files.filter(f=>/^mmproj.*\.gguf$/i.test(f.name));
+      // Modelos dos motores Blackwell: um arquivo .basalt (Basalt) ou .ninfer (NInfer) cada.
+      for (const f of files) {
+        const kind=/\.basalt$/i.test(f.name)?'basalt':/\.ninfer$/i.test(f.name)?'ninfer':null;
+        if (!kind) continue;
+        const resolved=path.resolve(f.file); if (seen.has(resolved)) continue; seen.add(resolved);
+        (kind==='basalt'?basalt:ninfer).push({path:resolved,name:f.name,size:sizeOf(f.file),projector:null,engine:kind});
+      }
       for (const f of files) {
         const shard=/-([0-9]{5})-of-[0-9]{5}\.gguf$/i.exec(f.name);
         if (!/\.gguf$/i.test(f.name) || /^mmproj/i.test(f.name) || (shard && shard[1]!=='00001')) continue;
@@ -139,7 +146,8 @@ function walkModels(roots: string[], {hf=false}: {hf?: boolean}={}) {
       for (const d of dirs) todo.push({dir:d,insideHf:insideHf||isHf});
     }
   }
-  return {gguf:gguf.sort((a,b)=>a.name.localeCompare(b.name)),hf:hfModels.sort((a,b)=>a.name.localeCompare(b.name))};
+  const byName=(a,b)=>a.name.localeCompare(b.name);
+  return {gguf:gguf.sort(byName),hf:hfModels.sort(byName),basalt:basalt.sort(byName),ninfer:ninfer.sort(byName)};
 }
 // Colocação manual de tensores nos argumentos extras (-ncmoe, -cmoe, -ot…): o llama-fit-params recusa ("tensor_buft_overrides already set by user").
 const TENSOR_FLAGS=new Set(['-ncmoe','--n-cpu-moe','--cpu-moe','-cmoe','-ot','--override-tensor','-ncffn']);

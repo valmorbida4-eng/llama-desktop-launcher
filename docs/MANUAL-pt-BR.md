@@ -76,7 +76,11 @@ Roteiro sugerido:
 3. **Obtenha um modelo.** A tela **Modelos** mostra o que cabe no seu hardware e abre a busca no Hugging Face. Baixe pelo navegador para uma das pastas e clique em **Atualizar lista**.
 4. **Selecione o modelo** na tela **Llama** e clique em **Conversar aqui** (GGUF) ou **Iniciar servidor**.
 
-A janela não tem menu nativo (Arquivo, Editar…): tudo fica nas abas **Llama**, **Modelos** e **Configurações**. O botão de tema no canto superior direito alterna entre **Sistema** (segue o Windows), **Claro** e **Escuro**; a escolha fica salva neste computador. Em cada card, a seta ▸ ao lado do título abre a descrição.
+A janela não tem menu nativo (Arquivo, Editar…): tudo fica nas abas **Llama**, **Modelos** e **Configurações**. O botão de tema no canto superior direito alterna entre **Sistema** (segue o Windows), **Claro** e **Escuro**; a escolha fica salva neste computador. Ao lado dele, os botões **−**, **100%** e **+** mudam o zoom da interface entre 50% e 200% (também com Ctrl + +, Ctrl + -, Ctrl + 0 ou Ctrl + roda do mouse); o zoom fica salvo nas configurações e volta igual ao reabrir. Em cada card, a seta ▸ ao lado do título abre a descrição.
+
+**Cartões recolhíveis.** Em **Configurações**, **Modelos** e **Monitor**, clique no título de um cartão para abrir ou recolher. Em Configurações todos começam recolhidos; **Abrir tudo** e **Recolher tudo**, no alto da tela, mudam todos de uma vez. Em Modelos, só **Comece por aqui** começa aberto, e a lista **Modelos encontrados nestas pastas** fica recolhida, com o número de modelos no título. O cartão de áudio fica no fim da tela, depois de **Prompt pronto**, e sempre abre recolhido. No Monitor todos começam abertos e também têm **Abrir tudo** e **Recolher tudo**. O launcher lembra o que você abriu ou recolheu (menos o áudio). Atalhos que levam a um cartão, como **Abrir motor** nos Primeiros passos, abrem o cartão antes de rolar até ele.
+
+**Vídeos de ajuda.** O botão **Vídeos de ajuda**, ao lado de **Primeiros passos**, e o link no rodapé abrem a lista de vídeos, separada por versão do launcher, com o mais novo no alto. Clique em um vídeo para assistir na própria janela. **Baixar vídeo** salva o arquivo para assistir depois, sem internet. Os vídeos ficam no GitHub e são atualizados a cada versão sem precisar atualizar o launcher. Quando um vídeo mostra uma versão mais nova que a instalada, aparece um aviso para atualizar. Sem internet, a janela mostra os manuais (Uso, Integração e Diagnóstico), que vêm com o aplicativo.
 
 ## 5. Motor llama.cpp
 
@@ -163,7 +167,7 @@ O pacote do pip só traz suporte a NVIDIA CUDA. Para AMD (ROCm), instale o vLLM 
 
 - O perfil do vLLM tem campos próprios: uso de memória da GPU, tipo do cache KV, paralelismo de tensor, decodificação especulativa e outros (seção 10). As **Sessões simultâneas** viram `--max-num-seqs`.
 - A primeira carga pode levar vários minutos (compilação de grafos). O launcher espera até 30 minutos.
-- **Abrir no navegador** abre a documentação da API (`/docs`), porque o vLLM não tem interface de conversa.
+- **Abrir no navegador** abre a página de conversa do launcher, porque o vLLM não tem interface de conversa. O botão **API do vLLM** da página abre a documentação da API (`/docs`).
 - No macOS o vLLM não é oferecido.
 
 ## 7. Strata e PolyStrata
@@ -299,10 +303,57 @@ Cada card de função (Principal, Revisor e Decisor) tem o seletor **Origem**: *
 | Conversa integrada e CLI | Sim | Não | Não |
 | Sugestão inicial | Sim | Sim | Não |
 | Autotuning | `llama-bench` e `llama-server` curto | Opcional; recarrega o modelo a cada tentativa | Não |
-| Abrir no navegador | Interface web do `llama-server` | Documentação da API (`/docs`) | Página do servidor do Strata |
+| Abrir no navegador | Interface web do `llama-server`, com as ferramentas do launcher | Página de conversa do launcher, sem ferramentas | Página de conversa do launcher, com as ferramentas |
 | Ajustes do perfil | Os do llama.cpp | Os do vLLM | Sessões (só Strata) e opções que o `server.py` instalado aceitar |
 | Espera máxima pela carga | 5 minutos | 30 minutos | 30 minutos |
 | ID do modelo na API | `modelo-local` | `modelo-local` | `model_name` da configuração |
+
+### Página de conversa e ferramentas do modelo
+
+Strata, PolyStrata e vLLM não têm interface própria de conversa. Para eles, **Abrir no navegador** abre a página de conversa do launcher. O llama.cpp continua com a interface dele.
+
+Na página de conversa:
+
+- **Cabeçalho:** mostra o modelo que o motor está rodando. Se ele foi trocado fora do launcher, aparece também com qual modelo o launcher iniciou (`<rodando> · iniciado como <iniciado>`).
+- **Conversas:** ficam salvas no navegador. A página abre sempre no mesmo endereço local (porta 8300 em diante no llama.cpp, 8340 no Strata e 8380 no vLLM), então as conversas continuam lá depois de reiniciar o servidor ou o launcher.
+- **Anexar:** textos, código, PDF e, quando o modelo aceita, imagens.
+- **Exportar** salva a conversa em Markdown. **Ajustes** guarda temperatura, limite de resposta e perfis de instrução.
+- **Monitor do Strata** (ou **API do vLLM**) abre a tela do próprio motor dentro da página, sem a lista de modelos.
+
+#### Web, Navegador e Pastas
+
+Os três botões abaixo da caixa de mensagem só aparecem depois de liberados em **Configurações**. Cada conversa liga ou desliga cada um.
+
+- **Web** (**09 · Pesquisa na web**): o modelo busca e lê páginas antes de responder. A fonte pode ser DuckDuckGo (sem chave), Brave Search (chave gratuita) ou um servidor SearXNG seu. Quem acessa a internet é o launcher, só em endereços públicos.
+- **Navegador** (**10 · Navegador do modelo**): o modelo abre sites numa janela do launcher, lê, clica e digita enquanto você acompanha. A janela tem perfil próprio, sem suas contas, e esquece tudo ao fechar o launcher. **Parar** interrompe o modelo na hora.
+- **Pastas** (**11 · Pastas do modelo**): o modelo lista, lê e busca arquivos de texto nas pastas escolhidas (até 20). Nas pastas com gravação, ele também cria pastas e grava arquivos; ao substituir um arquivo, a versão anterior vai para a Lixeira. Ele nunca apaga nem move nada e não sai das pastas escolhidas. A página mostra só o nome de cada pasta, não o caminho completo.
+
+O **modo** vale para o Navegador e para as Pastas:
+
+- **Aprovar:** antes de uma ação final (enviar, comprar, gravar um arquivo), a página mostra o que vai acontecer e espera você aprovar.
+- **Automático:** o modelo age sem perguntar.
+
+**Pasta de trabalho:** com as Pastas ligadas, o seletor ao lado do modo escolhe uma pasta de trabalho para a conversa. Caminhos sem o nome de uma pasta liberada passam a valer dentro dela: `notas.md` vira `Projeto/notas.md`. A escolha fica salva em cada conversa. A pasta de trabalho padrão, usada nas conversas novas e na interface do llama.cpp, fica em **11 · Pastas do modelo**.
+
+**Pela rede:** por padrão, só a página aberta neste computador usa o Navegador e as Pastas. A opção **Também pela página aberta pela rede** de cada cartão estende o uso a quem tiver o link da rede ou do Tailscale.
+
+No vLLM os três botões aparecem desligados. O vLLM só aceita ferramentas com um ajuste próprio para cada família de modelo.
+
+#### Ferramentas do launcher na interface do llama.cpp
+
+Com o llama.cpp, Web, Navegador e Pastas chegam à interface do próprio llama.cpp como ferramentas, por um servidor MCP do launcher. Não é preciso configurar nada:
+
+1. Libere as ferramentas em **Configurações** (cartões 09, 10 e 11).
+2. Inicie o servidor e clique em **Abrir no navegador**.
+3. Na interface do llama.cpp, o menu **+ > Tools** mostra o grupo **Launcher**. A interface pede permissão a cada uso (**Allow once**).
+
+Diferenças em relação à página do launcher:
+
+- Na interface do llama.cpp, **gravações no modo Aprovar são recusadas**, porque ela não aceita o pedido de aprovação do launcher. Para gravar por ela, use o modo **Automático** em **11 · Pastas do modelo**, ou use a página do launcher.
+- A pasta de trabalho é a padrão de **11 · Pastas do modelo**.
+- Pela interface aberta no launcher, os modelos não são apagados, baixados, carregados nem descarregados. Faça isso pelo launcher.
+
+**Conversas antigas da interface do llama.cpp:** até a versão 0.41, a interface abria no endereço do llama-server (`http://127.0.0.1:8080`). Como o navegador guarda as conversas por endereço, as antigas continuam lá. Enquanto o servidor estiver rodando, abra esse endereço direto no navegador e exporte as conversas que quiser manter.
 
 ## 10. Perfis por modelo
 
@@ -406,7 +457,7 @@ Na rede, use **Mostrar chave**, **Copiar chave** ou **Nova chave** (pare o servi
 - **Copiar Bash/PowerShell com acesso** e **Copiar configuração com acesso:** levam uma credencial temporária.
 - **Revogar acesso compartilhado:** invalida tudo o que foi compartilhado e derruba as conexões abertas. Parar o servidor ou fechar o launcher também encerra o compartilhamento.
 
-Quem recebe um link ou comando com acesso pode usar o modelo, mas não acessa os arquivos do seu computador. No Windows, a seção **Firewall do Windows** cria a regra de entrada para a porta ativa. A regra continua depois que o servidor para; remova-a em **Configurações > 08 · Firewall do Windows**. Detalhes de portas, chaves, clientes e firewall estão no **Guia de integração**.
+Quem recebe um link ou comando com acesso pode usar o modelo, mas não acessa os arquivos do seu computador, a menos que as **Pastas do modelo** estejam liberadas também pela rede (seção 9). No Windows, a seção **Firewall do Windows** cria a regra de entrada para a porta ativa. A regra continua depois que o servidor para; remova-a em **Configurações > 08 · Firewall do Windows**. Detalhes de portas, chaves, clientes e firewall estão no **Guia de integração**.
 
 ### API de controle local
 
