@@ -1,7 +1,7 @@
 'use strict';
 // Antes de qualquer outro módulo: nada é executado da pasta de onde o app foi aberto.
 require('./safe_exec').hardenExecutableSearch();
-const {app,BrowserWindow,ipcMain,dialog,shell,clipboard,safeStorage}=require('electron');
+const {app,BrowserWindow,ipcMain,dialog,shell,clipboard,safeStorage,Notification}=require('electron');
 const fs=require('node:fs');
 const path=require('node:path');
 const os=require('node:os');
@@ -221,7 +221,7 @@ function deciderState() {return {running:deciderBusy(),active:deciderActive,conf
 function audioState() {const voz=audio.findVoz();return {models:[...audioGguf,...audio.scanHfAudio(audio.hfCacheDir())],voz:!!voz,vozMissing:voz?'':audio.vozNotFoundMessage(),videoReady:!!resolveVideoLocal(configuration.hyperFramesDir),platform:process.platform};}
 // Um modelo de voz salvo como modelo principal (versões antigas) é ignorado aqui, sem reescrever o settings.json.
 function stateConfig(models: any[]) {return models.some((m: any)=>m.path===configuration.selectedModelPath)||!configuration.selectedModelPath?configuration:{...configuration,selectedModelPath:''};}
-function state() {const models=allModels();const s={appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),web:webState(),browser:browserState(),folders:foldersState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
+function state() {const models=allModels();const s={guard:guardState(),appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),web:webState(),browser:browserState(),folders:foldersState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
 function freePort(host: string='127.0.0.1',first=0,last=0): Promise<number> {return new Promise<number>((resolve,reject)=>{let port=first;const tryNext=()=>{const s=net.createServer();s.once('error',e=>{if(e.code==='EADDRINUSE'&&port<last){port++;tryNext();}else reject(e);});s.listen(port,host,()=>{const found=s.address().port;s.close(()=>resolve(found));});};tryNext();});}
 // 8081–8089 são do revisor e 8090–8098 do decisor: com a 8080 ocupada, o principal vai para 8100–8180.
 async function mainPort(host: string) {
@@ -401,7 +401,7 @@ else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimize
 {const libs=core.nvidiaLibraryPath();if(libs)process.env.LD_LIBRARY_PATH=libs;}
 app.whenReady().then(()=>{if(!singleInstance)return;cliRun.sweepOldTempDirs();load();keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});webKeys=webTools.createWebKeyStore(path.join(app.getPath('userData'),'web-search-key.json'),keyCipher());modelBrowser=modelBrowserModule.createModelBrowser(browserConfig);modelFolders=modelFoldersModule.createModelFolders(foldersConfig);launcherMcp=require('./launcher_mcp').createLauncherMcp({web:webApi,browser:modelBrowser,folders:modelFolders,version:app.getVersion()});createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin') app.quit();});
-app.on('before-quit',()=>{modelBrowser?.close();conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}cliRun.cleanupLeftovers();});
+app.on('before-quit',()=>{stopGuard();modelBrowser?.close();conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}cliRun.cleanupLeftovers();});
 
 ipcMain.handle('choose-video-local',async e=>{
   validateSender(e);
@@ -746,6 +746,8 @@ ${memoryLine(admitted.result)}`);
     const effectiveParallel=command.parallel??(model.engine==='strata'?model.parallel||1:parallel);
     if(signal.aborted||server!==child)throw Error('O motor encerrou antes de ficar pronto.');
     active={modelPath,resources:admitted.result,engine:model.engine,engineLabel:info.label,containerName,sharingEndpoint:shareProxy?.endpoint||null,context,modelId,host:access.host,scope:access.scope,port,parallel:effectiveParallel,runtime,executable:containerName?null:command.file,firewallProgram:containerName?null:(command.firewallProgram===undefined?command.file:command.firewallProgram),browserUrl,endpoint:`http://${access.host}:${port}/v1`,remoteUrl:interfaceUrl,chatPage:!!(chatPage||info.alwaysProxy)};
+    active.place=model.engine==='llamacpp'?placeOf((await llamaDevices(configuration.engineDir))||[],String(admitted.settings?.device||'')):'dedicated';
+    startGuard();
   }catch(e){log(`
 [launcher] Falha ao iniciar ${info.label}: ${e.message}
 `);mainFailed=true;shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;cleanupServer(null);stopContainer(containerName);try{child.kill();}catch{}await waitExit(child);throw e;}
@@ -792,7 +794,8 @@ async function launchDecider(model: any,opts: any,access: any,persist: boolean,s
   signal.throwIfAborted();
   const executable=roleEngines.hasServer(dir)?path.join(dir,process.platform==='win32'?'llama-server.exe':'llama-server'):'';
   if(!executable)throw Error('O motor do decisor não foi encontrado. Escolha outro em Motor, no card do decisor.');
-  const args=decisions.serverArgs(model,opts,port,key?apiKeyPath():null);
+  const devices=(await llamaDevices(dir))||[];
+  const args=decisions.serverArgs(model,opts,port,key?apiKeyPath():null,{vulkan:devices.some((d: any)=>/^vulkan/i.test(d.name))});
   if(persist){configuration.decider={modelPath,...opts};save();}
   const child=spawn(executable,args,{cwd:dir,env:process.env,windowsHide:true,stdio:['ignore','pipe','pipe']});deciderProcess=child;
   deciderLog.clear();deciderLogText(`[launcher] Iniciando o decisor · ${model.name} · ${access.scope} ${access.host}:${port}${roleEngineNote('decider')}\n${memoryLine(checked.result)}`);
@@ -805,7 +808,8 @@ async function launchDecider(model: any,opts: any,access: any,persist: boolean,s
     await waitReady(access.host,port,child,key,180);
     if(signal.aborted||deciderProcess!==child)throw Error('O decisor encerrou antes de ficar pronto.');
     deciderActive={modelPath,resources:checked.result,name:model.name,type:model.decision,host:access.host,scope:access.scope,port,device:opts.device,context:opts.context,
-      endpoint:`http://${access.host}:${port}/v1/systemone`};
+      endpoint:`http://${access.host}:${port}/v1/systemone`,place:placeOf(devices,opts.device)};
+    startGuard();
   } catch(error) {deciderLogText(`\n[launcher] Falha ao iniciar o decisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw error;}
 }
 function stopDecider(): Promise<void> {const pending=starts.cancel('decider');deciderProcess?.kill();stopApiOrigin('decider');return pending;}
@@ -863,12 +867,66 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
     await waitReady(access.host,port,child,key);
     if(signal.aborted||reviewerProcess!==child)throw Error('O revisor encerrou antes de ficar pronto.');
     reviewerActive={modelPath:model.path,name:model.name,host:access.host,scope:access.scope,port,device,context:opts.context,fit:opts.fit||'off',cpuMoe:opts.cpuMoe||'',moeCacheMib:opts.moeCacheMib||'',effort:profile.effort||'',modelId:review.ALIAS,resources:result,
-      endpoint:`http://${access.host}:${port}/v1`};
+      endpoint:`http://${access.host}:${port}/v1`,place:placeOf((await llamaDevices(dir))||[],device)};
+    startGuard();
   } catch(error) {reviewerLogText(`\n[launcher] Falha ao iniciar o revisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw error;}
 }
 function stopReviewer(): Promise<void> {const pending=starts.cancel('reviewer');reviewerProcess?.kill();stopApiOrigin('reviewer');return pending;}
 ipcMain.handle('reviewer-start',(e,modelPath,options: any={})=>{validateSender(e);return startReviewer(modelPath,options);});
 ipcMain.handle('reviewer-stop',e=>{validateSender(e);stopReviewer();return true;});
+
+// ---- Vigia dos modelos locais (regras em monitor.guardCheck, relógio em monitor.createGuard) ----
+// Roda no processo principal enquanto o principal, o revisor ou o decisor locais estão no ar, com ou sem o Monitor aberto.
+// Liga, desliga e limites em Configurações › Vigia (chave "guard" do settings.json). Desligado, nenhuma leitura roda.
+// Automático: o llama.cpp pode usar qualquer placa do motor, então conta como integrada se houver uma na lista.
+function onIntegrated(devices: any[],device: string) {
+  if(device==='cpu')return false;
+  return device?!!devices.find((d: any)=>d.name===device)?.integrated:devices.some((d: any)=>d.integrated);
+}
+function placeOf(devices: any[],device: string): 'integrated'|'dedicated'|'cpu' {return device==='cpu'?'cpu':onIntegrated(devices,device)?'integrated':'dedicated';}
+let guardStatus: {at: string; lines: string[]}|null=null;
+function guardTargets() {
+  const keyFor=(scope: string)=>scope==='Local'?null:network.ensureKey(apiKeyPath());
+  const out: any[]=[];
+  if(server&&active)out.push({role:'chat',place:active.place||'dedicated',slots:active.engine==='llamacpp'&&!active.containerName,host:active.host,port:active.port,key:keyFor(active.scope)});
+  if(reviewerProcess&&reviewerActive)out.push({role:'reviewer',place:reviewerActive.place||'dedicated',slots:true,host:reviewerActive.host,port:reviewerActive.port,key:keyFor(reviewerActive.scope)});
+  if(deciderProcess&&deciderActive)out.push({role:'decider',place:deciderActive.place||'dedicated',slots:true,host:deciderActive.host,port:deciderActive.port,key:keyFor(deciderActive.scope)});
+  return out;
+}
+const guard=monitor.createGuard({
+  config:()=>configuration.guard,
+  targets:guardTargets,
+  readRam:()=>os.freemem()/1024**2,
+  readWindows:process.platform==='win32'?async(since: number)=>{const out=await monitor.runScript(monitor.guardScript(since),15000);return out?monitor.parseGuard(out):null;}:undefined,
+  readNvidia:()=>monitor.readNvidia(),
+  readSlots:async(t: any)=>{const r=await monitor.fetchSlots(t.host,t.port,t.key,5000);return r.slots?monitor.slotStates(r.slots):r.noAnswer?null:undefined;},
+  onStop:guardStop,
+  onWarn:guardWarn,
+  onStatus:(status: any)=>{guardStatus=status;send('guard-status',status);},
+});
+function startGuard() {guard.start();}
+function stopGuard() {guard.stop();}
+const GUARD_NAMES: Record<string,string>={chat:'Principal',reviewer:'Revisor',decider:'Decisor'};
+function guardLog(role: string,text: string) {(role==='reviewer'?reviewerLogText:role==='decider'?deciderLogText:log)(`\n[launcher] ${text}\n`);}
+function guardNotify(text: string) {try{if(Notification.isSupported())new Notification({title:'Llama Desktop Launcher',body:text}).show();}catch{}}
+function guardStop(role: string,reason: string) {
+  const text=`Vigia: ${GUARD_NAMES[role]||role} parado porque ${reason}.`;
+  guardLog(role,text);send('guard-stop',{role,text});guardNotify(text);
+  (role==='reviewer'?stopReviewer():role==='decider'?stopDecider():stopServer()).catch(()=>{});
+}
+function guardWarn(role: string|null,text: string) {
+  const line=`Vigia: ${text}`;
+  if(role)guardLog(role,line);
+  send('guard-warn',{role,text:line});guardNotify(line);
+}
+function guardState() {return {config:monitor.guardConfig(configuration.guard),defaults:monitor.GUARD_DEFAULTS,limits:monitor.GUARD_LIMITS,status:guardStatus,running:guard.running()};}
+ipcMain.handle('guard-set',(e,value)=>{
+  validateSender(e);
+  configuration.guard=monitor.validateGuard(value,configuration.guard);save();
+  if(configuration.guard.enabled)guard.start();else{guard.stop();guardStatus=null;}
+  return guardState();
+});
+ipcMain.handle('guard-reset',e=>{validateSender(e);const enabled=monitor.guardConfig(configuration.guard).enabled;configuration.guard={...monitor.guardConfig({}),enabled};save();if(enabled)guard.start();return guardState();});
 
 // ---- Funções de nuvem (origem API): repasse em processo, mesmo host e faixa de portas da função local ----
 const originLog=(role: OriginRole)=>role==='chat'?log:role==='reviewer'?reviewerLogText:deciderLogText;

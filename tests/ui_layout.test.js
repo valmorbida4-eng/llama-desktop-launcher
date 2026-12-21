@@ -191,3 +191,22 @@ test('janela de vídeos: só a última abertura desenha e erro do IPC mostra os 
   assert.match(fn, /if\(call!==helpVideosCall\)return/);
   assert.match(fn, /try\{r=await window\.llama\.helpVideos\(LANG\);\}catch\{r=\{ok:false,/);
 });
+
+test('revisor e decisor têm o aviso de GPU integrada e o vigia avisa a tela', () => {
+  const html = read('src/index.html');
+  assert.match(html, /id="reviewer-igpu"[^>]*role="alert"/);
+  assert.match(html, /id="decider-igpu"[^>]*role="alert"/);
+  const renderer = read('src/renderer.ts');
+  assert.match(renderer, /também desenha a tela/);
+  assert.match(renderer, /onGuardStop/);
+  assert.match(read('src/preload.ts'), /onGuardStop:fn=>ipcRenderer\.on\('guard-stop'/);
+});
+
+test('Configurações tem o cartão do vigia com liga/desliga e limites', () => {
+  const html = read('src/index.html');
+  const card = html.match(/<section id="guard-card"[^]*?<\/section>/);
+  assert.ok(card, 'falta o cartão do vigia');
+  for (const id of ['guard-enabled', 'guard-stop-main', 'guard-min-ram', 'guard-min-commit', 'guard-min-vram', 'guard-min-shared', 'guard-max-temp', 'guard-timeout-decider', 'guard-save', 'guard-status'])
+    assert.match(card[0], new RegExp(`id="${id}"`), id);
+  assert.match(read('src/preload.ts'), /guardSet:value=>invoke\('guard-set',value\)/);
+});

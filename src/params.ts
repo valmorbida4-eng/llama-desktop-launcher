@@ -453,11 +453,26 @@ function parseFitOutput(text: string,blockCount: number | null=null) {
   return {ctx,ngl,ts,ot:ot||null,cpuMoe};
 }
 // Saída do "llama-server --list-devices": "  CUDA0: NVIDIA GeForce RTX 4070 (12281 MiB, 11000 MiB free)".
+// GPU integrada (memória compartilhada com a RAM e, quase sempre, a placa que desenha a tela). Pelo nome, quando o
+// motor não informa: AMD "Radeon(TM) Graphics", Radeon 680M/780M/890M e Vega N Graphics; Intel UHD, Iris, HD Graphics
+// e "Intel(R) Graphics"/"Arc(TM) Graphics" sem número de modelo. CUDA fica de fora.
+const INTEGRATED_NAME=/\bintegrated\b|(?:^|\s)(?:AMD\s+)?Radeon(?:\(TM\))?\s+(?:Graphics|\d{3}M|Vega\s+\d+\s+Graphics)\b|\bVega\s+\d+\s+Graphics\b|\bIntel\b.*\b(?:UHD|Iris|HD\s+Graphics)\b|^Intel\(R\)\s+(?:Arc\(TM\)\s+)?Graphics\b/i;
+function isIntegratedGpu(name: string,description: string,uma: boolean|null=null) {
+  if(/^(?:cuda|cpu)/i.test(String(name||'')))return false;
+  if(uma!==null)return uma;
+  return INTEGRATED_NAME.test(String(description||'').trim());
+}
+// O Vulkan do llama.cpp lista cada placa com "ggml_vulkan: 0 = <nome> (<driver>) | uma: 1 | ..."; uma: 1 é memória unificada.
+function vulkanUma(text: string) {
+  const uma=new Map<string,boolean>();
+  for(const m of String(text||'').matchAll(/ggml_vulkan:\s*(\d+)\s*=.*?\|\s*uma:\s*([01])\b/g))uma.set(`Vulkan${m[1]}`,m[2]==='1');
+  return uma;
+}
 function parseDevices(text: string) {
-  const devices=[];
+  const devices=[],uma=vulkanUma(text);
   for(const line of String(text||'').split(/\r?\n/)) {
     const m=/^\s*([A-Za-z][A-Za-z0-9_-]*\d+):\s*(.*?)\s*\((\d+) MiB,\s*(\d+) MiB free\)\s*$/.exec(line);
-    if(m&&DEVICE_NAME.test(m[1]))devices.push({name:m[1],description:m[2],totalMiB:Number(m[3]),freeMiB:Number(m[4])});
+    if(m&&DEVICE_NAME.test(m[1]))devices.push({name:m[1],description:m[2],totalMiB:Number(m[3]),freeMiB:Number(m[4]),integrated:isIntegratedGpu(m[1],m[2],uma.get(m[1])??null)});
   }
   return devices;
 }
@@ -477,5 +492,5 @@ function parseRuntimeLog(engine: string,text: string) {
   }
   return out;
 }
-module.exports={basaltArgs,ninferArgs,manualPlacement,typedPlacement,effortArgs,validateEffort,splitExtraArgs,parseExtraEnv,llamaEnv,MANAGED_ARGS,autoMoeCpuShare,PINNED_LOAD_MODES,parseRuntimeLog,PROFILE_VERSION,CACHE_TYPES,QUANTIZED_CACHE,SPEC_TYPES,VLLM_KV_DTYPES,FIELDS,fieldsFor,isAuto,migrateProfile,validateParams,llamaArgs,vllmArgs,strataArgs,
+module.exports={basaltArgs,ninferArgs,isIntegratedGpu,vulkanUma,manualPlacement,typedPlacement,effortArgs,validateEffort,splitExtraArgs,parseExtraEnv,llamaEnv,MANAGED_ARGS,autoMoeCpuShare,PINNED_LOAD_MODES,parseRuntimeLog,PROFILE_VERSION,CACHE_TYPES,QUANTIZED_CACHE,SPEC_TYPES,VLLM_KV_DTYPES,FIELDS,fieldsFor,isAuto,migrateProfile,validateParams,llamaArgs,vllmArgs,strataArgs,
   autoValues,schemaFor,parseFitOutput,parseDevices};

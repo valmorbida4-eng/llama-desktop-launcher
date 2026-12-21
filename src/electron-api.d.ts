@@ -142,7 +142,7 @@ interface RendererApi {
   setRoleEngine(role: 'reviewer' | 'decider', dir: string): Promise<any>;
   setMainEngine(dir: string): Promise<any>;
   openEngineDir(dir?: string): Promise<boolean>;
-  deciderDevices(role?: 'reviewer' | 'decider'): Promise<{ name: string; description: string; totalMiB: number; freeMiB: number }[]>;
+  deciderDevices(role?: 'reviewer' | 'decider'): Promise<{ name: string; description: string; totalMiB: number; freeMiB: number; integrated?: boolean }[]>;
   startDecider(modelPath: string, options: { device: string; context: string; host: string }): Promise<any>;
   stopDecider(): Promise<boolean>;
   copyDeciderEndpoint(): Promise<string>;
@@ -156,6 +156,11 @@ interface RendererApi {
   suggestTrio(): Promise<TrioSuggestion | null>;
   onReviewerLog(callback: (value: string) => void): void;
   onReviewerStopped(callback: (value: number | string | null) => void): void;
+  onGuardStop(callback: (value: { role: 'chat' | 'reviewer' | 'decider'; text: string }) => void): void;
+  onGuardWarn(callback: (value: { role: 'chat' | 'reviewer' | 'decider' | null; text: string }) => void): void;
+  onGuardStatus(callback: (value: { at: string; lines: string[] }) => void): void;
+  guardSet(value: Record<string, unknown>): Promise<any>;
+  guardReset(): Promise<any>;
 }
 
 declare global {

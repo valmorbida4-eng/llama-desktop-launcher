@@ -177,3 +177,13 @@ Conclusões para o launcher desta máquina:
 ## Combinações exportadas e config do launcher (22:00)
 
 As 5 combinações medidas estão em `combinacoes/combinacoes-rtx3060.json`, no formato de importação do launcher (ver `combinacoes/README.md`). O launcher desta máquina ficou com a revisora Gemma 4 E4B e o decisor lev no `Vulkan0` (GPU integrada) e com a combinação "Qwen4 + revisora Gemma E4B + decisor lev (GPU integrada)". A simulação com `planApply` não apontou falta, aviso ou conflito.
+
+## Teste de contexto "3 códigos" (2026-12-21)
+
+Janela cheia (~90%) com 3 códigos escondidos; passa se os 3 voltarem. Detalhes em `contexto-3codigos/README.md`.
+Maiores janelas que passaram: Gemma 4 E4B 128K (20,8 tok/s cheia), Qwen4 128K (12,3 tok/s), Tiel ~118K no PolyStrata com KV q8_0 (leitura 1.378 tok/s, 18,3 tok/s cheia), Inkling 2 ~118K com KV q8_0 (13,2 tok/s). Coder-7B acerta em 32K, mas gera 3,9 tok/s (baixa velocidade).
+
+- Tiel em ~236K com parte do cache de contexto na RAM (`--kv-resident 65536`, KV q8_0): 3/3, leitura 475 tok/s (8,5 min), geração 7,7 tok/s — passa no teste, mas abaixo de 9 tok/s.
+
+- Leitura de imagens e PDFs com o Tiel (leitor mmproj no PolyStrata): PDF via texto e imagens nítidas 15–18/18 campos; notas surradas/xerox 0–5/17 com até 12 valores inventados. Detalhes em `visao/README.md`.
+- Leitores de imagem comparados (2026-12-21): Qwen4 (llama.cpp) sem erro em documento limpo; Gemma E4B 3–5 s por documento; os três inventam valores em notas gastas. Detalhes em `visao/README.md`.
