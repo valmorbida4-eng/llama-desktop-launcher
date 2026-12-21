@@ -177,3 +177,8 @@ Conclusões para o launcher desta máquina:
 ## Combinações exportadas e config do launcher (22:00)
 
 As 5 combinações medidas estão em `combinacoes/combinacoes-rtx3060.json`, no formato de importação do launcher (ver `combinacoes/README.md`). O launcher desta máquina ficou com a revisora Gemma 4 E4B e o decisor lev no `Vulkan0` (GPU integrada) e com a combinação "Qwen4 + revisora Gemma E4B + decisor lev (GPU integrada)". A simulação com `planApply` não apontou falta, aviso ou conflito.
+
+## Teste de contexto "3 códigos" (2026-12-21)
+
+Janela cheia (~90%) com 3 códigos escondidos; passa se os 3 voltarem. Detalhes em `contexto-3codigos/README.md`.
+Maiores janelas que passaram: Gemma 4 E4B 128K (20,8 tok/s cheia), Qwen4 128K (12,3 tok/s), Tiel ~118K no PolyStrata com KV q8_0 (leitura 1.378 tok/s, 18,3 tok/s cheia), Inkling 2 ~118K com KV q8_0 (13,2 tok/s). Coder-7B acerta em 32K, mas gera 3,9 tok/s (baixa velocidade).
