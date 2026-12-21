@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leitores de imagem: Tiel, Qwen4 e Gemma E4B</title>
+<meta name="claude:search" content="Relatório de teste de extração de dados de documentos com um modelo de linguagem local com leitor de imagem. Mostra cada imagem de teste, de nítida a muito surrada, com quantos campos o modelo acertou, deixou em branco ou inventou. Parecido com um boletim de testes de OCR.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--sky:light-dark(#4fb3e8,#1d5f8a);--band-ink:light-dark(#10223a,#f2f7fc);--org:#ff7a1a;--mut:light-dark(#4a5b70,#9fb0c4);--rule:light-dark(#d9e2ec,#22344a);--ok:light-dark(#1f7a4d,#5fd39a);--nul:light-dark(#8a94a3,#7d8ca0);--bad:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:14px}
+.band{background:var(--sky);color:var(--band-ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px clamp(16px,3vw,32px)}
+.lead{font-size:18px;max-width:70ch;margin:14px 0 22px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fig{background:light-dark(#ffffffd9,#0b1726cc);color:var(--ink);padding:14px 16px;border-radius:10px}
+.fig b{display:block;font:600 34px/1 Outfit,Inter,sans-serif}.fig b.hot{color:var(--org)}
+.fig span{font-size:14px;color:var(--mut)}
+section{border-bottom:1px solid var(--rule)}
+.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:22px}
+.doc{border:1px solid var(--rule);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.doc img{width:100%;display:block;background:#eee;aspect-ratio:2.4/1;object-fit:contain}
+.doc .t{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.doc h3{margin:0;font-size:17px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--rule)}
+.bar i{display:block}.mods{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:14px}.mods .lb{color:var(--mut);white-space:nowrap}.mods .bar{height:12px}.mods .nums{grid-column:2;margin-top:-4px}.bar .o{background:var(--ok)}.bar .n{background:var(--nul)}.bar .e{background:var(--bad)}
+.nums{font-size:14px;color:var(--mut)}.nums b{color:var(--ink)}
+.leg{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mut);margin:0 0 16px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600}td.x{color:var(--org);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+ul{padding-left:20px;margin:0}li{margin-bottom:8px}
+.small{font-size:14px;color:var(--mut)}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Qwen4 lê melhor, Gemma E4B é 10× mais rápida, e os três inventam nas notas surradas</h1>
+<p class="lead">Teste de extração de dados com três modelos locais com leitor de imagem (mmproj), numa RTX 3060 Laptop de 6 GB: Tiel Coder no PolyStrata, Qwen4 35B-A3B e Gemma 4 E4B no llama.cpp. Os documentos são fictícios, gerados para o teste, e os valores corretos são conhecidos. Por isso cada campo extraído pôde ser conferido.</p>
+<div class="figs">
+<div class="fig"><b>18/18 + 17/17</b><span>Qwen4: romaneio e nota nítidos, sem erro</span></div>
+<div class="fig"><b>3–5 s</b><span>Gemma E4B por documento (Qwen4 10–50 s, Tiel 15–63 s)</span></div>
+<div class="fig"><b>18/18</b><span>PDF de sistema via texto, nos três modelos</span></div>
+<div class="fig"><b class="hot">0 a 7/17</b><span>nota surrada ou xerox, em qualquer modelo</span></div>
+<div class="fig"><b class="hot">até 12</b><span>campos inventados numa só nota</span></div>
+</div>
+</div></header>
+
+<section><div class="wrap">
+<h2>Cada documento, nos três modelos</h2>
+<div class="leg"><span><i style="background:var(--ok)"></i>campo certo</span><span><i style="background:var(--nul)"></i>marcado como ilegível (null)</span><span><i style="background:var(--bad)"></i>valor errado ou inventado</span></div>
+<div class="docs" id="docs"></div>
+<p class="small">Notas surradas: "ampliada" é a mesma imagem aumentada 2,5× antes do envio, para o leitor receber mais detalhe (no Tiel, de ~220 até o limite de 1.024 tokens de imagem; no Qwen4, até ~1.400). No Qwen4, o primeiro documento de cada rodada inclui o aquecimento do modelo.</p>
+</div></section>
+
+<section><div class="wrap cols">
+<div>
+<h2>Exemplos de valores inventados (Tiel)</h2>
+<table class="stack"><thead><tr><th>Campo</th><th>Verdadeiro</th><th>Surrada</th><th>Xerox</th></tr></thead><tbody id="inv"></tbody></table>
+<p class="small">O pedido mandava responder null quando o campo estivesse ilegível. Na nota "muito ruim" o modelo respeitou isso (0 erros, tudo null). Na surrada e no xerox ele preencheu números plausíveis, mas errados, e a conferência de quebra deixou de bater.</p>
+</div>
+<div>
+<h2>O que isso quer dizer na prática</h2>
+<ul>
+<li><b>PDF gerado por sistema:</b> extrair o texto com <code>pdftotext</code> e mandar o texto. Os três acertaram 18/18; a Gemma E4B levou 4 s.</li>
+<li><b>Imagem limpa:</b> o <b>Qwen4</b> foi o único sem nenhum erro (romaneio 18/18, nota 17/17 com a letra de mão). A <b>Gemma E4B</b> leu a nota inteira, mas no romaneio trocou o separador de milhar (41.380 virou 41,38): dá para corrigir pedindo os pesos em kg sem ponto. O <b>Tiel</b> errou um caractere da placa e não leu "Marcos".</li>
+<li><b>Papel gasto, manchado ou xerox:</b> nenhum serve sem revisão humana. Os três inventam placa, data e valores que parecem reais. A Gemma inventa menos (deixa mais em branco), mas também acerta menos.</li>
+<li><b>Ampliar a imagem</b> ajuda só no Qwen4 e no Tiel (de 2 para 5–7 campos). O Qwen4 usa o mesmo tipo de leitor do Tiel, mas no llama.cpp roda na GPU e recebe mais tokens por imagem.</li>
+<li><b>Proteção:</b> pedir também campos de conferência (peso − descontos = final, quebra × tolerância). Quando a conta não fecha, a leitura é suspeita; mas nos surrados ela às vezes "fecha" por acaso, então não substitui a revisão.</li>
+<li><b>Escolha:</b> Qwen4 para extração de documento limpo com precisão; Gemma E4B para triagem rápida (3–5 s); Tiel continua o melhor para texto e código, mas como leitor de imagem fica atrás e é o mais lento (leitor na CPU).</li>
+</ul>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Como foi feito</h2>
+<div class="scroll"><table><tbody>
+<tr><th>Tiel</th><td>Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL + mmproj-BF16 (0,9 GB, leitor qwen3vl). PolyStrata 0.2.20-poly.16 (CUDA), contexto de 32K; leitor na CPU, 8 threads, até 1.024 tokens por imagem</td></tr>
+<tr><th>Qwen4</th><td>Qwen4-35B-A3B-UD-IQ4_XS + mmproj-F16 (0,9 GB). llama.cpp b13023 CUDA, contexto de 32K, sem MTP e sem raciocínio; leitor na GPU, até 2.116 tokens por imagem (testado também com 4.096: mesmo resultado)</td></tr>
+<tr><th>Gemma E4B</th><td>gemma-4-E4B-it-Q4_K_M + mmproj-F16 (1 GB). llama.cpp b13023 CUDA, contexto de 32K, sem raciocínio; leitor na GPU, até 1.120 tokens por imagem (com o padrão de 280 o resultado foi o mesmo, exceto um JSON inválido na surrada ampliada)</td></tr>
+<tr><th>Máquina</th><td>Notebook Ryzen 7 6800H, RTX 3060 Laptop 6 GB, 31 GB de RAM</td></tr>
+<tr><th>Documentos</th><td>Romaneio de recebimento de soja (18 campos) e conhecimento de transporte de milho com 3 campos manuscritos (17 campos), gerados em HTML. Versões estragadas por script: inclinação de 4–7°, papel amarelado, manchas, dobras, ruído, desbotamento, baixa resolução, JPEG 15–25 e limiar preto e branco (xerox)</td></tr>
+<tr><th>Pedido</th><td>Responder só com JSON de chaves fixas e usar null para o que estiver ilegível, sem inventar; temperatura 0</td></tr>
+<tr><th>Correção</th><td>Comparação automática campo a campo com os valores verdadeiros (números com tolerância de 0,01; textos sem acento e sem espaço)</td></tr>
+</tbody></table></div>
+<p class="small">Arquivos: <code>BateriaTestes/resultados/rtx3060-laptop/visao/</code> na branch resultados-testes (script, imagens, JSONL com as respostas completas).</p>
+</div></section>
+
+<script>
+{
+const M=[['Qwen4','Q'],['Gemma E4B','G'],['Tiel','T']];
+const docs=[
+ {img:'img/romaneio.png',nome:'Romaneio, PNG nítido',de:18,Q:[18,0,0,34.8],G:[14,0,4,4.4],T:[18,0,0,18.8]},
+ {img:'img/romaneio-foto.jpg',nome:'Romaneio, foto levemente degradada',de:18,Q:[18,0,0,15.6],G:[17,0,1,4.3],T:[18,0,0,18.0]},
+ {img:'img/romaneio.png',nome:'Romaneio em PDF, lido como texto',de:18,Q:[18,0,0,36.6],G:[18,0,0,4.4],T:[18,0,0,15.4],pdf:1},
+ {img:'img/nota-transporte.png',nome:'Nota de transporte nítida',de:17,Q:[17,0,0,52.7],G:[17,0,0,4.5],T:[15,1,1,22.3]},
+ {img:'img/nota-transporte-1-surrada.jpg',nome:'Nota surrada',de:17,Q:[2,7,8,11.2],G:[3,9,5,3.3],T:[2,7,8,51.6],amp:{Q:'7 certos, 3 null, 7 errados',G:'4 certos, 5 null, 8 errados',T:'5 certos, 5 null, 7 errados'}},
+ {img:'img/nota-transporte-2-muito-ruim.jpg',nome:'Nota muito ruim (desbotada, manchada)',de:17,Q:[0,17,0,10.9],G:[0,17,0,2.7],T:[0,16,1,17.7],amp:{Q:'0 certos, tudo null',G:'0 certos, tudo null',T:'0 certos, tudo null'}},
+ {img:'img/nota-transporte-3-xerox.jpg',nome:'Nota em xerox de fax',de:17,Q:[1,5,11,10.5],G:[0,10,7,3.2],T:[2,3,12,56.1],amp:{Q:'5 certos, 3 null, 9 errados',G:'0 certos, 8 null, 9 errados',T:'5 certos, 1 null, 11 errados'}}
+];
+const pct=(v,d)=>(100*v/d).toFixed(1)+'%';
+document.getElementById('docs').innerHTML=docs.map(d=>`<div class="doc"><img src="${d.img}" alt="${d.nome}" loading="lazy"><div class="t"><h3>${d.nome}</h3>
+<div class="mods">${M.map(([n,k])=>{const [ok,nu,e,sg]=d[k];return `<span class="lb">${n}</span><div class="bar" role="img" aria-label="${n}: ${ok} certos, ${nu} null, ${e} errados"><i class="o" style="width:${pct(ok,d.de)}"></i><i class="n" style="width:${pct(nu,d.de)}"></i><i class="e" style="width:${pct(e,d.de)}"></i></div>
+<div class="nums"><b>${ok}/${d.de}</b> certos · ${nu} null · ${e} errados · ${String(sg).replace('.',',')} s${d.amp?`<br>ampliada: ${d.amp[k]}`:''}</div>`}).join('')}</div>
+${d.pdf?'<div class="nums">mesmo conteúdo do PNG acima, em PDF; texto extraído com pdftotext</div>':''}</div></div>`).join('');
+const inv=[
+ ['Nº','0071.554','71054','1000000000001'],
+ ['Data de emissão','09/02/2026','2024-02-08','28/02/2024'],
+ ['Placa cavalo','AXB-2J47','null','AAA-2967'],
+ ['Motorista','João P. Ferreira','João S. Pereira','certo'],
+ ['Destinatário','Terminal Graneleiro Paranaguá','Grande Paraguaçu','Transportes Rio do Oeste'],
+ ['Peso (kg)','37.450','57.160','37.180'],
+ ['Valor do frete','R$ 5.317,90','R$ 337,75','R$ 1.317,90'],
+ ['Peso na chegada (à mão)','37.180','270','37.160']
+];
+document.getElementById('inv').innerHTML=inv.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td>${r.slice(2).map(v=>`<td class="${v==='null'||v==='certo'?'':'x'}">${v}</td>`).join('')}</tr>`).join('');
+}
+</script>
+</body>
+</html>
