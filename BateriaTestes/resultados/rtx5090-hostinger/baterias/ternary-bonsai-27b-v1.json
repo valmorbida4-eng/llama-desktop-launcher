@@ -1,0 +1,16 @@
+{
+  "model": "/root/bench/models/plan6/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+  "ctx": 131072,
+  "results": [
+    {
+      "id": "mat-percent",
+      "area": "Matemática",
+      "verdict": false,
+      "detail": "",
+      "secs": null,
+      "reasoningChars": 0,
+      "answer": "",
+      "error": "Error: sem resposta em 180s"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+name, memory.total, driver_version, compute_cap
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB, 580.178.04, 12.0

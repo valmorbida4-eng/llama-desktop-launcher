@@ -1,0 +1,31 @@
+{
+  "model": "/root/bench/models/plan6/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+  "ctx": 131072,
+  "bateria": "v2",
+  "nivel": "curta",
+  "maxTokens": 3000,
+  "ctxLongo": [],
+  "resumo": {
+    "ok": 0,
+    "errado": 0,
+    "cortado": 0,
+    "manual": 0,
+    "erro": 1,
+    "pulado": 0,
+    "automaticos": 1,
+    "secs": 0
+  },
+  "results": [
+    {
+      "id": "c-mat-conta",
+      "area": "Matemática",
+      "nivel": "curta",
+      "verdict": false,
+      "status": "erro",
+      "detail": "Error: sem resposta em 180s",
+      "reasoningChars": 0,
+      "answer": "",
+      "error": "Error: sem resposta em 180s"
+    }
+  ]
+}
