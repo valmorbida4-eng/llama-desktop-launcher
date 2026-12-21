@@ -68,8 +68,10 @@ const ultima = out => { try { const l = fs.readFileSync(out, 'utf8').trim().spli
     if (m.motor === 'poly') m.minRam = 0.3; // o PolyStrata tem a própria proteção de RAM
     if (m.motor === 'poly' && KV) { m.extra = ['--kv', KV]; m.nome += ` · KV ${KV}`; }
     if (m.id === 'inkling') m.cpt = process.env.CPT_INKLING || '3.0';
+    if (m.id === 'tiel' && process.env.CPT_TIEL) m.cpt = process.env.CPT_TIEL;
+    if (m.motor === 'poly' && process.env.POLY_EXTRA) { const x = process.env.POLY_EXTRA.split(' ').filter(Boolean); m.extra = [...(m.extra || []), ...x]; m.nome += ` · ${x.join(' ')}`; }
     if (escolha.length && !escolha.includes(m.id)) continue;
-    const out = path.join(OUTDIR, `${m.id}.jsonl`);
+    const out = path.join(OUTDIR, `${m.id}${process.env.SUFIXO || ''}.jsonl`);
     const janelas = JANELAS || m.janelas;
     log(`##### ${m.nome}`);
     if (m.motor === 'llama') {
