@@ -201,3 +201,12 @@ test('revisor e decisor têm o aviso de GPU integrada e o vigia avisa a tela', (
   assert.match(renderer, /onGuardStop/);
   assert.match(read('src/preload.ts'), /onGuardStop:fn=>ipcRenderer\.on\('guard-stop'/);
 });
+
+test('Configurações tem o cartão do vigia com liga/desliga e limites', () => {
+  const html = read('src/index.html');
+  const card = html.match(/<section id="guard-card"[^]*?<\/section>/);
+  assert.ok(card, 'falta o cartão do vigia');
+  for (const id of ['guard-enabled', 'guard-stop-main', 'guard-min-ram', 'guard-min-commit', 'guard-min-vram', 'guard-min-shared', 'guard-max-temp', 'guard-timeout-decider', 'guard-save', 'guard-status'])
+    assert.match(card[0], new RegExp(`id="${id}"`), id);
+  assert.match(read('src/preload.ts'), /guardSet:value=>invoke\('guard-set',value\)/);
+});

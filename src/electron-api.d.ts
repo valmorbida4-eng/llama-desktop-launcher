@@ -155,7 +155,11 @@ interface RendererApi {
   suggestTrio(): Promise<TrioSuggestion | null>;
   onReviewerLog(callback: (value: string) => void): void;
   onReviewerStopped(callback: (value: number | string | null) => void): void;
-  onGuardStop(callback: (value: { role: 'reviewer' | 'decider'; text: string }) => void): void;
+  onGuardStop(callback: (value: { role: 'chat' | 'reviewer' | 'decider'; text: string }) => void): void;
+  onGuardWarn(callback: (value: { role: 'chat' | 'reviewer' | 'decider' | null; text: string }) => void): void;
+  onGuardStatus(callback: (value: { at: string; lines: string[] }) => void): void;
+  guardSet(value: Record<string, unknown>): Promise<any>;
+  guardReset(): Promise<any>;
 }
 
 declare global {
