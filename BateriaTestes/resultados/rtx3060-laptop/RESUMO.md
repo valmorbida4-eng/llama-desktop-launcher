@@ -184,3 +184,5 @@ Janela cheia (~90%) com 3 códigos escondidos; passa se os 3 voltarem. Detalhes 
 Maiores janelas que passaram: Gemma 4 E4B 128K (20,8 tok/s cheia), Qwen4 128K (12,3 tok/s), Tiel ~118K no PolyStrata com KV q8_0 (leitura 1.378 tok/s, 18,3 tok/s cheia), Inkling 2 ~118K com KV q8_0 (13,2 tok/s). Coder-7B acerta em 32K, mas gera 3,9 tok/s (baixa velocidade).
 
 - Tiel em ~236K com parte do cache de contexto na RAM (`--kv-resident 65536`, KV q8_0): 3/3, leitura 475 tok/s (8,5 min), geração 7,7 tok/s — passa no teste, mas abaixo de 9 tok/s.
+
+- Leitura de imagens e PDFs com o Tiel (leitor mmproj no PolyStrata): PDF via texto e imagens nítidas 15–18/18 campos; notas surradas/xerox 0–5/17 com até 12 valores inventados. Detalhes em `visao/README.md`.
