@@ -26,6 +26,7 @@ const hardware=require('./hardware');
 const firewall=require('./firewall');
 const updater=require('./updater');
 const helpVideos=require('./help_videos');
+const contextTest=require('./context_test');
 const diagnostics=require('./diagnostics');
 const {parseLegacyProfiles}=require('./profile_import');
 const profileTransfer=require('./profile_transfer');
@@ -1404,6 +1405,22 @@ ipcMain.handle('open-hf',async(e,kind)=>{validateSender(e);const url=guidance.li
 ipcMain.handle('open-model-example',async(e,url)=>{validateSender(e);if(typeof url!=='string'||!/^https:\/\/huggingface\.co\/Qwen\/Qwen2\.5-(?:0\.5|1\.5|3|7|14)B-Instruct-GGUF$/.test(url))throw Error('Link de modelo inválido.');await shell.openExternal(url);return url;});
 ipcMain.handle('open-model-dir',async(e,index)=>{validateSender(e);const dir=configuration.modelDirs[index];if(!dir)throw Error('Localização vazia.');fs.mkdirSync(dir,{recursive:true});await shell.openPath(dir);return true;});
 // Vídeos de ajuda: lista lida da release videos-ajuda, com prazo e limite; abrir no navegador só endereços dessa release.
+// Teste de contexto cheio no principal em execução: 3 códigos num texto do tamanho escolhido (25%, 50% ou o contexto inteiro).
+let contextTestRunning=false;
+ipcMain.handle('context-test',async(e,fill)=>{validateSender(e);
+  if(!server||!active||isRemote(active))throw Error('Inicie o servidor principal (modelo local) primeiro.');
+  const share=[0.25,0.5,1].includes(Number(fill))?Number(fill):1,context=Number(active.context);
+  if(!Number.isSafeInteger(context)||context<2048)throw Error('O launcher não sabe o contexto deste servidor: defina o contexto no perfil e inicie de novo.');
+  if(contextTestRunning)throw Error('Já há um teste de contexto em andamento.');
+  contextTestRunning=true;
+  const key=active.scope==='Local'?null:network.ensureKey(apiKeyPath());
+  try{
+    log(`\n[launcher] Teste de contexto: ${Math.round(context*share)} de ${context} tokens…\n`);
+    const r=await contextTest.runContextTest({host:active.host,port:active.port,key,model:active.modelId,context,fill:share});
+    log(`[launcher] Teste de contexto ${r.pass?'passou':'falhou'} · ${r.promptTokens} tokens · leitura ${Math.round(r.promptTps)} tok/s · primeiro token em ${(r.firstTokenMs/1000).toFixed(1)} s · geração ${r.genTps.toFixed(1)} tok/s\n`);
+    return r;
+  }finally{contextTestRunning=false;}
+});
 ipcMain.handle('help-videos',async(e,lang)=>{validateSender(e);return helpVideos.fetchHelpVideos(lang==='en'?'en':'pt-BR',app.getVersion(),helpVideos.readLimited);});
 ipcMain.handle('open-help-video',async(e,url)=>{validateSender(e);if(typeof url!=='string'||!url.startsWith(helpVideos.VIDEOS_BASE)||helpVideos.helpVideoUrl(url.slice(helpVideos.VIDEOS_BASE.length))!==url)throw Error('Endereço de vídeo inválido.');await shell.openExternal(url);return true;});
 ipcMain.handle('open-manual',async(e,language,doc='MANUAL')=>{validateSender(e);if(!['pt-BR','en'].includes(language))throw Error('Idioma inválido.');if(!['MANUAL','INTEGRATION','DIAGNOSTICS'].includes(doc))throw Error('Documento inválido.');const resourcesPath=(process as NodeJS.Process & {resourcesPath: string}).resourcesPath;const base=app.isPackaged?path.join(resourcesPath,'docs'):path.join(app.getAppPath(),'docs');const error=await shell.openPath(path.join(base,`${doc}-${language}.pdf`));if(error)throw Error(error);return true;});

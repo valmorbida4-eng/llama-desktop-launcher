@@ -54,6 +54,7 @@
       <div class="run-actions"><button id="start-server" class="primary">Iniciar servidor</button><button id="launch" class="secondary local-only">Abrir no navegador ↗</button><button id="stop" class="danger" hidden>Parar servidor</button><button id="save" class="secondary" hidden>Salvar ajustes</button></div>
       <small id="main-start-hint" class="start-hint"></small>
       <div id="main-resources" class="resources local-only" hidden></div>
+      <details id="context-test-box" class="context-test local-only" hidden><summary>Teste de contexto cheio</summary><p>Esconde 3 códigos num texto do tamanho escolhido e confere se o modelo devolve os 3. Mede a leitura do prompt, o tempo até o primeiro token e a geração com a janela cheia. Com contextos grandes leva vários minutos e ocupa o servidor.</p><div class="actions"><label for="context-test-fill">Tamanho<select id="context-test-fill"><option value="0.25">25% do contexto</option><option value="0.5">50% do contexto</option><option value="1" selected>Contexto cheio</option></select></label><button id="context-test-run" class="secondary small" type="button">Testar contexto</button></div><p id="context-test-result" role="status" class="message"></p></details>
       <div id="message" role="status" class="message"></div>
       <details class="log-accordion"><summary>Registro do motor</summary><pre id="log">Nenhum registro ainda. O registro do llama-server aparecerá aqui quando você clicar em "Abrir no navegador".</pre></details>
     </section>
