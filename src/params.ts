@@ -129,7 +129,28 @@ const FIELDS: Field[]=[
   {key:'strataGpu',engine:'strata',group:'Servidor',label:'GPU(s)',flag:'--gpu',kind:'text',pattern:/^\d{1,2}(,\d{1,2}){0,7}$/,hint:'Números do nvidia-smi; vários dividem as camadas.',when:strataHas('--gpu')},
   {key:'strataMaxQueue',engine:'strata',group:'Servidor',label:'Fila máxima de pedidos',flag:'--max-queue',kind:'int',min:0,max:100000,when:strataHas('--max-queue')},
   {key:'strataIdleUnload',engine:'strata',group:'Servidor',label:'Descarregar após ociosidade (s)',flag:'--idle-unload',kind:'float',min:1,max:604800,when:strataHas('--idle-unload')},
-  {key:'strataMinFreeVram',engine:'strata',group:'Servidor',label:'VRAM livre mínima para carregar (MiB)',flag:'--min-free-vram-mib',kind:'int',min:0,max:1048576,when:strataHas('--min-free-vram-mib')}
+  {key:'strataMinFreeVram',engine:'strata',group:'Servidor',label:'VRAM livre mínima para carregar (MiB)',flag:'--min-free-vram-mib',kind:'int',min:0,max:1048576,when:strataHas('--min-free-vram-mib')},
+
+  // Basalt (GPU NVIDIA Blackwell): nomes das opções de bin/basalt serve.
+  {key:'context',engine:'basalt',group:'Memória',label:'Contexto (tokens)',flag:'--max-context',kind:'int',min:1024,max:1048576},
+  {key:'basaltKv',engine:'basalt',group:'Memória',label:'Cache KV',flag:'--kv',kind:'select',options:['fp16','int8','nvfp4'],hint:'int8 é o recomendado; nvfp4 cabe cerca do dobro de contexto.'},
+  {key:'basaltKvResident',engine:'basalt',group:'Memória',label:'Células de KV na VRAM',flag:'--kv-resident',kind:'int',min:0,max:4194304,hint:'0 = todo o KV na VRAM. Com N, o resto vai para a RAM (Qwen4-35B-A3B: mínimo 20480).'},
+  {key:'basaltPleIo',engine:'basalt',group:'Memória',label:'Tabela n-gram',flag:'--ple-io',kind:'select',options:['direct','ram'],hint:'direct lê do SSD; ram carrega na memória (mais rápido, usa mais RAM).'},
+  {key:'basaltRamReserve',engine:'basalt',group:'Memória',label:'RAM livre para o sistema (MiB)',flag:'--ram-reserve-mib',kind:'int',min:0,max:1048576},
+  {key:'basaltDrafter',engine:'basalt',group:'Decodificação especulativa',label:'Rascunho',flag:'--drafter',kind:'select',options:['dmtp','dflash2','mtp']},
+  {key:'basaltSpec',engine:'basalt',group:'Decodificação especulativa',label:'Tokens por verificação',flag:'--spec',kind:'int',min:0,max:16,hint:'0 desliga a decodificação especulativa.'},
+  {key:'basaltVision',engine:'basalt',group:'Servidor',label:'Imagens',flag:'--vision',kind:'select',options:['off','dynamic','cpu']},
+
+  // NInfer (GPU NVIDIA Blackwell, sm_120a): nomes das opções do ninfer-serve.
+  {key:'context',engine:'ninfer',group:'Memória',label:'Contexto (tokens)',flag:'--max-context',kind:'int',min:1024,max:1048576},
+  {key:'ninferKv',engine:'ninfer',group:'Memória',label:'Cache KV',flag:'--kv-dtype',kind:'select',options:['fp8','bf16']},
+  {key:'ninferCapacity',engine:'ninfer',group:'Memória',label:'Capacidade de contexto',flag:'--context-capacity',kind:'text',pattern:/^(auto|\d{1,7}(\.\d{1,3})?[KMG]iB)$/,hint:'auto ou um tamanho, como 8GiB.'},
+  {key:'ninferReserve',engine:'ninfer',group:'Memória',label:'Reserva para a área de trabalho',flag:'--desktop-reserve',kind:'text',pattern:/^\d{1,7}(\.\d{1,3})?[KMG]iB$/,hint:'VRAM deixada para o sistema, como 6GiB.'},
+  {key:'ninferYarn',engine:'ninfer',group:'Memória',label:'Extensão YaRN',flag:'--yarn-factor',kind:'select',options:['2','4']},
+  {key:'ninferSpec',engine:'ninfer',group:'Decodificação especulativa',label:'Método',flag:'--spec',kind:'select',options:['none','mtp','dflash','dflash2','dspark']},
+  {key:'ninferDraftTokens',engine:'ninfer',group:'Decodificação especulativa',label:'Tokens por rascunho',flag:'--draft-tokens',kind:'int',min:1,max:16,
+    when:c=>['','none'].includes(val(c,'ninferSpec'))?'Escolha um método de decodificação especulativa.':null},
+  {key:'ninferVision',engine:'ninfer',group:'Servidor',label:'Imagens',flag:'--vision',kind:'toggle'}
 ];
 function fieldsFor(engine: string) {return FIELDS.filter(f=>f.engine===engine);}
 function optionsOf(field: Field,c: Ctx) {return typeof field.options==='function'?field.options(c):field.options||null;}
@@ -315,6 +336,23 @@ function strataArgs(settings: any,options: string[]=[]) {
   return a;
 }
 
+// Basalt e NInfer: cada campo preenchido vira a opção dele; o contexto e as sessões ficam com o serverCommand.
+function blackwellArgs(engine: string,settings: any) {
+  const a: string[]=[];
+  for(const field of fieldsFor(engine)) {
+    const value=settings?.[field.key];
+    if(field.key==='context'||isAuto(field,value)) continue;
+    const text=String(value).trim();
+    if(field.kind==='toggle') {if(text==='on')a.push(field.flag);continue;}
+    if(field.key==='ninferSpec'&&text==='none') continue;
+    if(field.key==='ninferDraftTokens'&&['','none'].includes(String(settings?.ninferSpec??'').trim())) continue;
+    a.push(field.flag,text);
+  }
+  return a;
+}
+const basaltArgs=(settings: any)=>blackwellArgs('basalt',settings);
+const ninferArgs=(settings: any)=>blackwellArgs('ninfer',settings);
+
 // Valores automáticos que dá para conhecer sem rodar o motor. fit = saída do llama-fit-params já lida.
 function autoValues(c: Ctx,fit: any=null) {
   const out: Record<string, {value: string; source: string}>={};
@@ -343,6 +381,14 @@ function autoValues(c: Ctx,fit: any=null) {
     put('maxNumBatchedTokens','o vLLM decide','padrão do vLLM');put('prefixCaching','on','padrão do vLLM');put('enforceEager','off','padrão do vLLM');
     put('dtype',info.dtype?`auto (${info.dtype})`:'auto','config.json');put('tensorParallel',1,'padrão do vLLM');put('expertParallel','off','padrão do vLLM');
     put('vllmSpec','none','desligado');put('vllmSpecTokens',val(c,'vllmSpec')==='mtp'?info.nextnLayers||1:3,'padrão do launcher');
+  }
+  if(c.engine==='basalt') {
+    put('context',8192,'padrão do Basalt');put('basaltKv','fp16','padrão do Basalt (int8 é o recomendado)');put('basaltKvResident',0,'todo o KV na VRAM');
+    put('basaltPleIo','direct','padrão do Basalt');put('basaltRamReserve',2048,'padrão do Basalt');put('basaltDrafter','escolha do Basalt para o modelo','padrão do Basalt');
+    put('basaltSpec','padrão do modelo','padrão do Basalt');put('basaltVision','off','padrão do Basalt');
+  }
+  if(c.engine==='ninfer') {
+    put('ninferKv','padrão do NInfer','padrão do NInfer');put('ninferCapacity','auto','padrão do NInfer');put('ninferSpec','none','desligado');put('ninferVision','off','padrão do NInfer');
   }
   if(c.engine==='strata') {
     put('strataGpu',info.gpu??'0','configuração do Strata');put('strataMaxQueue','sem limite','padrão do Strata');
@@ -446,5 +492,5 @@ function parseRuntimeLog(engine: string,text: string) {
   }
   return out;
 }
-module.exports={isIntegratedGpu,vulkanUma,manualPlacement,typedPlacement,effortArgs,validateEffort,splitExtraArgs,parseExtraEnv,llamaEnv,MANAGED_ARGS,autoMoeCpuShare,PINNED_LOAD_MODES,parseRuntimeLog,PROFILE_VERSION,CACHE_TYPES,QUANTIZED_CACHE,SPEC_TYPES,VLLM_KV_DTYPES,FIELDS,fieldsFor,isAuto,migrateProfile,validateParams,llamaArgs,vllmArgs,strataArgs,
+module.exports={basaltArgs,ninferArgs,isIntegratedGpu,vulkanUma,manualPlacement,typedPlacement,effortArgs,validateEffort,splitExtraArgs,parseExtraEnv,llamaEnv,MANAGED_ARGS,autoMoeCpuShare,PINNED_LOAD_MODES,parseRuntimeLog,PROFILE_VERSION,CACHE_TYPES,QUANTIZED_CACHE,SPEC_TYPES,VLLM_KV_DTYPES,FIELDS,fieldsFor,isAuto,migrateProfile,validateParams,llamaArgs,vllmArgs,strataArgs,
   autoValues,schemaFor,parseFitOutput,parseDevices};

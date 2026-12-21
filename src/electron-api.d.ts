@@ -129,6 +129,7 @@ interface RendererApi {
   openModelExample(url: string): Promise<string>;
   openModelDir(index: number): Promise<boolean>;
   openManual(lang: 'pt-BR' | 'en', doc?: 'MANUAL' | 'INTEGRATION' | 'DIAGNOSTICS'): Promise<boolean>;
+  contextTest(fill: number): Promise<{pass: boolean; found: boolean[]; codes: string[]; onlyInReasoning: boolean; answer: string; context: number; targetTokens: number; promptTokens: number; completionTokens: number; calibrated: boolean; firstTokenMs: number; promptTps: number; genTps: number; totalMs: number}>;
   helpVideos(lang: 'pt-BR' | 'en'): Promise<{ok: true; videos: {id: string; title: string; duration: number; version: string; url: string; newer: boolean}[]} | {ok: false; error: string}>;
   openHelpVideo(url: string): Promise<boolean>;
   copyDiagnosticReport(): Promise<string>;
