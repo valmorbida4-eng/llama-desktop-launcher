@@ -5,6 +5,7 @@
 const http=require('node:http');
 const os=require('node:os');
 const {execFile}=require('node:child_process');
+const params=require('./params');
 
 const MIB=1024**2;
 const MAX_IDS=64;
@@ -90,7 +91,8 @@ function fetchSlots(host: string,port: number,key: string|null,timeout=2000): Pr
       res.on('end',()=>{if(res.statusCode!==200){resolve({error:res.statusCode===501?'O /slots está desligado neste servidor (--no-slots).':`/slots respondeu ${res.statusCode}.`});return;}
         try{resolve({slots:JSON.parse(body)});}catch{resolve({error:'Resposta inválida do /slots.'});}});
     });
-    req.on('timeout',()=>req.destroy(Error('timeout')));req.on('error',()=>resolve({error:'Sem resposta do /slots.'}));
+    // noAnswer: nada voltou (servidor travado ou fora do ar); outros erros (como o /slots desligado) não contam como travado.
+    req.on('timeout',()=>req.destroy(Error('timeout')));req.on('error',()=>resolve({error:'Sem resposta do /slots.',noAnswer:true}));
   });
 }
 
@@ -121,10 +123,115 @@ function createSocketTracker(now: ()=>number=Date.now) {
   };
 }
 
+// ---- Vigia do revisor e do decisor locais ----
+// Uma GPU integrada também desenha a tela: se ela travar no cálculo, o PC inteiro congela e nada mais roda, nem o
+// launcher. Por isso o vigia age antes: com pouca RAM livre (ou pouca memória compartilhada na integrada) para
+// primeiro o revisor e, se não bastar, o decisor; e para os papéis que estão na integrada quando o Windows registra
+// reinício do driver de vídeo (evento 4101), quando um pedido passa do tempo limite ou quando o servidor para de responder.
+type GuardRole='reviewer'|'decider';
+const GUARD_ORDER: GuardRole[]=['reviewer','decider'];
+const GUARD_DEFAULTS=Object.freeze({intervalSec:5,countersEverySec:15,minRamFreeMb:1536,minGpuSharedFreeMb:1024,
+  reviewerTimeoutSec:600,deciderTimeoutSec:120,unresponsiveSec:45,cooldownSec:10});
+const GUARD_LIMITS: Record<keyof typeof GUARD_DEFAULTS,[number,number]>={intervalSec:[2,60],countersEverySec:[5,300],minRamFreeMb:[0,65536],
+  minGpuSharedFreeMb:[0,65536],reviewerTimeoutSec:[10,86400],deciderTimeoutSec:[5,86400],unresponsiveSec:[10,3600],cooldownSec:[0,600]};
+// Valores do arquivo de configuração (chave "guard"); o que faltar ou vier fora da faixa fica no padrão. enabled:false desliga.
+function guardConfig(raw: any={}) {
+  const out: any={enabled:raw?.enabled!==false};
+  for(const [key,fallback] of Object.entries(GUARD_DEFAULTS)){
+    const value=Number(raw?.[key]),[min,max]=GUARD_LIMITS[key as keyof typeof GUARD_DEFAULTS];
+    out[key]=raw?.[key]!==undefined&&raw?.[key]!==''&&Number.isFinite(value)&&value>=min&&value<=max?value:fallback;
+  }
+  return out as typeof GUARD_DEFAULTS&{enabled: boolean};
+}
+
+// Leitura leve para o vigia: memória das placas (o uso compartilhado por adaptador) e quantos eventos 4101 do driver de
+// vídeo (fonte Display) o log System registrou desde "sinceMs". Só um inteiro entra no script.
+function guardScript(sinceMs: number) {
+  const since=Number.isSafeInteger(sinceMs)&&sinceMs>0?sinceMs:Date.now();
+  return [
+    "$ErrorActionPreference='SilentlyContinue'",
+    "$d=@(Get-ChildItem 'HKLM:\\SOFTWARE\\Microsoft\\DirectX' | ForEach-Object { $p=Get-ItemProperty $_.PSPath; if($p.AdapterLuid){ [pscustomobject]@{luid=('{0:X16}' -f [int64]$p.AdapterLuid);name=$p.Description;total=[double]$p.DedicatedVideoMemory} } })",
+    "$u=@(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUAdapterMemory | ForEach-Object { [pscustomobject]@{name=$_.Name;shared=[double]$_.SharedUsage} })",
+    `$e=@(Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Display';Id=4101;StartTime=[DateTimeOffset]::FromUnixTimeMilliseconds(${since}).LocalDateTime} -MaxEvents 50).Count`,
+    "$t=(Get-CimInstance Win32_OperatingSystem).TotalVisibleMemorySize",
+    "[pscustomobject]@{totalKiB=$t;adapters=$d;adapterUsage=$u;driverResets=$e} | ConvertTo-Json -Compress -Depth 4",
+  ].join(';');
+}
+// Integrada no Windows: pelo nome (mesma regra do --list-devices) ou pela memória dedicada pequena (a reserva da BIOS).
+function integratedAdapter(a: {name: string; total: number}) {
+  if(/Microsoft Basic/i.test(a.name))return false;
+  return params.isIntegratedGpu('',a.name)||(a.total>0&&a.total<2048);
+}
+// O Windows dá a cada placa até metade da RAM como memória compartilhada; o que resta na integrada mais apertada.
+function parseGuard(text: string) {
+  let data: any;try{data=JSON.parse(text);}catch{return null;}
+  if(!data||typeof data!=='object')return null;
+  const shared=new Map<string,number>();
+  for(const item of list(data.adapterUsage)){const id=luidOf(item.name);if(id)shared.set(id,(shared.get(id)||0)+Number(item.shared||0)/MIB);}
+  const totalMb=Number(data.totalKiB)/1024;
+  const adapters=list(data.adapters).filter((a: any)=>shared.has(String(a.luid)))
+    .map((a: any)=>({luid:String(a.luid),name:String(a.name||''),total:Number(a.total||0)/MIB,shared:shared.get(String(a.luid)) as number}))
+    .map((a: any)=>({...a,integrated:integratedAdapter(a)}));
+  const free=adapters.filter((a: any)=>a.integrated).map((a: any)=>totalMb/2-a.shared);
+  return {adapters,gpuSharedFreeMb:totalMb>0&&free.length?Math.max(0,Math.min(...free)):null,driverResets:Math.max(0,Math.trunc(Number(data.driverResets)||0))};
+}
+
+// Estado dos slots para o vigia: quem está ocupado e com qual pedido.
+function slotStates(slots: any) {
+  return list(slots).map((s: any)=>({id:Number(s.id),busy:s.is_processing===true||s.state===1,task:Number(s.id_task??s.task_id??-1)}));
+}
+
+interface GuardInput {at: number; ramFreeMb: number|null; gpuSharedFreeMb: number|null; driverResets: number;
+  roles: {role: GuardRole; integrated: boolean; slots?: {id: number; busy: boolean; task: number}[]|null}[]}
+interface GuardMemory {busy: Record<string,{task: number; since: number}>; silentSince: Partial<Record<GuardRole,number>>; lastStopAt: number|null}
+interface GuardStop {role: GuardRole; kind: 'driver'|'timeout'|'hang'|'ram'|'gpu'; reason: string}
+function guardMemory(): GuardMemory {return {busy:{},silentSince:{},lastStopAt:null};}
+const gbText=(mb: number)=>`${(Math.max(0,mb)/1024).toFixed(1).replace('.',',')} GB`;
+
+// Decide o que parar nesta leitura. slots: lista lida do /slots; null = o servidor não respondeu; ausente = não consultado.
+function guardCheck(input: GuardInput,memory: GuardMemory,config: any=GUARD_DEFAULTS): {stops: GuardStop[]; memory: GuardMemory} {
+  const cfg={...GUARD_DEFAULTS,...config},at=input.at;
+  const next: GuardMemory={busy:{},silentSince:{},lastStopAt:memory?.lastStopAt??null};
+  const roles=GUARD_ORDER.map(role=>input.roles.find(r=>r.role===role)).filter(Boolean) as GuardInput['roles'];
+  const stops: GuardStop[]=[];
+  const stop=(role: GuardRole,kind: GuardStop['kind'],reason: string)=>{if(!stops.some(s=>s.role===role))stops.push({role,kind,reason});};
+  if(input.driverResets>0)for(const r of roles.filter(r=>r.integrated))
+    stop(r.role,'driver','o Windows registrou um reinício do driver de vídeo (evento 4101) com ele na GPU integrada');
+  for(const r of roles.filter(r=>r.integrated)){
+    if(r.slots===null){
+      const since=memory?.silentSince?.[r.role]??at;next.silentSince[r.role]=since;
+      if(at-since>=cfg.unresponsiveSec*1000)stop(r.role,'hang',`o servidor na GPU integrada não responde há ${Math.round((at-since)/1000)} s`);
+      continue;
+    }
+    const limit=(r.role==='reviewer'?cfg.reviewerTimeoutSec:cfg.deciderTimeoutSec)*1000;
+    for(const s of r.slots||[]){
+      if(!s.busy)continue;
+      const key=`${r.role}:${s.id}`,prev=memory?.busy?.[key];
+      const since=prev&&prev.task===s.task?prev.since:at;next.busy[key]={task:s.task,since};
+      if(at-since>=limit)stop(r.role,'timeout',`um pedido passou de ${Math.round(limit/1000)} s na GPU integrada`);
+    }
+  }
+  // Falta de memória: um papel por vez, com uma pausa para a memória do anterior voltar.
+  const cooled=next.lastStopAt===null||at-next.lastStopAt>=cfg.cooldownSec*1000;
+  if(cooled&&!stops.length){
+    const ramLow=input.ramFreeMb!==null&&input.ramFreeMb<cfg.minRamFreeMb;
+    const gpuLow=input.gpuSharedFreeMb!==null&&input.gpuSharedFreeMb<cfg.minGpuSharedFreeMb;
+    const pick=ramLow?roles[0]:gpuLow?roles.find(r=>r.integrated):undefined;
+    if(pick&&ramLow)stop(pick.role,'ram',`RAM livre em ${gbText(input.ramFreeMb as number)}, abaixo do limite de ${gbText(cfg.minRamFreeMb)}`);
+    else if(pick)stop(pick.role,'gpu',`memória compartilhada da GPU integrada com ${gbText(input.gpuSharedFreeMb as number)} livres, abaixo do limite de ${gbText(cfg.minGpuSharedFreeMb)}`);
+  }
+  if(stops.length){
+    next.lastStopAt=at;
+    for(const s of stops){delete next.silentSince[s.role];for(const key of Object.keys(next.busy))if(key.startsWith(`${s.role}:`))delete next.busy[key];}
+  }
+  return {stops,memory:next};
+}
+
 function runScript(script: string,timeout=20000): Promise<string|null> {
   return new Promise(resolve=>{
     execFile('powershell.exe',['-NoProfile','-NonInteractive','-Command',script],{windowsHide:true,timeout,maxBuffer:4*MIB},(error: any,stdout: string)=>resolve(error?null:stdout));
   });
 }
 
-module.exports={monitorScript,parseMonitor,basicSample,summarizeSlots,fetchSlots,eraseSlot,createSocketTracker,runScript};
+module.exports={monitorScript,parseMonitor,basicSample,summarizeSlots,fetchSlots,eraseSlot,createSocketTracker,runScript,
+  GUARD_DEFAULTS,guardConfig,guardScript,parseGuard,slotStates,guardMemory,guardCheck};

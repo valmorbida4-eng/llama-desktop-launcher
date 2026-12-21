@@ -191,3 +191,13 @@ test('janela de vídeos: só a última abertura desenha e erro do IPC mostra os 
   assert.match(fn, /if\(call!==helpVideosCall\)return/);
   assert.match(fn, /try\{r=await window\.llama\.helpVideos\(LANG\);\}catch\{r=\{ok:false,/);
 });
+
+test('revisor e decisor têm o aviso de GPU integrada e o vigia avisa a tela', () => {
+  const html = read('src/index.html');
+  assert.match(html, /id="reviewer-igpu"[^>]*role="alert"/);
+  assert.match(html, /id="decider-igpu"[^>]*role="alert"/);
+  const renderer = read('src/renderer.ts');
+  assert.match(renderer, /também desenha a tela/);
+  assert.match(renderer, /onGuardStop/);
+  assert.match(read('src/preload.ts'), /onGuardStop:fn=>ipcRenderer\.on\('guard-stop'/);
+});

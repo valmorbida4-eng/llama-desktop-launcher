@@ -16,8 +16,8 @@ test('reconhece modelos de decisão pelos metadados <arquitetura>.decision.*', (
 
 test('monta o llama-server do decisor com GPU escolhida, CPU ou automático', () => {
   const model = { path: 'C:\\models\\d1.gguf', projector: null };
-  const gpu = decider.serverArgs(model, { device: 'Vulkan1', context: '4096', host: '127.0.0.1' }, 8090);
-  assert.deepEqual(gpu, ['-m', 'C:\\models\\d1.gguf', '-c', '4096', '-b', '4096', '-ub', '512', '--alias', 'decisor', '--host', '127.0.0.1', '--port', '8090', '-dev', 'Vulkan1', '-ngl', '99']);
+  const gpu = decider.serverArgs(model, { device: 'CUDA1', context: '4096', host: '127.0.0.1' }, 8090);
+  assert.deepEqual(gpu, ['-m', 'C:\\models\\d1.gguf', '-c', '4096', '-b', '4096', '-ub', '512', '--alias', 'decisor', '--host', '127.0.0.1', '--port', '8090', '-dev', 'CUDA1', '-ngl', '99']);
   const cpu = decider.serverArgs(model, { device: 'cpu', context: 2048 }, 8091);
   assert.ok(cpu.join(' ').includes('-dev none -ngl 0'));
   const auto = decider.serverArgs({ ...model, projector: 'C:\\models\\mmproj.gguf' }, {}, 8092);
@@ -29,6 +29,27 @@ test('o microbatch do decisor fica em até 512 para caber em GPU pequena', () =>
   const args = decider.memoryArgs({ context: '2048' });
   assert.deepEqual(args.slice(0, 6), ['-c', '2048', '-b', '2048', '-ub', '512']);
   assert.deepEqual(decider.memoryArgs({ context: '512' }).slice(0, 6), ['-c', '512', '-b', '512', '-ub', '512']);
+});
+
+test('no Vulkan o decisor usa o mesmo teto de microbatch do revisor (-ub 128)', () => {
+  const reviewer = require('../build/app/reviewer');
+  assert.equal(decider.VULKAN_UBATCH, reviewer.VULKAN_UBATCH);
+  assert.equal(decider.VULKAN_UBATCH, 128);
+  const model = { path: 'C:\\models\\lev.gguf' };
+  const vk = decider.serverArgs(model, { device: 'Vulkan0', context: '4096' }, 8090);
+  assert.deepEqual(vk.slice(2, 8), ['-c', '4096', '-b', '4096', '-ub', '128']);
+  assert.deepEqual(decider.memoryArgs({ device: 'vulkan1', context: '8192' }).slice(0, 6), ['-c', '8192', '-b', '8192', '-ub', '128']);
+  // Contexto menor que o teto: o microbatch acompanha o contexto.
+  assert.deepEqual(decider.batchArgs('512', 'Vulkan0'), ['-b', '512', '-ub', '128']);
+  assert.deepEqual(decider.batchArgs('4096', 'CUDA0'), ['-b', '4096', '-ub', '512']);
+  assert.deepEqual(decider.batchArgs('4096', 'cpu'), ['-b', '4096', '-ub', '512']);
+  // Automático com motor Vulkan: o launcher avisa e o teto vale também; com dispositivo escolhido, vale o nome.
+  const auto = decider.serverArgs(model, { context: '4096' }, 8090, null, { vulkan: true });
+  assert.deepEqual(auto.slice(4, 8), ['-b', '4096', '-ub', '128']);
+  const cuda = decider.serverArgs(model, { device: 'CUDA0', context: '4096' }, 8090, null, { vulkan: true });
+  assert.deepEqual(cuda.slice(4, 8), ['-b', '4096', '-ub', '512']);
+  const cpu = decider.serverArgs(model, { device: 'cpu', context: '4096' }, 8090, null, { vulkan: true });
+  assert.deepEqual(cpu.slice(4, 8), ['-b', '4096', '-ub', '512']);
 });
 
 test('na rede o decisor exige a chave de API', () => {
