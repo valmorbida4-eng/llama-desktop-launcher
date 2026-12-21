@@ -9,7 +9,7 @@ REPO=https://github.com/valmorbida4-eng/llama-desktop-launcher
 BASALT_TAG=${BASALT_TAG:-v0.10.0}
 LLAMA_TAG=${LLAMA_TAG:-b13559}
 CUDA_FLAVOR=${CUDA_FLAVOR:-13.5}
-export HF_XET_HIGH_PERFORMANCE=1
+export HF_XET_HIGH_PERFORMANCE=1 HF_XET_CHUNK_CACHE_SIZE_BYTES=0  # sem cache duplicado: o disco da Hostinger tem 89 GB
 
 wait_health(){ # porta, segundos
   for i in $(seq 1 "$2"); do
@@ -26,7 +26,8 @@ prep(){
   pip -q install -U --break-system-packages uv "huggingface_hub[hf_xet]" >/dev/null 2>&1 || pip -q install -U uv "huggingface_hub[hf_xet]" >/dev/null
   # Downloads grandes em segundo plano.
   (hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --local-dir models > dl-basalt.log 2>&1; echo fim >> dl-basalt.log) &
-  (hf download unsloth/Qwen4-35B-A3B-GGUF --include "UD-Q4_K_M/*" "MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf" --local-dir models > dl-gguf.log 2>&1; echo fim >> dl-gguf.log) &
+  # Um padrão por --include: um segundo nome solto vira arquivo explícito e o --include é ignorado.
+  (hf download unsloth/Qwen4-35B-A3B-GGUF --include "UD-Q4_K_M/*" --include "MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf" --local-dir models > dl-gguf.log 2>&1; echo fim >> dl-gguf.log) &
   # Código do teste de contexto (o mesmo do launcher).
   rm -rf launcher && git clone -q --depth 1 -b "$BRANCH" "$REPO" launcher
   npx -y esbuild@0.25 launcher/src/context_test.ts --format=cjs --platform=node --outfile=launcher/scripts/gpu-battery/ct/context_test.js --log-level=warning
