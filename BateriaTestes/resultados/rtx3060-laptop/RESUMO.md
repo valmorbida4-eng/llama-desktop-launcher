@@ -186,3 +186,4 @@ Maiores janelas que passaram: Gemma 4 E4B 128K (20,8 tok/s cheia), Qwen4 128K (1
 - Tiel em ~236K com parte do cache de contexto na RAM (`--kv-resident 65536`, KV q8_0): 3/3, leitura 475 tok/s (8,5 min), geração 7,7 tok/s — passa no teste, mas abaixo de 9 tok/s.
 
 - Leitura de imagens e PDFs com o Tiel (leitor mmproj no PolyStrata): PDF via texto e imagens nítidas 15–18/18 campos; notas surradas/xerox 0–5/17 com até 12 valores inventados. Detalhes em `visao/README.md`.
+- Leitores de imagem comparados (2026-12-21): Qwen4 (llama.cpp) sem erro em documento limpo; Gemma E4B 3–5 s por documento; os três inventam valores em notas gastas. Detalhes em `visao/README.md`.

@@ -2,7 +2,16 @@
 const fs = require('fs'), path = require('path'), { spawn, execSync } = require('child_process');
 const PS = 'C:\\PolyStrata-0.2.20-poly.16', PORT = '8350', D = __dirname;
 const VGPU = process.env.VGPU === '1', VTOK = process.env.VTOK || '1024', CTX = process.env.CTX || '32768';
-const ROT = `vision ${VGPU ? 'GPU' : 'CPU'} · max_tokens ${VTOK}`;
+// MOTOR=llama roda no llama.cpp (llama-server + mmproj); MODELO=gemma-e4b | qwen4
+const MOTOR = process.env.MOTOR || 'poly', MODELO = process.env.MODELO || 'tiel';
+const LLAMA = 'C:\\Modelos-GGUF\\llama-b13023\\llama-server.exe';
+const LMOD = {
+  'gemma-e4b': { nome: 'Gemma 4 E4B Q4_K_M', args: ['-m', 'C:\\Modelos-GGUF\\Gemma4\\gemma-4-E4B-it-Q4_K_M.gguf', '--mmproj', 'C:\\Modelos-GGUF\\Gemma4\\mmproj-F16.gguf', '-fit', 'on', '-fitt', '128', '-fa', 'on'] },
+  'qwen4': { nome: 'Qwen4 35B-A3B UD-IQ4_XS', args: ['-m', 'C:\\Modelos-GGUF\\Qwen4-35B-A3B\\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf', '--mmproj', 'C:\\Modelos-GGUF\\Qwen4-35B-A3B\\mmproj-F16.gguf', '-fit', 'on', '-fitt', '256', '-fa', 'on'] },
+};
+const IMGMAX = process.env.IMGMAX; // --image-max-tokens no llama.cpp (só modelos de resolução dinâmica)
+const ROT = MOTOR === 'llama' ? `llama.cpp b13023 · ${LMOD[MODELO].nome} · mmproj F16 ${process.env.MMPROJ_CPU ? 'CPU' : 'GPU'}${IMGMAX ? ' · image-max-tokens ' + IMGMAX : ''} · sem raciocínio`
+  : `vision ${VGPU ? 'GPU' : 'CPU'} · max_tokens ${VTOK}`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const verdade = { numero: '48217', unidade: 'palotina ii', data: '14/03/2026', hora: '07:42', placa: 'QTR-4F82', produto: 'soja', safra: '2025/2026',
   peso_bruto_kg: 41380, tara_kg: 15120, peso_liquido_kg: 26260, umidade_pct: 15.8, impureza_pct: 1.4, avariados_pct: 3.2,
@@ -38,14 +47,16 @@ function cfg() {
 async function perguntar(conteudo) {
   const t0 = Date.now();
   const r = await fetch(`http://127.0.0.1:${PORT}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ model: 'modelo-local', max_tokens: 3000, temperature: 0, messages: [{ role: 'user', content: conteudo }] }), signal: AbortSignal.timeout(900000) });
+    body: JSON.stringify({ model: 'modelo-local', max_tokens: 3000, temperature: 0, messages: [{ role: 'user', content: conteudo }], ...(MOTOR === 'llama' ? { chat_template_kwargs: { enable_thinking: false } } : {}) }), signal: AbortSignal.timeout(900000) });
   const j = await r.json(); const s = (Date.now() - t0) / 1000;
   const txt = j.choices?.[0]?.message?.content || ''; let dados = null;
   try { dados = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1)); } catch { }
   return { segundos: +s.toFixed(1), status: r.status, erro: j.error?.message, uso: j.usage, dados, resposta: txt.slice(0, 1500) };
 }
 (async () => {
-  const p = spawn(PS + '\\.venv\\Scripts\\python.exe', [PS + '\\src\\simplexai-labs-PolyStrata-081a925\\terminal\\serve\\server.py', '--engine', 'strata', '--config', cfg(), '--host', '127.0.0.1', '--port', PORT, '--no-api-key', '--tokenizer', PS + '\\packs\\tiel\\tokenizer'],
+  const p = MOTOR === 'llama'
+    ? spawn(LLAMA, [...LMOD[MODELO].args, '-c', CTX, '--host', '127.0.0.1', '--port', PORT, '--parallel', '1', '--jinja', ...(process.env.MMPROJ_CPU ? ['--no-mmproj-offload'] : []), ...(IMGMAX ? ['--image-max-tokens', IMGMAX] : [])], { stdio: ['ignore', 'ignore', 'pipe'] })
+    : spawn(PS + '\\.venv\\Scripts\\python.exe', [PS + '\\src\\simplexai-labs-PolyStrata-081a925\\terminal\\serve\\server.py', '--engine', 'strata', '--config', cfg(), '--host', '127.0.0.1', '--port', PORT, '--no-api-key', '--tokenizer', PS + '\\packs\\tiel\\tokenizer'],
     { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, STRATA_WDDM_MARGIN_MIB: '256' } });
   const err = []; p.stderr.on('data', d => { err.push(String(d)); if (err.length > 300) err.shift(); });
   let ok = false; for (let i = 0; i < 600 && !ok; i++) { try { ok = (await fetch(`http://127.0.0.1:${PORT}/v1/models`)).ok; } catch { } if (!ok) await sleep(1000); }
@@ -61,9 +72,9 @@ async function perguntar(conteudo) {
     const r = await perguntar(c); const n = nota(r.dados, V);
     console.log(`\n== ${nome}: ${n.campos_ok}/${n.de} campos certos, ${n.nulos} ilegíveis, ${n.errados} errados · conferência=${n.confere} · ${r.segundos} s · ${r.status} ${r.erro || ''}`);
     console.log(Object.entries(n.detalhe).filter(([, v]) => v !== 'ok').map(([k, v]) => `${k}: ${v}`).join(' | ') || 'todos certos');
-    out.push({ quando: new Date().toISOString(), config: ROT, caso: nome, ...n, segundos: r.segundos, uso: r.uso, erro: r.erro, resposta: r.resposta });
+    out.push({ quando: new Date().toISOString(), modelo: MOTOR === 'llama' ? MODELO : 'tiel', config: ROT, caso: nome, ...n, segundos: r.segundos, uso: r.uso, erro: r.erro, resposta: r.resposta });
   }
   fs.appendFileSync(path.join(D, 'resultados-visao.jsonl'), out.map(o => JSON.stringify(o)).join('\n') + '\n');
-  console.log('\n--- log do servidor (visão):'); console.log(err.join('').split('\n').filter(l => /vision|picture|image|READY|reader/i.test(l)).slice(-12).join('\n'));
+  console.log('\n--- log do servidor (visão):'); console.log(err.join('').split('\n').filter(l => /vision|picture|image|READY|reader|mmproj|clip|n_tokens|offload/i.test(l)).slice(-12).join('\n'));
   execSync(`taskkill /PID ${p.pid} /T /F`, { stdio: 'ignore' });
 })();
