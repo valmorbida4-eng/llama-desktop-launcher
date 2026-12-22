@@ -1,0 +1,20 @@
+ROMANEIO DE RECEBIMENTO Nº 48.217
+
+Unidade: Armazém Palotina II — Data: 14/03/2026 — Hora de entrada: 07:42
+
+Produtor       Sítio Boa Esperança (fictício)                                  Placa  QTR-4F82
+Produto        Soja em grão                                                    Safra  2025/2026
+
+Pesagem                                                                                                         kg
+Peso bruto                                                                                                41.380
+Tara                                                                                                      15.120
+Peso líquido                                                                                              26.260
+
+Classificação                                  Resultado                                       Desconto (kg)
+Umidade                                              15,8%                                                    551
+Impureza                                              1,4%                                                    105
+Avariados                                             3,2%                                                        0
+
+Peso líquido final: 25.604 kg · Sacas (60 kg): 426,73 · Silo de destino: S-07
+Observação: carga com umidade acima de 14%, encaminhada ao secador 2.
+

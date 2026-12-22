@@ -33,6 +33,8 @@ $env:MODELOS='C:\models\a.gguf;C:\models\b.gguf'; node .\BateriaTestes\rodar-tod
 Os resultados vão para `BateriaTestes\resultados\`. `CONTEXTO` muda o contexto (padrão 12288) e `MOTOR=<pasta>` força outro llama.cpp.
 O relatório comparativo está em `relatorio.md`.
 
+Para testar uma máquina nova do zero e registrar os resultados, siga `GUIA-NOVA-MAQUINA.md`.
+
 Cada linha da saída mostra `OK` (acertou), `XX` (errou) ou `--` (avaliação manual), seguida do tempo e dos tokens.
 
 ## Corte por velocidade
