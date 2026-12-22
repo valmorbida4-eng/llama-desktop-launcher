@@ -23,6 +23,8 @@ function legacyKind(modelPath: string,mainKey: string) {
   const name=String(modelPath).split(/[\\/]/).pop()||'';
   if(/\.gguf$/i.test(name))return mainKey;
   if(/^strata-.+\.json$/i.test(name))return 'strata';
+  if(/\.basalt$/i.test(name))return 'basalt';
+  if(/\.ninfer$/i.test(name))return 'ninfer';
   return 'vllm';
 }
 // Copia os perfis antigos para o tipo do motor em uso, uma vez só (profilesMigrated). Espera haver motor: sem ele
@@ -47,7 +49,7 @@ function get(store: any,modelPath: string,key: string) {
 }
 // Ajuste padrão de cada motor, usado quando o modelo ainda não tem perfil salvo para o tipo escolhido.
 // Não copia o perfil de outro tipo: dispositivos e o que cabe na memória mudam de um motor para o outro.
-const DEFAULTS: Record<string, Record<string, string>>=Object.freeze({llamacpp:{context:'4096'},vllm:{context:'4096'},strata:{}});
+const DEFAULTS: Record<string, Record<string, string>>=Object.freeze({llamacpp:{context:'4096'},vllm:{context:'4096'},strata:{},basalt:{context:'32768',basaltKv:'int8'},ninfer:{context:'32768'}});
 function defaultsFor(engine: string) {return {...(DEFAULTS[engine||'llamacpp']||{})};}
 // Os ajustes sem o campo version, prontos para validar e montar os argumentos.
 function settingsOf(store: any,modelPath: string,key: string,engine='llamacpp') {

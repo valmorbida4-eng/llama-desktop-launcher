@@ -10,9 +10,11 @@ const entry=(over={})=>({id:'a',title:{'pt-BR':'Título','en':'Title'},duration:
 const list=videos=>JSON.stringify({videos});
 
 test('monta a URL só para nomes seguros',()=>{
-  assert.equal(hv.helpVideoUrl('a-b_1.0.mp4'),hv.VIDEOS_BASE+'a-b_1.0.mp4');
+  assert.equal(hv.helpVideoUrl('a-b_1.0.mp4'),hv.VIDEOS_BASE+'videos-ajuda/a-b_1.0.mp4');
+  assert.equal(hv.helpVideoUrl('a.mp4','videos-ajuda-0.44'),hv.VIDEOS_BASE+'videos-ajuda-0.44/a.mp4');
+  for(const bad of ['v0.44.0','../x','videos-ajuda/..','',null,3]) assert.equal(hv.helpVideoUrl('a.mp4',bad),null,String(bad));
   for(const bad of ['../x.mp4','x.mov','a/b.mp4','','..mp4x',42,null]) assert.equal(hv.helpVideoUrl(bad),null,String(bad));
-  assert.equal(hv.VIDEOS_LIST_URL,'https://github.com/valmorbida4-eng/llama-desktop-launcher/releases/download/videos-ajuda/videos.json');
+  assert.equal(hv.VIDEOS_LIST_URL,'https://raw.githubusercontent.com/valmorbida4-eng/llama-desktop-launcher/main/docs/help-videos.json');
 });
 
 test('descarta entradas inválidas',()=>{
@@ -34,10 +36,10 @@ test('descarta entradas inválidas',()=>{
 test('usa o idioma e cai para pt-BR',()=>{
   const [v]=hv.parseHelpVideos(list([entry({title:{'pt-BR':'A','en':'B'},files:{'pt-BR':'a.mp4'}})]),'en','0.43.0');
   assert.equal(v.title,'B');
-  assert.equal(v.url,hv.VIDEOS_BASE+'a.mp4');
+  assert.equal(v.url,hv.VIDEOS_BASE+'videos-ajuda/a.mp4');
   const [w]=hv.parseHelpVideos(list([entry({title:{'pt-BR':'A'}})]),'en','0.43.0');
   assert.equal(w.title,'A');
-  assert.equal(w.url,hv.VIDEOS_BASE+'a-en.mp4');
+  assert.equal(w.url,hv.VIDEOS_BASE+'videos-ajuda/a-en.mp4');
 });
 
 test('escolhe por versão',()=>{
@@ -73,7 +75,7 @@ test('IPC dos vídeos',()=>{
   assert.match(main,/ipcMain\.handle\('help-videos'/);
   const open=main.match(/ipcMain\.handle\('open-help-video'[^\n]*/);
   assert.ok(open,'falta open-help-video');
-  assert.match(open[0],/helpVideoUrl|VIDEOS_BASE/);
+  assert.match(open[0],/isHelpVideoUrl/);
   const preload=read('src/preload.ts');
   assert.match(preload,/helpVideos:/);
   assert.match(preload,/openHelpVideo:/);
@@ -140,4 +142,20 @@ test('main lê a lista com readLimited (prazo cancela a requisição)',()=>{
   const main=read('src/main.ts');
   assert.match(main,/fetchHelpVideos\(.*,helpVideos\.readLimited\)/);
   assert.doesNotMatch(main,/function readHelpList/);
+});
+
+// v0.44.1: lista no repositório, vídeos em releases por versão
+test('abre no navegador só endereços das releases de vídeos',()=>{
+  assert.equal(hv.isHelpVideoUrl(hv.VIDEOS_BASE+'videos-ajuda-0.44/a.mp4'),true);
+  for(const bad of [hv.VIDEOS_BASE+'v0.44.0/a.mp4',hv.VIDEOS_BASE+'videos-ajuda/x/a.mp4',hv.VIDEOS_BASE+'videos-ajuda/a.exe','https://example.com/a.mp4',null])
+    assert.equal(hv.isHelpVideoUrl(bad),false,String(bad));
+});
+
+test('a lista publicada em docs/help-videos.json é aceita inteira',()=>{
+  const text=read('docs/help-videos.json'),raw=JSON.parse(text).videos;
+  for(const lang of ['pt-BR','en']){
+    const out=hv.parseHelpVideos(text,lang,'99.0.0');
+    assert.equal(out.length,new Set(raw.map(v=>v.id)).size);
+    assert.ok(out.every(v=>hv.isHelpVideoUrl(v.url)));
+  }
 });

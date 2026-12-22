@@ -135,6 +135,8 @@ function modelInfo(model: any,{strataDir=''}: any={}) {
   if(!model) return null;
   if(model.engine==='vllm') return cached(path.join(model.path,'config.json'),()=>hfInfo(JSON.parse(fs.readFileSync(path.join(model.path,'config.json'),'utf8'))));
   if(model.engine==='strata') return {...strataConfig(model.path),server:strataDir?strataServerOptions(strataDir):{options:[]}};
+  // .basalt e .ninfer têm formato próprio: sem leitura de metadados.
+  if(model.engine==='basalt'||model.engine==='ninfer') return {format:model.engine};
   return cached(model.path,()=>ggufInfo(readGgufMetadata(model.path)));
 }
 module.exports={readGgufMetadata,ggufInfo,templateEffort,hfInfo,modelInfo,strataServerOptions,strataConfig};

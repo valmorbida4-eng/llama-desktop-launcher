@@ -73,7 +73,7 @@ interface RendererApi {
   onUpdateProgress(callback: (value: ProgressUpdate) => void): void;
   selectModel(modelPath: string): Promise<any>;
   completeSetup(): Promise<any>;
-  chooseDir(kind: 'engine' | 'models' | 'strata' | 'vllm', index?: number): Promise<any>;
+  chooseDir(kind: 'engine' | 'models' | 'strata' | 'vllm' | 'basalt' | 'ninfer', index?: number): Promise<any>;
   clearDir(index: number): Promise<any>;
   installEngine(backend: string): Promise<any>;
   installVllm(): Promise<any>;

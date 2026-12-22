@@ -37,7 +37,7 @@ function installedAt(dir: string) {
 // Tipo do motor (vulkan, cuda, rocm, sycl, cpu, metal…): é o que liga um perfil de modelo ao motor e o que decide
 // se um download novo substitui o antigo. Builds e versões de CUDA diferentes do mesmo tipo contam como o mesmo motor.
 const FAMILIES=['cuda','rocm','sycl','vulkan','metal','opencl','musa','cann','cpu'];
-const FAMILY_LABELS: Record<string,string>=Object.freeze({cuda:'CUDA',rocm:'ROCm',sycl:'SYCL',vulkan:'Vulkan',metal:'Metal',opencl:'OpenCL',musa:'MUSA',cann:'CANN',cpu:'CPU',vllm:'vLLM',strata:'Strata'});
+const FAMILY_LABELS: Record<string,string>=Object.freeze({cuda:'CUDA',rocm:'ROCm',sycl:'SYCL',vulkan:'Vulkan',metal:'Metal',opencl:'OpenCL',musa:'MUSA',cann:'CANN',cpu:'CPU',vllm:'vLLM',strata:'Strata',basalt:'Basalt',ninfer:'NInfer'});
 function familyOf(backend: string) {
   const id=String(backend||'').trim().toLowerCase();
   if(!id||id==='external')return '';
