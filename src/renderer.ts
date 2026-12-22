@@ -21,14 +21,14 @@ async function action(fn){try{await fn();}catch(e){message(plainError(e),true);}
 let schema: ParameterSchema | null=null,values: Record<string, string>={},schemaPath='',schemaSeq=0,fitRunning=false;
 const toggleText={on:'ligado',off:'desligado'};
 const effortText: Record<string, string>={off:'Desligado',none:'Nenhum',minimal:'Mínimo',low:'Baixo',medium:'Médio',high:'Alto',xhigh:'Muito alto',max:'Máximo'};
-const defaultProfiles: Record<string, Record<string, string>>={llamacpp:{context:'4096'},vllm:{context:'4096'},strata:{}};
+const defaultProfiles: Record<string, Record<string, string>>={llamacpp:{context:'4096'},vllm:{context:'4096'},strata:{},basalt:{context:'32768',basaltKv:'int8'},ninfer:{context:'32768'}};
 function normalized(v: any){const out: Record<string, string>={};for(const [k,x] of Object.entries(v||{}))out[k]=x==null?'':String(x);if(out.gpuLayers==='auto')out.gpuLayers='';if(out.flash==='auto')out.flash='';return out;}
 // Perfis por modelo e tipo de motor (config.engineProfiles[caminho][tipo]). Sem perfil salvo, vale o padrão do motor.
 type EngineEntry={dir: string; key: string; keyLabel: string; label: string; release?: string; main: boolean};
 function installedEngines(): EngineEntry[]{return snapshot?.llamaEngines||[];}
 function engineKeyOf(dir: string){const found=installedEngines().find(e=>e.dir===dir);return found?found.key:dir&&dir===snapshot?.config?.engineDir?String(snapshot?.mainEngineKey||''):'';}
 function profileKeyFor(m: any,dir: string){return (m?.engine||'llamacpp')==='llamacpp'?engineKeyOf(dir):String(m.engine);}
-function keyLabel(key: string){return installedEngines().find(e=>e.key===key)?.keyLabel||({vllm:'vLLM',strata:'Strata'} as Record<string,string>)[key]||key.toUpperCase();}
+function keyLabel(key: string){return installedEngines().find(e=>e.key===key)?.keyLabel||({vllm:'vLLM',strata:'Strata',basalt:'Basalt',ninfer:'NInfer'} as Record<string,string>)[key]||key.toUpperCase();}
 function savedProfileFor(m: any,dir: string){const key=profileKeyFor(m,dir);return key&&snapshot?.config?.engineProfiles?.[m.path]?.[key]||null;}
 function defaultProfile(m: any){const engine=m?.engine||'llamacpp';return snapshot?.profileDefaults?.[engine]||defaultProfiles[engine]||{};}
 function profileOrDefault(m: any,dir: string){return normalized(savedProfileFor(m,dir)||defaultProfile(m));}
@@ -127,8 +127,8 @@ function updateEngineControls(){
   $('chat-target').disabled=!!s.chatRunning;$('start-chat').disabled=chatTarget()==='conjunto'?!!s.chatRunning:s.running?!!s.chatRunning:!llama||!s.engineReady||!s.models.length||busy;$('open-cli-terminal').disabled=!llama||!s.engineReady||!s.models.length||busy;
   const sm=selectedSettingsModel(),engineId=sm?.engine||'llamacpp',tuning=!$('cancel-tune').hidden;
   const beside=!!(s.decider?.running||s.reviewer?.running);
-  $('recommend').disabled=!sm||engineId==='strata';$('tune').disabled=!sm||engineId==='strata'||tuning||busy||beside||!readyFor(sm);$('fit-values').disabled=!sm||engineId!=='llamacpp'||!s.engineReady||fitRunning||tuning;
-  $('tune-description').textContent=beside&&engineId!=='strata'?'Pare o revisor e o decisor antes do autotuning: modelos ao lado falseiam a medição e podem derrubar os dois.':engineId==='strata'?'O Strata e o PolyStrata não têm autotuning: quantização, contexto e GPU vêm da configuração do instalador deles.':engineId==='vllm'?'Sobe o vLLM várias vezes com valores diferentes e mede tokens/s. Cada tentativa recarrega o modelo: leva vários minutos.':'Mede com llama-bench e, se sobrar tempo, com um llama-server curto (especulativa, threads de prompt, cache MoE).';
+  const fixed=['strata','basalt','ninfer'].includes(engineId);$('recommend').disabled=!sm||fixed;$('tune').disabled=!sm||fixed||tuning||busy||beside||!readyFor(sm);$('fit-values').disabled=!sm||engineId!=='llamacpp'||!s.engineReady||fitRunning||tuning;
+  $('tune-description').textContent=beside&&!fixed?'Pare o revisor e o decisor antes do autotuning: modelos ao lado falseiam a medição e podem derrubar os dois.':engineId==='strata'?'O Strata e o PolyStrata não têm autotuning: quantização, contexto e GPU vêm da configuração do instalador deles.':fixed?`O ${engineOf(sm)?.label||engineId} não tem autotuning: ajuste contexto, cache KV e decodificação especulativa nos campos do perfil.`:engineId==='vllm'?'Sobe o vLLM várias vezes com valores diferentes e mede tokens/s. Cada tentativa recarrega o modelo: leva vários minutos.':'Mede com llama-bench e, se sobrar tempo, com um llama-server curto (especulativa, threads de prompt, cache MoE).';
   $('fit-values-card').hidden=engineId!=='llamacpp';
   if(isRemoteOrigin(s,'main')){setStartState('main');$('open-cli-terminal').disabled=true;$('start-chat').disabled=chatTarget()==='conjunto'?!!s.chatRunning:!s.running||!!s.chatRunning;}
 }
@@ -217,6 +217,9 @@ function fillEngines(s){
     $('select-vllm').hidden=vllm.mode!=='venv';$('select-vllm').disabled=busy;$('refresh-engines').hidden=vllm.mode!=='docker';}
   if(strata){$('strata-badge').textContent=!strata.supported?'Indisponível':strata.ready?'Pronto':'Pendente';$('strata-detail').textContent=strata.detail||'Nenhuma pasta selecionada';
     $('strata-hint').textContent=strata.supported?'Instale pelo instalador oficial (START-HERE.bat ou setup.sh), configure um modelo e depois escolha a pasta aqui.':strata.unsupportedReason;$('select-strata').hidden=!strata.supported;$('select-strata').disabled=busy;}
+  for(const id of ['basalt','ninfer']){const e=s.engines?.find(x=>x.id===id);if(!e)continue;
+    $(`${id}-badge`).textContent=!e.supported?'Indisponível':e.ready?'Pronto':'Pendente';$(`${id}-detail`).textContent=e.detail||'Nenhuma pasta selecionada';
+    if(!e.supported)$(`${id}-hint`).textContent=e.unsupportedReason;$(`select-${id}`).hidden=!e.supported;$(`select-${id}`).disabled=busy;}
 }
 function showConnection(result){$('sharing-controls').hidden=!result?.sharingEndpoint;$('sharing-endpoint').textContent=result?.sharingEndpoint?'API compartilhada: '+result.sharingEndpoint:'';$('connection').hidden=!result;const cloudRole=['reviewer','decider'].map(k=>snapshot?.[k]?.active).find(a=>(a?.origin==='api'||a?.origin==='cli')&&a.scope&&a.scope!=='Local'),fwSource=result&&result.scope!=='Local'?result:cloudRole;$('firewall-controls').hidden=snapshot?.platform!=='win32'||!fwSource;$('runtime-values').hidden=!result?.runtime||!Object.keys(result.runtime).length;if(result?.runtime){const r=result.runtime,parts=[r.context?`contexto ${r.context}`:'',r.gpuLayers?`camadas na GPU ${r.gpuLayers}`:'',r.slots?`sessões ${r.slots}`:'',r.ubatch?`microbatch ${r.ubatch}`:'',r.kvTokens?`cache KV ${r.kvTokens} tokens`:'',r.concurrency?`concorrência máxima ${r.concurrency}x`:''].filter(Boolean);$('runtime-values').textContent=parts.length?`Em uso: ${parts.join(' · ')}`:'';}
   if(result){$('endpoint').textContent=`API: ${result.endpoint} · Modelo API: ${result.modelId} · Interface: ${result.remoteUrl}`;}
@@ -254,6 +257,9 @@ $('select-strata').onclick=()=>action(async()=>{await window.llama.chooseDir('st
 $('select-vllm').onclick=()=>action(async()=>{await window.llama.chooseDir('vllm');await refresh();});
 $('refresh-engines').onclick=()=>action(async()=>{await window.llama.refreshEngines();await refresh();});
 $('vllm-help').onclick=()=>action(()=>window.llama.openEngineLink(snapshot?.platform==='win32'?'docker':'vllm'));
+for(const id of ['basalt','ninfer'] as const){const label=id==='basalt'?'Basalt':'NInfer';
+  $(`select-${id}`).onclick=()=>action(async()=>{const before=snapshot?.config?.[`${id}Dir`];await window.llama.chooseDir(id);await refresh();if(snapshot?.config?.[`${id}Dir`]!==before)message(`Pasta do ${label} configurada. Os arquivos .${id} das pastas de modelos aparecem na lista.`);});
+  $(`${id}-link`).onclick=()=>action(()=>window.llama.openEngineLink(id));}
 $('engine-models-link').onclick=()=>{showView('models');reveal('engine-models');};$('strata-link').onclick=()=>action(()=>window.llama.openEngineLink('strata'));$('polystrata-link').onclick=()=>action(()=>window.llama.openEngineLink('polystrata'));
 $('install-vllm').onclick=()=>action(async()=>{message('Preparando o vLLM. O registro do motor mostra o andamento.');$('install-vllm').disabled=true;$('engine-progress').hidden=false;try{await window.llama.installVllm();message('vLLM pronto.');await refresh();}finally{$('install-vllm').disabled=false;$('engine-progress').hidden=true;}});
 // Mensagens de exportar/importar perfis ficam no cartão 04 (a do cartão 03 fica longe dos botões).
@@ -397,7 +403,7 @@ $('analyze-model').onclick=()=>action(async()=>{const m=selected()||snapshot?.mo
 window.llama.onProgress(p=>{for(const [bar,text] of [['progress-bar','progress-text'],['engine-progress-bar','engine-progress-text']]){$(bar).style.width=`${Math.min(100,p.percent)}%`;$(text).textContent=`${p.label}: ${p.percent}%`;}});window.llama.onEnginesChanged(()=>{refresh().catch(()=>{});});window.llama.onTuneProgress(text=>{$('tuning-message').textContent=text;});
 window.llama.onUpdateAvailable(info=>showUpdate(info));window.llama.onUpdateProgress(p=>{$('update-progress-bar').style.width=`${Math.min(100,p.percent)}%`;$('update-progress-text').textContent=`${p.label}: ${p.percent}%`;if(p.message)$('update-message').textContent=p.message;});
 window.llama.onLog(line=>{const box=$('log');const current=box.textContent.startsWith('Nenhum registro ainda')?'':box.textContent;box.textContent=(current+line).slice(-30000);box.scrollTop=box.scrollHeight;});
-window.llama.onStopped(code=>{$('context-test-box').hidden=true;$('main-badge').textContent='Parado';$('main-badge').classList.add('off');if(guardNotes.chat){message(guardNotes.chat,true);guardNotes.chat='';}else message(`Servidor encerrado (${code??'sem código'}).`);snapshot.active=null;showConnection(null);$('stop').hidden=true;$('launch').disabled=false;$('access-host').disabled=false;$('parallel').disabled=false;$('rotate-key').disabled=false;refresh().catch(e=>message(e.message,true));});
+window.llama.onStopped(code=>{$('context-test-box').hidden=true;$('context-test-result').textContent='';$('main-badge').textContent='Parado';$('main-badge').classList.add('off');if(guardNotes.chat){message(guardNotes.chat,true);guardNotes.chat='';}else message(`Servidor encerrado (${code??'sem código'}).`);snapshot.active=null;showConnection(null);$('stop').hidden=true;$('launch').disabled=false;$('access-host').disabled=false;$('parallel').disabled=false;$('rotate-key').disabled=false;refresh().catch(e=>message(e.message,true));});
 window.llama.onChatOutput(data=>chatWrite(data.text));
 window.llama.onChatStopped(result=>{chatBadge(false);chatWrite(`\n[Conversa encerrada: ${result.code??result.signal??'sem código'}]\n`);$('stop-chat').hidden=true;$('stop-chat').disabled=false;$('send-chat').disabled=true;$('start-chat').disabled=false;$('launch').disabled=false;refresh().catch(e=>message(e.message,true));});
 // Decisor: segundo llama-server para modelos de decisão (d1-Omni, Julia-1, Kev-4B…), ao lado do principal.
@@ -1063,7 +1069,7 @@ async function downloadAssistant(fromCard=false){
 window.llama.onAssistantDownloadProgress(({done,total})=>{for(const w of document.querySelectorAll<HTMLElement>('.assistant-progress-wrap')){const bar=w.querySelector('progress');if(bar&&total>0){bar.max=total;bar.value=done;}const t=w.querySelector<HTMLElement>('.assistant-progress-text');if(t)t.textContent=TEXTS.downloading(done,total);}});
 async function closeOnboarding(){await window.llama.completeSetup();await refresh();showView('llama');}
 $('onboarding-skip').onclick=()=>action(closeOnboarding);$('onboarding-finish').onclick=()=>action(closeOnboarding);
-// Vídeos de ajuda: lista da release videos-ajuda agrupada por versão; sem internet, os manuais.
+// Vídeos de ajuda: lista do repositório agrupada por versão; sem internet, os manuais.
 function fmtDuration(s: number){return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}
 let helpVideoUrlNow='',helpVideosCall=0;
 async function openHelpVideos(){

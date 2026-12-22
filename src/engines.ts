@@ -21,7 +21,8 @@ const links={
   strata:'https://github.com/Niko1221/Strata',
   polystrata:'https://github.com/simplexai-labs/PolyStrata',
   basalt:'https://github.com/jesdga95/basalt',
-  ninfer:'https://github.com/Neroued/ninfer'
+  // O fork do igorls é o que tem --max-concurrency, --api-key-file e --desktop-reserve, usados no serverCommand.
+  ninfer:'https://github.com/igorls/ninfer'
 };
 
 // Basalt e NInfer: motores para GPU NVIDIA Blackwell (sm_120). O launcher não baixa nem compila: usa a pasta escolhida.

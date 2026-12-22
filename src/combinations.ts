@@ -19,7 +19,7 @@ type Combination={name: string; note: string; createdAt: string; machine?: any; 
   main: any; decider?: any; reviewer?: any};
 
 const FORMAT='llama-launcher-combinacoes',VERSION=1,MAX_MEASUREMENTS=50;
-const ENGINES=['llamacpp','vllm','strata'],SOURCES=['autotuning','teste','manual'];
+const ENGINES=['llamacpp','vllm','strata','basalt','ninfer'],SOURCES=['autotuning','teste','manual'];
 const SECRET_FLAGS=['--api-key','--api-key-file','--hf-token'];
 const ABSOLUTE=/^(?:[A-Za-z]:[\\/]|\\\\|\/)/;
 const MACHINE_KEYS=['platform','arch','cpu','physicalCores','logicalCores','ramBytes','gpu','vramBytes','family','build'];

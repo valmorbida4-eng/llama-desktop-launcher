@@ -182,6 +182,20 @@ O launcher não baixa nem executa o instalador desses projetos. Contexto, quanti
 
 Para descobrir modelos, use o cartão **Outros motores** na tela **Modelos**. Ele tem links para as listas do Strata, do PolyStrata e do vLLM e diz se a GPU detectada atende aos requisitos de cada um.
 
+### Basalt e NInfer
+
+Só rodam em GPU NVIDIA Blackwell (RTX 50 ou RTX PRO 6000), no Windows e no Linux x64. O launcher não baixa nem compila esses motores.
+
+1. **Basalt:** descompacte o pacote do [projeto](https://github.com/jesdga95/basalt) e, em **01B · Outros motores**, clique em **Escolher pasta do Basalt** e selecione a pasta que contém `bin/basalt`. Exige driver R580 ou mais novo e as bibliotecas cuBLAS do CUDA 13.
+2. **NInfer:** compile o [fork igorls](https://github.com/igorls/ninfer) e clique em **Escolher pasta do NInfer**. Pode exigir driver mais novo que o R580.
+3. Coloque os arquivos `.basalt` e `.ninfer` nas pastas de modelos (seção 8). Eles aparecem na lista da tela **Llama**.
+
+O perfil começa com 32.768 tokens de contexto e traz cache KV e decodificação especulativa de cada motor. Autotuning, CLI e benchmark ficam só no llama.cpp e no vLLM.
+
+### Teste de contexto cheio
+
+Com o servidor principal ligado, abra **Teste de contexto cheio** na tela **Llama**, escolha 25%, 50% ou o contexto inteiro e clique em **Testar contexto**. O launcher esconde 3 códigos num texto longo e confere se o modelo devolve os 3. Mostra também a leitura do prompt, o tempo até o primeiro token e a geração.
+
 ## 8. Pastas e modelos
 
 O aplicativo aceita **duas pastas de modelos** em **Configurações > 02 · Pastas**. Use **Alterar** para escolher outro disco, **Abrir** para ver a pasta e **Remover** para tirar a segunda. A busca entra nas subpastas.

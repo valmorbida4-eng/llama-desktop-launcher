@@ -182,6 +182,20 @@ The launcher does not download or run these projects' installers. Context, quant
 
 To discover models, use the **Outros motores** card on the **Models** screen. It links to the Strata, PolyStrata and vLLM model lists and says whether the detected GPU meets each one's requirements.
 
+### Basalt and NInfer
+
+They only run on NVIDIA Blackwell GPUs (RTX 50 or RTX PRO 6000), on Windows and Linux x64. The launcher does not download or build these engines.
+
+1. **Basalt:** unpack the [project](https://github.com/jesdga95/basalt) archive and, in **01B · Outros motores**, click **Escolher pasta do Basalt** and select the folder that contains `bin/basalt`. It needs driver R580 or newer and the CUDA 13 cuBLAS libraries.
+2. **NInfer:** build the [igorls fork](https://github.com/igorls/ninfer) and click **Escolher pasta do NInfer**. It may need a driver newer than R580.
+3. Put the `.basalt` and `.ninfer` files in the model folders (section 8). They appear in the list on the **Llama** screen.
+
+The profile starts with a 32,768-token context and has each engine's KV cache and speculative decoding options. Autotuning, CLI and benchmark are only available for llama.cpp and vLLM.
+
+### Full context test
+
+With the main server running, open **Teste de contexto cheio** on the **Llama** screen, choose 25%, 50% or the whole context and click **Testar contexto**. The launcher hides 3 codes in a long text and checks that the model returns all 3. It also shows prompt speed, time to first token and generation speed.
+
 ## 8. Folders and models
 
 The app accepts **two model folders** in **Settings > 02 · Pastas**. Use **Alterar** (Change) to pick another disk, **Abrir** (Open) to view the folder and **Remover** (Remove) to clear the second one. The scan includes subfolders.
