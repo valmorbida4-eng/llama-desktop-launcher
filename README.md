@@ -10,13 +10,13 @@
 
 As versões PDF ficam em `docs/`, acompanham o instalador e abrem pelo rodapé do aplicativo.
 
-**Vídeo de apresentação (v0.43.0, 3 min):** instalação com SHA-256, motores (llama.cpp, forks, vLLM e Strata), perfis e autotuning, Principal, Revisor e Decisor com origem Local, API ou CLI, integrações, rede e as ferramentas do modelo no llama.cpp e no Strata (Pesquisa na web, Navegador e Pastas do modelo).
+**Vídeo de apresentação (v0.44.0, 3 min 21 s):** instalação com SHA-256, cartões recolhíveis, Vídeos de ajuda, motores (llama.cpp, forks, vLLM, Strata, Basalt e NInfer), perfis e autotuning, teste de contexto cheio, Principal, Revisor e Decisor com origem Local, API ou CLI, integrações, rede, Monitor com Vigia e as ferramentas do modelo (Pesquisa na web, Navegador e Pastas).
 
-https://github.com/user-attachments/assets/55642b58-9cb3-415c-b560-73b5504da7ac
+https://github.com/user-attachments/assets/57fce8b2-35d2-48f3-b7dd-a6f4b1caa04f
 
 <details><summary>Versão com legendas em inglês / English subtitles</summary>
 
-https://github.com/user-attachments/assets/3940ac4b-6959-465b-8431-6271ef676cce
+https://github.com/user-attachments/assets/f9040d18-eee7-4ed8-bddd-9832189fc058
 
 </details>
 
