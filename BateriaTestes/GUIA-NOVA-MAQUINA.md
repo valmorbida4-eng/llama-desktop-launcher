@@ -72,6 +72,8 @@ Só para modelo com leitor de imagem. Suba o servidor com `--mmproj ARQUIVO.gguf
 MODELO="$N" CONFIG="llama.cpp <versão>, mmproj <quantização> na GPU" OUT=resultados/$M/visao/$N.jsonl node visao/teste-visao-servidor.js
 ```
 
+Resposta que estoura o tempo ou vem sem JSON sai com `sem_resposta: true` e campos em branco, não como inventada.
+
 São 10 casos: romaneio (texto do PDF, imagem nítida, foto), nota de transporte nítida e 3 notas gastas, em tamanho normal e ampliadas. Os documentos são fictícios. Conte separado **certos**, **em branco** e **errados**: valor inventado é pior que campo em branco. `RACIOCINIO=1` mantém o raciocínio ligado; registre em arquivo separado. A Gemma 4 precisa de `--image-max-tokens 1120`.
 
 Referência (RTX 3060, sem raciocínio), limpos de 71 e gastos de 102, em certos/errados: Gemma 4 E4B 66/5 e 7/29.

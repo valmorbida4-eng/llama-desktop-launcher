@@ -53,10 +53,10 @@ if (GRUPOS.includes('ampliada')) for (const n of notas) { const f = `nota-transp
     const t0 = Date.now(); let j = {}, erro = '';
     try { j = await post({ model: 'modelo-local', max_tokens: Number(E.MAX_TOKENS || 3000), temperature: 0, messages: [{ role: 'user', content }], ...(E.RACIOCINIO === '1' ? {} : { chat_template_kwargs: { enable_thinking: false } }) }); erro = j.error?.message || ''; } catch (e) { erro = e.message; }
     const txt = j.choices?.[0]?.message?.content || ''; let dados = null; try { dados = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1)); } catch { }
-    const n = nota(dados, V), seg = +((Date.now() - t0) / 1000).toFixed(1), g = soma[/-[123]-/.test(nome) ? 'gastos' : 'limpos'];
+    const n = nota(dados || {}, V), seg = +((Date.now() - t0) / 1000).toFixed(1), g = soma[/-[123]-/.test(nome) ? 'gastos' : 'limpos'];
     g[0] += n.campos_ok; g[1] += n.errados; g[2] += n.de;
     console.log(`${nome}: ${n.campos_ok}/${n.de} certos, ${n.nulos} em branco, ${n.errados} errados, ${seg} s ${erro}${!dados && !erro ? 'JSON inválido' : ''}`);
-    fs.appendFileSync(OUT, JSON.stringify({ quando: new Date().toISOString(), modelo: E.MODELO || '', config: E.CONFIG || '', raciocinio: E.RACIOCINIO === '1', caso: nome, ...n, segundos: seg, tg: j.timings?.predicted_per_second, uso: j.usage, finish: j.choices?.[0]?.finish_reason, erro, resposta: txt.slice(0, 3000) }) + '\n');
+    fs.appendFileSync(OUT, JSON.stringify({ quando: new Date().toISOString(), modelo: E.MODELO || '', config: E.CONFIG || '', raciocinio: E.RACIOCINIO === '1', caso: nome, ...n, ...(dados ? {} : { sem_resposta: true }), segundos: seg, tg: j.timings?.predicted_per_second, uso: j.usage, finish: j.choices?.[0]?.finish_reason, erro, resposta: txt.slice(0, 3000) }) + '\n');
   }
   for (const [k, [a, b, c]] of Object.entries(soma)) if (c) console.log(`${k}: ${a} certos e ${b} errados de ${c}`);
 })();
