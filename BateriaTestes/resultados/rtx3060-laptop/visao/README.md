@@ -36,7 +36,38 @@ Mesmos documentos e pedido. Qwen4-35B-A3B-UD-IQ4_XS + `mmproj-F16` (0,9 GB) e ge
 - **Gemma E4B:** 10× mais rápida, boa para triagem. Lê a letra de mão, mas confunde o separador de milhar (pedir pesos em kg sem ponto). Nos surrados inventa menos, mas também acerta menos.
 - **Nenhum dos três** serve para nota gasta ou xerox sem revisão humana: todos inventam valores plausíveis.
 
+## OCRs dedicados e Qwen4 da nuvem (2026-12-22)
+
+Limpos: 53 campos em 3 documentos. Gastos: 102 campos (3 notas, tamanho normal e ampliadas). O restante ficou null.
+
+| Leitor | Limpos certos | Limpos errados | Gastos certos | Gastos errados |
+|---|---|---|---|---|
+| Qwen4 local | 53 | 0 | 15 | 35 |
+| Qwen4 nuvem, com raciocínio | 53 | 0 | 23 | 26 |
+| Qwen4 nuvem, sem raciocínio | 52 | 0 | 18 | 39 |
+| LightOnOCR-3 4B * | 53 | 0 | 5 | 19 |
+| Chandra OCR 2 * | 52 | 1 | 2 | 8 |
+| Tiel | 51 | 1 | 14 | 39 |
+| PaddleOCR-VL 1.8 * | 50 | 3 | 1 | 2 |
+| Gemma E4B | 48 | 5 | 7 | 29 |
+
+\* OCR transcreve (llama.cpp) e o Qwen4 local monta o JSON. Nuvem: OpenRouter pelo opencode, primeira de duas rodadas. Qwen4 local **com** raciocínio, só nas ampliadas: surrada 7/17 (4 erros), xerox 4/17 (10 erros).
+
+Conferência simulada (aceita só quando os dois concordam):
+
+| Par | Limpos certos | Limpos errados | Gastos certos | Gastos errados |
+|---|---|---|---|---|
+| Qwen4 + Chandra | 51 | 0 | 0 | 1 |
+| Qwen4 + LightOnOCR | 48 | 0 | 0 | 3 |
+| Qwen4 + PaddleOCR | 45 | 0 | 1 | 0 |
+| Qwen4 + Gemma E4B | 43 | 0 | 4 | 4 |
+
+- A versão da nuvem também inventa: o problema não é só a quantização local.
+- Os OCRs inventam menos porque, quando não leem, entram em repetição ou devolvem pouco texto.
+- Datas em ISO passaram a valer como certas; todas as respostas foram reavaliadas (`reavaliar.js`).
+
 Arquivos:
+- `teste-visao-nuvem.js` e `nuvem-par.js`: Qwen4 da OpenRouter. `ocr-transcrever.js` e `ocr-estruturar.js`: OCRs. `conferencia.js`: pares.
 - `teste-visao.js`: sobe o PolyStrata com a entrada `vision` (padrão, Tiel) ou o llama.cpp com `--mmproj` (`MOTOR=llama MODELO=gemma-e4b|qwen4`) e roda os casos. Variáveis: `DOC=nota`, `AMPLIADA=1`, `VGPU=1`, `VTOK`, `IMGMAX` (`--image-max-tokens`) e `MMPROJ_CPU=1`.
 - `rodar-visao-llama.sh`: roda os três grupos (romaneio, nota, nota ampliada) de um modelo no llama.cpp.
 - `estragar.ps1`: gera as versões surradas.

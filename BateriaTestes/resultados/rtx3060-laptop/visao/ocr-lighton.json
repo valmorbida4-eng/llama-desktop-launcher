@@ -1,0 +1,119 @@
+{
+ "romaneio.png": {
+  "texto": "# ROMANEIO DE RECEBIMENTO Nº 48.217\n\nUnidade: Armazém Palotina II — Data: 14/03/2026 — Hora de entrada: 07:42\n\n<table>\n  <tr>\n    <th>Produtor</th>\n    <td>Sítio Boa Esperança (fictício)</td>\n    <th>Placa</th>\n    <td>QTR-4F82</td>\n  </tr>\n  <tr>\n    <th>Produto</th>\n    <td>Soja em grão</td>\n    <th>Safra</th>\n    <td>2025/2026</td>\n  </tr>\n</table>\n\n<table>\n  <tr>\n    <th>Pesagem</th>\n    <th>kg</th>\n  </tr>\n  <tr>\n    <td>Peso bruto</td>\n    <td>41.380</td>\n  </tr>\n  <tr>\n    <td>Tara</td>\n    <td>15.120</td>\n  </tr>\n  <tr>\n    <td>Peso líquido</td>\n    <td>26.260</td>\n  </tr>\n</table>\n\n<table>\n  <tr>\n    <th>Classificação</th>\n    <th>Resultado</th>\n    <th>Desconto (kg)</th>\n  </tr>\n  <tr>\n    <td>Umidade</td>\n    <td>15,8%</td>\n    <td>551</td>\n  </tr>\n  <tr>\n    <td>Impureza</td>\n    <td>1,4%</td>\n    <td>105</td>\n  </tr>\n  <tr>\n    <td>Avariados</td>\n    <td>3,2%</td>\n    <td>0</td>\n  </tr>\n</table>\n\n**Peso líquido final:** 25.604 kg · **Sacas (60 kg):** 426,73 · **Silo de destino:** S-07  \n**Observação:** carga com umidade acima de 14%, encaminhada ao secador 2.",
+  "segundos": 8.1,
+  "uso": {
+   "completion_tokens": 557,
+   "prompt_tokens": 638,
+   "total_tokens": 1195,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "fim": "stop"
+ },
+ "romaneio-foto.jpg": {
+  "texto": "# ROMANEIO DE RECEBIMENTO Nº 48.217\n\nUnidade: Armazém Palotina II — Data: 14/03/2026 — Hora de entrada: 07:42\n\n<table>\n  <tr>\n    <th>Produtor</th>\n    <td>Sítio Boa Esperança (fictício)</td>\n    <th>Placa</th>\n    <td>QTR-4F82</td>\n  </tr>\n  <tr>\n    <th>Produto</th>\n    <td>Soja em grão</td>\n    <th>Safra</th>\n    <td>2025/2026</td>\n  </tr>\n</table>\n\n<table>\n  <tr>\n    <th>Pesagem</th>\n    <th>kg</th>\n  </tr>\n  <tr>\n    <td>Peso bruto</td>\n    <td>41.380</td>\n  </tr>\n  <tr>\n    <td>Tara</td>\n    <td>15.120</td>\n  </tr>\n  <tr>\n    <td>Peso líquido</td>\n    <td>26.260</td>\n  </tr>\n</table>\n\n<table>\n  <tr>\n    <th>Classificação</th>\n    <th>Resultado</th>\n    <th>Desconto (kg)</th>\n  </tr>\n  <tr>\n    <td>Umidade</td>\n    <td>15,8%</td>\n    <td>551</td>\n  </tr>\n  <tr>\n    <td>Impureza</td>\n    <td>1,4%</td>\n    <td>105</td>\n  </tr>\n  <tr>\n    <td>Avariados</td>\n    <td>3,2%</td>\n    <td>0</td>\n  </tr>\n</table>\n\n**Peso líquido final:** 25.604 kg  \n**Sacas (60 kg):** 426,73  \n**Silo de destino:** S-07  \n**Observação:** carga com umidade acima de 14%, encaminhada ao secador 2.",
+  "segundos": 7.5,
+  "uso": {
+   "completion_tokens": 557,
+   "prompt_tokens": 394,
+   "total_tokens": 951,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "fim": "stop"
+ },
+ "nota-transporte.png": {
+  "texto": "<table>\n  <thead>\n    <tr>\n      <th>TRANSPORTADORA RIO DO OESTE LTDA (fictícia)</th>\n      <th>CONHECIMENTO DE TRANSPORTE</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>CNPJ 00.000.000/0001-91 · Rcd. BR-369 km 12 · Cascavel/PR</td>\n      <td>N° 0071.554 · Série 1</td>\n    </tr>\n  </tbody>\n</table>\n\n\n<table>\n  <tr>\n    <td>REMETENTE<br>Fazenda Santa Clara (fictícia) — Toledo/PR</td>\n    <td>DESTINATÁRIO<br>Terminal Graneleiro Paranaguá (fictício)</td>\n  </tr>\n  <tr>\n    <td>DATA DE EMISSÃO<br>09/02/2026</td>\n    <td>PLACA CAVALO / CARRETA<br>AXB-2J47 / MKT-9C13</td>\n  </tr>\n  <tr>\n    <td>MOTORISTA<br>João P. Ferreira</td>\n    <td>CPF MOTORISTA<br>000.111.222-33</td>\n  </tr>\n  <tr>\n    <td>PRODUTO<br>Milho a granel</td>\n    <td>PESO (kg)<br>37.450</td>\n    <td>VALOR DA MERCADORIA<br>R$ 48.312,50</td>\n  </tr>\n  <tr>\n    <td>FRETE POR TONELADA<br>R$ 142,00</td>\n    <td>VALOR DO FRETE<br>R$ 5.317,90</td>\n    <td>PEDÁGIO<br>R$ 386,40</td>\n  </tr>\n  <tr>\n    <td>PESO NA CHEGADA (anotado à mão)<br>37.180 kg</td>\n    <td>QUEBRA (anotado à mão)<br>270 kg</td>\n    <td>RECEBIDO POR<br>Marcos — 11/02</td>\n  </tr>\n</table>\n\nObservações: carga lonada, lacre n° 88213. Tolerância de quebra 0,25%.",
+  "segundos": 8.3,
+  "uso": {
+   "completion_tokens": 616,
+   "prompt_tokens": 464,
+   "total_tokens": 1080,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "fim": "stop"
+ },
+ "nota-transporte-1-surrada.jpg": {
+  "texto": "<table>\n  <thead>\n    <tr>\n      <th>TRANSPORTADORA RIO DO OESTE LTDA (fictícia)</th>\n      <th></th>\n      <th></th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>CNPJ 38.000.000/0001-91 Rod. 28-359 km 1</td>\n      <td></td>\n      <td>CONHECIMENTO DE TRANSPORTE</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Nº 3071.654 58214° 1</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Embalagem</td>\n      <td></td>\n      <td>Embalagem</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Paragua Santa Clara (fictícia) 74348018</td>\n      <td></td>\n      <td>Transporte Transbrás Paragua (fictícia)</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Data de emissão: 08/02/2028</td>\n      <td></td>\n      <td>Origem: Paragua - SP</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Monumento: João P. Pereira</td>\n      <td></td>\n      <td>Destino: ABC - SP</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Origem: ABC - SP</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Destino: ABC - SP</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Origem: ABC - SP</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Destino: ABC - SP</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Origem: Milão (a granel)</td>\n      <td></td>\n      <td>Origem de mercadorias: 28 48.312,50</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Valor da mercadoria: R$ 142,00</td>\n      <td>Valor da mercadoria: R$ 317,70</td>\n      <td>Valor da mercadoria: R$ 324,40</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Peso da mercadoria: 31.600 kg</td>\n      <td>Peso da mercadoria: 270 kg</td>\n      <td>Peso da mercadoria: 270 kg</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>Descrição: carga imediata. Lema nº 0215. Televisão</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>",
+  "segundos": 32.1,
+  "uso": {
+   "completion_tokens": 2500,
+   "prompt_tokens": 203,
+   "total_tokens": 2703,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "fim": "length"
+ },
+ "nota-transporte-2-muito-ruim.jpg": {
+  "texto": "<figure>\n### Figure – Document with Circles\n*Type: other*\n\nThe image appears to be a document with various sections and text, overlaid with several circles of different sizes. The document seems to contain information related to transportation or logistics, possibly involving routes or schedules.\n\nVisible text includes: \"TRANSPORTADORA RIO DO CESTE LIMA (FISCALIA)\", \"RUA 100\", \"RUA 101\", \"RUA 102\", \"RUA 103\", \"RUA 104\", \"RUA 105\", \"RUA 106\", \"RUA 107\", \"RUA 108\", \"RUA 109\", \"RUA 110\", \"RUA 111\", \"RUA 112\", \"RUA 113\", \"RUA 114\", \"RUA 115\", \"RUA 116\", \"RUA 117\", \"RUA 118\", \"RUA 119\", \"RUA 120\", \"RUA 121\", \"RUA 122\", \"RUA 123\", \"RUA 124\", \"RUA 125\", \"RUA 126\", \"RUA 127\", \"RUA 128\", \"RUA 129\", \"RUA 130\", \"RUA 131\", \"RUA 132\", \"RUA 133\", \"RUA 134\", \"RUA 135\", \"RUA 136\", \"RUA 137\", \"RUA 138\", \"RUA 139\", \"RUA 140\", \"RUA 141\", \"RUA 142\", \"RUA 143\", \"RUA 144\", \"RUA 145\", \"RUA 146\", \"RUA 147\", \"RUA 148\", \"RUA 149\", \"RUA 150\", \"RUA 151\", \"RUA 152\", \"RUA 153\", \"RUA 154\", \"RUA 155\", \"RUA 156\", \"RUA 157\", \"RUA 158\", \"RUA 159\", \"RUA 160\", \"RUA 161\", \"RUA 162\", \"RUA 163\", \"RUA 164\", \"RUA 165\", \"RUA 166\", \"RUA 167\", \"RUA 168\", \"RUA 169\", \"RUA 170\", \"RUA 171\", \"RUA 172\", \"RUA 173\", \"RUA 174\", \"RUA 175\", \"RUA 176\", \"RUA 177\", \"RUA 178\", \"RUA 179\", \"RUA 180\", \"RUA 181\", \"RUA 182\", \"RUA 183\", \"RUA 184\", \"RUA 185\", \"RUA 186\", \"RUA 187\", \"RUA 188\", \"RUA 189\", \"RUA 190\", \"RUA 191\", \"RUA 192\", \"RUA 193\", \"RUA 194\", \"RUA 195\", \"RUA 196\", \"RUA 197\", \"RUA 198\", \"RUA 199\", \"RUA 200\". The circles are positioned over the text, obscuring some details.\n</figure>",
+  "segundos": 11.7,
+  "uso": {
+   "completion_tokens": 906,
+   "prompt_tokens": 166,
+   "total_tokens": 1072,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "fim": "stop"
+ },
+ "nota-transporte-3-xerox.jpg": {
+  "texto": "# EMPRESA RIO DO OESTE LTDA (Fictícia)\n\n**CNPJ:** 23.003.301/0001-92  \n**Red.:** 87 269 10 12  \n**Caminho:** 99\n\n---\n\n## APROVAÇÃO DE TRANSPORTE\n\n**Nº:** 154  \n**Data:** 1\n\n---\n\n### AUTORIZAÇÃO\n\n**Empresa:**  \nFazenda Santa Clara (fictícia) — 03062-99\n\n**Data de Emissão:**  \n06/12/2020\n\n**Entregue a:**  \nJoão B. FORTUN\n\n**Peso:**  \nMILHO E GRÃO: 37.180,00  \nFRENTE DO CAMINHO: 37.180,00\n\n**Peso do Caminhão (vazio e seco):**  \n37.180,00 kg\n\n---\n\n### DESTINAÇÃO\n\n**Empresa:**  \nFazenda Grande (fictícia) — 03062-99\n\n**Endereço:**  \nRua 2947, SET-0019\n\n**CNPJ:** 000.111.222-33\n\n---\n\n### PESO TOTAL\n\n**Peso Total:** 37.180,00  \n**Peso do Caminhão (vazio e seco):** 37.180,00  \n**Peso Total:** 37.180,00\n\n---\n\n### PESO DE MERCADORIA\n\n**Peso de Mercadoria:** R$ 49.712,80  \n**Valor:** R$ 366,60\n\n---\n\n### OBSERVAÇÕES\n\n**Carga:** Milho, Grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### ASSINATURAS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02\n\n---\n\n### OBSERVAÇÕES ADICIONAIS\n\n**Descrição:** carga milho, grão 03/12/2021  \n**Peso do Caminhão:** 3.700 kg  \n**Data de Emissão:** 06/12/2020\n\n---\n\n### OBSERVAÇÕES FINAIS\n\n**Assinatura do Motorista:**  \nMaurício — 11/02",
+  "segundos": 31.9,
+  "uso": {
+   "completion_tokens": 2500,
+   "prompt_tokens": 166,
+   "total_tokens": 2666,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "fim": "length"
+ },
+ "nota-transporte-1-surrada-ampliada.png": {
+  "texto": "<table>\n### Table - Conhecimento de Transporte\n*Type: data*\n\n| Campo de Identificação | Valor |\n|------------------------|-------|\n| Transportadora Rio do Oeste Ltda (fictícia) |  |\n| CNPJ 00.000.000/0001-91 |  |\n| Mod. 28-199 ex. 1 |  |\n| Conhecimento de Transporte Nº 3071.654 Série 1 |  |\n| Viajante | Fazenda Santa Clara (fictícia) |\n| Data de Emissão | 08/02/2026 |\n| Viajante | João P. Pereira |\n| Viajante | (fictícia) |\n| Viajante | (fictícia) |\n| Peso Bruto | 37.180 kg |\n| Peso Líquido | 270 kg |\n| Valor da Mercadoria | R$ 48.312,50 |\n| Valor do Transporte | R$ 386,10 |\n| Observações | carga limpa, limpa de 100% |\n| Observações | tolerância de 0,2% |\n| Observações | Março - 11/02 |\n\n</table>",
+  "segundos": 4.8,
+  "uso": {
+   "completion_tokens": 298,
+   "prompt_tokens": 1233,
+   "total_tokens": 1531,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "fim": "stop"
+ },
+ "nota-transporte-2-muito-ruim-ampliada.png": {
+  "texto": "<figure>\n### Figure – Document with Circles\n*Type: other*\n\nThe image appears to be a document with a grid layout and several overlapping circles. The document contains text, but it is not clearly legible due to the image quality and the presence of the circles.\n\nThe text includes phrases like \"TRANSPORTADA RDO DO CASTE LIMA (FICTICIA)\" and \"370 21\". The circles are drawn in a light brown color and overlap each other, obscuring some of the text. The document has a grid structure with horizontal and vertical lines.\n</figure>",
+  "segundos": 2.4,
+  "uso": {
+   "completion_tokens": 128,
+   "prompt_tokens": 954,
+   "total_tokens": 1082,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "fim": "stop"
+ },
+ "nota-transporte-3-xerox-ampliada.png": {
+  "texto": "# COMPANHÃO RIO DO CESTE LIMA (Fictícia)\n\n**CNPJ:** 00.000.000/0001-31  \n**Mod. B:** 367 Xn 12  \n**Cidade:** PR  \n**Endereço:** 154, Série 1\n\n---\n\n## CONSTITUI\n\n**Fórmula Santa Clara (Fictícia)** — 201001-98\n\n**Data de Emissão:** 37/02/2024\n\n**Emitente:**  \nJoão P. Furtado\n\n**Produto:**  \nMilho e Bagaço\n\n**Preço por Unidade:**  \nR$ 143,70\n\n**Peso em Quilogramas:**  \n37.100 kg\n\n---\n\n## IDENTIFICAÇÃO\n\n**Fórmula Santa Clara (Fictícia)**\n\n**Código:** 200000  \n**Data:** 37/02/2024  \n**Hora:** 11:22:31\n\n**Código de Controle:**  \n003 111.222-31\n\n---\n\n## VALORES\n\n**Valor da Mercadoria:**  \nR$ 49.712,42\n\n**Desconto:**  \nR$ 346,40\n\n---\n\n## OBSERVAÇÕES\n\n**Peso em Quilogramas:**  \n270 kg\n\n**Data de Emissão:**  \n11/02\n\n---\n\n**Observações:**  \n*Adesão: Lado 4° 00213*\n\n**Fonte:** https://www.industrydocuments.ucsf.edu/docs/fqjw0125",
+  "segundos": 5.7,
+  "uso": {
+   "completion_tokens": 386,
+   "prompt_tokens": 954,
+   "total_tokens": 1340,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "fim": "stop"
+ }
+}

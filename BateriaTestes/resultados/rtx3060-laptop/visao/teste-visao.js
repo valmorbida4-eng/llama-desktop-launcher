@@ -31,7 +31,7 @@ function nota(j, V = verdade) {
   const r = {}; let ok = 0, nulos = 0;
   for (const [k, v] of Object.entries(V)) {
     if (j && (j[k] === null || j[k] === undefined || j[k] === '')) { r[k] = 'ilegível (null)'; nulos++; continue; }
-    const g = j?.[k]; let bom;
+    let g = j?.[k], bom; const iso = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(g)); if (iso) g = `${iso[3]}/${iso[2]}/${iso[1]}`; // data ISO também vale
     if (typeof v === 'number') bom = Math.abs(num(g) - v) < 0.011; else bom = String(g ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[.\s]/g, '').includes(v.toLowerCase().replace(/[.\s]/g, ''));
     r[k] = bom ? 'ok' : `ERRO(${g})`; if (bom) ok++;
   }
