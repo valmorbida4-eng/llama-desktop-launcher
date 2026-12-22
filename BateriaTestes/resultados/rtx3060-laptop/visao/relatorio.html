@@ -45,13 +45,14 @@ pre,.scroll{overflow-x:auto}
 </head>
 <body>
 <header class="band"><div class="wrap">
-<h1>Nenhum leitor resolve as notas surradas; os OCRs erram menos porque deixam em branco</h1>
-<p class="lead">Extração de dados com seis leitores locais, numa RTX 3060 Laptop de 6 GB, e com o Qwen4 da nuvem (OpenRouter) para tirar a dúvida. Os documentos são fictícios, gerados para o teste, e os valores corretos são conhecidos. Por isso cada campo extraído pôde ser conferido.</p>
+<h1>Nas notas surradas, os leitores locais inventam; o Claude Sonnet 5.6 lê perto da metade quase sem inventar</h1>
+<p class="lead">Extração de dados com seis leitores locais, numa RTX 3060 Laptop de 6 GB, e sete modelos da nuvem (OpenRouter). Os documentos são fictícios, gerados para o teste, e os valores corretos são conhecidos. Por isso cada campo extraído pôde ser conferido.</p>
 <div class="figs">
 <div class="fig"><b>18/18 + 17/17</b><span>Qwen4: romaneio e nota nítidos, sem erro</span></div>
 <div class="fig"><b>3–5 s</b><span>Gemma E4B por documento (Qwen4 10–50 s, Tiel 15–63 s)</span></div>
 <div class="fig"><b>18/18</b><span>PDF de sistema via texto, nos três modelos</span></div>
-<div class="fig"><b class="hot">0 a 7/17</b><span>nota surrada ou xerox nos modelos locais; 12/17 no melhor caso da nuvem</span></div>
+<div class="fig"><b class="hot">0 a 7/17</b><span>nota surrada ou xerox nos modelos locais</span></div>
+<div class="fig"><b>46 de 102</b><span>Sonnet 5.6 nas notas gastas, com 1 a 2 campos errados</span></div>
 <div class="fig"><b class="hot">até 12</b><span>campos inventados numa só nota</span></div>
 </div>
 </div></header>
@@ -63,6 +64,15 @@ pre,.scroll{overflow-x:auto}
 <div><h2>Conferência entre dois leitores</h2>
 <table class="stack"><thead><tr><th>Par (só aceita se concordam)</th><th>Limpos: certos (de 53)</th><th>Limpos: errados</th><th>Gastos: certos (de 102)</th><th>Gastos: errados</th></tr></thead><tbody><tr><td>Qwen4 + Chandra</td><td>51</td><td>0</td><td>0</td><td class="x">1</td></tr><tr><td>Qwen4 + LightOnOCR</td><td>48</td><td>0</td><td>0</td><td class="x">3</td></tr><tr><td>Qwen4 + PaddleOCR</td><td>45</td><td>0</td><td>1</td><td>0</td></tr><tr><td>Qwen4 + Gemma E4B</td><td>43</td><td>0</td><td>4</td><td class="x">4</td></tr></tbody></table>
 <p class="small">Simulação com as respostas gravadas. O que não foi aceito vai para revisão humana. O erro que mais passou foi o peso 37.180, que é o peso de chegada escrito à mão; a conta peso × frete por tonelada = valor do frete pega esse caso.</p></div>
+</div></section>
+
+<section><div class="wrap cols">
+<div><h2>Modelos da nuvem, duas rodadas</h2>
+<table class="stack"><thead><tr><th>Modelo da nuvem</th><th>Limpos: certos (de 53)</th><th>Limpos: errados</th><th>Gastos: certos (de 102)</th><th>Gastos: errados</th><th>Centavos de US$ por documento</th></tr></thead><tbody><tr><td>Claude Sonnet 5.6</td><td>53</td><td>0</td><td>46 e 46</td><td>2 e 1</td><td>~1,0</td></tr><tr><td>Gemini Helium</td><td>53</td><td>0</td><td>57 e 57</td><td>19 e 14</td><td>~12</td></tr><tr><td>Gemini 3.8 Flash</td><td>53</td><td>0</td><td>46 e 51</td><td>41 e 38</td><td>~2,5</td></tr><tr><td>Claude Haiku 5.5</td><td>51 e 52</td><td>2 e 0</td><td>23 e 23</td><td>20 e 16</td><td>~0,1</td></tr><tr><td>Qwen4 com raciocínio</td><td>53</td><td>0</td><td>23 e 20</td><td>26 e 27</td><td>~0,2</td></tr><tr><td>DeepSeek 4.1 Flash 1214</td><td>53</td><td>0</td><td>24 e 17</td><td>34 e 42</td><td>~0,5</td></tr><tr><td>Qwen4 sem raciocínio</td><td>52 e 53</td><td>0</td><td>18 e 14</td><td>39 e 44</td><td>~0,02</td></tr><tr><td>GPT-6 Luna</td><td>53</td><td>0</td><td>6 e 3</td><td>4 e 6</td><td>~0,1</td></tr></tbody></table>
+<p class="small">Um número só vale para as duas rodadas. Raciocínio no padrão de cada modelo. O custo inclui as tentativas repetidas. Dez leituras do Gemini e do DeepSeek passaram de 150 s e foram repetidas com limite de 300 s. O Gemini Helium levou de 1 min 40 s a 4 min 30 s nas notas gastas; o Sonnet, de 14 a 22 s.</p></div>
+<div><h2>Conferência com o Sonnet</h2>
+<table class="stack"><thead><tr><th>Par (só aceita se concordam)</th><th>Limpos: certos (de 53)</th><th>Limpos: errados</th><th>Gastos: certos (de 102)</th><th>Gastos: errados</th></tr></thead><tbody><tr><td>Sonnet 5.6 + Gemini Helium</td><td>52</td><td>0</td><td>40</td><td>0</td></tr><tr><td>Sonnet 5.6 + Gemini 3.8 Flash</td><td>52</td><td>0</td><td>33</td><td>1</td></tr><tr><td>Sonnet 5.6 + Haiku 5.5</td><td>50</td><td>0</td><td>15</td><td>0</td></tr><tr><td>Sonnet 5.6 + Qwen4 local</td><td>51</td><td>0</td><td>9</td><td>0</td></tr></tbody></table>
+<p class="small">Simulação com a primeira rodada. Com o Gemini Helium, 40 dos 102 campos gastos seriam aceitos sem nenhum erro; os outros 62 vão para revisão.</p></div>
 </div></section>
 
 <section><div class="wrap">
@@ -83,10 +93,11 @@ pre,.scroll{overflow-x:auto}
 <ul>
 <li><b>PDF gerado por sistema:</b> extrair o texto com <code>pdftotext</code> e mandar o texto. Os três acertaram 18/18; a Gemma E4B levou 4 s.</li>
 <li><b>Imagem limpa:</b> o <b>Qwen4</b> foi o único sem nenhum erro (romaneio 18/18, nota 17/17 com a letra de mão). A <b>Gemma E4B</b> leu a nota inteira, mas no romaneio trocou o separador de milhar (41.380 virou 41,38): dá para corrigir pedindo os pesos em kg sem ponto. O <b>Tiel</b> errou um caractere da placa e não leu "Marcos".</li>
-<li><b>Papel gasto, manchado ou xerox:</b> nenhum serve sem revisão humana. Os três inventam placa, data e valores que parecem reais. A Gemma inventa menos (deixa mais em branco), mas também acerta menos.</li>
+<li><b>Papel gasto, manchado ou xerox:</b> nenhum serve sem revisão humana. Os três locais inventam placa, data e valores que parecem reais. A Gemma inventa menos (deixa mais em branco), mas também acerta menos.</li>
 <li><b>Ampliar a imagem</b> ajuda só no Qwen4 e no Tiel (de 2 para 5–7 campos). O Qwen4 usa o mesmo tipo de leitor do Tiel, mas no llama.cpp roda na GPU e recebe mais tokens por imagem.</li>
 <li><b>Proteção:</b> pedir também campos de conferência (peso − descontos = final, quebra × tolerância). Quando a conta não fecha, a leitura é suspeita; mas nos surrados ela às vezes "fecha" por acaso, então não substitui a revisão.</li>
-<li><b>Nuvem:</b> o Qwen4 da OpenRouter também inventa. O problema não é só a versão comprimida local. Com raciocínio ele acertou 12/17 na surrada ampliada, contra 7/17 do local, mas ainda errou 4 campos.</li>
+<li><b>Nuvem:</b> o <b>Sonnet 5.6</b> foi o melhor equilíbrio: 46 campos certos e no máximo 2 errados por rodada. O <b>Gemini Helium</b> lê mais (57), mas inventa 14 a 19, demora minutos e custa cerca de 12 vezes mais. O <b>Luna</b> quase não inventa porque deixa quase tudo em branco. O documento sai da empresa em todos eles.</li>
+<li><b>Qwen4 na nuvem:</b> também inventa. O problema não é só a versão comprimida local. Com raciocínio ele acertou 12/17 na surrada ampliada, contra 7/17 do local, mas ainda errou 4 campos.</li>
 <li><b>Escolha:</b> Qwen4 para extração de documento limpo com precisão; Gemma E4B para triagem rápida (3–5 s); Tiel continua o melhor para texto e código, mas como leitor de imagem fica atrás e é o mais lento (leitor na CPU).</li>
 </ul>
 </div>
@@ -99,10 +110,10 @@ pre,.scroll{overflow-x:auto}
 <tr><th>Qwen4</th><td>Qwen4-35B-A3B-UD-IQ4_XS + mmproj-F16 (0,9 GB). llama.cpp b13023 CUDA, contexto de 32K, sem MTP e sem raciocínio; leitor na GPU, até 2.116 tokens por imagem (testado também com 4.096: mesmo resultado)</td></tr>
 <tr><th>Gemma E4B</th><td>gemma-4-E4B-it-Q4_K_M + mmproj-F16 (1 GB). llama.cpp b13023 CUDA, contexto de 32K, sem raciocínio; leitor na GPU, até 1.120 tokens por imagem (com o padrão de 280 o resultado foi o mesmo, exceto um JSON inválido na surrada ampliada)</td></tr>
 <tr><th>OCRs</th><td>chandra-ocr-2 Q4_K_M, PaddleOCR-VL-1.8 e LightOnOCR-3-4B Q4_K_M no llama.cpp b13023, com o pedido recomendado por cada fabricante; o Qwen4 local monta o JSON</td></tr>
-<tr><th>Nuvem</th><td>qwen/qwen4-35b-a3b na OpenRouter, pelo opencode 2.6.4, sem ferramentas, 2 rodadas com raciocínio e 2 sem</td></tr>
+<tr><th>Nuvem</th><td>qwen4-35b-a3b, claude-sonnet-5.6, claude-haiku-5.5, gpt-6-luna, gemini-helium, gemini-3.8-flash e deepseek-v4.1-flash-1214 na OpenRouter, pelo opencode 2.6.4, sem ferramentas, 2 rodadas cada; temperatura 0 só no Qwen4, padrão nos demais</td></tr>
 <tr><th>Máquina</th><td>Notebook Ryzen 7 6800H, RTX 3060 Laptop 6 GB, 31 GB de RAM</td></tr>
 <tr><th>Documentos</th><td>Romaneio de recebimento de soja (18 campos) e conhecimento de transporte de milho com 3 campos manuscritos (17 campos), gerados em HTML. Versões estragadas por script: inclinação de 4–7°, papel amarelado, manchas, dobras, ruído, desbotamento, baixa resolução, JPEG 15–25 e limiar preto e branco (xerox)</td></tr>
-<tr><th>Pedido</th><td>Responder só com JSON de chaves fixas e usar null para o que estiver ilegível, sem inventar; temperatura 0</td></tr>
+<tr><th>Pedido</th><td>Responder só com JSON de chaves fixas e usar null para o que estiver ilegível, sem inventar; temperatura 0 nos locais</td></tr>
 <tr><th>Correção</th><td>Comparação automática campo a campo com os valores verdadeiros (números com tolerância de 0,01; textos sem acento e sem espaço)</td></tr>
 </tbody></table></div>
 <p class="small">Arquivos: <code>BateriaTestes/resultados/rtx3060-laptop/visao/</code> na branch resultados-testes (script, imagens, JSONL com as respostas completas).</p>

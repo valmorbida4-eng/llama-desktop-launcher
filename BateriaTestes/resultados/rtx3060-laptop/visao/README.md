@@ -66,6 +66,31 @@ Conferência simulada (aceita só quando os dois concordam):
 - Os OCRs inventam menos porque, quando não leem, entram em repetição ou devolvem pouco texto.
 - Datas em ISO passaram a valer como certas; todas as respostas foram reavaliadas (`reavaliar.js`).
 
+## Outros modelos da nuvem (2026-12-22)
+
+OpenRouter pelo opencode, 2 rodadas (um número só vale para as duas), raciocínio padrão. Custo com as tentativas repetidas.
+
+| Modelo da nuvem | Limpos: certos (de 53) | Limpos: errados | Gastos: certos (de 102) | Gastos: errados | Centavos de US$ por documento |
+|---|---|---|---|---|---|
+| Claude Sonnet 5.6 | 53 | 0 | 46 e 46 | 2 e 1 | ~1,0 |
+| Gemini Helium | 53 | 0 | 57 e 57 | 19 e 14 | ~12 |
+| Gemini 3.8 Flash | 53 | 0 | 46 e 51 | 41 e 38 | ~2,5 |
+| Claude Haiku 5.5 | 51 e 52 | 2 e 0 | 23 e 23 | 20 e 16 | ~0,1 |
+| Qwen4 com raciocínio | 53 | 0 | 23 e 20 | 26 e 27 | ~0,2 |
+| DeepSeek 4.1 Flash 1214 | 53 | 0 | 24 e 17 | 34 e 42 | ~0,5 |
+| Qwen4 sem raciocínio | 52 e 53 | 0 | 18 e 14 | 39 e 44 | ~0,02 |
+| GPT-6 Luna | 53 | 0 | 6 e 3 | 4 e 6 | ~0,1 |
+
+| Par (só aceita se concordam) | Limpos: certos (de 53) | Limpos: errados | Gastos: certos (de 102) | Gastos: errados |
+|---|---|---|---|---|
+| Sonnet 5.6 + Gemini Helium | 52 | 0 | 40 | 0 |
+| Sonnet 5.6 + Gemini 3.8 Flash | 52 | 0 | 33 | 1 |
+| Sonnet 5.6 + Haiku 5.5 | 50 | 0 | 15 | 0 |
+| Sonnet 5.6 + Qwen4 local | 51 | 0 | 9 | 0 |
+
+- Resposta que passou do tempo conta como em branco (`sem_resposta`), não como inventada. 10 casos do Gemini e do DeepSeek passaram de 150 s e foram repetidos com 300 s; vale a última tentativa.
+- `resumo-nuvem.js` refaz a soma. `nuvem-par.js` aceita `MODELO_OR`, `NOME`, `CFG`, `LIMITE_S` e `SO`.
+
 Arquivos:
 - `teste-visao-nuvem.js` e `nuvem-par.js`: Qwen4 da OpenRouter. `ocr-transcrever.js` e `ocr-estruturar.js`: OCRs. `conferencia.js`: pares.
 - `teste-visao.js`: sobe o PolyStrata com a entrada `vision` (padrão, Tiel) ou o llama.cpp com `--mmproj` (`MOTOR=llama MODELO=gemma-e4b|qwen4`) e roda os casos. Variáveis: `DOC=nota`, `AMPLIADA=1`, `VGPU=1`, `VTOK`, `IMGMAX` (`--image-max-tokens`) e `MMPROJ_CPU=1`.
