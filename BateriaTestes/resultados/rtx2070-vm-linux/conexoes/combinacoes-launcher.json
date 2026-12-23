@@ -1,0 +1,1331 @@
+{
+  "formato": "llama-launcher-combinacoes",
+  "versao": 1,
+  "combinacoes": [
+    {
+      "name": "Qwen4 35B · 1 × 512K · Sessões = 1",
+      "note": "Ponha Sessões simultâneas = 1 antes de iniciar. Uma conexão em uso: 32,7 tok/s. Lento nos primeiros minutos, até sair do disco. VRAM 7263 MiB. Contexto cheio testado (principal sozinho): 3 de 3 códigos, 11,5 tok/s, 30 min de leitura.",
+      "createdAt": "2026-12-23T02:51:32.813Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T02:36:57.000Z",
+          "source": "teste",
+          "generationTps": 32.7,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 2048 --no-mmproj-offload"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      }
+    },
+    {
+      "name": "Qwen4 35B · 2 × 256K · Sessões = 2",
+      "note": "Ponha Sessões simultâneas = 2 antes de iniciar. Uma conexão em uso: 34,4 tok/s. Todas respondendo juntas: 13,6 a 15,5 tok/s em cada. Lento nos primeiros minutos, até sair do disco. VRAM 7423 MiB.",
+      "createdAt": "2026-12-23T02:51:32.815Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T02:39:42.000Z",
+          "source": "teste",
+          "generationTps": 34.4,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T02:39:42.000Z",
+          "source": "teste",
+          "generationTps": 27.5,
+          "context": 524288,
+          "note": "soma de 2 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "256",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "moeCacheMib": "150",
+          "moeCacheCpuShare": "0.95",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 2048 --no-mmproj-offload"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      }
+    },
+    {
+      "name": "Ornith 35B · 2 × 256K · Sessões = 2",
+      "note": "Ponha Sessões simultâneas = 2 antes de iniciar. Uma conexão em uso: 52,6 tok/s. Todas respondendo juntas: 33,1 a 33,6 tok/s em cada. VRAM 7307 MiB. Contexto cheio testado (principal sozinho): 3 de 3 códigos, 15,2 tok/s, 19 min de leitura.",
+      "createdAt": "2026-12-23T02:51:32.815Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T01:37:03.000Z",
+          "source": "teste",
+          "generationTps": 52.6,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T01:37:03.000Z",
+          "source": "teste",
+          "generationTps": 66.7,
+          "context": 524288,
+          "note": "soma de 2 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf",
+          "sizeBytes": 17437861408,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "moeCacheMib": "1400",
+          "moeCacheCpuShare": "0.95",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 4096"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      }
+    },
+    {
+      "name": "Tiel-Coder 35B · 2 × 256K · Sessões = 2",
+      "note": "Ponha Sessões simultâneas = 2 antes de iniciar. Uma conexão em uso: 41,7 tok/s. Todas respondendo juntas: 26,2 a 26,6 tok/s em cada. VRAM 7299 MiB. Contexto cheio testado (principal sozinho): 3 de 3 códigos, 14,4 tok/s, 17 min de leitura.",
+      "createdAt": "2026-12-23T02:51:32.815Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T01:15:58.000Z",
+          "source": "teste",
+          "generationTps": 41.7,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T01:15:58.000Z",
+          "source": "teste",
+          "generationTps": 52.7,
+          "context": 524288,
+          "note": "soma de 2 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Tiel-Coder-35B-A3B-MTP-UD-IQ3_XXS.gguf",
+          "sizeBytes": 13600579424,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "moeCacheMib": "1100",
+          "moeCacheCpuShare": "0.95",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 4096"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      }
+    },
+    {
+      "name": "Gemma E4B · 4 × 128K · Sessões = 4",
+      "note": "Ponha Sessões simultâneas = 4 antes de iniciar. Uma conexão em uso: 77,6 tok/s. Todas respondendo juntas: 32 a 38,6 tok/s em cada. VRAM 7629 MiB.",
+      "createdAt": "2026-12-23T02:51:32.815Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T01:06:03.000Z",
+          "source": "teste",
+          "generationTps": 77.6,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T01:06:03.000Z",
+          "source": "teste",
+          "generationTps": 129,
+          "context": 524288,
+          "note": "soma de 4 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 4977171584,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "256",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "gpuLayers": "99",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 4096"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      }
+    },
+    {
+      "name": "Qwen4 35B · 8 × 48K · Sessões = 8",
+      "note": "Ponha Sessões simultâneas = 8 antes de iniciar. Uma conexão em uso: 41,2 tok/s. Todas respondendo juntas: 2,7 a 7 tok/s em cada. Lento nos primeiros minutos, até sair do disco. VRAM 7355 MiB.",
+      "createdAt": "2026-12-23T02:51:32.815Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T02:48:25.000Z",
+          "source": "teste",
+          "generationTps": 41.2,
+          "context": 393216,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T02:48:25.000Z",
+          "source": "teste",
+          "generationTps": 22,
+          "context": 393216,
+          "note": "soma de 8 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "393216",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "moeCacheMib": "800",
+          "moeCacheCpuShare": "0.95",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 2048 --no-mmproj-offload"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      }
+    },
+    {
+      "name": "Ornith 35B · 8 × 80K · Sessões = 8",
+      "note": "Ponha Sessões simultâneas = 8 antes de iniciar. Uma conexão em uso: 45,9 tok/s. Todas respondendo juntas: 3 a 7,9 tok/s em cada. VRAM 7345 MiB.",
+      "createdAt": "2026-12-23T02:51:32.815Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T01:37:36.000Z",
+          "source": "teste",
+          "generationTps": 45.9,
+          "context": 655360,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T01:37:36.000Z",
+          "source": "teste",
+          "generationTps": 24,
+          "context": 655360,
+          "note": "soma de 8 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf",
+          "sizeBytes": 17437861408,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "655360",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "moeCacheMib": "250",
+          "moeCacheCpuShare": "0.95",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 4096"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      }
+    },
+    {
+      "name": "Tiel-Coder 35B · 8 × 64K · Sessões = 8",
+      "note": "Ponha Sessões simultâneas = 8 antes de iniciar. Uma conexão em uso: 41,3 tok/s. Todas respondendo juntas: 3,3 a 7,6 tok/s em cada. VRAM 7285 MiB.",
+      "createdAt": "2026-12-23T02:51:32.816Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T01:18:18.000Z",
+          "source": "teste",
+          "generationTps": 41.3,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T01:18:18.000Z",
+          "source": "teste",
+          "generationTps": 26.2,
+          "context": 524288,
+          "note": "soma de 8 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Tiel-Coder-35B-A3B-MTP-UD-IQ3_XXS.gguf",
+          "sizeBytes": 13600579424,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "moeCacheMib": "900",
+          "moeCacheCpuShare": "0.95",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 4096"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      }
+    },
+    {
+      "name": "Gemma E4B · 8 × 64K · Sessões = 8",
+      "note": "Ponha Sessões simultâneas = 8 antes de iniciar. Uma conexão em uso: 77,4 tok/s. Todas respondendo juntas: 15,3 a 23,6 tok/s em cada. VRAM 7641 MiB.",
+      "createdAt": "2026-12-23T02:51:32.816Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T01:06:38.000Z",
+          "source": "teste",
+          "generationTps": 77.4,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T01:06:38.000Z",
+          "source": "teste",
+          "generationTps": 123.2,
+          "context": 524288,
+          "note": "soma de 8 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 4977171584,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "256",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "gpuLayers": "99",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 4096"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      }
+    },
+    {
+      "name": "Qwen4 35B + revisor Gemma E4B · 1 × 512K · Sessões = 1",
+      "note": "Ponha Sessões simultâneas = 1 antes de iniciar. Uma conexão em uso: 31,9 tok/s. Revisor na CPU: 11,1 tok/s, leitura 121,3. Lento nos primeiros minutos, até sair do disco. VRAM 7263 MiB. Contexto cheio testado (principal sozinho): 3 de 3 códigos, 11,5 tok/s, 30 min de leitura.",
+      "createdAt": "2026-12-23T02:51:32.816Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T02:24:55.000Z",
+          "source": "teste",
+          "generationTps": 31.9,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 2048 --no-mmproj-offload"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "reviewer": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 4977171584,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "131072",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "cuda"
+      }
+    },
+    {
+      "name": "Ornith 35B + revisor Gemma E4B · 2 × 256K · Sessões = 2",
+      "note": "Ponha Sessões simultâneas = 2 antes de iniciar. Uma conexão em uso: 52,9 tok/s. Todas respondendo juntas: 31,6 a 32,1 tok/s em cada. Revisor na CPU: 11,1 tok/s, leitura 118,4. VRAM 7317 MiB. Contexto cheio testado (principal sozinho): 3 de 3 códigos, 15,2 tok/s, 19 min de leitura.",
+      "createdAt": "2026-12-23T02:51:32.816Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T01:41:55.000Z",
+          "source": "teste",
+          "generationTps": 52.9,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T01:41:55.000Z",
+          "source": "teste",
+          "generationTps": 63.5,
+          "context": 524288,
+          "note": "soma de 2 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf",
+          "sizeBytes": 17437861408,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "moeCacheMib": "1400",
+          "moeCacheCpuShare": "0.95",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 4096"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "reviewer": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 4977171584,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "131072",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "cuda"
+      }
+    },
+    {
+      "name": "Tiel-Coder 35B + revisor Gemma E4B · 2 × 256K · Sessões = 2",
+      "note": "Ponha Sessões simultâneas = 2 antes de iniciar. Uma conexão em uso: 40,7 tok/s. Todas respondendo juntas: 23,6 a 23,9 tok/s em cada. Revisor na CPU: 11 tok/s, leitura 119,1. VRAM 7299 MiB. Contexto cheio testado (principal sozinho): 3 de 3 códigos, 14,4 tok/s, 17 min de leitura.",
+      "createdAt": "2026-12-23T02:51:32.816Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T01:20:36.000Z",
+          "source": "teste",
+          "generationTps": 40.7,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T01:20:36.000Z",
+          "source": "teste",
+          "generationTps": 47.4,
+          "context": 524288,
+          "note": "soma de 2 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Tiel-Coder-35B-A3B-MTP-UD-IQ3_XXS.gguf",
+          "sizeBytes": 13600579424,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "moeCacheMib": "1100",
+          "moeCacheCpuShare": "0.95",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 4096"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "reviewer": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 4977171584,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "131072",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "cuda"
+      }
+    },
+    {
+      "name": "Gemma E4B + revisor Qwen3-4B · 4 × 128K · Sessões = 4",
+      "note": "Ponha Sessões simultâneas = 4 antes de iniciar. Uma conexão em uso: 77,7 tok/s. Todas respondendo juntas: 32 a 38,5 tok/s em cada. Revisor na CPU: 13,8 tok/s, leitura 68,5. VRAM 7629 MiB.",
+      "createdAt": "2026-12-23T02:51:32.816Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T01:08:30.000Z",
+          "source": "teste",
+          "generationTps": 77.7,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T01:08:30.000Z",
+          "source": "teste",
+          "generationTps": 128.8,
+          "context": 524288,
+          "note": "soma de 4 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 4977171584,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "256",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "gpuLayers": "99",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 4096"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "reviewer": {
+        "model": {
+          "file": "Qwen3-4B-Q4_K_M.gguf",
+          "sizeBytes": 2497280256,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "40960",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "cuda"
+      }
+    },
+    {
+      "name": "Qwen4 35B + decisor lev · 1 × 512K · Sessões = 1",
+      "note": "Ponha Sessões simultâneas = 1 antes de iniciar. Uma conexão em uso: 33,2 tok/s. Decisor na CPU: 1,6 s por decisão. Lento nos primeiros minutos, até sair do disco. VRAM 7263 MiB. Contexto cheio testado (principal sozinho): 3 de 3 códigos, 11,5 tok/s, 30 min de leitura.",
+      "createdAt": "2026-12-23T02:51:32.816Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T02:14:42.000Z",
+          "source": "teste",
+          "generationTps": 33.2,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 2048 --no-mmproj-offload"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "32768"
+        },
+        "family": "cuda"
+      }
+    },
+    {
+      "name": "Ornith 35B + decisor lev · 2 × 256K · Sessões = 2",
+      "note": "Ponha Sessões simultâneas = 2 antes de iniciar. Uma conexão em uso: 52,5 tok/s. Todas respondendo juntas: 32,3 a 32,8 tok/s em cada. Decisor na CPU: 1,5 s por decisão. VRAM 7317 MiB. Contexto cheio testado (principal sozinho): 3 de 3 códigos, 15,2 tok/s, 19 min de leitura.",
+      "createdAt": "2026-12-23T02:51:32.816Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T01:40:26.000Z",
+          "source": "teste",
+          "generationTps": 52.5,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T01:40:26.000Z",
+          "source": "teste",
+          "generationTps": 65,
+          "context": 524288,
+          "note": "soma de 2 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf",
+          "sizeBytes": 17437861408,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "moeCacheMib": "1400",
+          "moeCacheCpuShare": "0.95",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 4096"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "32768"
+        },
+        "family": "cuda"
+      }
+    },
+    {
+      "name": "Tiel-Coder 35B + decisor lev · 2 × 256K · Sessões = 2",
+      "note": "Ponha Sessões simultâneas = 2 antes de iniciar. Uma conexão em uso: 41,5 tok/s. Todas respondendo juntas: 23,6 a 24 tok/s em cada. Decisor na CPU: 1,6 s por decisão. VRAM 7299 MiB. Contexto cheio testado (principal sozinho): 3 de 3 códigos, 14,4 tok/s, 17 min de leitura.",
+      "createdAt": "2026-12-23T02:51:32.817Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T01:19:41.000Z",
+          "source": "teste",
+          "generationTps": 41.5,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T01:19:41.000Z",
+          "source": "teste",
+          "generationTps": 47.5,
+          "context": 524288,
+          "note": "soma de 2 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Tiel-Coder-35B-A3B-MTP-UD-IQ3_XXS.gguf",
+          "sizeBytes": 13600579424,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "moeCacheMib": "1100",
+          "moeCacheCpuShare": "0.95",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 4096"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "32768"
+        },
+        "family": "cuda"
+      }
+    },
+    {
+      "name": "Gemma E4B + decisor lev · 4 × 128K · Sessões = 4",
+      "note": "Ponha Sessões simultâneas = 4 antes de iniciar. Uma conexão em uso: 77,7 tok/s. Todas respondendo juntas: 36,4 a 38,8 tok/s em cada. Decisor na CPU: 1,5 s por decisão. VRAM 7629 MiB.",
+      "createdAt": "2026-12-23T02:51:32.817Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T01:07:23.000Z",
+          "source": "teste",
+          "generationTps": 77.7,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T01:07:23.000Z",
+          "source": "teste",
+          "generationTps": 146.6,
+          "context": 524288,
+          "note": "soma de 4 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 4977171584,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "256",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "gpuLayers": "99",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 4096"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "32768"
+        },
+        "family": "cuda"
+      }
+    },
+    {
+      "name": "Qwen4 35B + revisor Qwen3-4B + decisor lev · 1 × 512K · Sessões = 1",
+      "note": "Ponha Sessões simultâneas = 1 antes de iniciar. Uma conexão em uso: 20,7 tok/s. Revisor na CPU: 13,6 tok/s, leitura 68,2. Decisor na CPU: 6 s por decisão. Os três ao mesmo tempo: principal 12,3, revisor 5,9 tok/s. Lento nos primeiros minutos, até sair do disco. VRAM 7263 MiB. Contexto cheio testado (principal sozinho): 3 de 3 códigos, 11,5 tok/s, 30 min de leitura.",
+      "createdAt": "2026-12-23T02:51:32.817Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T02:20:04.000Z",
+          "source": "teste",
+          "generationTps": 20.7,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 2048 --no-mmproj-offload"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "32768"
+        },
+        "family": "cuda"
+      },
+      "reviewer": {
+        "model": {
+          "file": "Qwen3-4B-Q4_K_M.gguf",
+          "sizeBytes": 2497280256,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "40960",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "cuda"
+      }
+    },
+    {
+      "name": "Ornith 35B + revisor Gemma E4B + decisor lev · 2 × 256K · Sessões = 2",
+      "note": "Ponha Sessões simultâneas = 2 antes de iniciar. Uma conexão em uso: 50,5 tok/s. Todas respondendo juntas: 31,6 a 32,1 tok/s em cada. Revisor na CPU: 11 tok/s, leitura 118,1. Decisor na CPU: 1,9 s por decisão. Os três ao mesmo tempo: principal 15,4, revisor 6 tok/s. VRAM 7317 MiB. Contexto cheio testado (principal sozinho): 3 de 3 códigos, 15,2 tok/s, 19 min de leitura.",
+      "createdAt": "2026-12-23T02:51:32.817Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T01:43:53.000Z",
+          "source": "teste",
+          "generationTps": 50.5,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T01:43:53.000Z",
+          "source": "teste",
+          "generationTps": 63.6,
+          "context": 524288,
+          "note": "soma de 2 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf",
+          "sizeBytes": 17437861408,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "moeCacheMib": "1400",
+          "moeCacheCpuShare": "0.95",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 4096"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "32768"
+        },
+        "family": "cuda"
+      },
+      "reviewer": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 4977171584,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "131072",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "cuda"
+      }
+    },
+    {
+      "name": "Tiel-Coder 35B + revisor Gemma E4B + decisor lev · 2 × 256K · Sessões = 2",
+      "note": "Ponha Sessões simultâneas = 2 antes de iniciar. Uma conexão em uso: 39,8 tok/s. Todas respondendo juntas: 23,3 a 23,7 tok/s em cada. Revisor na CPU: 11 tok/s, leitura 121,2. Decisor na CPU: 1,8 s por decisão. Os três ao mesmo tempo: principal 13, revisor 5,6 tok/s. VRAM 7299 MiB. Contexto cheio testado (principal sozinho): 3 de 3 códigos, 14,4 tok/s, 17 min de leitura.",
+      "createdAt": "2026-12-23T02:51:32.817Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T01:21:58.000Z",
+          "source": "teste",
+          "generationTps": 39.8,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T01:21:58.000Z",
+          "source": "teste",
+          "generationTps": 46.8,
+          "context": 524288,
+          "note": "soma de 2 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Tiel-Coder-35B-A3B-MTP-UD-IQ3_XXS.gguf",
+          "sizeBytes": 13600579424,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "moeCacheMib": "1100",
+          "moeCacheCpuShare": "0.95",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 4096"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "32768"
+        },
+        "family": "cuda"
+      },
+      "reviewer": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 4977171584,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "131072",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "cuda"
+      }
+    },
+    {
+      "name": "Gemma E4B + revisor Qwen3-4B + decisor lev · 4 × 128K · Sessões = 4",
+      "note": "Ponha Sessões simultâneas = 4 antes de iniciar. Uma conexão em uso: 77,6 tok/s. Todas respondendo juntas: 32,1 a 38,5 tok/s em cada. Revisor na CPU: 13,7 tok/s, leitura 68,6. Decisor na CPU: 1,8 s por decisão. Os três ao mesmo tempo: principal 71,1, revisor 6,8 tok/s. VRAM 7629 MiB.",
+      "createdAt": "2026-12-23T02:51:32.817Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T01:10:15.000Z",
+          "source": "teste",
+          "generationTps": 77.6,
+          "context": 524288,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T01:10:15.000Z",
+          "source": "teste",
+          "generationTps": 129.2,
+          "context": 524288,
+          "note": "soma de 4 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "sizeBytes": 4977171584,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "524288",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "256",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "gpuLayers": "99",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 4096"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "32768"
+        },
+        "family": "cuda"
+      },
+      "reviewer": {
+        "model": {
+          "file": "Qwen3-4B-Q4_K_M.gguf",
+          "sizeBytes": 2497280256,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "40960",
+          "fit": "off",
+          "cpuMoe": "",
+          "moeCacheMib": ""
+        },
+        "family": "cuda"
+      }
+    }
+  ]
+}

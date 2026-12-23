@@ -36,6 +36,8 @@ As 12 perguntas da v2 curta também estão entre as 24 da v2 longa. O total de 5
 
 ## Velocidade e contexto
 
+Contexto acima de 128K (passou com 256K no Ornith e no Tiel-Coder e 512K no Qwen4), várias conexões e combinações de 2 e 3 modelos: [conexoes/README.md](conexoes/README.md).
+
 Geração e leitura em tok/s; VRAM e RAM são o pior momento das baterias. As colunas de contexto trazem a geração com a janela cheia.
 
 | Modelo | Ajuste | Geração | Leitura | VRAM pico (MiB) | RAM livre mín. (GB) | 32K | 64K | 128K |
