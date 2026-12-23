@@ -201,3 +201,14 @@ O código foi achado em todos os perfis em que a resposta ficou registrada. As j
 ### Combinações salvas no launcher, i7 (`i7-32gb/ajustes/combinacoes-rtx2070-i7.json`)
 
 Exportação das 19 combinações atuais. Diferenças para `ajustes/combinacoes-rtx2070.json`: Qwen4 com cache de 2700 MiB nas três que usavam 3100, e os perfis novos Ornith 2 × 256K e Gemma 4 E4B 4 × 128K. O IP foi trocado por `IP-DA-MAQUINA-REMOTA`: ponha o seu antes de importar. "Sessões simultâneas" é um ajuste global do launcher; o número certo está no nome ou na nota.
+
+### Qwen3-Coder-30B Q2_K repetido no i7 (64K)
+
+| Máquina | v1 revisada | Velocidade na v1 | v2 longa | Tempo da v2 longa | Velocidade na v2 |
+|---|---|---|---|---|---|
+| i3 | 11/16 | 32 tok/s | 14/24 | 5,8 min | 30 tok/s |
+| i7 | 10/16 | 40 tok/s | 10/24 | 3,3 min | 44 tok/s |
+
+O modelo e a combinação são os mesmos. Uma rodada em cada máquina: a diferença de nota não mostra efeito do processador. Os seis erros da v1 no i7 foram conferidos e são do modelo.
+
+A repetição da v2 longa do Ornith e do Tiel no i7 não terminou: o PC reiniciou sozinho de novo logo após carregar o Ornith. As notas deles na v2 longa continuam sendo as do i3.
