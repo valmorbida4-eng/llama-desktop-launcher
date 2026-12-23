@@ -1,0 +1,71 @@
+{
+  "nuvem-inkling-2-mini": {
+    "date": "2026-12-05T14:53:43.800Z",
+    "load_s": 0.128,
+    "tests": {
+      "aritmetica": {
+        "pass": true,
+        "secs": 5.916,
+        "tps": 46.315077755240026,
+        "answer": "2.225"
+      },
+      "energia": {
+        "pass": true,
+        "secs": 3.213,
+        "tps": 120.44817927170868,
+        "answer": "2640 kWh"
+      },
+      "raciocinio": {
+        "pass": true,
+        "secs": 3.892,
+        "tps": 80.42137718396711,
+        "answer": "Seja a idade de Pedro hoje *p*; João tem *2p*. Daqui a 5 anos: (p + 5) + (2p + 5) = 40 → 3p + 10 = 40 → 3p = 30 → p = 10. Logo, João tem 2 × 10 = 20 anos. Verificação: daqui a 5 anos, João = 25 e Pedro = 15, soma = 40.\n\nResposta: 20"
+      },
+      "logica": {
+        "pass": true,
+        "secs": 2.053,
+        "tps": 65.27033609352168,
+        "answer": "Não"
+      },
+      "conhecimento": {
+        "pass": true,
+        "secs": 2.398,
+        "tps": 37.11426188490408,
+        "answer": "Curitiba"
+      },
+      "json": {
+        "pass": true,
+        "secs": 1.591,
+        "tps": 67.25329981143935,
+        "answer": "{\"nome\":\"Maria Souza\",\"idade\":34,\"cidade\":\"Cascavel\"}"
+      },
+      "lista": {
+        "pass": true,
+        "secs": 2.395,
+        "tps": 72.65135699373695,
+        "answer": "1. vermelho\n2. verde\n3. azul"
+      },
+      "codigo_js": {
+        "pass": true,
+        "secs": 2.161,
+        "tps": 99.0282276723739,
+        "answer": "```javascript\nfunction mediaMovel(arr, n) {\n  if (n <= 0 || n > arr.length) return [];\n  const resultado = [];\n  let soma = 0;\n  for (let i = 0; i < arr.length; i++) {\n    soma += arr[i];\n    if (i >= n) soma -= arr[i - n];\n    if (i >= n - 1) resultado.push(soma / n);\n  }\n  return resultado;\n}\n```"
+      },
+      "codigo_py": {
+        "pass": true,
+        "secs": 3.237,
+        "tps": 112.75872721655854,
+        "answer": "```python\ndef agrupar_por_turno(registros):\n    totals = {\"manha\": 0.0, \"tarde\": 0.0, \"noite\": 0.0}\n    for r in registros:\n        hora = r[\"hora\"]\n        kg = r[\"kg\"]\n        if 6 <= hora <= 13:\n            totals[\"manha\"] += kg\n        elif 14 <= hora <= 21:\n            totals[\"tarde\"] += kg\n        else:\n            totals[\"noite\"] += kg\n    return totals\n```"
+      },
+      "sql": {
+        "pass": true,
+        "secs": 2.573,
+        "tps": 77.3416245627672,
+        "answer": "```sql\nSELECT TOP 5 cliente, SUM(valor) AS soma_valor\nFROM vendas\nWHERE YEAR(data) = 2026\nGROUP BY cliente\nORDER BY SUM(valor) DESC;\n```"
+      }
+    },
+    "score": 10,
+    "total": 10,
+    "avg_tps": 77.86024684462174
+  }
+}

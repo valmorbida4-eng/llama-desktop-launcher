@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Busca de Preços</title>
+<style>
+  .produto { margin-bottom: 10px; }
+  .nome, .preco { display: block; }
+  .preco { font-weight: bold; }
+</style>
+</head>
+<body>
+<input type="text" id="busca" placeholder="Buscar produto...">
+<input type="number" id="preco-max" placeholder="Preço máximo...">
+<select id="ordenar">
+  <option value="asc">Preço crescente</option>
+  <option value="desc">Preço decrescente</option>
+</select>
+<div id="produtos">
+  <div class="produto">
+    <span class="nome">Produto 1</span>
+    <span class="preco">R$ 100,00</span>
+  </div>
+  <!-- Adicione mais produtos conforme necessário -->
+</div>
+<div id="nenhum-produto" style="display: none;">Nenhum produto encontrado</div>
+
+<script>
+  const produtos = document.querySelectorAll('.produto');
+  const buscaInput = document.getElementById('busca');
+  const precoMaxInput = document.getElementById('preco-max');
+  const ordenarSelect = document.getElementById('ordenar');
+  const nenhumProdutoDiv = document.getElementById('nenhum-produto');
+
+  function filterProducts() {
+    const busca = buscaInput.value.toLowerCase();
+    const precoMax = parseFloat(precoMaxInput.value) || Infinity;
+    const ordenar = ordenarSelect.value;
+
+    produtos.forEach(produto => {
+      const nome = produto.querySelector('.nome').textContent.toLowerCase();
+      const preco = parseFloat(produto.querySelector('.preco').textContent.replace('R$ ', '').replace(',', '.'));
+
+      if (nome.includes(busca) && preco <= precoMax) {
+        produto.style.display = 'block';
+      } else {
+        produto.style.display = 'none';
+      }
+    });
+
+    const visibleProducts = document.querySelectorAll('.produto:visible');
+    if (visibleProducts.length === 0) {
+      nenhumProdutoDiv.style.display = 'block';
+    } else {
+      nenhumProdutoDiv.style.display = 'none';
+    }
+
+    if (ordenar === 'asc') {
+      produtos.forEach(produto => produto.parentNode.appendChild(produto));
+    } else if (ordenar === 'desc') {
+      produtos.forEach(produto => produto.parentNode.insertBefore(produto, produtos[0]));
+    }
+  }
+
+  buscaInput.addEventListener('input', filterProducts);
+  precoMaxInput.addEventListener('input', filterProducts);
+  ordenarSelect.addEventListener('change', filterProducts);
+
+  filterProducts();
+</script>
+</body>
+</html>

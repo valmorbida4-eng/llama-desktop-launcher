@@ -1,0 +1,71 @@
+{
+  "nuvem-qwen3-coder-30b-a3b": {
+    "date": "2026-12-05T15:59:22.599Z",
+    "load_s": 0.14,
+    "tests": {
+      "aritmetica": {
+        "pass": true,
+        "secs": 5.04,
+        "tps": 33.13492063492063,
+        "answer": "Para calcular quantos quilogramas de soja restaram, vamos seguir estes passos:\n\n1. Somar a quantidade de soja recebida na segunda e na terça.\n2. Subtrair a quantidade vendida na quarta do total recebido.\n\nVamos fazer os cálculos:\n\n- Total recebido = 3.450 kg (segunda) + 2.875 kg (terça) = 6.325 kg\n- Total restante = 6.325 kg (total recebido) - 4.100 kg (vendido na quarta) = 2.225 kg\n\nPortanto, restaram 2.225 kg de soja.\n\n2225"
+      },
+      "energia": {
+        "pass": true,
+        "secs": 5.007,
+        "tps": 36.14939085280607,
+        "answer": "Para calcular o consumo total em kWh, podemos usar a fórmula:\n\n$$\n\\text{Consumo Total (kWh)} = \\text{Potência (kW)} \\times \\text{Tempo de Operação (horas)}\n$$\n\nPrimeiro, calculamos o tempo total de operação:\n$$\n8 \\, \\text{horas/dia} \\times 22 \\, \\text{dias} = 176 \\, \\text{horas}\n$$\n\nAgora, multiplicamos pela potência do motor:\n$$\n15 \\, \\text{kW} \\times 176 \\, \\text{horas} = 2640 \\, \\text{kWh}\n$$\n\nPortanto, o motor consome **2640 kWh** no total.\n2640"
+      },
+      "raciocinio": {
+        "pass": true,
+        "secs": 7.827,
+        "tps": 26.702440270857288,
+        "answer": "Vamos resolver esse problema passo a passo:\n\n1) Seja J a idade atual de João e P a idade atual de Pedro\n2) Temos que J = 2P (João tem o dobro da idade de Pedro)\n3) Daqui a 5 anos, João terá J+5 anos e Pedro terá P+5 anos\n4) A soma das idades daqui a 5 anos será 40: (J+5) + (P+5) = 40\n5) Substituindo J = 2P na equação: (2P+5) + (P+5) = 40\n6) 3P + 10 = 40\n7) 3P = 30\n8) P = 10\n\nLogo, Pedro tem 10 anos hoje.\nComo João tem o dobro da idade de Pedro, João tem 20 anos hoje.\n\nResposta: 20"
+      },
+      "logica": {
+        "pass": true,
+        "secs": 2.266,
+        "tps": 0.8826125330979699,
+        "answer": "Não"
+      },
+      "conhecimento": {
+        "pass": false,
+        "secs": 1.9,
+        "tps": 6.842105263157895,
+        "answer": "A capital do estado do Paraná é Curitiba."
+      },
+      "json": {
+        "pass": true,
+        "secs": 2.12,
+        "tps": 15.566037735849056,
+        "answer": "```json\n{\n  \"nome\": \"Maria Souza\",\n  \"idade\": 34,\n  \"cidade\": \"Cascavel\"\n}\n```"
+      },
+      "lista": {
+        "pass": true,
+        "secs": 1.686,
+        "tps": 8.303677342823251,
+        "answer": "1. Vermelho\n2. Verde\n3. Azul"
+      },
+      "codigo_js": {
+        "pass": true,
+        "secs": 2.321,
+        "tps": 43.94657475226195,
+        "answer": "```javascript\nfunction mediaMovel(arr, n) {\n    if (n > arr.length) {\n        return [];\n    }\n    \n    const result = [];\n    \n    for (let i = 0; i <= arr.length - n; i++) {\n        let sum = 0;\n        for (let j = 0; j < n; j++) {\n            sum += arr[i + j];\n        }\n        result.push(sum / n);\n    }\n    \n    return result;\n}\n```"
+      },
+      "codigo_py": {
+        "pass": true,
+        "secs": 2.655,
+        "tps": 64.40677966101696,
+        "answer": "```python\ndef agrupar_por_turno(registros):\n    # Inicializa o dicionário com todos os turnos e valores 0\n    turnos = {\"manha\": 0, \"tarde\": 0, \"noite\": 0}\n    \n    # Processa cada registro\n    for registro in registros:\n        hora = registro[\"hora\"]\n        kg = registro[\"kg\"]\n        \n        # Verifica a qual turno pertence a hora\n        if 6 <= hora <= 13:\n            turnos[\"manha\"] += kg\n        elif 14 <= hora <= 21:\n            turnos[\"tarde\"] += kg\n        elif hora >= 22 or hora <= 5:\n            turnos[\"noite\"] += kg\n    \n    return turnos\n```"
+      },
+      "sql": {
+        "pass": true,
+        "secs": 2.381,
+        "tps": 18.059638807223855,
+        "answer": "```sql\nSELECT TOP 5 cliente, SUM(valor) AS total_valor\nFROM vendas\nWHERE YEAR(data) = 2026\nGROUP BY cliente\nORDER BY total_valor DESC;\n```"
+      }
+    },
+    "score": 9,
+    "total": 10,
+    "avg_tps": 25.399417785401493
+  }
+}

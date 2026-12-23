@@ -1,0 +1,42 @@
+{
+ "rotulo": "nuvem-ternary-bonsai-2-27b",
+ "modelo": "openrouter/prism-ml/ternary-bonsai-2-27b",
+ "hospital": [
+  {
+   "tentativa": 1,
+   "s": 107.8,
+   "toks": 1993,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "palavras": 298
+  },
+  {
+   "tentativa": 2,
+   "s": 86.7,
+   "toks": 2793,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "palavras": 273
+  }
+ ],
+ "hanoi": [
+  {
+   "tentativa": 1,
+   "s": 900.1,
+   "toks": 20869,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "erro": "96484217388.py\", line 1\r\n    O teste falhou no meu pr�prio la�o (combo imposs�vel 2 discos/2 torres, que a fun��o corretamente rejeita). Corrigindo o teste:\r\n      ^^^^^\r\nSyntaxError: invalid syntax\r\n",
+   "ok": false
+  },
+  {
+   "tentativa": 2,
+   "s": 900.1,
+   "toks": 0,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "erro": "NameError(\"name 'hanoi' is not defined\")",
+   "ok": false
+  }
+ ]
+}

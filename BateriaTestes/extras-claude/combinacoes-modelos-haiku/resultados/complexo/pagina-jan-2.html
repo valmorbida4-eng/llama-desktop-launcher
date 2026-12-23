@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Busca de Preços</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    #busca, #preco-max, #ordenar {
+      margin: 10px 0;
+      padding: 8px;
+      width: 200px;
+    }
+    .produto {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+    }
+    .nome {
+      font-weight: bold;
+    }
+    .preco {
+      font-size: 14px;
+    }
+    #mensagem {
+      margin-top: 20px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <h1>Busca de Preços</h1>
+  <input type="text" id="busca" placeholder="Digite o nome do produto">
+  <input type="number" id="preco-max" placeholder="Preço máximo">
+  <select id="ordenar">
+    <option value="asc">Ordem crescente</option>
+    <option value="desc">Ordem decrescente</option>
+  </select>
+  <div id="mensagem"></div>
+  <div id="produtos"></div>
+
+  <script>
+    const produtos = [
+      { nome: "Notebook Dell XPS 13", preco: 5999.99 },
+      { nome: "Smartphone Samsung Galaxy S23", preco: 3499.99 },
+      { nome: "Câmera Canon EOS R6", preco: 4999.99 },
+      { nome: "Monitor LG 27", preco: 2499.99 },
+      { nome: "Tablet Samsung Galaxy Tab S9", preco: 2999.99 },
+      { nome: "Cadeira de escritório Ergon", preco: 1499.99 },
+      { nome: "Headset Logitech G Pro", preco: 299.99 },
+      { nome: "Teclado mecânico Razer BlackWidow", preco: 1299.99 },
+      { nome: "Mouse óptico Logitech M325", preco: 89.99 },
+      { nome: "Cabo USB-C 3m", preco: 49.99 }
+    ];
+
+    function renderProdutos() {
+      const busca = document.getElementById("busca").value.toLowerCase();
+      const precoMax = parseFloat(document.getElementById("preco-max").value) || Infinity;
+      const ordenar = document.getElementById("ordenar").value;
+
+      const filtered = produtos.filter(p => 
+        p.nome.toLowerCase().includes(busca) && p.preco <= precoMax
+      );
+
+      filtered.sort((a, b) => {
+        return ordenar === "asc" ? a.preco - b.preco : b.preco - a.preco;
+      });
+
+      const mensagem = document.getElementById("mensagem");
+      const produtosDiv = document.getElementById("produtos");
+
+      if (filtered.length === 0) {
+        mensagem.textContent = "Nenhum produto encontrado";
+        produtosDiv.innerHTML = "";
+      } else {
+        mensagem.textContent = "";
+        produtosDiv.innerHTML = "";
+        filtered.forEach(p => {
+          const produtoDiv = document.createElement("div");
+          produtoDiv.className = "produto";
+          const nome = document.createElement("div");
+          nome.className = "nome";
+          nome.textContent = p.nome;
+          const preco = document.createElement("div");
+          preco.className = "preco";
+          preco.textContent = `R$ ${p.preco.toFixed(2)}`;
+          produtoDiv.appendChild(nome);
+          produtoDiv.appendChild(preco);
+          produtosDiv.appendChild(produtoDiv);
+        });
+      }
+    }
+
+    document.getElementById("busca").addEventListener("input", renderProdutos);
+    document.getElementById("preco-max").addEventListener("input", renderProdutos);
+    document.getElementById("ordenar").addEventListener("change", renderProdutos);
+
+    renderProdutos();
+  </script>
+</body>
+</html>

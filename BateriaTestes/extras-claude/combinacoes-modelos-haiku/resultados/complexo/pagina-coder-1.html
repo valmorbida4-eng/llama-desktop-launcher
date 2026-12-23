@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Busca de Preços</title>
+<style>
+  .produto { margin-bottom: 10px; }
+  .nome, .preco { display: block; }
+</style>
+</head>
+<body>
+<input type="text" id="busca" placeholder="Buscar produto...">
+<input type="number" id="preco-max" placeholder="Preço máximo...">
+<select id="ordenar">
+  <option value="asc">Menor preço</option>
+  <option value="desc">Maior preço</option>
+</select>
+<div id="produtos">
+  <div class="produto"><span class="nome">Produto 1</span><span class="preco">R$ 1.234,56</span></div>
+  <div class="produto"><span class="nome">Produto 2</span><span class="preco">R$ 789,01</span></div>
+  <div class="produto"><span class="nome">Produto 3</span><span class="preco">R$ 456,78</span></div>
+  <div class="produto"><span class="nome">Produto 4</span><span class="preco">R$ 321,65</span></div>
+  <div class="produto"><span class="nome">Produto 5</span><span class="preco">R$ 987,54</span></div>
+  <div class="produto"><span class="nome">Produto 6</span><span class="preco">R$ 654,32</span></div>
+  <div class="produto"><span class="nome">Produto 7</span><span class="preco">R$ 543,21</span></div>
+  <div class="produto"><span class="nome">Produto 8</span><span class="preco">R$ 432,10</span></div>
+  <div class="produto"><span class="nome">Produto 9</span><span class="preco">R$ 321,09</span></div>
+  <div class="produto"><span class="nome">Produto 10</span><span class="preco">R$ 210,98</span></div>
+</div>
+<div id="nenhum-produto" style="display: none;">Nenhum produto encontrado</div>
+
+<script>
+  const produtos = document.querySelectorAll('.produto');
+  const busca = document.getElementById('busca');
+  const precoMax = document.getElementById('preco-max');
+  const ordenar = document.getElementById('ordenar');
+  const nenhumProduto = document.getElementById('nenhum-produto');
+
+  function filtrarProdutos() {
+    const valorBusca = busca.value.toLowerCase();
+    const valorPrecoMax = precoMax.value;
+    const ordenacao = ordenar.value;
+
+    produtos.forEach(produto => {
+      const nome = produto.querySelector('.nome').textContent.toLowerCase();
+      const preco = parseFloat(produto.querySelector('.preco').textContent.replace('R$ ', '').replace(',', '.'));
+      const exibir = nome.includes(valorBusca) && (isNaN(valorPrecoMax) || preco <= valorPrecoMax);
+      produto.style.display = exibir ? 'block' : 'none';
+    });
+
+    nenhumProduto.style.display = Array.from(produtos).every(p => p.style.display === 'none') ? 'block' : 'none';
+  }
+
+  busca.addEventListener('input', filtrarProdutos);
+  precoMax.addEventListener('input', filtrarProdutos);
+  ordenar.addEventListener('change', filtrarProdutos);
+
+  filtrarProdutos();
+</script>
+</body>
+</html>

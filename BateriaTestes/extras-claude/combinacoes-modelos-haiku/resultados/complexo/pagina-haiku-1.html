@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Busca de Preços</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 20px;
+    color: #222;
+  }
+  h1 { text-align: center; margin-bottom: 20px; }
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    max-width: 900px;
+    margin: 0 auto 20px;
+  }
+  .filtros label { display: flex; flex-direction: column; font-size: 14px; gap: 4px; }
+  .filtros input, .filtros select {
+    padding: 8px 10px;
+    font-size: 15px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    min-width: 200px;
+  }
+  #lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .produto {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .nome { font-size: 16px; font-weight: bold; }
+  .preco { font-size: 18px; color: #1a7f37; }
+  #mensagem {
+    text-align: center;
+    font-size: 18px;
+    color: #b00020;
+    margin-top: 30px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<h1>Busca de Preços</h1>
+
+<div class="filtros">
+  <label>
+    Buscar por nome
+    <input type="text" id="busca" placeholder="Digite o nome do produto">
+  </label>
+  <label>
+    Preço máximo (R$)
+    <input type="number" id="preco-max" min="0" step="0.01" placeholder="Sem limite">
+  </label>
+  <label>
+    Ordenar por preço
+    <select id="ordenar">
+      <option value="asc">Menor para maior</option>
+      <option value="desc">Maior para menor</option>
+    </select>
+  </label>
+</div>
+
+<div id="lista"></div>
+<p id="mensagem">Nenhum produto encontrado</p>
+
+<script>
+  const produtos = [
+    { nome: "Notebook Lenovo IdeaPad 15", preco: 3299.90 },
+    { nome: "Smartphone Samsung Galaxy A54", preco: 1899.00 },
+    { nome: "Monitor LG UltraWide 29\"", preco: 1249.50 },
+    { nome: "Teclado Mecânico Redragon Kumara", preco: 219.99 },
+    { nome: "Mouse Logitech M170", preco: 59.90 },
+    { nome: "Fone de Ouvido JBL Tune 510BT", preco: 289.00 },
+    { nome: "Cadeira Gamer ThunderX3", preco: 1499.00 },
+    { nome: "Impressora HP DeskJet 2676", preco: 429.90 },
+    { nome: "Tablet Xiaomi Pad 6", preco: 2149.00 },
+    { nome: "Webcam Logitech C920 Full HD", preco: 379.00 },
+    { nome: "SSD Kingston 480GB", preco: 219.90 },
+    { nome: "Caixa de Som Bluetooth Pulse 4", preco: 749.90 }
+  ];
+
+  const lista = document.getElementById("lista");
+  const busca = document.getElementById("busca");
+  const precoMax = document.getElementById("preco-max");
+  const ordenar = document.getElementById("ordenar");
+  const mensagem = document.getElementById("mensagem");
+
+  function formatarPreco(valor) {
+    let [inteiro, centavos] = valor.toFixed(2).split(".");
+    inteiro = inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return `R$ ${inteiro},${centavos}`;
+  }
+
+  const itens = produtos.map(p => {
+    const el = document.createElement("div");
+    el.className = "produto";
+
+    const nome = document.createElement("div");
+    nome.className = "nome";
+    nome.textContent = p.nome;
+
+    const preco = document.createElement("div");
+    preco.className = "preco";
+    preco.textContent = formatarPreco(p.preco);
+
+    el.append(nome, preco);
+    return { el, nome: p.nome, preco: p.preco };
+  });
+
+  function atualizar() {
+    const termo = busca.value.trim().toLowerCase();
+    const limite = precoMax.value === "" ? Infinity : parseFloat(precoMax.value);
+    const direcao = ordenar.value;
+
+    const ordenados = [...itens].sort((a, b) =>
+      direcao === "asc" ? a.preco - b.preco : b.preco - a.preco
+    );
+
+    lista.innerHTML = "";
+    let visiveis = 0;
+
+    for (const item of ordenados) {
+      const passaNome = item.nome.toLowerCase().includes(termo);
+      const passaPreco = item.preco <= limite;
+      const visivel = passaNome && passaPreco;
+
+      item.el.style.display = visivel ? "" : "none";
+      lista.appendChild(item.el);
+      if (visivel) visiveis++;
+    }
+
+    mensagem.style.display = visiveis === 0 ? "block" : "none";
+  }
+
+  busca.addEventListener("input", atualizar);
+  precoMax.addEventListener("input", atualizar);
+  ordenar.addEventListener("change", atualizar);
+
+  atualizar();
+</script>
+
+</body>
+</html>

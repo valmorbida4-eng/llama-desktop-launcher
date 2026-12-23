@@ -1,0 +1,71 @@
+{
+  "local-unsloth-iq4xs-mtp1207": {
+    "date": "2026-12-08T19:21:52.717Z",
+    "load_s": 0.083,
+    "tests": {
+      "aritmetica": {
+        "pass": true,
+        "secs": 16.158,
+        "tps": 18.090153283898825,
+        "answer": "**2225**"
+      },
+      "energia": {
+        "pass": true,
+        "secs": 4.281,
+        "tps": 26.038784769914788,
+        "answer": "2640"
+      },
+      "raciocinio": {
+        "pass": true,
+        "secs": 12.213,
+        "tps": 29.24060765881463,
+        "answer": "**Resolvendo:**\n\nSeja P a idade de Pedro hoje. Então João tem 2P.\n\nDaqui a 5 anos:\n- João: 2P + 5\n- Pedro: P + 5\n\nSoma: (2P + 5) + (P + 5) = 40 → 3P + 10 = 40 → 3P = 30 → P = 10\n\nLogo, João tem 2 × 10 = 20 anos.\n\n**Verificação:** hoje 20 + 10 = 30; em 5 anos, 25 + 15 = 40 ✓\n\nResposta: 20"
+      },
+      "logica": {
+        "pass": true,
+        "secs": 3.344,
+        "tps": 27.729221434144463,
+        "answer": "Não"
+      },
+      "conhecimento": {
+        "pass": true,
+        "secs": 2.253,
+        "tps": 23.569782152822306,
+        "answer": "Curitiba"
+      },
+      "json": {
+        "pass": true,
+        "secs": 4.061,
+        "tps": 23.05489221094185,
+        "answer": "{\"nome\": \"Maria Souza\", \"idade\": 34, \"cidade\": \"Cascavel\"}"
+      },
+      "lista": {
+        "pass": true,
+        "secs": 4.632,
+        "tps": 30.410955951077625,
+        "answer": "1. Vermelho\n2. Verde\n3. Azul"
+      },
+      "codigo_js": {
+        "pass": true,
+        "secs": 16.036,
+        "tps": 36.062735306524594,
+        "answer": "```javascript\n/**\n * Calcula a média móvel simples de janela n.\n * @param {number[]} arr - array de valores numéricos\n * @param {number} n - tamanho da janela\n * @returns {number[]} array com arr.length - n + 1 médias (ou [] se n > arr.length)\n */\nfunction mediaMovel(arr, n) {\n  if (!Array.isArray(arr) || !Number.isInteger(n) || n <= 0 || n > arr.length) {\n    return [];\n  }\n\n  const resultado = [];\n  let soma = 0;\n\n  // Soma da primeira janela\n  for (let i = 0; i < n; i++) {\n    soma += arr[i];\n  }\n  resultado.push(soma / n);\n\n  // Desliza a janela: entra um novo valor, sai o mais antigo\n  for (let i = n; i < arr.length; i++) {\n    soma += arr[i] - arr[i - n];\n    resultado.push(soma / n);\n  }\n\n  return resultado;\n}\n```"
+      },
+      "codigo_py": {
+        "pass": true,
+        "secs": 22.083,
+        "tps": 39.981571056139295,
+        "answer": "```python\ndef agrupar_por_turno(registros):\n    \"\"\"Agrupa o total de kg coletados por turno.\n\n    Turnos:\n        \"manha\": horas 6 a 13\n        \"tarde\": horas 14 a 21\n        \"noite\": horas 22, 23, 0 a 5\n\n    Args:\n        registros: lista de dicts no formato {\"hora\": int (0-23), \"kg\": float}.\n\n    Returns:\n        dict {\"manha\": float, \"tarde\": float, \"noite\": float} com os totais\n        de cada turno (todos os turnos sempre presentes, mesmo com 0.0).\n    \"\"\"\n    totais = {\"manha\": 0.0, \"tarde\": 0.0, \"noite\": 0.0}\n\n    for registro in registros:\n        hora = registro[\"hora\"]\n        if not isinstance(hora, int) or not 0 <= hora <= 23:\n            raise ValueError(f\"Hora inválida: {hora!r} (esperado inteiro entre 0 e 23)\")\n\n        if 6 <= hora <= 13:\n            turno = \"manha\"\n        elif 14 <= hora <= 21:\n            turno = \"tarde\"\n        else:  # 22, 23, 0, 1, 2, 3, 4, 5\n            turno = \"noite\"\n\n        totais[turno] += registro[\"kg\"]\n\n    return totais\n```"
+      },
+      "sql": {
+        "pass": false,
+        "secs": 8.209,
+        "tps": 28.192180102748083,
+        "answer": "```sql\nSELECT TOP 5\n       v.cliente,\n       SUM(v.valor) AS total_vendido\nFROM dbo.vendas AS v\nWHERE v.data >= '20260101'\n  AND v.data <  '20270101'\nGROUP BY v.cliente\nORDER BY total_vendido DESC;\n```"
+      }
+    },
+    "score": 9,
+    "total": 10,
+    "avg_tps": 28.237088392702645
+  }
+}

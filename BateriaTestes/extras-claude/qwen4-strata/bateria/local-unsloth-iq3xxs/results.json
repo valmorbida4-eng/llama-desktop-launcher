@@ -1,0 +1,71 @@
+{
+  "local-unsloth-iq3xxs": {
+    "date": "2026-12-06T00:50:09.865Z",
+    "load_s": 0.166,
+    "tests": {
+      "aritmetica": {
+        "pass": true,
+        "secs": 19.302,
+        "tps": 10.042223586144111,
+        "answer": "**2225**"
+      },
+      "energia": {
+        "pass": true,
+        "secs": 5.08,
+        "tps": 14.960291426476989,
+        "answer": "2640"
+      },
+      "raciocinio": {
+        "pass": true,
+        "secs": 21.183,
+        "tps": 13.424787113856652,
+        "answer": "Seja P a idade de Pedro hoje. Então João tem 2P.\n\nDaqui a 5 anos:\n- João: 2P + 5\n- Pedro: P + 5\n\nSoma: (2P + 5) + (P + 5) = 3P + 10 = 40\n\nLogo, 3P = 30, então P = 10 e João tem 2 × 10 = 20 anos.\n\nVerificação: em 5 anos, João terá 25 e Pedro 15; 25 + 15 = 40. ✓\n\nResposta: 20"
+      },
+      "logica": {
+        "pass": true,
+        "secs": 5.114,
+        "tps": 10.660793433873259,
+        "answer": "Não"
+      },
+      "conhecimento": {
+        "pass": true,
+        "secs": 3.883,
+        "tps": 11.535750780151663,
+        "answer": "Curitiba"
+      },
+      "json": {
+        "pass": true,
+        "secs": 7.269,
+        "tps": 14.699696507804408,
+        "answer": "```json\n{\n  \"nome\": \"Maria Souza\",\n  \"idade\": 34,\n  \"cidade\": \"Cascavel\"\n}\n```"
+      },
+      "lista": {
+        "pass": true,
+        "secs": 8.418,
+        "tps": 12.946410437784486,
+        "answer": "1. Vermelho\n2. Verde\n3. Azul"
+      },
+      "codigo_js": {
+        "pass": true,
+        "secs": 23.197,
+        "tps": 12.96771872394833,
+        "answer": "```javascript\nfunction mediaMovel(arr, n) {\n  if (!Array.isArray(arr) || !Number.isInteger(n) || n <= 0 || n > arr.length) {\n    return [];\n  }\n\n  const resultado = [];\n  let soma = 0;\n\n  for (let i = 0; i < arr.length; i++) {\n    soma += arr[i];\n    if (i >= n) {\n      soma -= arr[i - n];\n    }\n    if (i >= n - 1) {\n      resultado.push(soma / n);\n    }\n  }\n\n  return resultado;\n}\n```"
+      },
+      "codigo_py": {
+        "pass": true,
+        "secs": 25.932,
+        "tps": 12.912054886204952,
+        "answer": "```python\ndef agrupar_por_turno(registros):\n    \"\"\"\n    Agrupa registros de coleta por turno e soma os kg coletados.\n\n    Args:\n        registros: lista de dicts no formato {\"hora\": int (0-23), \"kg\": float}\n\n    Returns:\n        dict com chaves \"manha\", \"tarde\" e \"noite\" e o total de kg de cada uma.\n        Os três turnos sempre aparecem, mesmo que o total seja 0.\n    \"\"\"\n    totais = {\"manha\": 0.0, \"tarde\": 0.0, \"noite\": 0.0}\n\n    for registro in registros:\n        hora = registro[\"hora\"]\n        kg = registro[\"kg\"]\n\n        if 6 <= hora <= 13:\n            turno = \"manha\"\n        elif 14 <= hora <= 21:\n            turno = \"tarde\"\n        elif hora >= 22 or hora <= 5:\n            turno = \"noite\"\n        else:\n            continue  # hora inválida: ignorada\n\n        totais[turno] += kg\n\n    return totais\n```"
+      },
+      "sql": {
+        "pass": true,
+        "secs": 14.017,
+        "tps": 14.967122894237052,
+        "answer": "```sql\nSELECT TOP 5\n       cliente,\n       SUM(valor) AS total_vendido\nFROM   vendas\nWHERE  data >= '20260101'\n  AND  data <  '20270101'\nGROUP  BY cliente\nORDER  BY total_vendido DESC;\n```"
+      }
+    },
+    "score": 10,
+    "total": 10,
+    "avg_tps": 12.911684979048193
+  }
+}

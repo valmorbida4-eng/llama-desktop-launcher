@@ -1,0 +1,71 @@
+{
+  "qwen3-coder-30b-a3b-q4km-local": {
+    "date": "2026-12-05T16:52:30.701Z",
+    "load_s": 0.155,
+    "tests": {
+      "aritmetica": {
+        "pass": true,
+        "secs": 32.941,
+        "tps": 9.46364776303026,
+        "answer": "2225"
+      },
+      "energia": {
+        "pass": true,
+        "secs": 6.868,
+        "tps": 5.900958315630459,
+        "answer": "2640"
+      },
+      "raciocinio": {
+        "pass": true,
+        "secs": 24.149,
+        "tps": 9.273784449743468,
+        "answer": "Seja a idade de Pedro hoje $ x $. Então, a idade de João é $ 2x $.  \nDaqui a 5 anos, Pedro terá $ x + 5 $ anos e João terá $ 2x + 5 $ anos.  \nA soma das idades daqui a 5 anos será:  \n$$\n(x + 5) + (2x + 5) = 40\n$$  \n$$\n3x + 10 = 40\n$$  \n$$\n3x = 30 \\Rightarrow x = 10\n$$  \nPortanto, João tem $ 2x = 20 $ anos hoje.\n\nResposta: 20"
+      },
+      "logica": {
+        "pass": true,
+        "secs": 3.787,
+        "tps": 10.286213901818089,
+        "answer": "Não."
+      },
+      "conhecimento": {
+        "pass": true,
+        "secs": 1.696,
+        "tps": 6.7696900666645226,
+        "answer": "Curitiba."
+      },
+      "json": {
+        "pass": true,
+        "secs": 8.859,
+        "tps": 13.540948311298663,
+        "answer": "{\n  \"nome\": \"Maria Souza\",\n  \"idade\": 34,\n  \"cidade\": \"Cascavel\"\n}"
+      },
+      "lista": {
+        "pass": true,
+        "secs": 4.305,
+        "tps": 16.505756700067547,
+        "answer": "1. Vermelho\n2. Verde\n3. Azul"
+      },
+      "codigo_js": {
+        "pass": true,
+        "secs": 12.153,
+        "tps": 13.699350147561573,
+        "answer": "```javascript\nfunction mediaMovel(arr, n) {\n    if (n > arr.length) return [];\n    \n    const resultado = [];\n    \n    for (let i = 0; i <= arr.length - n; i++) {\n        let soma = 0;\n        for (let j = 0; j < n; j++) {\n            soma += arr[i + j];\n        }\n        resultado.push(soma / n);\n    }\n    \n    return resultado;\n}\n```"
+      },
+      "codigo_py": {
+        "pass": true,
+        "secs": 19.341,
+        "tps": 11.882554461311862,
+        "answer": "```python\ndef agrupar_por_turno(registros):\n    # Inicializa o dicionário com os turnos e valores 0\n    totais = {\"manha\": 0.0, \"tarde\": 0.0, \"noite\": 0.0}\n    \n    # Processa cada registro\n    for registro in registros:\n        hora = registro[\"hora\"]\n        kg = registro[\"kg\"]\n        \n        # Verifica a que turno o registro pertence\n        if 6 <= hora <= 13:\n            totais[\"manha\"] += kg\n        elif 14 <= hora <= 21:\n            totais[\"tarde\"] += kg\n        elif hora >= 22 or hora <= 5:\n            totais[\"noite\"] += kg\n    \n    return totais\n```"
+      },
+      "sql": {
+        "pass": true,
+        "secs": 4.991,
+        "tps": 17.985611510791365,
+        "answer": "SELECT TOP 5 cliente, SUM(valor) AS total_valor\nFROM vendas\nWHERE YEAR(data) = 2026\nGROUP BY cliente\nORDER BY total_valor DESC;"
+      }
+    },
+    "score": 10,
+    "total": 10,
+    "avg_tps": 11.530851562791781
+  }
+}

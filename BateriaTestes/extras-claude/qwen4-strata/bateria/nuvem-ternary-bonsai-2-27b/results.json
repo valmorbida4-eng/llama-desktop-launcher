@@ -1,0 +1,71 @@
+{
+  "nuvem-ternary-bonsai-2-27b": {
+    "date": "2026-12-05T14:53:43.637Z",
+    "load_s": 0.105,
+    "tests": {
+      "aritmetica": {
+        "pass": true,
+        "secs": 29.767,
+        "tps": 3.6953673531091478,
+        "answer": "2225"
+      },
+      "energia": {
+        "pass": true,
+        "secs": 33.801,
+        "tps": 6.212833939824265,
+        "answer": "2640"
+      },
+      "raciocinio": {
+        "pass": true,
+        "secs": 24.763,
+        "tps": 9.247667891612485,
+        "answer": "Se Pedro tem p anos, João tem 2p. Daqui a 5 anos: (p+5) + (2p+5) = 40 → 3p + 10 = 40 → p = 10.\n\nJoão hoje tem 2 × 10 = 20 anos.\n\nResposta: 20"
+      },
+      "logica": {
+        "pass": true,
+        "secs": 22.299,
+        "tps": 5.695322660208978,
+        "answer": "Não"
+      },
+      "conhecimento": {
+        "pass": true,
+        "secs": 20.774,
+        "tps": 3.369596611148551,
+        "answer": "Curitiba"
+      },
+      "json": {
+        "pass": true,
+        "secs": 22.726,
+        "tps": 5.192290768283024,
+        "answer": "{\"nome\": \"Maria Souza\", \"idade\": 34, \"cidade\": \"Cascavel\"}"
+      },
+      "lista": {
+        "pass": true,
+        "secs": 22.541,
+        "tps": 5.279268887804445,
+        "answer": "1. Vermelho\n2. Verde\n3. Azul"
+      },
+      "codigo_js": {
+        "pass": true,
+        "secs": 23.351,
+        "tps": 5.866986424564259,
+        "answer": "```javascript\nfunction mediaMovel(arr, n) {\n  if (n <= 0 || n > arr.length) return [];\n  const result = [];\n  let sum = 0;\n  for (let i = 0; i < arr.length; i++) {\n    sum += arr[i];\n    if (i >= n) sum -= arr[i - n];\n    if (i >= n - 1) result.push(sum / n);\n  }\n  return result;\n}\n```"
+      },
+      "codigo_py": {
+        "pass": true,
+        "secs": 31.581,
+        "tps": 15.76897501662392,
+        "answer": "```python\ndef agrupar_por_turno(registros):\n    totais = {\"manha\": 0.0, \"tarde\": 0.0, \"noite\": 0.0}\n    for reg in registros:\n        hora = reg[\"hora\"]\n        if 6 <= hora <= 13:\n            turno = \"manha\"\n        elif 14 <= hora <= 21:\n            turno = \"tarde\"\n        else:\n            turno = \"noite\"\n        totais[turno] += reg[\"kg\"]\n    return totais\n```"
+      },
+      "sql": {
+        "pass": true,
+        "secs": 30.76,
+        "tps": 11.573472041612483,
+        "answer": "```sql\nSELECT TOP 5 cliente, SUM(valor) AS total_valor\nFROM vendas\nWHERE data >= '2026-01-01' AND data < '2027-01-01'\nGROUP BY cliente\nORDER BY total_valor DESC;\n```"
+      }
+    },
+    "score": 10,
+    "total": 10,
+    "avg_tps": 7.190178159479156
+  }
+}

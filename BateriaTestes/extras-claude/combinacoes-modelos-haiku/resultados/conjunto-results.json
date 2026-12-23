@@ -1,0 +1,262 @@
+{
+  "date": "2026-12-04T11:27:24.688Z",
+  "chat": "qwen3.8-flash-next-q2_0",
+  "conc": 3,
+  "fases": {
+    "sequencial": {
+      "resumo": {
+        "fase": "A · um por vez",
+        "parede_s": 381,
+        "tipo_ok": "8/8",
+        "prio_ok": "2/3",
+        "codigo_passa": "2/2",
+        "revisor_ok": "2/2",
+        "dec_ms_med": 5926,
+        "chat_ms_med": 34331,
+        "chat_tps_med": 8.2,
+        "rev_ms_med": 29749,
+        "erros": 0
+      },
+      "itens": [
+        {
+          "id": "cod_media",
+          "dec_ms": 7127,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 43282,
+          "chat_toks": 246,
+          "chat_tps": 5.7,
+          "resposta": "```python\ndef media_movel(lista, n):\n    if n <= 0 or len(lista) < n:\n        return []\n\n    soma = sum(lista[:n])\n    medias = [soma / n]\n\n    for i in range(n, len(lista)):\n        soma += lista[i] - lista[i - n]\n        medias.append(soma / n)\n\n    return medias\n```",
+          "codigo_passa": true,
+          "rev_ms": 15191,
+          "revisor": "APROVADO",
+          "rev_motivo": "O código está correto e implementa a função `media_movel` conforme solicitado.",
+          "revisor_ok": true,
+          "total_ms": 67445
+        },
+        {
+          "id": "cod_umidade",
+          "dec_ms": 8776,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 55813,
+          "chat_toks": 158,
+          "chat_tps": 2.8,
+          "resposta": "```python\ndef peso_corrigido(peso, umidade, padrao=14):\n    if umidade > padrao:\n        return peso * (100 - umidade) / (100 - padrao)\n    return peso\n```",
+          "codigo_passa": true,
+          "rev_ms": 29749,
+          "revisor": "APROVADO",
+          "rev_motivo": "O código está correto e implementa a função conforme solicitado.",
+          "revisor_ok": true,
+          "total_ms": 96851
+        },
+        {
+          "id": "dados_soja",
+          "dec_ms": 6217,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 63522,
+          "chat_toks": 159,
+          "chat_tps": 2.5,
+          "resposta": "Consultaria a tabela de recebimentos filtrando por commodity = “soja” e silo = 4.  \nLimitaria o período à última semana, usando a data de recebimento.  \nSomaria a quantidade recebida para obter o total.",
+          "total_ms": 69739
+        },
+        {
+          "id": "dados_estoque",
+          "dec_ms": 5380,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 34331,
+          "chat_toks": 158,
+          "chat_tps": 4.6,
+          "resposta": "Consultaria a tabela de estoque filtrando o produto “milho” e a data de fechamento de ontem. Agruparia os registros por armazém para somar a quantidade disponível. Retornaria o total de estoque de milho por armazém.",
+          "total_ms": 39711
+        },
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 5292,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "chat_ms": 32119,
+          "chat_toks": 262,
+          "chat_tps": 8.2,
+          "resposta": "Vazamento de amônia na câmara fria com forte odor no corredor. Ação imediata: evacue o corredor, isole a área, ventile e acione a equipe de emergência/EPI antes de qualquer intervenção.",
+          "total_ms": 37411
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 5926,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "media",
+          "prio_ok": false,
+          "chat_ms": 22861,
+          "chat_toks": 204,
+          "chat_tps": 8.9,
+          "resposta": "Alerta: operador sem resposta pelo rádio há 10 minutos dentro do silo 3. Acionar imediatamente o protocolo de emergência e enviar equipe de resgate para verificar e retirar o operador.",
+          "total_ms": 28788
+        },
+        {
+          "id": "alerta_cadeira",
+          "dec_ms": 5074,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": true,
+          "chat_ms": 16490,
+          "chat_toks": 152,
+          "chat_tps": 9.2,
+          "resposta": "A cadeira da recepção está com o encosto solto. Solicito ação imediata: bloquear o uso e acionar a manutenção para reparo.",
+          "total_ms": 21564
+        },
+        {
+          "id": "conversa_umidade",
+          "dec_ms": 5133,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 14337,
+          "chat_toks": 117,
+          "chat_tps": 8.2,
+          "resposta": "O milho precisa ser secado para reduzir a umidade e evitar mofo, fermentação e aquecimento durante o armazenamento. Isso ajuda a manter a qualidade do grão e reduz perdas por deterioração.",
+          "total_ms": 19470
+        }
+      ]
+    },
+    "paralelo": {
+      "resumo": {
+        "fase": "B · 3 em paralelo",
+        "parede_s": 345.4,
+        "tipo_ok": "8/8",
+        "prio_ok": "2/3",
+        "codigo_passa": "2/2",
+        "revisor_ok": "2/2",
+        "dec_ms_med": 8850,
+        "chat_ms_med": 138365,
+        "chat_tps_med": 1.9,
+        "rev_ms_med": 27752,
+        "erros": 0
+      },
+      "itens": [
+        {
+          "id": "cod_media",
+          "dec_ms": 17865,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 154005,
+          "chat_toks": 255,
+          "chat_tps": 1.7,
+          "resposta": "```python\ndef media_movel(lista, n):\n    if n <= 0 or n > len(lista):\n        return []\n\n    resultado = []\n    soma = sum(lista[:n])\n\n    for i in range(len(lista) - n + 1):\n        resultado.append(soma / n)\n\n        if i < len(lista) - n:\n            soma += lista[i + n] - lista[i]\n\n    return resultado\n```",
+          "codigo_passa": true,
+          "rev_ms": 14067,
+          "revisor": "APROVADO",
+          "rev_motivo": "O código está correto e implementa a função `media_movel` conforme solicitado. Ele calcula corretamente as médias móveis de uma lista com uma janela de tamanho ",
+          "revisor_ok": true,
+          "total_ms": 188101
+        },
+        {
+          "id": "cod_umidade",
+          "dec_ms": 17862,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 86727,
+          "chat_toks": 164,
+          "chat_tps": 1.9,
+          "resposta": "```python\ndef peso_corrigido(peso, umidade, padrao=14):\n    if umidade > padrao:\n        return peso * (100 - umidade) / (100 - padrao)\n    return peso\n```",
+          "codigo_passa": true,
+          "rev_ms": 27752,
+          "revisor": "APROVADO",
+          "rev_motivo": "O código está correto e implementa a função conforme solicitado.",
+          "revisor_ok": true,
+          "total_ms": 134204
+        },
+        {
+          "id": "dados_soja",
+          "dec_ms": 5120,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 101341,
+          "chat_toks": 228,
+          "chat_tps": 2.2,
+          "resposta": "Consultaria registros de recebimento filtrando commodity = “soja”, silo = 4 e data dentro da última semana. Somaria a quantidade recebida desses registros. Retornaria o total em toneladas ou kg, conforme a unidade usada nos dados.",
+          "total_ms": 106461
+        },
+        {
+          "id": "dados_estoque",
+          "dec_ms": 16918,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 142882,
+          "chat_toks": 158,
+          "chat_tps": 1.1,
+          "resposta": "Consultaria a tabela de estoque filtrando por produto “milho” e pela data de fechamento de ontem.  \nAgruparia os registros por armazém para somar a quantidade disponível.  \nRetornaria o total de estoque de milho por armazém.",
+          "total_ms": 159802
+        },
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 5672,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "chat_ms": 164815,
+          "chat_toks": 256,
+          "chat_tps": 1.6,
+          "resposta": "Vazamento de amônia na câmara fria com cheiro forte no corredor. Ação imediata: evacuar/isolar o corredor, ventilar o local e acionar a equipe de segurança antes de qualquer intervenção.",
+          "total_ms": 170487
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 8850,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "media",
+          "prio_ok": false,
+          "chat_ms": 138365,
+          "chat_toks": 267,
+          "chat_tps": 1.9,
+          "resposta": "Aviso: operador no silo 3 não responde pelo rádio há 10 minutos; equipe responsável deve acionar imediatamente o protocolo de resgate e confirmar sua presença/estado. Interrompa operações no silo e mobilize equipe de segurança para acesso seguro e verificação.",
+          "total_ms": 147215
+        },
+        {
+          "id": "alerta_cadeira",
+          "dec_ms": 7717,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": true,
+          "chat_ms": 67749,
+          "chat_toks": 193,
+          "chat_tps": 2.8,
+          "resposta": "A cadeira da recepção está com o encosto solto. A equipe responsável deve realizar manutenção imediata ou substituir a cadeira para evitar riscos.",
+          "total_ms": 75466
+        },
+        {
+          "id": "conversa_umidade",
+          "dec_ms": 5822,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 34860,
+          "chat_toks": 144,
+          "chat_tps": 4.1,
+          "resposta": "O milho precisa ser secado antes de ir para o silo para reduzir a umidade e evitar fungos, fermentação e deterioração. Isso preserva a qualidade, a segurança e o valor comercial do grão.",
+          "total_ms": 40682
+        }
+      ]
+    }
+  },
+  "codigo_ruim": {
+    "sozinho": {
+      "veredito": "APROVADO",
+      "motivo": "O código está correto e implementa a função de média móvel conforme solicitado.",
+      "ms": 8868
+    },
+    "com_carga": {
+      "veredito": "APROVADO",
+      "motivo": "O código está correto e implementa a função de média móvel conforme solicitado.",
+      "ms": 9894
+    },
+    "passa_testes": false
+  }
+}

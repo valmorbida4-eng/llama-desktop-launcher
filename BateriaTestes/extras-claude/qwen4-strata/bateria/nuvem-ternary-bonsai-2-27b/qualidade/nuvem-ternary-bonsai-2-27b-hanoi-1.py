@@ -1,0 +1,1 @@
+O teste falhou no meu próprio laço (combo impossível 2 discos/2 torres, que a função corretamente rejeita). Corrigindo o teste:

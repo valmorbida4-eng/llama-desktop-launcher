@@ -1,0 +1,47 @@
+{
+ "rotulo": "nuvem-claude-haiku-5-5",
+ "modelo": "anthropic/claude-haiku-5-5",
+ "hospital": [
+  {
+   "tentativa": 1,
+   "s": 10.7,
+   "toks": 1911,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "palavras": 303
+  },
+  {
+   "tentativa": 2,
+   "s": 9.2,
+   "toks": 1865,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "palavras": 284
+  }
+ ],
+ "hanoi": [
+  {
+   "tentativa": 1,
+   "s": 15.8,
+   "toks": 3341,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "erro": "RecursionError('maximum recursion depth exceeded')",
+   "ok": false
+  },
+  {
+   "tentativa": 2,
+   "s": 17.4,
+   "toks": 3718,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "n": 23,
+   "valido": "ok",
+   "n_3x3": 7,
+   "valido_3x3": "ok",
+   "n_6x4": 17,
+   "valido_6x4": "ok",
+   "ok": true
+  }
+ ]
+}

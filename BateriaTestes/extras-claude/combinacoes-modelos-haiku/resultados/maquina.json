@@ -1,0 +1,20 @@
+{
+  "hardware": [
+    ["Tipo", "Notebook"],
+    ["CPU", "AMD Ryzen 7 6800H (8 núcleos / 16 threads, Zen 3+)"],
+    ["RAM", "32 GB DDR5-4800 (2 módulos)"],
+    ["GPU dedicada", "NVIDIA GeForce RTX 3060 Laptop, 6 GB VRAM (driver 616.87)"],
+    ["GPU integrada", "AMD Radeon 680M (não usada nos testes)"],
+    ["Disco", "SSD NVMe 1 TB (Kingston NV3)"]
+  ],
+  "software": [
+    ["Sistema", "Windows 11 Pro 25H2 (build 26200)"],
+    ["Llama Desktop Launcher", "0.17.1"],
+    ["Motor do chat", "llama.cpp b12359 (CUDA 12.4)"],
+    ["Motor do decisor e do revisor", "llama.cpp b12359 (CPU)"],
+    ["Motor dos testes de decisores antigos", "llama.cpp b11514 (CUDA)"],
+    ["Strata (Qwen3.8)", "servidor Python do launcher-strata"],
+    ["Claude Haiku", "claude-haiku-5-5, esforço medium, via CLI do Claude Code 2.1.327"],
+    ["Ferramentas", "Node 24.22, Python 3.12"]
+  ]
+}

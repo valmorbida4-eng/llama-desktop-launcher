@@ -1,0 +1,52 @@
+{
+ "rotulo": "nuvem-inkling-2-mini",
+ "modelo": "openrouter/thinkingmachines/inkling-2-mini",
+ "hospital": [
+  {
+   "tentativa": 1,
+   "s": 12.2,
+   "toks": 1519,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "palavras": 396
+  },
+  {
+   "tentativa": 2,
+   "s": 15.2,
+   "toks": 1169,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "palavras": 341
+  }
+ ],
+ "hanoi": [
+  {
+   "tentativa": 1,
+   "s": 124.1,
+   "toks": 16100,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "n": 23,
+   "valido": "ok",
+   "n_3x3": 7,
+   "valido_3x3": "ok",
+   "n_6x4": 17,
+   "valido_6x4": "ok",
+   "ok": true
+  },
+  {
+   "tentativa": 2,
+   "s": 249.9,
+   "toks": 32407,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "n": 23,
+   "valido": "ok",
+   "n_3x3": 7,
+   "valido_3x3": "ok",
+   "n_6x4": 17,
+   "valido_6x4": "ok",
+   "ok": true
+  }
+ ]
+}

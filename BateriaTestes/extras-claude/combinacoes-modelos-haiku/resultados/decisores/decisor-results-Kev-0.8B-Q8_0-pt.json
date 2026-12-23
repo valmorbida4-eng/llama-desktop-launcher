@@ -1,0 +1,204 @@
+{
+  "date": "2026-12-03T21:20:24.440Z",
+  "cases": {
+    "triagem_manut": {
+      "pass": true,
+      "expect": "manutencao",
+      "got": "manutencao",
+      "conf": 0.990421297371619,
+      "ms": 1046,
+      "raw": {
+        "type": "choice",
+        "choice": "manutencao",
+        "probabilities": {
+          "manutencao": 0.9928159730287143,
+          "ti": 0.002459997115137195,
+          "financeiro": 0.0018543639334991618,
+          "rh": 0.0028696659226493553
+        },
+        "confidence": 0.990421297371619
+      }
+    },
+    "triagem_ti": {
+      "pass": true,
+      "expect": "ti",
+      "got": "ti",
+      "conf": 0.9408615409097315,
+      "ms": 786,
+      "raw": {
+        "type": "choice",
+        "choice": "ti",
+        "probabilities": {
+          "manutencao": 0.021991861554795215,
+          "ti": 0.9556461556822986,
+          "financeiro": 0.017514825154925345,
+          "rh": 0.004847157607980991
+        },
+        "confidence": 0.9408615409097315
+      }
+    },
+    "triagem_fin": {
+      "pass": true,
+      "expect": "financeiro",
+      "got": "financeiro",
+      "conf": 0.962032433661713,
+      "ms": 852,
+      "raw": {
+        "type": "choice",
+        "choice": "financeiro",
+        "probabilities": {
+          "manutencao": 0.005725584973980563,
+          "ti": 0.011934152085417532,
+          "financeiro": 0.9715243252462847,
+          "rh": 0.010815937694317119
+        },
+        "confidence": 0.962032433661713
+      }
+    },
+    "triagem_rh": {
+      "pass": true,
+      "expect": "rh",
+      "got": "rh",
+      "conf": 0.9265432621985462,
+      "ms": 815,
+      "raw": {
+        "type": "choice",
+        "choice": "rh",
+        "probabilities": {
+          "manutencao": 0.011578272316671016,
+          "ti": 0.011330810597169788,
+          "financeiro": 0.03218347043724948,
+          "rh": 0.9449074466489097
+        },
+        "confidence": 0.9265432621985462
+      }
+    },
+    "sentimento_neg": {
+      "pass": true,
+      "expect": "negativo",
+      "got": "negativo",
+      "conf": 0.7809642450879634,
+      "ms": 618,
+      "raw": {
+        "type": "choice",
+        "choice": "negativo",
+        "probabilities": {
+          "positivo": 0.0062215769467355575,
+          "neutro": 0.1398022596612888,
+          "negativo": 0.8539761633919756
+        },
+        "confidence": 0.7809642450879634
+      }
+    },
+    "sentimento_pos": {
+      "pass": true,
+      "expect": "positivo",
+      "got": "positivo",
+      "conf": 0.8321408907780964,
+      "ms": 581,
+      "raw": {
+        "type": "choice",
+        "choice": "positivo",
+        "probabilities": {
+          "positivo": 0.8880939271853976,
+          "neutro": 0.10223321400357682,
+          "negativo": 0.009672858811025664
+        },
+        "confidence": 0.8321408907780964
+      }
+    },
+    "urgencia_alta": {
+      "pass": false,
+      "expect": "alta",
+      "got": "media",
+      "conf": 0.28628514462136895,
+      "ms": 592,
+      "raw": {
+        "type": "choice",
+        "choice": "media",
+        "probabilities": {
+          "alta": 0.25108661116941117,
+          "media": 0.524190096414246,
+          "baixa": 0.22472329241634287
+        },
+        "confidence": 0.28628514462136895
+      }
+    },
+    "urgencia_baixa": {
+      "pass": false,
+      "expect": "baixa",
+      "got": "alta",
+      "conf": 0.3095518706426577,
+      "ms": 567,
+      "raw": {
+        "type": "choice",
+        "choice": "alta",
+        "probabilities": {
+          "alta": 0.5397012470951051,
+          "media": 0.27831062659335754,
+          "baixa": 0.18198812631153724
+        },
+        "confidence": 0.3095518706426577
+      }
+    },
+    "roteamento_codigo": {
+      "pass": true,
+      "expect": "codigo",
+      "got": "codigo",
+      "conf": 0.8927313755683289,
+      "ms": 627,
+      "raw": {
+        "type": "choice",
+        "choice": "codigo",
+        "probabilities": {
+          "codigo": 0.9284875837122194,
+          "conversa": 0.059182119653931206,
+          "dados": 0.012330296633849448
+        },
+        "confidence": 0.8927313755683289
+      }
+    },
+    "roteamento_dados": {
+      "pass": true,
+      "expect": "dados",
+      "got": "dados",
+      "conf": 0.6476468725992188,
+      "ms": 595,
+      "raw": {
+        "type": "choice",
+        "choice": "dados",
+        "probabilities": {
+          "codigo": 0.050137557440879374,
+          "conversa": 0.18476452749297476,
+          "dados": 0.7650979150661459
+        },
+        "confidence": 0.6476468725992188
+      }
+    },
+    "simnao_sim": {
+      "pass": true,
+      "expect": true,
+      "got": true,
+      "conf": 0.5128729945502607,
+      "ms": 440,
+      "raw": {
+        "type": "noul",
+        "noul": 0.5128729945502607
+      }
+    },
+    "simnao_nao": {
+      "pass": true,
+      "expect": false,
+      "got": false,
+      "conf": 0.5971314079824186,
+      "ms": 420,
+      "raw": {
+        "type": "noul",
+        "noul": 0.4028685920175814
+      }
+    }
+  },
+  "score": 10,
+  "total": 12,
+  "median_ms": 618
+}

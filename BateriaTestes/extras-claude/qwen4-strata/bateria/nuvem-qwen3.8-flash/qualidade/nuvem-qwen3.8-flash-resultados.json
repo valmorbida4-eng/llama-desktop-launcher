@@ -1,0 +1,52 @@
+{
+ "rotulo": "nuvem-qwen3.8-flash",
+ "modelo": "openrouter/qwen/qwen3.8-flash",
+ "hospital": [
+  {
+   "tentativa": 1,
+   "s": 23.2,
+   "toks": 2078,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "palavras": 285
+  },
+  {
+   "tentativa": 2,
+   "s": 11.8,
+   "toks": 947,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "palavras": 323
+  }
+ ],
+ "hanoi": [
+  {
+   "tentativa": 1,
+   "s": 36.1,
+   "toks": 3990,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "n": 23,
+   "valido": "ok",
+   "n_3x3": 7,
+   "valido_3x3": "ok",
+   "n_6x4": 17,
+   "valido_6x4": "ok",
+   "ok": true
+  },
+  {
+   "tentativa": 2,
+   "s": 47.8,
+   "toks": 5678,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "n": 23,
+   "valido": "ok",
+   "n_3x3": 7,
+   "valido_3x3": "ok",
+   "n_6x4": 17,
+   "valido_6x4": "ok",
+   "ok": true
+  }
+ ]
+}

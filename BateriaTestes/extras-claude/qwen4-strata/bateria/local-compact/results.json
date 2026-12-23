@@ -1,0 +1,71 @@
+{
+  "qwen4-35b-a3b-compact-strata": {
+    "date": "2026-12-05T14:47:43.133Z",
+    "load_s": 0.146,
+    "tests": {
+      "aritmetica": {
+        "pass": true,
+        "secs": 5.376,
+        "tps": 24.2,
+        "answer": "2225"
+      },
+      "energia": {
+        "pass": true,
+        "secs": 2.113,
+        "tps": 27,
+        "answer": "2640"
+      },
+      "raciocinio": {
+        "pass": true,
+        "secs": 10.795,
+        "tps": 26.3,
+        "answer": "## Raciocínio\n\nSejam as idades atuais: Pedro = P, João = 2P.\n\nDaqui a 5 anos:\n- João: 2P + 5\n- Pedro: P + 5\n\nSoma: (2P + 5) + (P + 5) = 40 → 3P + 10 = 40 → 3P = 30 → P = 10\n\nPortanto, João hoje tem 2 × 10 = 20 anos.\n\nVerificação: em 5 anos, João terá 25 e Pedro 15; 25 + 15 = 40 ✓\n\nResposta: 20"
+      },
+      "logica": {
+        "pass": true,
+        "secs": 1.618,
+        "tps": 24.3,
+        "answer": "Não"
+      },
+      "conhecimento": {
+        "pass": true,
+        "secs": 1.713,
+        "tps": 26.3,
+        "answer": "Curitiba"
+      },
+      "json": {
+        "pass": true,
+        "secs": 1.794,
+        "tps": 25.3,
+        "answer": "{\"nome\": \"Maria Souza\", \"idade\": 34, \"cidade\": \"Cascavel\"}"
+      },
+      "lista": {
+        "pass": true,
+        "secs": 4.045,
+        "tps": 25.4,
+        "answer": "1. Vermelho\n2. Verde\n3. Azul"
+      },
+      "codigo_js": {
+        "pass": true,
+        "secs": 14.661,
+        "tps": 27.8,
+        "answer": "```javascript\nfunction mediaMovel(arr, n) {\n  if (n > arr.length || n <= 0) return [];\n\n  const resultado = [];\n  let soma = 0;\n\n  // primeira janela\n  for (let i = 0; i < n; i++) {\n    soma += arr[i];\n  }\n  resultado.push(soma / n);\n\n  // deslizar a janela\n  for (let i = n; i < arr.length; i++) {\n    soma += arr[i] - arr[i - n];\n    resultado.push(soma / n);\n  }\n\n  return resultado;\n}\n```"
+      },
+      "codigo_py": {
+        "pass": true,
+        "secs": 32.832,
+        "tps": 27.3,
+        "answer": "```python\ndef agrupar_por_turno(registros):\n    \"\"\"Agrupa o total de kg por turno.\n\n    Turnos:\n      \"manha\" -> horas 6 a 13\n      \"tarde\" -> horas 14 a 21\n      \"noite\" -> horas 22, 23 e 0 a 5\n\n    Retorna um dict com os três turnos sempre presentes (mesmo com 0.0).\n    \"\"\"\n    totais = {\"manha\": 0.0, \"tarde\": 0.0, \"noite\": 0.0}\n\n    def turno(hora):\n        if 6 <= hora <= 13:\n            return \"manha\"\n        if 14 <= hora <= 21:\n            return \"tarde\"\n        return \"noite\"  # 22-23 e 0-5\n\n    for registro in registros:\n        hora = registro[\"hora\"]\n        if not 0 <= hora <= 23:\n            raise ValueError(f\"hora inválida: {hora} (esperado 0-23)\")\n        totais[turno(hora)] += registro[\"kg\"]\n\n    return totais\n```"
+      },
+      "sql": {
+        "pass": true,
+        "secs": 9.051,
+        "tps": 24.2,
+        "answer": "```sql\nSELECT TOP 5\n    cliente,\n    SUM(valor) AS total_valor\nFROM vendas\nWHERE YEAR(data) = 2026\nGROUP BY cliente\nORDER BY total_valor DESC;\n```"
+      }
+    },
+    "score": 10,
+    "total": 10,
+    "avg_tps": 25.810000000000002
+  }
+}

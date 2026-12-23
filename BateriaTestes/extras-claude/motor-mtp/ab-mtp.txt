@@ -1,0 +1,214 @@
+##### antigo-n2
+pronto em 17s
+=== 18,1s | 122 tokens | 12,1 tok/s | MTP aceito 60% | prompt 6 tok/s
+A capital do Paraná é Curitiba, que tem como um de seus pontos turísticos mais conhecidos o Jardim Botânico, com sua estufa de vidros em estilo art noveau.
+=== 31,4s | 600 tokens | 22,9 tok/s | MTP aceito 47% | prompt 8 tok/s
+## Como funciona uma cooperativa agroindustrial
+
+Uma cooperativa agroindustrial é uma sociedade formada por produtores que se reúnem para processar, beneficiar e comercializar, de forma conjunta, os produtos do campo. Cada produtor torna-se cooperado mediante a integralização de uma quota-parte e passa a integrar o quadro social, com direito a voto. A gestão é democrática: rege o princípio "um cooperado, um voto", independentemente do tamanho da propriedade, e as decisões são tomadas em assembleia geral, com conselhos eleitos e administração contratada ou voluntária.
+
+O cooperado entrega sua produção à cooperativa, que realiza a industrialização — por exemplo, o beneficiamento de grãos, o processamento de leite, o abate e desossamento de carnes, a lavagem e empacotamento de frutas. O produto final é negociado em escala, alcançando atacadistas, indústrias e até mercados externos. O resultado apurado, chamado sobra, é distribuído aos cooperados na proporção de suas operações com a cooperativa, após a formação de fundos de reserva. Parte dos recursos é reinvestida em plantas, equipamentos e assistência técnica.
+
+## Vantagens para o produtor rural
+
+- **Melhores preços de venda**, pela união de volumes e pelo acesso a mercados mais rentadores;
+- **Redução de custos**, com compras conjuntas de insumos, embalagens e insumos industriais;
+- **Adição de valor**, pois o produto processado vale mais que a *in natura*;
+- **Assistência técnica e capacitação**, elevando a produtividade e a  [...]
+=== 40,3s | 1170 tokens | 32,6 tok/s | MTP aceito 76% | prompt 10 tok/s
+```python
+def is_prime(n: int) -> bool:
+    """
+    Retorna True se n é primo.
+
+    Usa Miller-Rabin com bases fixas, determinístico para todo n < 2**64
+    (e também para n < 3.317.044.064.679.887.385.961.981).
+    Complexidade: O(log^3 n) aproximadamente.
+    """
+    if n < 2:
+        return False
+
+    small_primes = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+
+    # Trial division rápida: elimina a maioria dos casos e evita falsos positivos
+    for p in small_primes:
+        if n % p == 0:
+            return n == p
+
+    # Escreve n - 1 = d * 2**s com d ímpar
+    d, s = n - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+
+    for a in small_primes:
+        x = pow(a, d, n)          # exponenciação modular rápida
+        if x == 1 or x == n - 1:
+            continue
+        for _ in range(s - 1):
+            x = x * x % n
+            if x == n - 1:
+                break
+        else:
+            return False          # 'a' é testemunha: n é composto
+    return True
+
+
+if __name__ == "__main__":
+    # Casos simples
+    print(is_prime(1))        # False
+    print(is_prime(2))        # True
+    print(is_prime(97))       # True
+    print(is_prime(1_000_003))# True
+    print(is_prime(1_000_005))# False
+
+    # Crivo de primos até 50
+    print([k for k in range(50) if is_prime(k)])
+
+    # Números grandes: primo de Mersenne 2**61 - 1
+    print(is_prime(2**61 - 1))  # True
+```
+5640 MiB
+##### novo-n2
+pronto em 12s
+=== 13,5s | 122 tokens | 14,5 tok/s | MTP aceito 63% | prompt 9 tok/s
+A capital do Paraná é Curitiba, que tem como um de seus pontos turísticos mais conhecidos o Jardim Botânico, com sua estufa de vidros em estilo art noveau.
+=== 28,7s | 600 tokens | 24,5 tok/s | MTP aceito 51% | prompt 10 tok/s
+## Como funciona uma cooperativa agroindustrial
+
+Uma cooperativa agroindustrial é uma sociedade formada por produtores que se reúnem para processar, beneficiar e comercializar, de forma conjunta, os produtos do campo. Cada produtor torna-se cooperado mediante a integralização de uma quota-parte e passa a integrar o quadro social, com direito a voto. A gestão é democrática: rege o princípio "um cooperado, um voto", independentemente do tamanho da propriedade, e as decisões são tomadas em assembleia geral, com conselhos eleitos e administração contratada ou voluntária.
+
+O cooperado entrega sua produção à cooperativa, que realiza a industrialização — por exemplo, o beneficiamento de grãos, o processamento de leite, o abate e desossamento de carnes, a lavagem e empacotamento de frutas. O produto final é negociado em escala, alcançando atacadistas, indústrias e até mercados externos. O resultado apurado, chamado sobra, é distribuído aos cooperados na proporção de suas operações com a cooperativa, após a formação de fundos de reserva. Parte dos recursos é reinvestida em plantas, equipamentos e assistência técnica.
+
+## Vantagens para o produtor rural
+
+- **Melhores preços de venda**, pela união de volumes e pelo acesso a mercados mais rentadores;
+- **Redução de custos**, com compras conjuntas de insumos, embalagens e insumos industriais;
+- **Adição de valor**, pois o produto processado vale mais que a *in natura*;
+- **Assistência técnica e capacitação**, elevando a produtividade e a  [...]
+=== 40,5s | 1195 tokens | 33,0 tok/s | MTP aceito 86% | prompt 10 tok/s
+```python
+def is_prime(n: int) -> bool:
+    """
+    Retorna True se n é primo.
+
+    Usa Miller-Rabin com bases fixas, determinístico para todo n < 2**64
+    (e também para n < 3.317.044.064.679.887.385.961.981).
+    Complexidade: O(log^3 n) aproximadamente.
+    """
+    if n < 2:
+        return False
+
+    small_primes = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+
+    # Trial division rápida: elimina a maioria dos casos e evita falsos positivos
+    for p in small_primes:
+        if n % p == 0:
+            return n == p
+
+    # Escreve n - 1 = d * 2**s com d ímpar
+    d, s = n - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+
+    for a in small_primes:
+        x = pow(a, d, n)          # exponenciação modular rápida
+        if x == 1 or x == n - 1:
+            continue
+        for _ in range(s - 1):
+            x = x * x % n
+            if x == n - 1:
+                break
+        else:
+            return False          # 'a' é testemunha: n é composto
+    return True
+
+
+if __name__ == "__main__":
+    # Casos simples
+    print(is_prime(1))            # False
+    print(is_prime(2))            # True
+    print(is_prime(97))           # True
+    print(is_prime(1_000_003))    # True
+    print(is_prime(1_000_005))    # False
+
+    # Primos até 50
+    print([k for k in range(51) if is_prime(k)])
+
+    # Números grandes: 2**61 - 1 é o primo de Mersenne M61
+    print(is_prime(2**61 - 1))    # True
+    print(is_prime((2**61 - 1) * 2))  # False
+```
+5641 MiB
+##### novo-n3
+pronto em 11s
+=== 11,8s | 81 tokens | 13,2 tok/s | MTP aceito 53% | prompt 9 tok/s
+A capital do Paraná é Curitiba, que tem como ponto turístico o seu famoso Jardim Botânico, com a icônica estufa de vidro em formato de borboleta.
+=== 31,2s | 576 tokens | 20,7 tok/s | MTP aceito 40% | prompt 13 tok/s
+## Como funciona uma cooperativa agroindustrial
+
+Uma cooperativa agroindustrial é uma sociedade formada por produtores rurais que se reúnem para processar, beneficiar e comercializar, de forma conjunta, o que produzem individualmente. Cada produtor torna-se cooperador mediante a integralização de uma parte social e passa a ter direito de voto, segundo o princípio de que "um cooperador equivale a um voto", independentemente do tamanho da sua propriedade.
+
+Na prática, o cooperador entrega à cooperativa a matéria-prima (leite, cacau, café, mandioca, frutas, carne etc.). A unidade de processamento transforma esse produto — pasteurizando, secando, moendo, embalando — e o comercializa no mercado sob marca própria ou de terceiros. O resultado apurado após o pagamento de custos e de reservas legais é distribuído aos cooperadores na forma de sobras (ou excedentes), proporcionalmente ao volume entregue ou às operações realizadas com a cooperativa.
+
+## Vantagens para o produtor rural
+
+- **Melhores preços de venda:** o produtor deixa de depender do intermediário e passa a receber parte da margem que antes ficava com o comprador.
+- **Adição de valor:** produtos processados e com marca própria valem mais do que a matéria-prima *in natura*.
+- **Escala e poder de negociação:** compras insumos em conjunto e acesso a mercados maiores e mais exigentes.
+- **Assistência técnica e investimento:** a cooperativa oferece orientação agronômica, capacitação e infraestrutura compartilhada.
+- **Acesso a  [...]
+=== 78,0s | 2014 tokens | 27,5 tok/s | MTP aceito 73% | prompt 9 tok/s
+```python
+def is_prime(n: int) -> bool:
+    """Retorna True se n é primo, False caso contrário.
+
+    Estratégia:
+      1. Trial division por pequenos primos (elimina ~80% dos números em O(1)).
+      2. Miller-Rabin determinístico com as bases {2, 3, 5, 7, 11, 13},
+         correto para todo n < 3.317.044.064.679.887.385.961.981 (~3.3e24).
+    Custo: O(log^3 n) em vez de O(sqrt(n)) da divisão por tentativa ingênua.
+    """
+    if not isinstance(n, int) or isinstance(n, bool):
+        raise TypeError("n deve ser um inteiro")
+    if n < 2:
+        return False
+
+    small_primes = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+
+    # Etapa 1: corta os múltiplos de primos pequenos
+    for p in small_primes:
+        if n % p == 0:
+            return n == p
+
+    # Todo composto tem um fator primo <= sqrt(n); sem fatores <= 37 e n < 41^2 => primo
+    if n < 41 * 41:
+        return True
+
+    # Etapa 2: Miller-Rabin
+    d, r = n - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        r += 1
+
+    def is_composite_witness(a: int) -> bool:
+        x = pow(a, d, n)
+        if x == 1 or x == n - 1:
+            return False
+        for _ in range(r - 1):
+            x = x * x % n
+            if x == n - 1:
+                return False
+        return True
+
+    return not any(is_composite_witness(a) for a in small_primes)
+
+
+# ---------------- Exemplo de uso ----------------
+if __name__ == "__main__":
+    testes = [0, 1, 2, 3, 4, 17, 97, 7919, 561, 1_000_003, 2**61 - 1]
+    for n in testes:
+         [...]
+5634 MiB
+FIM

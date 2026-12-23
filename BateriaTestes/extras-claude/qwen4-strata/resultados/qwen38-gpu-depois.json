@@ -1,0 +1,28 @@
+{
+ "rotulo": "depois",
+ "pedidos": [
+  {
+   "tokens": 143,
+   "s": 40.6,
+   "tok_s": 3.5
+  },
+  {
+   "tokens": 300,
+   "s": 44.5,
+   "tok_s": 6.7
+  },
+  {
+   "tokens": 300,
+   "s": 46.9,
+   "tok_s": 6.4
+  }
+ ],
+ "log": [
+  "strata generate: short of GPU memory: 1.86 GiB is free, and the draft layer (0.77 GiB), the head (0.41 GiB) and a working cache need about 2.90 GiB: this start runs without the draft layer (decode is slower; STRATA_MTP_K",
+  "strata generate: expert cache 641 slots, 0.83 GiB of VRAM; policy is",
+  "strata serve: 348 MiB of VRAM free with everything loaded",
+  "strata serve: prompt 70 tokens = 0 reused + 70 read in 13106 ms (5.3 tok/s), 143 generated in 27454 ms (5.2 tok/s), drafts accepted 14 of 39, 1 checkpoints",
+  "strata serve: prompt 80 tokens = 0 reused + 80 read in 4615 ms (17.3 tok/s), 300 generated in 39830 ms (7.5 tok/s), drafts accepted 15 of 17, 1 checkpoints",
+  "strata serve: prompt 69 tokens = 0 reused + 69 read in 8487 ms (8.1 tok/s), 300 generated in 38351 ms (7.8 tok/s), drafts accepted 3 of 3, 1 checkpoints"
+ ]
+}

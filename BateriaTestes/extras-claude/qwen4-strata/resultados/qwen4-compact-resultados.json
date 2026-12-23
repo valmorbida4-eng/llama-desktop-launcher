@@ -1,0 +1,42 @@
+{
+ "rotulo": "qwen4-compact",
+ "modelo": "qwen4-35b-a3b-compact",
+ "hospital": [
+  {
+   "tentativa": 1,
+   "s": 83.2,
+   "toks": 1593,
+   "pensamento_chars": 4623,
+   "fim": "stop",
+   "palavras": 385
+  },
+  {
+   "tentativa": 2,
+   "s": 98,
+   "toks": 1717,
+   "pensamento_chars": 5085,
+   "fim": "stop",
+   "palavras": 384
+  }
+ ],
+ "hanoi": [
+  {
+   "tentativa": 1,
+   "s": 342.1,
+   "toks": 6538,
+   "pensamento_chars": 20493,
+   "fim": "stop",
+   "erro": "TypeError(\"hanoi.<locals>.move() missing 1 required positional argument: 'aux'\")",
+   "ok": false
+  },
+  {
+   "tentativa": 2,
+   "s": 375,
+   "toks": 6734,
+   "pensamento_chars": 19873,
+   "fim": "stop",
+   "erro": "ValueError('too many values to unpack (expected 2)')",
+   "ok": false
+  }
+ ]
+}

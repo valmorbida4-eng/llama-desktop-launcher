@@ -1,0 +1,20 @@
+=== lev-Q4_K_M (engine 1795484005536, decision model type: lev, carga 8s)
+--- bateria pt
+  -> 12/12, mediana 6074 ms
+--- bateria en
+  -> 12/12, mediana 5129 ms
+--- prioridade (8 casos)
+  pt original   6/8  erros: po_faisca→media, cadeira→media
+  pt categorias 7/8  erros: po_faisca→baixa
+  en original   7/8  erros: cadeira→medium
+  en categorias 8/8  
+=== Kev-4B-Q4_K_M (engine 1795484005536, decision model type: kev, carga 7s)
+--- bateria pt
+  -> 11/12, mediana 2204 ms
+--- bateria en
+  -> 12/12, mediana 2107 ms
+--- prioridade (8 casos)
+  pt original   5/8  erros: amonia→media, silo_preso→media, po_faisca→media
+  pt categorias 7/8  erros: po_faisca→media
+  en original   7/8  erros: silo_preso→medium
+  en categorias 6/8  erros: silo_preso→medium, balanca→low

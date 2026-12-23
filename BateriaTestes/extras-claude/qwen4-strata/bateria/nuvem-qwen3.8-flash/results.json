@@ -1,0 +1,71 @@
+{
+  "nuvem-qwen3.8-flash": {
+    "date": "2026-12-05T14:53:43.550Z",
+    "load_s": 0.112,
+    "tests": {
+      "aritmetica": {
+        "pass": true,
+        "secs": 3.899,
+        "tps": 11.797896896640164,
+        "answer": "2225"
+      },
+      "energia": {
+        "pass": true,
+        "secs": 3.379,
+        "tps": 10.654039656703167,
+        "answer": "2640"
+      },
+      "raciocinio": {
+        "pass": true,
+        "secs": 3.403,
+        "tps": 54.65765501028504,
+        "answer": "Seja P a idade de Pedro; então João tem 2P. Daqui a 5 anos: (2P + 5) + (P + 5) = 40, logo 3P + 10 = 40, P = 10. João hoje tem 2P = 20. (Verificação: em 5 anos, 25 + 15 = 40 ✓)\n\nResposta: 20"
+      },
+      "logica": {
+        "pass": true,
+        "secs": 2.308,
+        "tps": 22.530329289428078,
+        "answer": "Não"
+      },
+      "conhecimento": {
+        "pass": true,
+        "secs": 2.157,
+        "tps": 19.007881316643488,
+        "answer": "Curitiba"
+      },
+      "json": {
+        "pass": true,
+        "secs": 3.223,
+        "tps": 13.651877133105803,
+        "answer": "{\"nome\": \"Maria Souza\", \"idade\": 34, \"cidade\": \"Cascavel\"}"
+      },
+      "lista": {
+        "pass": true,
+        "secs": 10.024,
+        "tps": 73.1245011971269,
+        "answer": "1. Vermelho\n2. Verde\n3. Azul"
+      },
+      "codigo_js": {
+        "pass": true,
+        "secs": 2.816,
+        "tps": 47.23011363636364,
+        "answer": "```javascript\nfunction mediaMovel(arr, n) {\n  if (n > arr.length || n <= 0) return [];\n  const resultado = [];\n  let soma = 0;\n  for (let i = 0; i < arr.length; i++) {\n    soma += arr[i];\n    if (i >= n) soma -= arr[i - n];\n    if (i >= n - 1) resultado.push(soma / n);\n  }\n  return resultado;\n}\n```"
+      },
+      "codigo_py": {
+        "pass": true,
+        "secs": 3.72,
+        "tps": 51.344086021505376,
+        "answer": "```python\ndef agrupar_por_turno(registros):\n    totais = {\"manha\": 0.0, \"tarde\": 0.0, \"noite\": 0.0}\n    for r in registros:\n        hora = r[\"hora\"]\n        if 6 <= hora <= 13:\n            totais[\"manha\"] += r[\"kg\"]\n        elif 14 <= hora <= 21:\n            totais[\"tarde\"] += r[\"kg\"]\n        else:\n            totais[\"noite\"] += r[\"kg\"]\n    return totais\n```"
+      },
+      "sql": {
+        "pass": true,
+        "secs": 2.925,
+        "tps": 38.29059829059829,
+        "answer": "```sql\nSELECT TOP 5\n    cliente,\n    SUM(valor) AS total_vendido\nFROM vendas\nWHERE data >= '20260101' AND data < '20270101'\nGROUP BY cliente\nORDER BY total_vendido DESC;\n```"
+      }
+    },
+    "score": 10,
+    "total": 10,
+    "avg_tps": 34.22889784483999
+  }
+}

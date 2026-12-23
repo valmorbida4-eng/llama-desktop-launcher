@@ -1,0 +1,99 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Qwen4-35B-A3B local x modelos na nuvem</title>
+<style>
+@page { size: A4 landscape; margin: 14mm 12mm; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; color: #1d2330; line-height: 1.4; }
+h1 { font-size: 20pt; margin: 0 0 4px; color: #12325b; } h2 { font-size: 14pt; color: #12325b; border-bottom: 2px solid #c9d6ea; padding-bottom: 3px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 14px 0 4px; } .sub { color: #5a6475; margin-bottom: 14px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9pt; page-break-inside: auto; } tr { page-break-inside: avoid; }
+th { background: #12325b; color: #fff; text-align: left; padding: 4px 6px; font-weight: 600; } td { border-bottom: 1px solid #dde3ec; padding: 4px 6px; vertical-align: top; }
+tbody tr:nth-child(even) td { background: #f5f7fb; } .destaque { background: #eaf5ea; border-left: 4px solid #2f7d32; padding: 8px 12px; margin: 10px 0; }
+.alerta { background: #fff5e6; border-left: 4px solid #c77700; padding: 8px 12px; margin: 10px 0; } ul { margin: 4px 0 8px 18px; padding: 0; } li { margin: 2px 0; }
+code { font-family: Consolas, monospace; font-size: 9pt; background: #eef1f6; padding: 0 3px; } .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; break-inside: avoid; } .nw { white-space: nowrap; } h2.quebra { page-break-before: always; }
+.ok { color: #2f7d32; font-weight: 600; } .ruim { color: #b3261e; font-weight: 600; } .local td:first-child { font-weight: 600; }
+</style></head><body>
+<h1>Qwen4-35B-A3B local e comparação com modelos na nuvem</h1>
+<div class="sub">Testes de 04 a 08/12/2026 · Strata (Compact e Balanced), llama.cpp (Qwen4 da Unsloth e Qwen3-Coder) e equivalentes de nuvem via opencode · complemento do relatório “Combinações de modelos locais e Claude Haiku” (02–04/12)</div>
+
+<h2>1. Máquina e software</h2>
+<div class="grid"><div><table><thead><tr><th>Item</th><th>Valor</th></tr></thead><tbody>
+<tr><td>CPU</td><td>AMD Ryzen 7 6800H (8 núcleos / 16 threads)</td></tr>
+<tr><td>RAM</td><td>32 GB DDR5-4800 (~11,7 GB livres durante os testes)</td></tr>
+<tr><td>GPU</td><td>NVIDIA GeForce RTX 3060 Laptop, 6 GB VRAM</td></tr>
+<tr><td>Disco</td><td>SSD NVMe 1 TB</td></tr>
+<tr><td>Sistema</td><td>Windows 11 Pro 25H2 (build 26200)</td></tr>
+</tbody></table></div><div><table><thead><tr><th>Item</th><th>Valor</th></tr></thead><tbody>
+<tr><td>Strata</td><td>motor 0.1.73, controle 0.1.74.4; motor do Qwen4: <code>strata-q4-lite</code></td></tr>
+<tr><td>llama.cpp</td><td>b12359 (CUDA) no Qwen3-Coder; b13023 oficial (CUDA 12.4) no Qwen4 da Unsloth</td></tr>
+<tr><td>Nuvem</td><td>opencode 2.4.5 (OpenRouter e Anthropic), via proxy OpenAI local</td></tr>
+<tr><td>Qwen4 Compact</td><td>contexto 8192, KV int8, PLE-Q4, MTP ligado (11,5 + 11,5 + 0,4 GB)</td></tr>
+<tr><td>Qwen4 Unsloth</td><td>UD-IQ4_XS 20,5 GB / UD-IQ3_XXS 17,2 GB + Engram 11,5 GB (SSD) + MTP Q8_0 2 GB (atualizado em 07/12); <code>-fit on -fitt 256 -c 16384 --spec-type draft-mtp</code>, ~4,8 GB VRAM</td></tr>
+<tr><td>Qwen3-Coder</td><td>Q4_K_M (Unsloth), <code>-ngl 99 -ncmoe 39 -fa on -c 16384</code>, ~5,7 GB VRAM</td></tr>
+</tbody></table></div></div>
+
+<h2>2. Baterias</h2>
+<ul>
+<li><b>10 testes</b> (<code>bench.mjs</code>): aritmética, energia, raciocínio, lógica, conhecimento, JSON, lista, código JS, código Python e SQL. Temperatura 0, <code>MAX_TOKENS=6000</code>.</li>
+<li><b>Caso do hospital</b>: texto de raciocínio avaliado por régua de 5 critérios (0–2 cada): raciocínio, trade-offs, dados não inventados, métricas e formato. Formato: até 300 palavras = 2, 301–350 = 1, acima de 350 ou com mistura de idiomas = 0.</li>
+<li><b>Torre de Hanói 5 torres × 8 discos</b>: o código gerado é executado e validado por simulador em Python; passa só com a solução ótima (23 movimentos, com os parciais 7 e 17).</li>
+<li>Hospital e Hanói: 2 tentativas por modelo (temperatura 1,0 no local; amostragem padrão do opencode na nuvem).</li>
+</ul>
+
+<h2>3. Resultado geral</h2>
+<table><thead><tr><th>Modelo</th><th>Onde</th><th>10 testes</th><th>Hospital (0–10)</th><th>Hanói 5×8</th><th>Velocidade</th><th>Custo</th></tr></thead><tbody>
+<tr class="local"><td>Qwen4-35B-A3B Compact (Strata)</td><td>local, RTX 3060</td><td>10/10</td><td>8 e 8</td><td class="ruim">0/2</td><td>25,8 tok/s (bateria), 18–21 (textos longos)</td><td>—</td></tr>
+<tr><td>Qwen4-35B-A3B (original)</td><td>OpenRouter</td><td>10/10</td><td>10 e 8</td><td>1/2</td><td>—</td><td class="nw">US$ 0,017</td></tr>
+<tr><td>Qwen3.8-Flash</td><td>OpenRouter</td><td>10/10</td><td>10 e 9</td><td class="ok">2/2</td><td>— (local Q2_0: 6–9 tok/s)</td><td class="nw">US$ 0,012</td></tr>
+<tr><td>Inkling-2-Mini</td><td>OpenRouter</td><td>10/10</td><td>8 e 9</td><td class="ok">2/2</td><td>—</td><td class="nw">US$ 0,039</td></tr>
+<tr><td>Ternary Bonsai 2 27B</td><td>OpenRouter</td><td>10/10</td><td class="ok">10 e 10</td><td class="ruim">0/2</td><td>—</td><td class="nw">US$ 0,038</td></tr>
+<tr><td>Claude Haiku 5.5</td><td>Anthropic</td><td>10/10</td><td class="ok">10 e 10</td><td>1/2</td><td>—</td><td class="nw">US$ 0,011</td></tr>
+<tr class="local"><td>Qwen3-Coder 30B-A3B Q4_K_M (llama.cpp)</td><td>local, RTX 3060</td><td>10/10</td><td>7 e 7</td><td class="ruim">0/2</td><td>11,5 tok/s (bateria), ~18 (textos longos)</td><td>—</td></tr>
+<tr><td>Qwen3-Coder 30B-A3B</td><td>OpenRouter</td><td>9/10</td><td>7 e 6</td><td class="ruim">0/2</td><td>—</td><td class="nw">US$ 0,032</td></tr>
+<tr class="local"><td>Qwen4-35B-A3B UD-IQ4_XS (Unsloth, llama.cpp)</td><td>local, RTX 3060</td><td>9/10*</td><td class="ok">9 e 10</td><td class="ruim">0/2</td><td>20,0 tok/s (bateria), 20–27 (textos longos)</td><td>—</td></tr>
+<tr class="local"><td>Qwen4-35B-A3B UD-IQ4_XS + MTP novo de 07/12 (08/12)</td><td>local, RTX 3060</td><td>9/10*</td><td class="ok">9 e 10</td><td class="ok">1/2 (23 movimentos)</td><td>28,2 tok/s (bateria)</td><td>—</td></tr>
+<tr class="local"><td>Qwen4-35B-A3B UD-IQ3_XXS (Unsloth, llama.cpp)</td><td>local, RTX 3060</td><td>10/10</td><td class="ok">9 e 10</td><td class="ruim">0/2</td><td>12,9 tok/s (bateria), 11–13 (textos longos)</td><td>—</td></tr>
+<tr class="local"><td>Qwen4-35B-A3B Balanced (Strata)</td><td>local</td><td colspan="4" class="ruim">não sobe: falta RAM fixa (17,8 GB pedidos, ~11,7 GB livres)</td><td>—</td></tr>
+<tr><td>Qwen2.5-Coder 32B</td><td>OpenRouter</td><td colspan="4">não rodou: o provedor não aceita ferramentas nem o formato de mensagem do opencode</td><td>—</td></tr>
+<tr><td>Qwen4-35B-A3B IQ4_XS (llama.cpp)</td><td>outra máquina, RX 6600</td><td colspan="3">referência: bateria de 16 testes, 13/16 (15–16 na prática) e 3/3 manuais</td><td>17,8 tok/s com MTP</td><td>—</td></tr>
+</tbody></table>
+<p style="font-size:9pt;color:#5a6475">Custo total na nuvem: ~US$ 0,15. Detalhes da Hanói: Bonsai entregou código com texto no meio e a 2ª tentativa passou de 15 min; Qwen3-Coder local teve uma solução válida, mas com 255 movimentos (solução de 3 torres), e a outra estourou a recursão; Compact falhou por erros de chamada e de formato de tupla; IQ4_XS entregou o código dentro de um bloco ```python na 1ª e pôs disco maior sobre menor na 2ª; na bateria de 08/12, com o MTP novo, a 2ª tentativa do IQ4_XS resolveu no ótimo (23, com os parciais 7 e 17) e a 1ª pôs disco maior sobre menor; IQ3_XXS pensou até o limite de 12.000 tokens e o código ficou sem a função <code>hanoi</code>. * O SQL do IQ4_XS está certo, mas usa o alias <code>v.valor</code>, que o corretor não reconhece: 10/10 na prática.</p>
+
+<h2 class="quebra">4. Caso do hospital: formato</h2>
+<div class="grid"><div>
+<table><thead><tr><th>Modelo</th><th>Palavras (1ª e 2ª)</th><th>Observação</th></tr></thead><tbody>
+<tr><td>Qwen4 Compact</td><td>~385 nas duas</td><td class="ruim">mistura inglês e chinês</td></tr>
+<tr><td>Qwen4 original</td><td>288 e 353</td><td></td></tr>
+<tr><td>Qwen3.8-Flash</td><td>279 e 316</td><td></td></tr>
+<tr><td>Inkling-2-Mini</td><td>396 e 341</td><td></td></tr>
+<tr><td>Ternary Bonsai 2</td><td>298 e 273</td><td></td></tr>
+<tr><td>Claude Haiku 5.5</td><td>299 e 283</td><td></td></tr>
+<tr><td>Qwen4 IQ4_XS (Unsloth)</td><td>324 e 293</td><td class="ok">sem mistura de idiomas</td></tr>
+<tr><td>Qwen4 IQ4_XS + MTP novo</td><td>303 e 297</td><td class="ok">sem mistura de idiomas</td></tr>
+<tr><td>Qwen4 IQ3_XXS (Unsloth)</td><td>324 e 294</td><td class="ok">sem mistura de idiomas</td></tr>
+</tbody></table></div><div>
+<p>O conteúdo (raciocínio, trade-offs, dados não inventados e métricas) ficou com 2/2 em todos os modelos lidos, exceto o Qwen3-Coder, que deu uma métrica de cada tipo quando o caso pedia duas.</p>
+<p>Nenhuma resposta da nuvem nem do Qwen4 da Unsloth misturou idiomas. No Compact, a perda de pontos foi toda no formato; os quants da Unsloth perderam 1 ponto só na 1ª tentativa, por passar de 300 palavras.</p>
+</div></div>
+
+<h2>5. Conclusões</h2>
+<div class="destaque"><b>Para esta máquina, a melhor opção local passou a ser o Qwen4 UD-IQ4_XS da Unsloth pelo llama.cpp b13023</b>: hospital 9 e 10 (Compact: 8 e 8), sem mistura de idiomas, e 20–27 tok/s em textos longos, no nível do Compact. Ele não precisa fixar RAM como o Balanced, porque o llama.cpp mapeia o arquivo. Os modelos de nuvem testados custam centavos por bateria e acertam mais a Hanói.</div>
+<ul>
+<li><b>A bateria de 10 testes não separa os modelos</b>: quase todos tiraram 10/10. Quem separa são o hospital e a Hanói.</li>
+<li><b>A compressão do Compact pesa nos textos longos</b>: comparado ao Qwen4 original, mistura idiomas, estoura o limite de palavras e não acerta a Hanói. Parte da falha vem do contexto de 8192, porque ele pensa ~6.500 tokens antes de escrever o código.</li>
+<li><b>Balanced não cabe nesta máquina</b>: o motor fixa 17,8 GB de RAM para os experts fora da placa e o servidor descarta <code>--ram-budget-mib</code> para o Qwen4. O instalador indica placas de 24 GB.</li>
+<li><b>Qwen3-Coder 30B-A3B</b>: bom em código curto, mas sem raciocínio não resolve a Hanói generalizada e foi o mais fraco no hospital.</li>
+<li><b>MTP novo (07/12)</b>: a Qwen atualizou os pesos do MTP e a Unsloth republicou o arquivo separado. Em teste A/B nas mesmas condições (3 perguntas, temperatura 0), o novo foi de 1% a 20% mais rápido com 2 tokens de rascunho, e o aceite subiu de 64% para 69% na bateria. Com 3 tokens ficou mais lento nesta máquina, porque parte do modelo roda na CPU. Parte do salto de 20,0 para 28,2 tok/s na bateria vem de memória mais livre no dia do teste (outro programa pesado foi fechado), não só do MTP.</li>
+<li><b>Comparabilidade</b>: na nuvem o agente do opencode tem ferramentas (o Bonsai disse ter testado o próprio código), então a Hanói da nuvem não é 100% comparável com a local.</li>
+</ul>
+
+<div class="alerta"><b>Hanói 5×8: primeira solução local em 08/12</b>, com o IQ4_XS (1 de 2 tentativas, 23 movimentos). O MTP não muda as respostas, só a velocidade: o acerto veio da amostragem (temperatura 1,0), então ainda é 1 em 2 e precisa de mais tentativas para virar confiável. Compact, IQ3_XXS e Qwen3-Coder continuam sem solução, e para código complexo a nuvem (Qwen3.8-Flash, Inkling, Haiku) ainda é mais segura. O IQ3_XXS não compensa: mesmo texto do IQ4_XS, mas ~40% mais lento.</div>
+
+<h2>6. Referência: relatório anterior (02–04/12)</h2>
+<table><thead><tr><th>Pergunta</th><th>Resposta</th></tr></thead><tbody>
+<tr><td>Melhor combinação local</td><td>Jan-Nano (chat) + d3-nano (decisor) + regra fixa de prioridade + testes executáveis para código: tipo 14/14, prioridade 6/6 com a regra, código 4/4, ~7 s por pedido.</td></tr>
+<tr><td>Melhor decisor</td><td>Haiku: 6/6 nas prioridades sem a regra e 14/14 nos tipos, ~4,5 s. Entre os locais, d3-nano (rápido) e lev (mais preciso sozinho).</td></tr>
+<tr><td>Código complexo</td><td>Só o Haiku resolveu a Hanói 5×8 no ótimo e fez a página de busca de preços com os 7 requisitos, nas duas tentativas.</td></tr>
+<tr><td>Revisor</td><td>Nenhum serve de barreira sozinho.</td></tr>
+<tr><td>Prioridade de segurança</td><td>Sem a regra fixa, todo decisor local errou algum alerta de vida; com a regra, 6/6 em todas as combinações.</td></tr>
+</tbody></table>
+<p style="font-size:9pt;color:#5a6475">Arquivos: <code>qwen4-strata/README.md</code>, <code>qwen4-strata/bateria/</code> (scripts e resultados de cada modelo) e <code>combinacoes-modelos-haiku/relatorio.html</code>.</p>
+</body></html>

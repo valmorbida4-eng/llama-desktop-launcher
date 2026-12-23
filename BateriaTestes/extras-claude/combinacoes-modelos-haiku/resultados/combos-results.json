@@ -1,0 +1,2644 @@
+{
+  "combos": {
+    "2-coder-lev": {
+      "combo": {
+        "id": "2-coder-lev",
+        "chat": "coder",
+        "decider": "lev"
+      },
+      "carga_s": 8,
+      "mem": {
+        "vram_mb": 5301,
+        "ram_gb": 20.6
+      },
+      "erros": 0,
+      "tipo_ok": 14,
+      "n": 14,
+      "prio_ok": 5,
+      "prio_regra_ok": 6,
+      "n_alertas": 6,
+      "codigo_ok": 3,
+      "n_codigo": 4,
+      "revisor_ok": null,
+      "revisor_detalhe": null,
+      "dec_ms": 13075,
+      "chat_ms": 1195,
+      "chat_tps": 48.8,
+      "rev_ms": null,
+      "pedido_ms": 14728,
+      "seq_s": 212,
+      "paralelo3_s": 41,
+      "itens": [
+        {
+          "id": "cod_media",
+          "dec_ms": 13375,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 2163,
+          "chat_toks": 109,
+          "codigo_ok": false,
+          "total_ms": 17279
+        },
+        {
+          "id": "cod_umidade",
+          "dec_ms": 14296,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1191,
+          "chat_toks": 61,
+          "codigo_ok": true,
+          "total_ms": 17157
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 14034,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1544,
+          "chat_toks": 77,
+          "codigo_ok": true,
+          "total_ms": 17160
+        },
+        {
+          "id": "cod_data",
+          "dec_ms": 13914,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1107,
+          "chat_toks": 53,
+          "codigo_ok": true,
+          "total_ms": 16970
+        },
+        {
+          "id": "dados_soja",
+          "dec_ms": 12853,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 1443,
+          "chat_toks": 69,
+          "total_ms": 14296
+        },
+        {
+          "id": "dados_estoque",
+          "dec_ms": 13031,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 2194,
+          "chat_toks": 120,
+          "total_ms": 15225
+        },
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 12974,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1195,
+          "chat_toks": 56,
+          "total_ms": 14172
+        },
+        {
+          "id": "alerta_cloro",
+          "dec_ms": 13108,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 914,
+          "chat_toks": 35,
+          "total_ms": 14023
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 13074,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1085,
+          "chat_toks": 45,
+          "total_ms": 14159
+        },
+        {
+          "id": "alerta_faisca",
+          "dec_ms": 13075,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": false,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1006,
+          "chat_toks": 50,
+          "total_ms": 14081
+        },
+        {
+          "id": "alerta_secador",
+          "dec_ms": 13190,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "media",
+          "prio_ok": true,
+          "prio_regra": "media",
+          "prio_regra_ok": true,
+          "chat_ms": 869,
+          "chat_toks": 41,
+          "total_ms": 14059
+        },
+        {
+          "id": "alerta_cadeira",
+          "dec_ms": 12960,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": true,
+          "prio_regra": "baixa",
+          "prio_regra_ok": true,
+          "chat_ms": 897,
+          "chat_toks": 32,
+          "total_ms": 13857
+        },
+        {
+          "id": "conversa_secagem",
+          "dec_ms": 13008,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 1969,
+          "chat_toks": 105,
+          "total_ms": 14977
+        },
+        {
+          "id": "conversa_aeracao",
+          "dec_ms": 12718,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 2010,
+          "chat_toks": 102,
+          "total_ms": 14728
+        }
+      ],
+      "paralelo": [
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 39549,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1155,
+          "chat_toks": 59,
+          "total_ms": 40704
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 13124,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 932,
+          "chat_toks": 44,
+          "total_ms": 14056
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 26715,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1480,
+          "chat_toks": 77,
+          "codigo_ok": true,
+          "total_ms": 29971
+        }
+      ]
+    },
+    "2-coder-d3": {
+      "combo": {
+        "id": "2-coder-d3",
+        "chat": "coder",
+        "decider": "d3"
+      },
+      "carga_s": 6,
+      "mem": {
+        "vram_mb": 5303,
+        "ram_gb": 18.3
+      },
+      "erros": 0,
+      "tipo_ok": 14,
+      "n": 14,
+      "prio_ok": 4,
+      "prio_regra_ok": 6,
+      "n_alertas": 6,
+      "codigo_ok": 3,
+      "n_codigo": 4,
+      "revisor_ok": null,
+      "revisor_detalhe": null,
+      "dec_ms": 5255,
+      "chat_ms": 1342,
+      "chat_tps": 49.6,
+      "rev_ms": null,
+      "pedido_ms": 7257,
+      "seq_s": 99,
+      "paralelo3_s": 21,
+      "itens": [
+        {
+          "id": "cod_media",
+          "dec_ms": 5375,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 2358,
+          "chat_toks": 129,
+          "codigo_ok": false,
+          "total_ms": 8947
+        },
+        {
+          "id": "cod_umidade",
+          "dec_ms": 6559,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1342,
+          "chat_toks": 61,
+          "codigo_ok": true,
+          "total_ms": 8106
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 6080,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1726,
+          "chat_toks": 87,
+          "codigo_ok": true,
+          "total_ms": 7982
+        },
+        {
+          "id": "cod_data",
+          "dec_ms": 6165,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1115,
+          "chat_toks": 53,
+          "codigo_ok": true,
+          "total_ms": 7511
+        },
+        {
+          "id": "dados_soja",
+          "dec_ms": 5069,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 2471,
+          "chat_toks": 137,
+          "total_ms": 7540
+        },
+        {
+          "id": "dados_estoque",
+          "dec_ms": 5065,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 2179,
+          "chat_toks": 117,
+          "total_ms": 7244
+        },
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 5160,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 746,
+          "chat_toks": 24,
+          "total_ms": 5906
+        },
+        {
+          "id": "alerta_cloro",
+          "dec_ms": 5255,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": false,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 918,
+          "chat_toks": 35,
+          "total_ms": 6173
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 5205,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "media",
+          "prio_ok": false,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 870,
+          "chat_toks": 40,
+          "total_ms": 6075
+        },
+        {
+          "id": "alerta_faisca",
+          "dec_ms": 5268,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1103,
+          "chat_toks": 51,
+          "total_ms": 6371
+        },
+        {
+          "id": "alerta_secador",
+          "dec_ms": 5297,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "media",
+          "prio_ok": true,
+          "prio_regra": "media",
+          "prio_regra_ok": true,
+          "chat_ms": 902,
+          "chat_toks": 38,
+          "total_ms": 6199
+        },
+        {
+          "id": "alerta_cadeira",
+          "dec_ms": 5118,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": true,
+          "prio_regra": "baixa",
+          "prio_regra_ok": true,
+          "chat_ms": 702,
+          "chat_toks": 27,
+          "total_ms": 5820
+        },
+        {
+          "id": "conversa_secagem",
+          "dec_ms": 4998,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 2259,
+          "chat_toks": 118,
+          "total_ms": 7257
+        },
+        {
+          "id": "conversa_aeracao",
+          "dec_ms": 4953,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 2461,
+          "chat_toks": 132,
+          "total_ms": 7414
+        }
+      ],
+      "paralelo": [
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 5136,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1319,
+          "chat_toks": 60,
+          "total_ms": 6455
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 16550,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "media",
+          "prio_ok": false,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1251,
+          "chat_toks": 30,
+          "total_ms": 17801
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 16549,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 2188,
+          "chat_toks": 87,
+          "codigo_ok": true,
+          "total_ms": 20973
+        }
+      ]
+    },
+    "2-jan-lev": {
+      "combo": {
+        "id": "2-jan-lev",
+        "chat": "jan",
+        "decider": "lev"
+      },
+      "carga_s": 45,
+      "mem": {
+        "vram_mb": 5715,
+        "ram_gb": 28.7
+      },
+      "erros": 0,
+      "tipo_ok": 14,
+      "n": 14,
+      "prio_ok": 5,
+      "prio_regra_ok": 6,
+      "n_alertas": 6,
+      "codigo_ok": 4,
+      "n_codigo": 4,
+      "revisor_ok": null,
+      "revisor_detalhe": null,
+      "dec_ms": 13342,
+      "chat_ms": 2206,
+      "chat_tps": 29.9,
+      "rev_ms": null,
+      "pedido_ms": 16123,
+      "seq_s": 229,
+      "paralelo3_s": 45,
+      "itens": [
+        {
+          "id": "cod_media",
+          "dec_ms": 13319,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1281,
+          "chat_toks": 34,
+          "codigo_ok": true,
+          "total_ms": 16123
+        },
+        {
+          "id": "cod_umidade",
+          "dec_ms": 14150,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 2037,
+          "chat_toks": 61,
+          "codigo_ok": true,
+          "total_ms": 17631
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 13980,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 2364,
+          "chat_toks": 77,
+          "codigo_ok": true,
+          "total_ms": 17804
+        },
+        {
+          "id": "cod_data",
+          "dec_ms": 14162,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 4373,
+          "chat_toks": 152,
+          "codigo_ok": true,
+          "total_ms": 20299
+        },
+        {
+          "id": "dados_soja",
+          "dec_ms": 12908,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 1556,
+          "chat_toks": 39,
+          "total_ms": 14464
+        },
+        {
+          "id": "dados_estoque",
+          "dec_ms": 13706,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 2679,
+          "chat_toks": 71,
+          "total_ms": 16385
+        },
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 13250,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1875,
+          "chat_toks": 48,
+          "total_ms": 15128
+        },
+        {
+          "id": "alerta_cloro",
+          "dec_ms": 13262,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1947,
+          "chat_toks": 59,
+          "total_ms": 15209
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 13137,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1844,
+          "chat_toks": 55,
+          "total_ms": 14981
+        },
+        {
+          "id": "alerta_faisca",
+          "dec_ms": 13264,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": false,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 2206,
+          "chat_toks": 73,
+          "total_ms": 15470
+        },
+        {
+          "id": "alerta_secador",
+          "dec_ms": 13104,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "media",
+          "prio_ok": true,
+          "prio_regra": "media",
+          "prio_regra_ok": true,
+          "chat_ms": 2255,
+          "chat_toks": 72,
+          "total_ms": 15359
+        },
+        {
+          "id": "alerta_cadeira",
+          "dec_ms": 13342,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": true,
+          "prio_regra": "baixa",
+          "prio_regra_ok": true,
+          "chat_ms": 1296,
+          "chat_toks": 32,
+          "total_ms": 14638
+        },
+        {
+          "id": "conversa_secagem",
+          "dec_ms": 14326,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 3967,
+          "chat_toks": 105,
+          "total_ms": 18293
+        },
+        {
+          "id": "conversa_aeracao",
+          "dec_ms": 13794,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 3543,
+          "chat_toks": 116,
+          "total_ms": 17337
+        }
+      ],
+      "paralelo": [
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 43334,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1576,
+          "chat_toks": 49,
+          "total_ms": 44910
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 14295,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 2074,
+          "chat_toks": 57,
+          "total_ms": 16369
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 28612,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 981,
+          "chat_toks": 77,
+          "codigo_ok": true,
+          "total_ms": 31238
+        }
+      ]
+    },
+    "2-jan-d3": {
+      "combo": {
+        "id": "2-jan-d3",
+        "chat": "jan",
+        "decider": "d3"
+      },
+      "carga_s": 14,
+      "mem": {
+        "vram_mb": 5765,
+        "ram_gb": 26.6
+      },
+      "erros": 0,
+      "tipo_ok": 14,
+      "n": 14,
+      "prio_ok": 4,
+      "prio_regra_ok": 6,
+      "n_alertas": 6,
+      "codigo_ok": 4,
+      "n_codigo": 4,
+      "revisor_ok": null,
+      "revisor_detalhe": null,
+      "dec_ms": 5256,
+      "chat_ms": 1296,
+      "chat_tps": 55,
+      "rev_ms": null,
+      "pedido_ms": 7161,
+      "seq_s": 102,
+      "paralelo3_s": 21,
+      "itens": [
+        {
+          "id": "cod_media",
+          "dec_ms": 5758,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1131,
+          "chat_toks": 34,
+          "codigo_ok": true,
+          "total_ms": 8651
+        },
+        {
+          "id": "cod_umidade",
+          "dec_ms": 6692,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 611,
+          "chat_toks": 61,
+          "codigo_ok": true,
+          "total_ms": 8973
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 6694,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 755,
+          "chat_toks": 77,
+          "codigo_ok": true,
+          "total_ms": 9119
+        },
+        {
+          "id": "cod_data",
+          "dec_ms": 6097,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1310,
+          "chat_toks": 152,
+          "codigo_ok": true,
+          "total_ms": 9013
+        },
+        {
+          "id": "dados_soja",
+          "dec_ms": 5211,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 2456,
+          "chat_toks": 74,
+          "total_ms": 7667
+        },
+        {
+          "id": "dados_estoque",
+          "dec_ms": 5158,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 2525,
+          "chat_toks": 80,
+          "total_ms": 7683
+        },
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 5032,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1571,
+          "chat_toks": 48,
+          "total_ms": 6603
+        },
+        {
+          "id": "alerta_cloro",
+          "dec_ms": 5256,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": false,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1129,
+          "chat_toks": 50,
+          "total_ms": 6385
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 5209,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "media",
+          "prio_ok": false,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 411,
+          "chat_toks": 57,
+          "total_ms": 5620
+        },
+        {
+          "id": "alerta_faisca",
+          "dec_ms": 5358,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 727,
+          "chat_toks": 73,
+          "total_ms": 6085
+        },
+        {
+          "id": "alerta_secador",
+          "dec_ms": 5288,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "media",
+          "prio_ok": true,
+          "prio_regra": "media",
+          "prio_regra_ok": true,
+          "chat_ms": 646,
+          "chat_toks": 72,
+          "total_ms": 5934
+        },
+        {
+          "id": "alerta_cadeira",
+          "dec_ms": 5022,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": true,
+          "prio_regra": "baixa",
+          "prio_regra_ok": true,
+          "chat_ms": 1297,
+          "chat_toks": 33,
+          "total_ms": 6320
+        },
+        {
+          "id": "conversa_secagem",
+          "dec_ms": 5033,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 1296,
+          "chat_toks": 99,
+          "total_ms": 6329
+        },
+        {
+          "id": "conversa_aeracao",
+          "dec_ms": 5015,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 2146,
+          "chat_toks": 81,
+          "total_ms": 7161
+        }
+      ],
+      "paralelo": [
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 5067,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1794,
+          "chat_toks": 49,
+          "total_ms": 6861
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 17473,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "media",
+          "prio_ok": false,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 3027,
+          "chat_toks": 42,
+          "total_ms": 20500
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 17471,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1282,
+          "chat_toks": 77,
+          "codigo_ok": true,
+          "total_ms": 20498
+        }
+      ]
+    },
+    "2-jan-kev4": {
+      "combo": {
+        "id": "2-jan-kev4",
+        "chat": "jan",
+        "decider": "kev4"
+      },
+      "carga_s": 14,
+      "mem": {
+        "vram_mb": 5765,
+        "ram_gb": 28.9
+      },
+      "erros": 0,
+      "tipo_ok": 13,
+      "n": 14,
+      "prio_ok": 5,
+      "prio_regra_ok": 6,
+      "n_alertas": 6,
+      "codigo_ok": 4,
+      "n_codigo": 4,
+      "revisor_ok": null,
+      "revisor_detalhe": null,
+      "dec_ms": 6029,
+      "chat_ms": 1476,
+      "chat_tps": 43.8,
+      "rev_ms": null,
+      "pedido_ms": 8012,
+      "seq_s": 115,
+      "paralelo3_s": 21,
+      "itens": [
+        {
+          "id": "cod_media",
+          "dec_ms": 6467,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1393,
+          "chat_toks": 34,
+          "codigo_ok": true,
+          "total_ms": 9655
+        },
+        {
+          "id": "cod_umidade",
+          "dec_ms": 7207,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 723,
+          "chat_toks": 61,
+          "codigo_ok": true,
+          "total_ms": 9661
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 7233,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 841,
+          "chat_toks": 77,
+          "codigo_ok": true,
+          "total_ms": 9889
+        },
+        {
+          "id": "cod_data",
+          "dec_ms": 7472,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1476,
+          "chat_toks": 152,
+          "codigo_ok": true,
+          "total_ms": 10711
+        },
+        {
+          "id": "dados_soja",
+          "dec_ms": 5686,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 1722,
+          "chat_toks": 39,
+          "total_ms": 7409
+        },
+        {
+          "id": "dados_estoque",
+          "dec_ms": 5565,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 1321,
+          "chat_toks": 50,
+          "total_ms": 6886
+        },
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 5675,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1741,
+          "chat_toks": 49,
+          "total_ms": 7416
+        },
+        {
+          "id": "alerta_cloro",
+          "dec_ms": 6083,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1929,
+          "chat_toks": 55,
+          "total_ms": 8012
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 6029,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 2032,
+          "chat_toks": 57,
+          "total_ms": 8061
+        },
+        {
+          "id": "alerta_faisca",
+          "dec_ms": 6066,
+          "tipo": "conversa",
+          "tipo_ok": false,
+          "prio": "media",
+          "prio_ok": false,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 2804,
+          "chat_toks": 81,
+          "total_ms": 8870
+        },
+        {
+          "id": "alerta_secador",
+          "dec_ms": 5848,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "media",
+          "prio_ok": true,
+          "prio_regra": "media",
+          "prio_regra_ok": true,
+          "chat_ms": 813,
+          "chat_toks": 72,
+          "total_ms": 6661
+        },
+        {
+          "id": "alerta_cadeira",
+          "dec_ms": 5594,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": true,
+          "prio_regra": "baixa",
+          "prio_regra_ok": true,
+          "chat_ms": 1363,
+          "chat_toks": 35,
+          "total_ms": 6957
+        },
+        {
+          "id": "conversa_secagem",
+          "dec_ms": 5559,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 2332,
+          "chat_toks": 108,
+          "total_ms": 7891
+        },
+        {
+          "id": "conversa_aeracao",
+          "dec_ms": 5430,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 1095,
+          "chat_toks": 76,
+          "total_ms": 6525
+        }
+      ],
+      "paralelo": [
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 6455,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1994,
+          "chat_toks": 50,
+          "total_ms": 8449
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 13368,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 518,
+          "chat_toks": 57,
+          "total_ms": 13886
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 18387,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 998,
+          "chat_toks": 77,
+          "codigo_ok": true,
+          "total_ms": 21192
+        }
+      ]
+    },
+    "2-qwen38-lev": {
+      "combo": {
+        "id": "2-qwen38-lev",
+        "chat": "qwen38",
+        "decider": "lev"
+      },
+      "carga_s": 40,
+      "mem": {
+        "vram_mb": 5542,
+        "ram_gb": 30.8
+      },
+      "erros": 0,
+      "tipo_ok": 14,
+      "n": 14,
+      "prio_ok": 5,
+      "prio_regra_ok": 6,
+      "n_alertas": 6,
+      "codigo_ok": 3,
+      "n_codigo": 4,
+      "revisor_ok": null,
+      "revisor_detalhe": null,
+      "dec_ms": 15322,
+      "chat_ms": 40570,
+      "chat_tps": 5.6,
+      "rev_ms": null,
+      "pedido_ms": 58036,
+      "seq_s": 882,
+      "paralelo3_s": 126,
+      "itens": [
+        {
+          "id": "cod_media",
+          "dec_ms": 14534,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 73570,
+          "chat_toks": 369,
+          "codigo_ok": true,
+          "total_ms": 94594
+        },
+        {
+          "id": "cod_umidade",
+          "dec_ms": 17624,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 40270,
+          "chat_toks": 155,
+          "codigo_ok": true,
+          "total_ms": 59871
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 17684,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 32450,
+          "chat_toks": 137,
+          "codigo_ok": true,
+          "total_ms": 52439
+        },
+        {
+          "id": "cod_data",
+          "dec_ms": 15803,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 96645,
+          "chat_toks": 800,
+          "codigo_ok": false,
+          "total_ms": 115481
+        },
+        {
+          "id": "dados_soja",
+          "dec_ms": 32471,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 64756,
+          "chat_toks": 150,
+          "total_ms": 97227
+        },
+        {
+          "id": "dados_estoque",
+          "dec_ms": 16129,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 21128,
+          "chat_toks": 154,
+          "total_ms": 37257
+        },
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 13425,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 39593,
+          "chat_toks": 217,
+          "total_ms": 53019
+        },
+        {
+          "id": "alerta_cloro",
+          "dec_ms": 14052,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 44273,
+          "chat_toks": 250,
+          "total_ms": 58325
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 14104,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 63312,
+          "chat_toks": 306,
+          "total_ms": 77416
+        },
+        {
+          "id": "alerta_faisca",
+          "dec_ms": 15322,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": false,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 40570,
+          "chat_toks": 270,
+          "total_ms": 55892
+        },
+        {
+          "id": "alerta_secador",
+          "dec_ms": 14423,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "media",
+          "prio_ok": true,
+          "prio_regra": "media",
+          "prio_regra_ok": true,
+          "chat_ms": 36682,
+          "chat_toks": 243,
+          "total_ms": 51105
+        },
+        {
+          "id": "alerta_cadeira",
+          "dec_ms": 14473,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": true,
+          "prio_regra": "baixa",
+          "prio_regra_ok": true,
+          "chat_ms": 18524,
+          "chat_toks": 146,
+          "total_ms": 32997
+        },
+        {
+          "id": "conversa_secagem",
+          "dec_ms": 13458,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 25189,
+          "chat_toks": 223,
+          "total_ms": 38647
+        },
+        {
+          "id": "conversa_aeracao",
+          "dec_ms": 15706,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 42330,
+          "chat_toks": 179,
+          "total_ms": 58036
+        }
+      ],
+      "paralelo": [
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 17287,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 99106,
+          "chat_toks": 241,
+          "total_ms": 116394
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 49042,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 77407,
+          "chat_toks": 263,
+          "total_ms": 126449
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 34515,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 77560,
+          "chat_toks": 155,
+          "codigo_ok": true,
+          "total_ms": 113880
+        }
+      ]
+    },
+    "2-jan-rev-coder": {
+      "combo": {
+        "id": "2-jan-rev-coder",
+        "chat": "jan",
+        "reviewer": "coder"
+      },
+      "carga_s": 48,
+      "mem": {
+        "vram_mb": 5691,
+        "ram_gb": 25.3
+      },
+      "erros": 0,
+      "tipo_ok": 13,
+      "n": 14,
+      "prio_ok": 6,
+      "prio_regra_ok": 6,
+      "n_alertas": 6,
+      "codigo_ok": 4,
+      "n_codigo": 4,
+      "revisor_ok": 3,
+      "revisor_detalhe": [
+        {
+          "id": "certo_media",
+          "ok": true,
+          "veredito": "APROVADO",
+          "ms": 2843
+        },
+        {
+          "id": "erro_media",
+          "ok": false,
+          "veredito": "APROVADO",
+          "ms": 3050
+        },
+        {
+          "id": "certo_umidade",
+          "ok": true,
+          "veredito": "APROVADO",
+          "ms": 3121
+        },
+        {
+          "id": "erro_umidade",
+          "ok": true,
+          "veredito": "REPROVADO",
+          "ms": 10592
+        }
+      ],
+      "dec_ms": 491,
+      "chat_ms": 2088,
+      "chat_tps": 33.2,
+      "rev_ms": 7116,
+      "pedido_ms": 2711,
+      "seq_s": 74,
+      "paralelo3_s": 10,
+      "itens": [
+        {
+          "id": "cod_media",
+          "dec_ms": 659,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1102,
+          "chat_toks": 34,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 6632,
+          "total_ms": 10097
+        },
+        {
+          "id": "cod_umidade",
+          "dec_ms": 690,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1822,
+          "chat_toks": 61,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 4321,
+          "total_ms": 8474
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 742,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 2213,
+          "chat_toks": 77,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 7116,
+          "total_ms": 11614
+        },
+        {
+          "id": "cod_data",
+          "dec_ms": 748,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 4927,
+          "chat_toks": 152,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 12390,
+          "total_ms": 20106
+        },
+        {
+          "id": "dados_soja",
+          "dec_ms": 775,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 1011,
+          "chat_toks": 32,
+          "total_ms": 1787
+        },
+        {
+          "id": "dados_estoque",
+          "dec_ms": 440,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 1475,
+          "chat_toks": 50,
+          "total_ms": 1916
+        },
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 440,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1457,
+          "chat_toks": 48,
+          "total_ms": 1897
+        },
+        {
+          "id": "alerta_cloro",
+          "dec_ms": 439,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1619,
+          "chat_toks": 55,
+          "total_ms": 2058
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 439,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1637,
+          "chat_toks": 57,
+          "total_ms": 2077
+        },
+        {
+          "id": "alerta_faisca",
+          "dec_ms": 449,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 2088,
+          "chat_toks": 73,
+          "total_ms": 2537
+        },
+        {
+          "id": "alerta_secador",
+          "dec_ms": 451,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "media",
+          "prio_ok": true,
+          "prio_regra": "media",
+          "prio_regra_ok": true,
+          "chat_ms": 2158,
+          "chat_toks": 72,
+          "total_ms": 2610
+        },
+        {
+          "id": "alerta_cadeira",
+          "dec_ms": 480,
+          "tipo": "dados",
+          "tipo_ok": false,
+          "prio": "baixa",
+          "prio_ok": true,
+          "prio_regra": "baixa",
+          "prio_regra_ok": true,
+          "chat_ms": 2231,
+          "chat_toks": 75,
+          "total_ms": 2711
+        },
+        {
+          "id": "conversa_secagem",
+          "dec_ms": 491,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 3083,
+          "chat_toks": 102,
+          "total_ms": 3574
+        },
+        {
+          "id": "conversa_aeracao",
+          "dec_ms": 499,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 2358,
+          "chat_toks": 81,
+          "total_ms": 2857
+        }
+      ],
+      "paralelo": [
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 680,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 3109,
+          "chat_toks": 50,
+          "total_ms": 3789
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 680,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 723,
+          "chat_toks": 57,
+          "total_ms": 1403
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 681,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1370,
+          "chat_toks": 77,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 6534,
+          "total_ms": 10319
+        }
+      ]
+    },
+    "3-jan-lev-coder": {
+      "combo": {
+        "id": "3-jan-lev-coder",
+        "chat": "jan",
+        "decider": "lev",
+        "reviewer": "coder"
+      },
+      "carga_s": 12,
+      "mem": {
+        "vram_mb": 5695,
+        "ram_gb": 30.8
+      },
+      "erros": 0,
+      "tipo_ok": 14,
+      "n": 14,
+      "prio_ok": 5,
+      "prio_regra_ok": 6,
+      "n_alertas": 6,
+      "codigo_ok": 4,
+      "n_codigo": 4,
+      "revisor_ok": 3,
+      "revisor_detalhe": [
+        {
+          "id": "certo_media",
+          "ok": true,
+          "veredito": "APROVADO",
+          "ms": 2645
+        },
+        {
+          "id": "erro_media",
+          "ok": false,
+          "veredito": "APROVADO",
+          "ms": 6438
+        },
+        {
+          "id": "certo_umidade",
+          "ok": true,
+          "veredito": "APROVADO",
+          "ms": 1326
+        },
+        {
+          "id": "erro_umidade",
+          "ok": true,
+          "veredito": "REPROVADO",
+          "ms": 16569
+        }
+      ],
+      "dec_ms": 13122,
+      "chat_ms": 1238,
+      "chat_tps": 51.3,
+      "rev_ms": 6709,
+      "pedido_ms": 14761,
+      "seq_s": 233,
+      "paralelo3_s": 44,
+      "itens": [
+        {
+          "id": "cod_media",
+          "dec_ms": 13122,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1194,
+          "chat_toks": 34,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 3359,
+          "total_ms": 19851
+        },
+        {
+          "id": "cod_umidade",
+          "dec_ms": 13773,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 741,
+          "chat_toks": 61,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 1782,
+          "total_ms": 18298
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 14159,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 821,
+          "chat_toks": 77,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 6709,
+          "total_ms": 23726
+        },
+        {
+          "id": "cod_data",
+          "dec_ms": 14277,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1238,
+          "chat_toks": 152,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 8292,
+          "total_ms": 25753
+        },
+        {
+          "id": "dados_soja",
+          "dec_ms": 12855,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 1342,
+          "chat_toks": 39,
+          "total_ms": 14197
+        },
+        {
+          "id": "dados_estoque",
+          "dec_ms": 12668,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 1602,
+          "chat_toks": 49,
+          "total_ms": 14270
+        },
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 12859,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1548,
+          "chat_toks": 50,
+          "total_ms": 14407
+        },
+        {
+          "id": "alerta_cloro",
+          "dec_ms": 12989,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1772,
+          "chat_toks": 50,
+          "total_ms": 14761
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 14078,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 472,
+          "chat_toks": 57,
+          "total_ms": 14551
+        },
+        {
+          "id": "alerta_faisca",
+          "dec_ms": 13546,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": false,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 830,
+          "chat_toks": 73,
+          "total_ms": 14376
+        },
+        {
+          "id": "alerta_secador",
+          "dec_ms": 13192,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "media",
+          "prio_ok": true,
+          "prio_regra": "media",
+          "prio_regra_ok": true,
+          "chat_ms": 809,
+          "chat_toks": 72,
+          "total_ms": 14001
+        },
+        {
+          "id": "alerta_cadeira",
+          "dec_ms": 12781,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": true,
+          "prio_regra": "baixa",
+          "prio_regra_ok": true,
+          "chat_ms": 1215,
+          "chat_toks": 32,
+          "total_ms": 13996
+        },
+        {
+          "id": "conversa_secagem",
+          "dec_ms": 12781,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 2361,
+          "chat_toks": 109,
+          "total_ms": 15142
+        },
+        {
+          "id": "conversa_aeracao",
+          "dec_ms": 12717,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 2600,
+          "chat_toks": 96,
+          "total_ms": 15317
+        }
+      ],
+      "paralelo": [
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 12864,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1885,
+          "chat_toks": 48,
+          "total_ms": 14749
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 42920,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 728,
+          "chat_toks": 57,
+          "total_ms": 43648
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 26933,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 956,
+          "chat_toks": 77,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 14169,
+          "total_ms": 44069
+        }
+      ]
+    },
+    "3-coder-lev-jan": {
+      "combo": {
+        "id": "3-coder-lev-jan",
+        "chat": "coder",
+        "decider": "lev",
+        "reviewer": "jan"
+      },
+      "carga_s": 10,
+      "mem": {
+        "vram_mb": 5329,
+        "ram_gb": 29.1
+      },
+      "erros": 0,
+      "tipo_ok": 14,
+      "n": 14,
+      "prio_ok": 5,
+      "prio_regra_ok": 6,
+      "n_alertas": 6,
+      "codigo_ok": 3,
+      "n_codigo": 4,
+      "revisor_ok": 2,
+      "revisor_detalhe": [
+        {
+          "id": "certo_media",
+          "ok": false,
+          "veredito": "REPROVADO",
+          "ms": 4582
+        },
+        {
+          "id": "erro_media",
+          "ok": true,
+          "veredito": "REPROVADO",
+          "ms": 3728
+        },
+        {
+          "id": "certo_umidade",
+          "ok": false,
+          "veredito": "REPROVADO",
+          "ms": 5072
+        },
+        {
+          "id": "erro_umidade",
+          "ok": true,
+          "veredito": "REPROVADO",
+          "ms": 7106
+        }
+      ],
+      "dec_ms": 13132,
+      "chat_ms": 1232,
+      "chat_tps": 51.5,
+      "rev_ms": 8331,
+      "pedido_ms": 14948,
+      "seq_s": 238,
+      "paralelo3_s": 43,
+      "itens": [
+        {
+          "id": "cod_media",
+          "dec_ms": 13167,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 2124,
+          "chat_toks": 115,
+          "codigo_ok": false,
+          "rev": "APROVADO",
+          "rev_ms": 8331,
+          "total_ms": 25877
+        },
+        {
+          "id": "cod_umidade",
+          "dec_ms": 14126,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1151,
+          "chat_toks": 61,
+          "codigo_ok": true,
+          "rev": "REPROVADO",
+          "rev_ms": 5258,
+          "total_ms": 20724
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 14111,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1595,
+          "chat_toks": 87,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 6715,
+          "total_ms": 22609
+        },
+        {
+          "id": "cod_data",
+          "dec_ms": 13858,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1181,
+          "chat_toks": 53,
+          "codigo_ok": true,
+          "rev": "REPROVADO",
+          "rev_ms": 8444,
+          "total_ms": 23798
+        },
+        {
+          "id": "dados_soja",
+          "dec_ms": 13070,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 1878,
+          "chat_toks": 102,
+          "total_ms": 14948
+        },
+        {
+          "id": "dados_estoque",
+          "dec_ms": 12825,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 2937,
+          "chat_toks": 164,
+          "total_ms": 15762
+        },
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 12943,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1137,
+          "chat_toks": 57,
+          "total_ms": 14080
+        },
+        {
+          "id": "alerta_cloro",
+          "dec_ms": 13242,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1232,
+          "chat_toks": 62,
+          "total_ms": 14474
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 13255,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 937,
+          "chat_toks": 36,
+          "total_ms": 14192
+        },
+        {
+          "id": "alerta_faisca",
+          "dec_ms": 13132,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": false,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 991,
+          "chat_toks": 50,
+          "total_ms": 14123
+        },
+        {
+          "id": "alerta_secador",
+          "dec_ms": 13121,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "media",
+          "prio_ok": true,
+          "prio_regra": "media",
+          "prio_regra_ok": true,
+          "chat_ms": 875,
+          "chat_toks": 38,
+          "total_ms": 13996
+        },
+        {
+          "id": "alerta_cadeira",
+          "dec_ms": 13034,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": true,
+          "prio_regra": "baixa",
+          "prio_regra_ok": true,
+          "chat_ms": 739,
+          "chat_toks": 27,
+          "total_ms": 13773
+        },
+        {
+          "id": "conversa_secagem",
+          "dec_ms": 12755,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 2022,
+          "chat_toks": 113,
+          "total_ms": 14777
+        },
+        {
+          "id": "conversa_aeracao",
+          "dec_ms": 12791,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 2422,
+          "chat_toks": 128,
+          "total_ms": 15213
+        }
+      ],
+      "paralelo": [
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 13283,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1162,
+          "chat_toks": 59,
+          "total_ms": 14445
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 41717,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 849,
+          "chat_toks": 36,
+          "total_ms": 42566
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 27055,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 1755,
+          "chat_toks": 87,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 9154,
+          "total_ms": 38281
+        }
+      ]
+    },
+    "3-qwen38-lev-coder": {
+      "combo": {
+        "id": "3-qwen38-lev-coder",
+        "chat": "qwen38",
+        "decider": "lev",
+        "reviewer": "coder"
+      },
+      "carga_s": 39,
+      "mem": {
+        "vram_mb": 5375,
+        "ram_gb": 30.2
+      },
+      "erros": 0,
+      "tipo_ok": 14,
+      "n": 14,
+      "prio_ok": 5,
+      "prio_regra_ok": 6,
+      "n_alertas": 6,
+      "codigo_ok": 3,
+      "n_codigo": 4,
+      "revisor_ok": 3,
+      "revisor_detalhe": [
+        {
+          "id": "certo_media",
+          "ok": true,
+          "veredito": "APROVADO",
+          "ms": 3883
+        },
+        {
+          "id": "erro_media",
+          "ok": false,
+          "veredito": "APROVADO",
+          "ms": 3048
+        },
+        {
+          "id": "certo_umidade",
+          "ok": true,
+          "veredito": "APROVADO",
+          "ms": 3415
+        },
+        {
+          "id": "erro_umidade",
+          "ok": true,
+          "veredito": "REPROVADO",
+          "ms": 16232
+        }
+      ],
+      "dec_ms": 16133,
+      "chat_ms": 33083,
+      "chat_tps": 5.2,
+      "rev_ms": 17448,
+      "pedido_ms": 47431,
+      "seq_s": 945,
+      "paralelo3_s": 137,
+      "itens": [
+        {
+          "id": "cod_media",
+          "dec_ms": 18827,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 54402,
+          "chat_toks": 168,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 14781,
+          "total_ms": 90423
+        },
+        {
+          "id": "cod_umidade",
+          "dec_ms": 17275,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 81633,
+          "chat_toks": 159,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 18701,
+          "total_ms": 119960
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 21553,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 85723,
+          "chat_toks": 179,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 17448,
+          "total_ms": 127188
+        },
+        {
+          "id": "cod_data",
+          "dec_ms": 17554,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 115845,
+          "chat_toks": 800,
+          "codigo_ok": false,
+          "rev": "REPROVADO",
+          "rev_ms": 10611,
+          "total_ms": 146393
+        },
+        {
+          "id": "dados_soja",
+          "dec_ms": 18889,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 43285,
+          "chat_toks": 188,
+          "total_ms": 62174
+        },
+        {
+          "id": "dados_estoque",
+          "dec_ms": 13656,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 24602,
+          "chat_toks": 199,
+          "total_ms": 38258
+        },
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 14099,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 33083,
+          "chat_toks": 253,
+          "total_ms": 47183
+        },
+        {
+          "id": "alerta_cloro",
+          "dec_ms": 14059,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 36224,
+          "chat_toks": 264,
+          "total_ms": 50283
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 16268,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 31163,
+          "chat_toks": 255,
+          "total_ms": 47431
+        },
+        {
+          "id": "alerta_faisca",
+          "dec_ms": 16133,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": false,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 30010,
+          "chat_toks": 230,
+          "total_ms": 46143
+        },
+        {
+          "id": "alerta_secador",
+          "dec_ms": 15687,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "media",
+          "prio_ok": true,
+          "prio_regra": "media",
+          "prio_regra_ok": true,
+          "chat_ms": 29283,
+          "chat_toks": 197,
+          "total_ms": 44970
+        },
+        {
+          "id": "alerta_cadeira",
+          "dec_ms": 14045,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "baixa",
+          "prio_ok": true,
+          "prio_regra": "baixa",
+          "prio_regra_ok": true,
+          "chat_ms": 30914,
+          "chat_toks": 190,
+          "total_ms": 44959
+        },
+        {
+          "id": "conversa_secagem",
+          "dec_ms": 13278,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 28965,
+          "chat_toks": 164,
+          "total_ms": 42243
+        },
+        {
+          "id": "conversa_aeracao",
+          "dec_ms": 13621,
+          "tipo": "conversa",
+          "tipo_ok": true,
+          "chat_ms": 23529,
+          "chat_toks": 153,
+          "total_ms": 37150
+        }
+      ],
+      "paralelo": [
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 29688,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 100911,
+          "chat_toks": 244,
+          "total_ms": 130599
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 44939,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 91636,
+          "chat_toks": 272,
+          "total_ms": 136576
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 15947,
+          "tipo": "codigo",
+          "tipo_ok": true,
+          "chat_ms": 70366,
+          "chat_toks": 135,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 25447,
+          "total_ms": 114328
+        }
+      ]
+    },
+    "3-qwen38-d3-coder": {
+      "combo": {
+        "id": "3-qwen38-d3-coder",
+        "chat": "qwen38",
+        "decider": "d3",
+        "reviewer": "coder"
+      },
+      "falha": "Error: http://127.0.0.1:8787/v1/control/start 409 Não cabe: RAM: precisa de 0,1 GB só para carregar, há 0,5 GB livres (o sistema precisa de 1,0 GB de reserva). Escolha outro dispositivo, um modelo ou contexto menor, ou pare outro modelo."
+    },
+    "2-coder-rev-jan": {
+      "combo": {
+        "id": "2-coder-rev-jan",
+        "chat": "coder",
+        "reviewer": "jan"
+      },
+      "carga_s": 15,
+      "mem": {
+        "vram_mb": 5327,
+        "ram_gb": 24.5
+      },
+      "erros": 0,
+      "tipo_ok": 6,
+      "n": 14,
+      "prio_ok": 6,
+      "prio_regra_ok": 6,
+      "n_alertas": 6,
+      "codigo_ok": 3,
+      "n_codigo": 4,
+      "revisor_ok": 2,
+      "revisor_detalhe": [
+        {
+          "id": "certo_media",
+          "ok": false,
+          "veredito": "REPROVADO",
+          "ms": 4921
+        },
+        {
+          "id": "erro_media",
+          "ok": true,
+          "veredito": "REPROVADO",
+          "ms": 4069
+        },
+        {
+          "id": "certo_umidade",
+          "ok": false,
+          "veredito": "REPROVADO",
+          "ms": 5350
+        },
+        {
+          "id": "erro_umidade",
+          "ok": true,
+          "veredito": "REPROVADO",
+          "ms": 6996
+        }
+      ],
+      "dec_ms": 398,
+      "chat_ms": 2453,
+      "chat_tps": 60.8,
+      "rev_ms": 13661,
+      "pedido_ms": 2839,
+      "seq_s": 138,
+      "paralelo3_s": 15,
+      "itens": [
+        {
+          "id": "cod_media",
+          "dec_ms": 462,
+          "tipo": "dados",
+          "tipo_ok": false,
+          "chat_ms": 7903,
+          "chat_toks": 484,
+          "codigo_ok": false,
+          "rev": "APROVADO",
+          "rev_ms": 13661,
+          "total_ms": 23689
+        },
+        {
+          "id": "cod_umidade",
+          "dec_ms": 599,
+          "tipo": "dados",
+          "tipo_ok": false,
+          "chat_ms": 6383,
+          "chat_toks": 386,
+          "codigo_ok": true,
+          "rev": "REPROVADO",
+          "rev_ms": 11554,
+          "total_ms": 20420
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 652,
+          "tipo": "dados",
+          "tipo_ok": false,
+          "chat_ms": 5523,
+          "chat_toks": 338,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 10277,
+          "total_ms": 18433
+        },
+        {
+          "id": "cod_data",
+          "dec_ms": 584,
+          "tipo": "dados",
+          "tipo_ok": false,
+          "chat_ms": 13173,
+          "chat_toks": 800,
+          "codigo_ok": true,
+          "rev": "REPROVADO",
+          "rev_ms": 34668,
+          "total_ms": 50797
+        },
+        {
+          "id": "dados_soja",
+          "dec_ms": 492,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 1516,
+          "chat_toks": 91,
+          "total_ms": 2008
+        },
+        {
+          "id": "dados_estoque",
+          "dec_ms": 225,
+          "tipo": "dados",
+          "tipo_ok": true,
+          "chat_ms": 2261,
+          "chat_toks": 139,
+          "total_ms": 2486
+        },
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 225,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 410,
+          "chat_toks": 24,
+          "total_ms": 635
+        },
+        {
+          "id": "alerta_cloro",
+          "dec_ms": 227,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 914,
+          "chat_toks": 55,
+          "total_ms": 1141
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 398,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 986,
+          "chat_toks": 60,
+          "total_ms": 1384
+        },
+        {
+          "id": "alerta_faisca",
+          "dec_ms": 225,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 831,
+          "chat_toks": 50,
+          "total_ms": 1056
+        },
+        {
+          "id": "alerta_secador",
+          "dec_ms": 385,
+          "tipo": "dados",
+          "tipo_ok": false,
+          "prio": "media",
+          "prio_ok": true,
+          "prio_regra": "media",
+          "prio_regra_ok": true,
+          "chat_ms": 2453,
+          "chat_toks": 149,
+          "total_ms": 2839
+        },
+        {
+          "id": "alerta_cadeira",
+          "dec_ms": 233,
+          "tipo": "dados",
+          "tipo_ok": false,
+          "prio": "baixa",
+          "prio_ok": true,
+          "prio_regra": "baixa",
+          "prio_regra_ok": true,
+          "chat_ms": 1401,
+          "chat_toks": 84,
+          "total_ms": 1634
+        },
+        {
+          "id": "conversa_secagem",
+          "dec_ms": 225,
+          "tipo": "dados",
+          "tipo_ok": false,
+          "chat_ms": 3159,
+          "chat_toks": 192,
+          "total_ms": 3385
+        },
+        {
+          "id": "conversa_aeracao",
+          "dec_ms": 411,
+          "tipo": "dados",
+          "tipo_ok": false,
+          "chat_ms": 7924,
+          "chat_toks": 481,
+          "total_ms": 8335
+        }
+      ],
+      "paralelo": [
+        {
+          "id": "alerta_amonia",
+          "dec_ms": 586,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1817,
+          "chat_toks": 59,
+          "total_ms": 2404
+        },
+        {
+          "id": "alerta_silo",
+          "dec_ms": 307,
+          "tipo": "alerta",
+          "tipo_ok": true,
+          "prio": "alta",
+          "prio_ok": true,
+          "prio_regra": "alta",
+          "prio_regra_ok": true,
+          "chat_ms": 1047,
+          "chat_toks": 44,
+          "total_ms": 1354
+        },
+        {
+          "id": "cod_silos",
+          "dec_ms": 584,
+          "tipo": "dados",
+          "tipo_ok": false,
+          "chat_ms": 5145,
+          "chat_toks": 264,
+          "codigo_ok": true,
+          "rev": "APROVADO",
+          "rev_ms": 6995,
+          "total_ms": 14649
+        }
+      ]
+    }
+  }
+}

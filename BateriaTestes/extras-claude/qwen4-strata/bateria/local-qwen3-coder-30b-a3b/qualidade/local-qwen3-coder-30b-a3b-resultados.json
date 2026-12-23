@@ -1,0 +1,47 @@
+{
+ "rotulo": "local-qwen3-coder-30b-a3b",
+ "modelo": "x",
+ "hospital": [
+  {
+   "tentativa": 1,
+   "s": 30.2,
+   "toks": 414,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "palavras": 219
+  },
+  {
+   "tentativa": 2,
+   "s": 39.2,
+   "toks": 426,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "palavras": 236
+  }
+ ],
+ "hanoi": [
+  {
+   "tentativa": 1,
+   "s": 405.2,
+   "toks": 4976,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "n": 255,
+   "valido": "ok",
+   "n_3x3": 7,
+   "valido_3x3": "ok",
+   "n_6x4": 63,
+   "valido_6x4": "ok",
+   "ok": false
+  },
+  {
+   "tentativa": 2,
+   "s": 26.8,
+   "toks": 345,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "erro": "RecursionError('maximum recursion depth exceeded')",
+   "ok": false
+  }
+ ]
+}

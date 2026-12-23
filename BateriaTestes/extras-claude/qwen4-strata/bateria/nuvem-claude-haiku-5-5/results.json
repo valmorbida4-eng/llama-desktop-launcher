@@ -1,0 +1,71 @@
+{
+  "nuvem-claude-haiku-5-5": {
+    "date": "2026-12-05T14:53:43.897Z",
+    "load_s": 0.122,
+    "tests": {
+      "aritmetica": {
+        "pass": true,
+        "secs": 3.552,
+        "tps": 8.727477477477477,
+        "answer": "3450 + 2875 = 6325; 6325 − 4100 = 2225\n\n2225"
+      },
+      "energia": {
+        "pass": true,
+        "secs": 2.258,
+        "tps": 50.04428697962799,
+        "answer": "2640 kWh"
+      },
+      "raciocinio": {
+        "pass": true,
+        "secs": 2.022,
+        "tps": 89.02077151335313,
+        "answer": "Sejam P a idade de Pedro hoje e J a de João. Como João tem o dobro da idade de Pedro, J = 2P. Daqui a 5 anos, a soma será (J + 5) + (P + 5) = 40, ou seja, J + P = 30. Substituindo: 2P + P = 30, logo P = 10 e J = 20.\n\nResposta: 20"
+      },
+      "logica": {
+        "pass": true,
+        "secs": 1.78,
+        "tps": 33.146067415730336,
+        "answer": "Não"
+      },
+      "conhecimento": {
+        "pass": true,
+        "secs": 1.597,
+        "tps": 4.383218534752661,
+        "answer": "Curitiba"
+      },
+      "json": {
+        "pass": true,
+        "secs": 1.188,
+        "tps": 29.461279461279464,
+        "answer": "{\"nome\": \"Maria Souza\", \"idade\": 34, \"cidade\": \"Cascavel\"}"
+      },
+      "lista": {
+        "pass": true,
+        "secs": 1.21,
+        "tps": 17.355371900826448,
+        "answer": "1. Vermelho\n2. Verde\n3. Azul"
+      },
+      "codigo_js": {
+        "pass": true,
+        "secs": 1.564,
+        "tps": 99.74424552429667,
+        "answer": "```javascript\nfunction mediaMovel(arr, n) {\n  if (n > arr.length) return [];\n  const resultado = [];\n  let soma = 0;\n  for (let i = 0; i < n; i++) soma += arr[i];\n  resultado.push(soma / n);\n  for (let i = n; i < arr.length; i++) {\n    soma += arr[i] - arr[i - n];\n    resultado.push(soma / n);\n  }\n  return resultado;\n}\n```"
+      },
+      "codigo_py": {
+        "pass": true,
+        "secs": 1.689,
+        "tps": 92.95441089402013,
+        "answer": "```python\ndef agrupar_por_turno(registros):\n    totais = {\"manha\": 0.0, \"tarde\": 0.0, \"noite\": 0.0}\n    for r in registros:\n        hora = r[\"hora\"]\n        if 6 <= hora <= 13:\n            turno = \"manha\"\n        elif 14 <= hora <= 21:\n            turno = \"tarde\"\n        else:\n            turno = \"noite\"\n        totais[turno] += r[\"kg\"]\n    return totais\n```"
+      },
+      "sql": {
+        "pass": true,
+        "secs": 1.85,
+        "tps": 51.35135135135135,
+        "answer": "```sql\nSELECT TOP (5) cliente, SUM(valor) AS total_valor\nFROM vendas\nWHERE data >= '2026-01-01' AND data < '2027-01-01'\nGROUP BY cliente\nORDER BY total_valor DESC;\n```"
+      }
+    },
+    "score": 10,
+    "total": 10,
+    "avg_tps": 47.61884810527157
+  }
+}

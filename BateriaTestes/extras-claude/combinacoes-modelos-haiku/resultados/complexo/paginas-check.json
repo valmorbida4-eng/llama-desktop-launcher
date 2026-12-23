@@ -1,0 +1,8 @@
+{
+  "pagina-coder-1.html": { "nota": "1/7", "produtos": 0, "falhou": ["dez_produtos", "formato_preco", "busca", "preco_max", "ordenar", "vazio"], "obs": "os 10 produtos estão no HTML, mas o script esconde todos ao abrir e mostra 'Nenhum produto encontrado'" },
+  "pagina-coder-2.html": { "nota": "4/7", "produtos": 1, "falhou": ["dez_produtos", "ordenar", "vazio"], "obs": "só 1 produto" },
+  "pagina-jan-1.html": { "nota": "6/7", "produtos": 10, "falhou": ["formato_preco"], "obs": "preço como R$ 249.99" },
+  "pagina-jan-2.html": { "nota": "6/7", "produtos": 10, "falhou": ["formato_preco"], "obs": "preço como R$ 249.99" },
+  "pagina-haiku-1.html": { "nota": "7/7", "produtos": 12, "falhou": [] },
+  "pagina-haiku-2.html": { "nota": "7/7", "produtos": 12, "falhou": [] }
+}

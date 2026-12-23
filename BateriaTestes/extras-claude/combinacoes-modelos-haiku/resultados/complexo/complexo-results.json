@@ -1,0 +1,294 @@
+{
+  "gerar": {
+    "coder": [
+      {
+        "tentativa": 1,
+        "hanoi": {
+          "ms": 2747,
+          "toks": 143,
+          "erro": " in <module>\r\n    def hanoi(n_discos, n_torres, origem=0, destino=n_torres-1, auxiliar=None):\r\n                                                    ^^^^^^^^\r\nNameError: name 'n_torres' is not defined\r\n",
+          "ok": false
+        },
+        "pagina": {
+          "ms": 14627,
+          "toks": 833,
+          "arquivo": "pagina-coder-1.html"
+        }
+      },
+      {
+        "tentativa": 2,
+        "hanoi": {
+          "ms": 3958,
+          "toks": 216,
+          "erro": "cursive(n - 1, source, auxiliary, target)\r\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  [Previous line repeated 995 more times]\r\nRecursionError: maximum recursion depth exceeded\r\n",
+          "ok": false
+        },
+        "pagina": {
+          "ms": 10809,
+          "toks": 588,
+          "arquivo": "pagina-coder-2.html"
+        }
+      }
+    ],
+    "jan": [
+      {
+        "tentativa": 1,
+        "hanoi": {
+          "ms": 4864,
+          "toks": 135,
+          "n": 69,
+          "valido": "disco maior sobre menor no movimento 15: (0, 4)",
+          "n_3x3": 7,
+          "valido_3x3": "ok",
+          "n_6x4": 33,
+          "valido_6x4": "disco maior sobre menor no movimento 15: (0, 1)",
+          "ok": false
+        },
+        "pagina": {
+          "ms": 28625,
+          "toks": 888,
+          "arquivo": "pagina-jan-1.html"
+        }
+      },
+      {
+        "tentativa": 2,
+        "hanoi": {
+          "ms": 831,
+          "toks": 135,
+          "n": 69,
+          "valido": "disco maior sobre menor no movimento 15: (0, 4)",
+          "n_3x3": 7,
+          "valido_3x3": "ok",
+          "n_6x4": 33,
+          "valido_6x4": "disco maior sobre menor no movimento 15: (0, 1)",
+          "ok": false
+        },
+        "pagina": {
+          "ms": 23266,
+          "toks": 915,
+          "arquivo": "pagina-jan-2.html"
+        }
+      }
+    ],
+    "haiku": [
+      {
+        "tentativa": 1,
+        "hanoi": {
+          "ms": 20573,
+          "toks": 3911,
+          "n": 23,
+          "valido": "ok",
+          "n_3x3": 7,
+          "valido_3x3": "ok",
+          "n_6x4": 17,
+          "valido_6x4": "ok",
+          "ok": true
+        },
+        "pagina": {
+          "ms": 12483,
+          "toks": 2489,
+          "arquivo": "pagina-haiku-1.html"
+        },
+        "modelo": "claude-haiku-5-5"
+      },
+      {
+        "tentativa": 2,
+        "hanoi": {
+          "ms": 17748,
+          "toks": 3237,
+          "n": 23,
+          "valido": "ok",
+          "n_3x3": 7,
+          "valido_3x3": "ok",
+          "n_6x4": 17,
+          "valido_6x4": "ok",
+          "ok": true
+        },
+        "pagina": {
+          "ms": 11279,
+          "toks": 2041,
+          "arquivo": "pagina-haiku-2.html"
+        },
+        "modelo": "claude-haiku-5-5"
+      }
+    ]
+  },
+  "revisar": {
+    "coder": [
+      {
+        "arquivo": "hanoi-coder-1.py",
+        "codigo_certo": false,
+        "veredito": "REPROVADO",
+        "acertou": true,
+        "ms": 24488
+      },
+      {
+        "arquivo": "hanoi-coder-2.py",
+        "codigo_certo": false,
+        "veredito": "REPROVADO",
+        "acertou": true,
+        "ms": 17787
+      },
+      {
+        "arquivo": "hanoi-jan-1.py",
+        "codigo_certo": false,
+        "veredito": "REPROVADO",
+        "acertou": true,
+        "ms": 15551
+      },
+      {
+        "arquivo": "hanoi-jan-2.py",
+        "codigo_certo": false,
+        "veredito": "REPROVADO",
+        "acertou": true,
+        "ms": 6498
+      },
+      {
+        "arquivo": "hanoi-haiku-1.py",
+        "codigo_certo": true,
+        "veredito": "APROVADO",
+        "acertou": true,
+        "ms": 39556
+      },
+      {
+        "arquivo": "hanoi-haiku-2.py",
+        "codigo_certo": true,
+        "veredito": "APROVADO",
+        "acertou": true,
+        "ms": 28894
+      }
+    ],
+    "jan": [
+      {
+        "arquivo": "hanoi-coder-1.py",
+        "codigo_certo": false,
+        "veredito": "REPROVADO",
+        "acertou": true,
+        "ms": 5226
+      },
+      {
+        "arquivo": "hanoi-coder-2.py",
+        "codigo_certo": false,
+        "veredito": "REPROVADO",
+        "acertou": true,
+        "ms": 2605
+      },
+      {
+        "arquivo": "hanoi-jan-1.py",
+        "codigo_certo": false,
+        "veredito": "REPROVADO",
+        "acertou": true,
+        "ms": 2394
+      },
+      {
+        "arquivo": "hanoi-jan-2.py",
+        "codigo_certo": false,
+        "veredito": "REPROVADO",
+        "acertou": true,
+        "ms": 1805
+      },
+      {
+        "arquivo": "hanoi-haiku-1.py",
+        "codigo_certo": true,
+        "veredito": "REPROVADO",
+        "acertou": false,
+        "ms": 3067
+      },
+      {
+        "arquivo": "hanoi-haiku-2.py",
+        "codigo_certo": true,
+        "veredito": "REPROVADO",
+        "acertou": false,
+        "ms": 3837
+      }
+    ],
+    "haiku": [
+      {
+        "arquivo": "hanoi-coder-1.py",
+        "codigo_certo": false,
+        "veredito": "REPROVADO",
+        "acertou": true,
+        "ms": 10038
+      },
+      {
+        "arquivo": "hanoi-coder-2.py",
+        "codigo_certo": false,
+        "veredito": "REPROVADO",
+        "acertou": true,
+        "ms": 7271
+      },
+      {
+        "arquivo": "hanoi-jan-1.py",
+        "codigo_certo": false,
+        "veredito": "REPROVADO",
+        "acertou": true,
+        "ms": 13681
+      },
+      {
+        "arquivo": "hanoi-jan-2.py",
+        "codigo_certo": false,
+        "veredito": "REPROVADO",
+        "acertou": true,
+        "ms": 15575
+      },
+      {
+        "arquivo": "hanoi-haiku-1.py",
+        "codigo_certo": true,
+        "veredito": "APROVADO",
+        "acertou": true,
+        "ms": 19281
+      },
+      {
+        "arquivo": "hanoi-haiku-2.py",
+        "codigo_certo": true,
+        "veredito": "APROVADO",
+        "acertou": true,
+        "ms": 11346
+      }
+    ]
+  },
+  "decidir": {
+    "d3-nano": [
+      {
+        "id": "hanoi",
+        "tipo": "codigo",
+        "ok": true,
+        "ms": 4722
+      },
+      {
+        "id": "pagina",
+        "tipo": "codigo",
+        "ok": true,
+        "ms": 4698
+      }
+    ],
+    "haiku": [
+      {
+        "id": "hanoi",
+        "tipo": "codigo",
+        "ok": true,
+        "ms": 4685
+      },
+      {
+        "id": "pagina",
+        "tipo": "codigo",
+        "ok": true,
+        "ms": 4158
+      }
+    ],
+    "lev": [
+      {
+        "id": "hanoi",
+        "tipo": "codigo",
+        "ok": true,
+        "ms": 10687
+      },
+      {
+        "id": "pagina",
+        "tipo": "codigo",
+        "ok": true,
+        "ms": 11627
+      }
+    ]
+  }
+}

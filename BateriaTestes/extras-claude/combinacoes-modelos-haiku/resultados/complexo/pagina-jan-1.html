@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Busca de Preços</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    #busca, #preco-max, #ordenar {
+      margin: 10px 0;
+      padding: 5px;
+      width: 200px;
+    }
+    .produto {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin: 10px 0;
+      background-color: #f9f9f9;
+    }
+    .nome {
+      font-weight: bold;
+    }
+    .preco {
+      color: #555;
+    }
+    #resultado {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Busca de Preços</h1>
+  <input type="text" id="busca" placeholder="Digite o nome do produto">
+  <input type="number" id="preco-max" placeholder="Valor máximo">
+  <select id="ordenar">
+    <option value="asc">Ordem crescente</option>
+    <option value="desc">Ordem decrescente</option>
+  </select>
+  <div id="resultado"></div>
+
+  <script>
+    const produtos = [
+      { nome: "Notebook Dell XPS 13", preco: 5999.99 },
+      { nome: "Smartphone Samsung Galaxy S23", preco: 3499.99 },
+      { nome: "Câmera Canon EOS R5", preco: 12999.99 },
+      { nome: "Tablet Samsung Galaxy Tab S9", preco: 2999.99 },
+      { nome: "Monitor LG 27", preco: 1999.99 },
+      { nome: "Cadeira de escritório Ergon", preco: 899.99 },
+      { nome: "Headset Logitech G730", preco: 249.99 },
+      { nome: "Teclado Microsoft Surface", preco: 1499.99 },
+      { nome: "Mouse Razer BlackWidow", preco: 399.99 },
+      { nome: "Smart TV Samsung QLED 65", preco: 6999.99 }
+    ];
+
+    function renderizarProdutos() {
+      const busca = document.getElementById("busca").value.toLowerCase();
+      const precoMax = parseFloat(document.getElementById("preco-max").value) || Infinity;
+      const ordenar = document.getElementById("ordenar").value;
+
+      const produtosFiltrados = produtos.filter(p => 
+        p.nome.toLowerCase().includes(busca) && p.preco <= precoMax
+      );
+
+      produtosFiltrados.sort((a, b) => {
+        return ordenar === "asc" ? a.preco - b.preco : b.preco - a.preco;
+      });
+
+      const resultado = document.getElementById("resultado");
+      resultado.innerHTML = "";
+
+      if (produtosFiltrados.length === 0) {
+        resultado.innerHTML = "<p>Nenhum produto encontrado</p>";
+        return;
+      }
+
+      produtosFiltrados.forEach(p => {
+        const produto = document.createElement("div");
+        produto.className = "produto";
+        const nome = document.createElement("div");
+        nome.className = "nome";
+        nome.textContent = p.nome;
+        const preco = document.createElement("div");
+        preco.className = "preco";
+        preco.textContent = `R$ ${p.preco.toFixed(2)}`;
+        produto.appendChild(nome);
+        produto.appendChild(preco);
+        resultado.appendChild(produto);
+      });
+    }
+
+    document.getElementById("busca").addEventListener("input", renderizarProdutos);
+    document.getElementById("preco-max").addEventListener("input", renderizarProdutos);
+    document.getElementById("ordenar").addEventListener("change", renderizarProdutos);
+
+    renderizarProdutos();
+  </script>
+</body>
+</html>

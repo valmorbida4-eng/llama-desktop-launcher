@@ -1,0 +1,42 @@
+{
+ "rotulo": "nuvem-qwen3-coder-30b-a3b",
+ "modelo": "openrouter/qwen/qwen3-coder-30b-a3b-instruct",
+ "hospital": [
+  {
+   "tentativa": 1,
+   "s": 5.8,
+   "toks": 565,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "palavras": 295
+  },
+  {
+   "tentativa": 2,
+   "s": 4.6,
+   "toks": 393,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "palavras": 213
+  }
+ ],
+ "hanoi": [
+  {
+   "tentativa": 1,
+   "s": 28.6,
+   "toks": 4063,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "erro": "NameError(\"name 'hanoi_base' is not defined\")",
+   "ok": false
+  },
+  {
+   "tentativa": 2,
+   "s": 31.5,
+   "toks": 5592,
+   "pensamento_chars": 0,
+   "fim": "stop",
+   "erro": "TypeError(\"unsupported operand type(s) for +: 'range' and 'list'\")",
+   "ok": false
+  }
+ ]
+}

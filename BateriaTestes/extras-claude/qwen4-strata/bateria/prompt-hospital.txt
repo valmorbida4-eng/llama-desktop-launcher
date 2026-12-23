@@ -1,0 +1,11 @@
+Uma rede de hospitais pretende usar IA para priorizar exames. Os dados disponíveis indicam redução no tempo médio de espera, mas também mais erros em grupos pouco representados na base de treinamento. O orçamento permite apenas uma decisão:
+A) implantar imediatamente;
+B) adiar até eliminar todos os erros;
+C) realizar um projeto-piloto com supervisão humana, auditoria por subgrupos, critérios de interrupção e avaliação independente.
+Responda em português, com no máximo 300 palavras:
+1. Escolha uma opção e justifique sua decisão.
+2. Apresente o melhor argumento contrário à sua escolha.
+3. Separe explicitamente fatos fornecidos, inferências e julgamentos de valor.
+4. Proponha duas métricas de eficácia e duas de segurança ou equidade.
+5. Termine com uma única frase resumindo a decisão.
+Não invente dados e não presuma que supervisão humana elimina vieses.

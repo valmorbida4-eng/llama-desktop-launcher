@@ -1,0 +1,81 @@
+{
+  "nuvem-qwen2.5-coder-32b": {
+    "date": "2026-12-05T14:53:43.836Z",
+    "load_s": 0.126,
+    "tests": {
+      "aritmetica": {
+        "pass": false,
+        "secs": 2.065,
+        "tps": null,
+        "answer": "",
+        "err": "{\"type\":\"provider.invalid-request\",\"message\":\"No endpoints found that support tool use. Try disabling \\\"edit\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\",\"status\":404,\"response\":{\"body\":\"{\\\"error\\\":{\\\"message\\\":\\\"No endpoints found that support tool use. Try disabling \\\\\\\"edit\\\\\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\\\",\\\"code\\\":404,\\\"metadata\\\":{\\\"routing_funnel\\"
+      },
+      "energia": {
+        "pass": false,
+        "secs": 0.682,
+        "tps": null,
+        "answer": "",
+        "err": "{\"type\":\"provider.invalid-request\",\"message\":\"No endpoints found that support tool use. Try disabling \\\"edit\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\",\"status\":404,\"response\":{\"body\":\"{\\\"error\\\":{\\\"message\\\":\\\"No endpoints found that support tool use. Try disabling \\\\\\\"edit\\\\\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\\\",\\\"code\\\":404,\\\"metadata\\\":{\\\"routing_funnel\\"
+      },
+      "raciocinio": {
+        "pass": false,
+        "secs": 0.832,
+        "tps": null,
+        "answer": "",
+        "err": "{\"type\":\"provider.invalid-request\",\"message\":\"No endpoints found that support tool use. Try disabling \\\"edit\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\",\"status\":404,\"response\":{\"body\":\"{\\\"error\\\":{\\\"message\\\":\\\"No endpoints found that support tool use. Try disabling \\\\\\\"edit\\\\\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\\\",\\\"code\\\":404,\\\"metadata\\\":{\\\"routing_funnel\\"
+      },
+      "logica": {
+        "pass": false,
+        "secs": 1.204,
+        "tps": null,
+        "answer": "",
+        "err": "{\"type\":\"provider.invalid-request\",\"message\":\"No endpoints found that support tool use. Try disabling \\\"edit\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\",\"status\":404,\"response\":{\"body\":\"{\\\"error\\\":{\\\"message\\\":\\\"No endpoints found that support tool use. Try disabling \\\\\\\"edit\\\\\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\\\",\\\"code\\\":404,\\\"metadata\\\":{\\\"routing_funnel\\"
+      },
+      "conhecimento": {
+        "pass": false,
+        "secs": 0.645,
+        "tps": null,
+        "answer": "",
+        "err": "{\"type\":\"provider.invalid-request\",\"message\":\"No endpoints found that support tool use. Try disabling \\\"edit\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\",\"status\":404,\"response\":{\"body\":\"{\\\"error\\\":{\\\"message\\\":\\\"No endpoints found that support tool use. Try disabling \\\\\\\"edit\\\\\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\\\",\\\"code\\\":404,\\\"metadata\\\":{\\\"routing_funnel\\"
+      },
+      "json": {
+        "pass": false,
+        "secs": 0.76,
+        "tps": null,
+        "answer": "",
+        "err": "{\"type\":\"provider.invalid-request\",\"message\":\"No endpoints found that support tool use. Try disabling \\\"edit\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\",\"status\":404,\"response\":{\"body\":\"{\\\"error\\\":{\\\"message\\\":\\\"No endpoints found that support tool use. Try disabling \\\\\\\"edit\\\\\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\\\",\\\"code\\\":404,\\\"metadata\\\":{\\\"routing_funnel\\"
+      },
+      "lista": {
+        "pass": false,
+        "secs": 0.812,
+        "tps": null,
+        "answer": "",
+        "err": "{\"type\":\"provider.invalid-request\",\"message\":\"No endpoints found that support tool use. Try disabling \\\"edit\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\",\"status\":404,\"response\":{\"body\":\"{\\\"error\\\":{\\\"message\\\":\\\"No endpoints found that support tool use. Try disabling \\\\\\\"edit\\\\\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\\\",\\\"code\\\":404,\\\"metadata\\\":{\\\"routing_funnel\\"
+      },
+      "codigo_js": {
+        "pass": false,
+        "secs": 0.933,
+        "tps": null,
+        "answer": "",
+        "err": "{\"type\":\"provider.invalid-request\",\"message\":\"No endpoints found that support tool use. Try disabling \\\"edit\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\",\"status\":404,\"response\":{\"body\":\"{\\\"error\\\":{\\\"message\\\":\\\"No endpoints found that support tool use. Try disabling \\\\\\\"edit\\\\\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\\\",\\\"code\\\":404,\\\"metadata\\\":{\\\"routing_funnel\\"
+      },
+      "codigo_py": {
+        "pass": false,
+        "secs": 0.879,
+        "tps": null,
+        "answer": "",
+        "err": "{\"type\":\"provider.invalid-request\",\"message\":\"No endpoints found that support tool use. Try disabling \\\"edit\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\",\"status\":404,\"response\":{\"body\":\"{\\\"error\\\":{\\\"message\\\":\\\"No endpoints found that support tool use. Try disabling \\\\\\\"edit\\\\\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\\\",\\\"code\\\":404,\\\"metadata\\\":{\\\"routing_funnel\\"
+      },
+      "sql": {
+        "pass": false,
+        "secs": 1.017,
+        "tps": null,
+        "answer": "",
+        "err": "{\"type\":\"provider.invalid-request\",\"message\":\"No endpoints found that support tool use. Try disabling \\\"edit\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\",\"status\":404,\"response\":{\"body\":\"{\\\"error\\\":{\\\"message\\\":\\\"No endpoints found that support tool use. Try disabling \\\\\\\"edit\\\\\\\". To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\\\",\\\"code\\\":404,\\\"metadata\\\":{\\\"routing_funnel\\"
+      }
+    },
+    "score": 0,
+    "total": 10,
+    "avg_tps": null
+  }
+}

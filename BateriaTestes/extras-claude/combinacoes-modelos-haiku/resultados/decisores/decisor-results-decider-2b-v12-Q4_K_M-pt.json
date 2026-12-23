@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-03T20:40:32.769Z",
+  "cases": {
+    "triagem_manut": {
+      "pass": false,
+      "err": "Error: This model is not a decision model"
+    },
+    "triagem_ti": {
+      "pass": false,
+      "err": "Error: This model is not a decision model"
+    },
+    "triagem_fin": {
+      "pass": false,
+      "err": "Error: This model is not a decision model"
+    },
+    "triagem_rh": {
+      "pass": false,
+      "err": "Error: This model is not a decision model"
+    },
+    "sentimento_neg": {
+      "pass": false,
+      "err": "Error: This model is not a decision model"
+    },
+    "sentimento_pos": {
+      "pass": false,
+      "err": "Error: This model is not a decision model"
+    },
+    "urgencia_alta": {
+      "pass": false,
+      "err": "Error: This model is not a decision model"
+    },
+    "urgencia_baixa": {
+      "pass": false,
+      "err": "Error: This model is not a decision model"
+    },
+    "roteamento_codigo": {
+      "pass": false,
+      "err": "Error: This model is not a decision model"
+    },
+    "roteamento_dados": {
+      "pass": false,
+      "err": "Error: This model is not a decision model"
+    },
+    "simnao_sim": {
+      "pass": false,
+      "err": "Error: This model is not a decision model"
+    },
+    "simnao_nao": {
+      "pass": false,
+      "err": "Error: This model is not a decision model"
+    }
+  },
+  "score": 0,
+  "total": 12
+}
