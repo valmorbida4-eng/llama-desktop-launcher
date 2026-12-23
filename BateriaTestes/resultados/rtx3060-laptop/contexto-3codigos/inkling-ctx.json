@@ -1,0 +1,23 @@
+{
+ "exe": "C:/PolyStrata-0.2.20-poly.16/engine/strata-poly.exe",
+ "args": [
+  "--model",
+  "C:/Modelos-GGUF/Inkling2/Inkling-2-Mini-UD-Q4_K_M.gguf",
+  "--max-context",
+  "262144",
+  "--vram-pool",
+  "--vram-reserve-mib",
+  "256",
+  "--kv",
+  "q8_0"
+ ],
+ "cwd": "C:/PolyStrata-0.2.20-poly.16/engine",
+ "tokenizer": "C:/PolyStrata-0.2.20-poly.16/packs/inkling2/tokenizer",
+ "model_name": "modelo-local",
+ "arch": "inkling2_loop",
+ "lib_dirs": [
+  "C:/PolyStrata-0.2.20-poly.16/engine"
+ ],
+ "parallel": 1,
+ "log": "C:/Prog_Apps/Ajustes-PC/TesteModelos/bateria-031/resultados-3codigos/inkling.engine.log"
+}

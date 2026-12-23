@@ -7,3 +7,8 @@ Parciais, salvos para revisão antes de subir para a `main`. Motor CUDA b13023, 
 - `RESUMO.md`: tabela e revisão dos erros.
 
 Os scripts que geraram estes arquivos estão em `../../windows/`. O Inkling 2 Mini ainda estava rodando quando estes arquivos foram salvos.
+
+## Registros de VRAM e configurações
+
+- `vram/<bateria>/`: VRAM usada na placa (MiB, uma medição por linha, sem cabeçalho) durante cada bateria. O arquivo `*.vram-ps.csv` traz hora, VRAM e RAM livre. A placa tem 6 GB.
+- `contexto-3codigos/tiel-ctx.json` e `inkling-ctx.json`: última configuração do PolyStrata usada no teste dos 3 códigos (janela de 262.144). As janelas menores mudavam `--max-context`; veja `rodada-3codigos.js`.
