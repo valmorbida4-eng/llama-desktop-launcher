@@ -37,6 +37,6 @@ Cada ajuste é a média das duas últimas de quatro respostas. Entre os que fica
 - `v1/`, `v2-curta/`, `v2-longa/`: JSON das baterias, sem edição. `*-raciocinio-1024-repeticao.json` refaz só as perguntas que estouraram o tempo, com `--reasoning-budget 1024`; não muda a nota.
 - `contexto-3codigos/`: janela cheia em 32K, 64K e 128K, parando na primeira que falha.
 - `visao/`: leitura de documentos fictícios por imagem.
-- `ajustes/`: velocidade, VRAM e parâmetros de cada ajuste, um JSON por modelo.
+- `ajustes/`: velocidade, VRAM e parâmetros de cada ajuste, um JSON por modelo. `argumentos.jsonl` traz a linha completa do motor em cada ajuste e marca o usado nas baterias (`usado_nas_baterias`). A linha foi montada pelo código do launcher 0.44.1 a partir do perfil salvo e conferida com o log do motor; ficaram de fora só o caminho do modelo, o endereço e a porta. O contexto cheio usou o mesmo ajuste, com `-c` do tamanho da janela. No Muse-Glimmer, as imagens rodaram com `-fitt 2600`, KV q8 e esforço `low`.
 - `baixa-velocidade.jsonl`: modelos abaixo de 9 tok/s.
 - `RESUMO.md`: tabelas e revisão dos erros.
