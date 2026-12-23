@@ -272,7 +272,7 @@
   }
  ],
  "combination": "Tiel + revisor Gemma 4 E4B (CPU)",
- "machine": "i3-8100 · 16 GB · RTX 2070 8 GB · Debian 13",
+ "machine": "i7-9700K (70 W) · 32 GB · RTX 2070 8 GB · Debian 13",
  "launcher": "0.31.3",
  "main": "-m ~/Models/GGUF/Tiel/Tiel-Coder-35B-A3B-MTP-UD-IQ3_XXS.gguf -fit on -c 65536 -dev CUDA0 -ncmoe 38 --moe-cache-mib 3100 --moe-cache-cpu-share 0.95 -ub 1024 -ctk q4_0 -ctv q4_0 -fa on -b 2048 --alias modelo-local --host 127.0.0.1 --port 8350 --parallel 1",
  "loadMain": 30,

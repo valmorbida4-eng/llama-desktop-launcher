@@ -272,7 +272,7 @@
   }
  ],
  "combination": "Inkling 2 + decisor (PolyStrata)",
- "machine": "i3-8100 · 16 GB · RTX 2070 8 GB · Debian 13",
+ "machine": "i7-9700K (70 W) · 32 GB · RTX 2070 8 GB · Debian 13",
  "launcher": "0.31.3",
  "main": "serve/server.py --engine strata --config ~/.local/share/polystrata/launcher/strata-inkling-2-mini-poly.json --host 127.0.0.1 --port 8350",
  "loadMain": 29,

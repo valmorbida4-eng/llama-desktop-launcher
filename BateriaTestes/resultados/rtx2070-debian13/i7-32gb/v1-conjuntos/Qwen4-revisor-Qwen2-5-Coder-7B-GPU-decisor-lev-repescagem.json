@@ -269,7 +269,7 @@
     }
   ],
   "combination": "Qwen4 + revisor Qwen2.5-Coder-7B (GPU) + decisor lev [repescagem]",
-  "machine": "i3-8100 · 16 GB · RTX 2070 8 GB · Debian 13",
+  "machine": "i7-9700K (70 W) · 32 GB · RTX 2070 8 GB · Debian 13",
   "launcher": "0.31.3",
   "main": "-m ~/Models/GGUF/Qwen4-Unsloth-IQ4/Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf -fit on -c 32768 -dev CUDA0 -ncmoe 40 -ub 512 -ctk q8_0 -ctv q8_0 -fa on -no-kvu --alias modelo-local --host 127.0.0.1 --port 8350 --parallel 1",
   "loadMain": 47,

@@ -265,7 +265,7 @@
     }
   ],
   "combination": "Qwen4 + revisor Gemma 4 E4B (CPU) + decisor",
-  "machine": "i3-8100 · 16 GB · RTX 2070 8 GB · Debian 13",
+  "machine": "i7-9700K (70 W) · 32 GB · RTX 2070 8 GB · Debian 13",
   "launcher": "0.31.3",
   "main": "-m ~/Models/GGUF/Qwen4-Unsloth-IQ4/Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf -fit on -c 131072 -dev CUDA0 -ncmoe 38 --moe-cache-mib 2700 --moe-cache-cpu-share 0.95 -ub 768 -ctk q4_0 -ctv q4_0 -fa on -no-kvu --alias modelo-local --host 127.0.0.1 --port 8350 --parallel 2",
   "loadMain": 3,

@@ -237,7 +237,7 @@
     }
   ],
   "combination": "Qwen2.5-Coder-7B + revisor Inkling 2 (CPU) [repescagem]",
-  "machine": "i3-8100 · 16 GB · RTX 2070 8 GB · Debian 13",
+  "machine": "i7-9700K (70 W) · 32 GB · RTX 2070 8 GB · Debian 13",
   "launcher": "0.31.3",
   "main": "-m ~/Models/GGUF/Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf -fit on -c 32768 -dev CUDA0 -ctk q8_0 -ctv q8_0 -fa on --alias modelo-local --host 127.0.0.1 --port 8350 --parallel 1",
   "loadMain": 11,
