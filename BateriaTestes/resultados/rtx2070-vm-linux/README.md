@@ -33,7 +33,7 @@ Em `ajustes/Qwen4-35B-A3B-UD-IQ4_XS.jsonl`, as medidas `cache2700-r1`, `cache310
 
 - `v1/`, `v2-curta/`, `v2-longa/`: JSON das baterias, sem edição. `*-raciocinio-1024-repeticao.json` refaz só as perguntas que estouraram o tempo, com `--reasoning-budget 1024`.
 - `contexto-3codigos/`: janela cheia em 32K, 64K e 128K.
-- `ajustes/`: velocidade de cada ajuste (média das duas últimas de 4 respostas).
+- `ajustes/`: velocidade de cada ajuste (média das duas últimas de 4 respostas). `imagens.jsonl` traz os ajustes usados na leitura de documentos.
 - `baixa-velocidade.jsonl`: modelos abaixo de 9 tok/s.
 - `RESUMO.md`: tabela e revisão dos erros.
 

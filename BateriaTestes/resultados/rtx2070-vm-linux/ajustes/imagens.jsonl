@@ -1,0 +1,3 @@
+{"tipo":"imagens","modelo":"Qwen4-35B-A3B-UD-IQ4_XS","args":"-c 32768 -fit on -fa on -ncmoe 38 --moe-cache-mib 1500 --moe-cache-cpu-share 0.95 -ub 768 -ctk q4_0 -ctv q4_0 --mmproj mmproj-Qwen4-35B-A3B-F16.gguf -t 4 -tb 4","vram_pico":6399,"temp_max":63,"limite_gpu_w":150}
+{"tipo":"imagens","modelo":"gemma-4-26B-q4_0","args":"-c 32768 -fit on -fa on -fitt 2600 -ub 1280 -b 2048 -ctk q4_0 -ctv q4_0 --image-max-tokens 1120 --mmproj mmproj-gemma-4-26B-A4B-it-F16.gguf -t 4 -tb 4","vram_pico":5269,"temp_max":57,"limite_gpu_w":150}
+{"tipo":"imagens","modelo":"gemma-4-E4B-it-Q4_K_M","args":"-c 32768 -fit off -ngl 99 -fa on -ub 2048 -b 2048 --image-max-tokens 1120 --mmproj mmproj-gemma-4-E4B-it-F16.gguf","vram_pico":5759,"temp_max":62,"limite_gpu_w":150}
