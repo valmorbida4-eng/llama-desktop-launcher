@@ -149,3 +149,35 @@ Todos acharam os 3 códigos. A leitura do prompt cheio é o gargalo.
 | Qwen4 LoRA | 12,2 tok/s · 14 min | 10,6 tok/s · 20 min |
 
 `teste-de-carga-bios-3202.txt`: 30 min de carga (CPU com 24 GB de memória, só a placa, tudo junto) sem erro de memória, de cálculo ou da placa.
+
+### v1 nos modelos sozinhos (pasta `i7-32gb/v1/`)
+
+Placa limitada a 150 W, menos o Qwen4, que rodou com 165 W. Todas com a BIOS 3202.
+
+| Modelo | Corretor | Revisada | Mediana | Tempo |
+|---|---|---|---|---|
+| Ornith 1.5 35B, 64K | 15/16 | 16/16 | 52 tok/s | 2,2 min |
+| Tiel Coder 35B, 64K | 16/16 | 16/16 | 50 tok/s | 2,4 min |
+| Qwen4 35B, 2 × 64K, cache de 2700 MiB | 13/16 | 16/16 | 41 tok/s | 2,8 min |
+| Ternary Bonsai 27B Q2_0, 32K | 15/16 | 15/16 | 11 tok/s | 8,7 min |
+| Inkling 2 Mini, PolyStrata | 14/16 | 14/16 | 43 tok/s | 2,1 min |
+
+O Qwen4 2 × 64K com cache de 3100 MiB caiu por falta de VRAM na primeira pergunta (7702 MiB depois de carregar). Com 2700 MiB (7302 MiB) fez as duas baterias inteiras.
+
+### v2 longa (pastas `i7-32gb/v2-longa/` e `i7-32gb/v2-longa-conjuntos/`)
+
+24 perguntas com correção automática, incluindo contexto de 16K e 24K, e 300 s por pergunta.
+
+| Modelo ou combinação | Nota | Tempo | Erros |
+|---|---|---|---|
+| Qwen4 sozinho, cache de 2700 MiB | 24/24 | 8,0 min | — |
+| Qwen4 + decisor | 24/24 | 12,6 min | — |
+| Inkling 2 + revisor Gemma 4 E4B (CPU) | 23/24 | 23,8 min | contagem de letras |
+| Ornith + revisor Gemma 4 E4B (CPU) | 19/24 | 27,3 min | 3 de contexto cortadas em 2000 tokens de raciocínio, 1 de código, 1 de restrições |
+| Ternary Bonsai 27B Q2_0 | 19/24 | 17,1 min | 5 acima de 300 s; as 5 certas com `--reasoning-budget 1024` |
+
+Textos lidos à mão: Qwen4 (sozinho e com decisor) e Inkling 2 usáveis sem correção, com o comunicado do Qwen4 sozinho 5 palavras abaixo do mínimo; Bonsai inventou um horário limite ("até as 12h"); Ornith teve um erro de grafia ("Preados") e traduziu mal "shed non-critical loads".
+
+### Limite da placa: 175 W × 150 W
+
+Estresse de 3 min: 64 × 62 respostas (−3%), 71 × 67 °C. Tiel 64K: mesma velocidade, dentro da variação entre rodadas. O limite permanente escolhido foi 165 W, não medido à parte.
