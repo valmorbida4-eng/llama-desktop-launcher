@@ -1,0 +1,1 @@
+{"quando": "2026-12-22 00:34:39", "ajuste": "fit", "args": "-c 28672 -fit on -fa on -fitt 512", "carga_s": 94, "tg": 5.64, "tg_cada": [6.21, 6.09, 5.81, 5.46], "pp": 323.1, "prompt_tok": 2863, "vram_pico": 7225, "ram_livre_min": 29.1, "temp_max": 69}

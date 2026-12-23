@@ -1,0 +1,1 @@
+{"quando": "2026-12-22 00:19:29", "ajuste": "gpu-f16", "args": "-c 28672 -fit off -ngl 99 -fa on", "carga_s": 32, "tg": 106.86, "tg_cada": [107.74, 107.23, 106.91, 106.8], "pp": 2408.7, "prompt_tok": 3768, "vram_pico": 6631, "ram_livre_min": 29.5, "temp_max": 68}

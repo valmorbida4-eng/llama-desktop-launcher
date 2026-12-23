@@ -1,0 +1,20 @@
+{
+  "model": "Bonsai/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf",
+  "ctx": 28672,
+  "results": [
+    {
+      "id": "codigo-cpf",
+      "area": "Programação",
+      "verdict": true,
+      "detail": "OK",
+      "secs": 81.6,
+      "tokens": 1202,
+      "promptTokens": 112,
+      "reasoningChars": 3258,
+      "finish": "stop",
+      "tg": 14.9,
+      "answer": "def is_valid_cpf(cpf: str) -> bool:\n    digits = cpf.strip().replace(\".\", \"\").replace(\"-\", \"\")\n\n    if len(digits) != 11 or not digits.isdigit():\n        return False\n\n    if len(set(digits)) == 1:\n        return False\n\n    def check_digit(digits: str) -> int:\n        total = 0\n        for i, d in enumerate(digits):\n            total += int(d) * (len(digits) + 1 - i)\n        return (11 - total % 11) % 11\n\n    return (\n        check_digit(digits[:9]) == int(digits[9])\n        and check_digit(digits[:10]) == int(digits[10])\n    )",
+      "error": ""
+    }
+  ]
+}

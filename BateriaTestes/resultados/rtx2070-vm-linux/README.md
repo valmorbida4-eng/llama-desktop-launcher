@@ -1,0 +1,40 @@
+# Resultados: RTX 2070 8 GB · VM Linux
+
+| Item | Valor |
+|---|---|
+| Placa | NVIDIA RTX 2070, 8 GB, passada direto para a VM; driver 595.112.07 |
+| Processador | 8 vCPU de um i7-11700K |
+| RAM | 32 GB |
+| Sistema | Ubuntu 24.04 |
+| Motor | llama.cpp b13591, CUDA 12.8 (pacote oficial) |
+| Contexto das baterias | 28672 |
+| Data | 22/12/2026 |
+| Baterias | branch `resultados-testes`, commit `541c0c8`, sem alterações |
+
+## Condições que mudam a velocidade
+
+O computador hospedeiro reiniciou sozinho em 22/12, durante um teste com processador e placa em carga. Depois disso, os testes seguiram com limites:
+
+| Grupo | Placa | Processador |
+|---|---|---|
+| LFM2.5, Gemma 4 E4B, Coder-7B, Qwen3-4B | 175 W, com um download em andamento | sem limite, mas o modelo roda todo na placa |
+| Muse-Glimmer UD-IQ2_XXS | 175 W | sem limite, threads padrão |
+| Jan-Nano | 175 W | sem limite, mas o modelo roda todo na placa |
+| Imagens, Qwen4 com DFlash e Flint v1.1 | 150 W; as imagens rodaram com um download em andamento | 4 threads nos que usam o processador e frequência limitada pela temperatura |
+| Todos os outros | 125 W | 4 threads (`-t 4 -tb 4`) e frequência limitada pela temperatura, entre 50% e 90% |
+
+Depois das baterias, repeti a medida a 175 W, com os mesmos ajustes e 4 threads: Qwen4 46,7 → 47,5 tok/s e Ornith 65,9 → 66,4 tok/s, diferença dentro da variação normal. O efeito de liberar o processador não foi medido.
+
+## Medidas do Qwen4 que não valem para comparar
+
+Em `ajustes/Qwen4-35B-A3B-UD-IQ4_XS.jsonl`, as medidas `cache2700-r1`, `cache3100-r2`, `cache2700-aquece` e `cache3100-r4` foram feitas com o modelo ainda sendo lido do disco e saíram entre 17 e 28 tok/s. A primeira `cache3100` (31,6 tok/s), logo após a cópia do arquivo, tem o mesmo problema. As válidas são a primeira `cache2700`, `cache2700-r3`, `cache3100-r5` e `cache2700-r6`.
+
+## Pastas
+
+- `v1/`, `v2-curta/`, `v2-longa/`: JSON das baterias, sem edição. `*-raciocinio-1024-repeticao.json` refaz só as perguntas que estouraram o tempo, com `--reasoning-budget 1024`.
+- `contexto-3codigos/`: janela cheia em 32K, 64K e 128K.
+- `ajustes/`: velocidade de cada ajuste (média das duas últimas de 4 respostas).
+- `baixa-velocidade.jsonl`: modelos abaixo de 9 tok/s.
+- `RESUMO.md`: tabela e revisão dos erros.
+
+- `visao/`: leitura de documentos por imagem no Qwen4, Gemma 4 26B e Gemma 4 E4B, sem raciocínio.
