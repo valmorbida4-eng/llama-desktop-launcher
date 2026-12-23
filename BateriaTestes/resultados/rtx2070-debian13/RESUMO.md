@@ -212,3 +212,25 @@ Exportação das 19 combinações atuais. Diferenças para `ajustes/combinacoes-
 O modelo e a combinação são os mesmos. Uma rodada em cada máquina: a diferença de nota não mostra efeito do processador. Os seis erros da v1 no i7 foram conferidos e são do modelo.
 
 A repetição da v2 longa do Ornith e do Tiel no i7 não terminou: o PC reiniciou sozinho de novo logo após carregar o Ornith. As notas deles na v2 longa continuam sendo as do i3.
+
+### Placa limitada a 125 W (i7): v2 longa do Ornith e do Tiel, llama.cpp
+
+| Modelo | i7, 125 W | i3 | Tempo no i7 | Tempo no i3 | Velocidade mediana no i7 |
+|---|---|---|---|---|---|
+| Ornith 64K | 21/24 | 23/24 | 9,1 min | 11,7 min | 49 tok/s |
+| Tiel 64K | 20/24 | 21/24 | 8,0 min | 10,6 min | 47 tok/s |
+
+Notas da correção automática, uma rodada em cada máquina.
+
+### PolyStrata v0.2.20-poly.17 (i7, 125 W), v1
+
+| Modelo | Motor | v1 automática | v1 revisada | Velocidade mediana | Tempo |
+|---|---|---|---|---|---|
+| Inkling 2 IQ3_S 32K | poly.16 | 14/16 | 14/16 | 42 tok/s | 2,4 min |
+| Inkling 2 IQ3_S 32K | poly.17 | 16/16 | 16/16 | 42 tok/s | 2,4 min |
+| Tiel IQ3_XXS 64K | poly.17 | 15/16 | 15/16 | 76 tok/s | 2,0 min |
+| Ornith I-Compact 64K | poly.17 | 13/16 | 15/16 | 71 tok/s | 1,6 min |
+
+No llama.cpp, com a placa em 150 W, o Tiel fez 50 tok/s e o Ornith 52 tok/s na mesma bateria. Falsos erros do Ornith: "23 galinhas e 7 vacas" e a explicação da pegadinha; o erro do CPF é do modelo. O JSON do Ornith não traz os dados da máquina porque o PC reiniciou sozinho logo depois da última resposta.
+
+Não testados: v2 longa no PolyStrata e o Strata 0.2.41. O PC reiniciou sozinho pela terceira vez em 23/12, agora com a placa em 125 W; os testes pararam até a verificação da fonte.
