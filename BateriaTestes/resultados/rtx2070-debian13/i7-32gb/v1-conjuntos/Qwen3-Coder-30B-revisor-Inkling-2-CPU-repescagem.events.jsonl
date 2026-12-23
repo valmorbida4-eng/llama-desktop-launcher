@@ -1,0 +1,62 @@
+{"t":1798022747132,"id":1,"stage":"principal"}
+{"t":1798022749566,"id":1,"stage":"revisor"}
+{"t":1798022854365,"id":1,"stage":"refazendo"}
+{"t":1798022854942,"id":1,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":true}}
+{"t":1798022854946,"id":2,"stage":"principal"}
+{"t":1798022856558,"id":2,"stage":"revisor"}
+{"t":1798022915539,"id":2,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":false}}
+{"t":1798022915544,"id":3,"stage":"principal"}
+{"t":1798022923321,"id":3,"stage":"revisor"}
+{"t":1798023095644,"id":3,"stage":"erro","info":{"message":"Pedido cancelado."}}
+{"t":1798023095646,"id":4,"stage":"principal"}
+{"t":1798023122963,"id":4,"stage":"revisor"}
+{"t":1798023275751,"id":4,"stage":"erro","info":{"message":"Pedido cancelado."}}
+{"t":1798023275751,"id":5,"stage":"principal"}
+{"t":1798023277608,"id":5,"stage":"revisor"}
+{"t":1798023443642,"id":5,"stage":"refazendo"}
+{"t":1798023444158,"id":5,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":true}}
+{"t":1798023444160,"id":6,"stage":"principal"}
+{"t":1798023450533,"id":6,"stage":"revisor"}
+{"t":1798023556210,"id":6,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":false}}
+{"t":1798023556211,"id":7,"stage":"principal"}
+{"t":1798023557131,"id":7,"stage":"revisor"}
+{"t":1798023736309,"id":7,"stage":"erro","info":{"message":"Pedido cancelado."}}
+{"t":1798023736309,"id":8,"stage":"principal"}
+{"t":1798023743759,"id":8,"stage":"revisor"}
+{"t":1798023781583,"id":8,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":false}}
+{"t":1798023781585,"id":9,"stage":"principal"}
+{"t":1798023782383,"id":9,"stage":"revisor"}
+{"t":1798023833563,"id":9,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":false}}
+{"t":1798023833567,"id":10,"stage":"principal"}
+{"t":1798023834212,"id":10,"stage":"revisor"}
+{"t":1798023950558,"id":10,"stage":"refazendo"}
+{"t":1798023951468,"id":10,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":true}}
+{"t":1798023951469,"id":11,"stage":"principal"}
+{"t":1798023953070,"id":11,"stage":"revisor"}
+{"t":1798024021249,"id":11,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":false}}
+{"t":1798024021253,"id":12,"stage":"principal"}
+{"t":1798024022888,"id":12,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":false,"refeito":false}}
+{"t":1798024022889,"id":13,"stage":"principal"}
+{"t":1798024028211,"id":13,"stage":"revisor"}
+{"t":1798024202960,"id":13,"stage":"erro","info":{"message":"Pedido cancelado."}}
+{"t":1798024203064,"id":14,"stage":"principal"}
+{"t":1798024236231,"id":14,"stage":"revisor"}
+{"t":1798024383156,"id":14,"stage":"erro","info":{"message":"Pedido cancelado."}}
+{"t":1798024383207,"id":15,"stage":"principal"}
+{"t":1798024388643,"id":15,"stage":"revisor"}
+{"t":1798024563304,"id":15,"stage":"erro","info":{"message":"Pedido cancelado."}}
+{"t":1798024563374,"id":16,"stage":"principal"}
+{"t":1798024575199,"id":16,"stage":"revisor"}
+{"t":1798024687353,"id":16,"stage":"refazendo"}
+{"t":1798024690094,"id":16,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":true}}
+{"t":1798024690095,"id":17,"stage":"principal"}
+{"t":1798024694368,"id":17,"stage":"revisor"}
+{"t":1798024870195,"id":17,"stage":"erro","info":{"message":"Pedido cancelado."}}
+{"t":1798024870195,"id":18,"stage":"principal"}
+{"t":1798024871451,"id":18,"stage":"revisor"}
+{"t":1798025017453,"id":18,"stage":"refazendo"}
+{"t":1798025018603,"id":18,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":true}}
+{"t":1798025018604,"id":19,"stage":"principal"}
+{"t":1798025020803,"id":19,"stage":"revisor"}
+{"t":1798025195539,"id":19,"stage":"refazendo"}
+{"t":1798025198611,"id":19,"stage":"erro","info":{"message":"Pedido cancelado."}}

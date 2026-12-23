@@ -1,0 +1,64 @@
+{"t":1798025216861,"id":1,"stage":"principal"}
+{"t":1798025217193,"id":1,"stage":"revisor"}
+{"t":1798025286506,"id":1,"stage":"refazendo"}
+{"t":1798025286724,"id":1,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":true}}
+{"t":1798025286727,"id":2,"stage":"principal"}
+{"t":1798025286812,"id":2,"stage":"revisor"}
+{"t":1798025366431,"id":2,"stage":"refazendo"}
+{"t":1798025366571,"id":2,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":true}}
+{"t":1798025366572,"id":3,"stage":"principal"}
+{"t":1798025371664,"id":3,"stage":"revisor"}
+{"t":1798025546673,"id":3,"stage":"erro","info":{"message":"Pedido cancelado."}}
+{"t":1798025546676,"id":4,"stage":"principal"}
+{"t":1798025546792,"id":4,"stage":"revisor"}
+{"t":1798025616028,"id":4,"stage":"refazendo"}
+{"t":1798025616168,"id":4,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":true}}
+{"t":1798025616170,"id":5,"stage":"principal"}
+{"t":1798025616236,"id":5,"stage":"revisor"}
+{"t":1798025725223,"id":5,"stage":"refazendo"}
+{"t":1798025725368,"id":5,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":true}}
+{"t":1798025725368,"id":6,"stage":"principal"}
+{"t":1798025726831,"id":6,"stage":"revisor"}
+{"t":1798025777808,"id":6,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":false}}
+{"t":1798025777809,"id":7,"stage":"principal"}
+{"t":1798025778390,"id":7,"stage":"revisor"}
+{"t":1798025957861,"id":7,"stage":"erro","info":{"message":"Pedido cancelado."}}
+{"t":1798025957861,"id":8,"stage":"principal"}
+{"t":1798025958335,"id":8,"stage":"revisor"}
+{"t":1798025988498,"id":8,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":false}}
+{"t":1798025988499,"id":9,"stage":"principal"}
+{"t":1798025988906,"id":9,"stage":"revisor"}
+{"t":1798026168528,"id":9,"stage":"erro","info":{"message":"Pedido cancelado."}}
+{"t":1798026168530,"id":10,"stage":"principal"}
+{"t":1798026168801,"id":10,"stage":"revisor"}
+{"t":1798026208676,"id":10,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":false}}
+{"t":1798026208677,"id":11,"stage":"principal"}
+{"t":1798026209592,"id":11,"stage":"revisor"}
+{"t":1798026349074,"id":11,"stage":"refazendo"}
+{"t":1798026349965,"id":11,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":true}}
+{"t":1798026349968,"id":12,"stage":"principal"}
+{"t":1798026350514,"id":12,"stage":"revisor"}
+{"t":1798026501725,"id":12,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":false}}
+{"t":1798026501725,"id":13,"stage":"principal"}
+{"t":1798026504020,"id":13,"stage":"revisor"}
+{"t":1798026681828,"id":13,"stage":"erro","info":{"message":"Pedido cancelado."}}
+{"t":1798026681889,"id":14,"stage":"principal"}
+{"t":1798026683411,"id":14,"stage":"revisor"}
+{"t":1798026861988,"id":14,"stage":"erro","info":{"message":"Pedido cancelado."}}
+{"t":1798026862035,"id":15,"stage":"principal"}
+{"t":1798026863329,"id":15,"stage":"revisor"}
+{"t":1798027042133,"id":15,"stage":"erro","info":{"message":"Pedido cancelado."}}
+{"t":1798027042190,"id":16,"stage":"principal"}
+{"t":1798027048445,"id":16,"stage":"revisor"}
+{"t":1798027177466,"id":16,"stage":"refazendo"}
+{"t":1798027179182,"id":16,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":true}}
+{"t":1798027179183,"id":17,"stage":"principal"}
+{"t":1798027182394,"id":17,"stage":"revisor"}
+{"t":1798027308857,"id":17,"stage":"refazendo"}
+{"t":1798027311744,"id":17,"stage":"pronto","info":{"conferir":true,"confianca":null,"conferido":true,"refeito":true}}
+{"t":1798027311744,"id":18,"stage":"principal"}
+{"t":1798027312330,"id":18,"stage":"revisor"}
+{"t":1798027491844,"id":18,"stage":"erro","info":{"message":"Pedido cancelado."}}
+{"t":1798027491845,"id":19,"stage":"principal"}
+{"t":1798027493397,"id":19,"stage":"revisor"}
+{"t":1798027671944,"id":19,"stage":"erro","info":{"message":"Pedido cancelado."}}

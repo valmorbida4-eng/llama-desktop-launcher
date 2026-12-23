@@ -1,0 +1,73 @@
+{
+  "model": "conjunto (Principal + Revisor/Decisor)",
+  "results": [
+    {
+      "id": "mat-percent",
+      "area": "Matemática",
+      "verdict": true,
+      "detail": "",
+      "secs": 164.7,
+      "tokens": 107,
+      "promptTokens": 56,
+      "reasoningChars": 214,
+      "finish": "stop",
+      "tg": 7.2,
+      "answer": "**589,8**",
+      "error": ""
+    },
+    {
+      "id": "mat-problema",
+      "area": "Matemática",
+      "verdict": true,
+      "detail": "",
+      "secs": 80.7,
+      "tokens": 175,
+      "promptTokens": 60,
+      "reasoningChars": 141,
+      "finish": "stop",
+      "tg": 15.3,
+      "answer": "**7**\n\nSejam v vacas e g galinhas:\n- v + g = 30\n- 4v + 2g = 74\n\nSubstituindo g = 30 − v: 4v + 60 − 2v = 74 → 2v = 14 → **v = 7** (e 23 galinhas).",
+      "error": ""
+    },
+    {
+      "id": "mat-juros",
+      "area": "Matemática",
+      "verdict": false,
+      "detail": "",
+      "secs": null,
+      "reasoningChars": 0,
+      "answer": "",
+      "error": "Error: sem resposta em 180s"
+    }
+  ],
+  "combination": "Qwen4 + revisor Inkling 2 (CPU) + decisor [repescagem]",
+  "machine": "i3-8100 · 16 GB · RTX 2070 8 GB · Debian 13",
+  "launcher": "0.31.3",
+  "main": "-m ~/Models/GGUF/Qwen4-Unsloth-IQ4/Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf -fit on -c 131072 -dev CUDA0 -ncmoe 38 --moe-cache-mib 2700 --moe-cache-cpu-share 0.95 -ub 768 -ctk q4_0 -ctv q4_0 -fa on -no-kvu --alias modelo-local --host 127.0.0.1 --port 8350 --parallel 2",
+  "loadMain": 13,
+  "decider": "-m ~/Models/GGUF/lev-Q4_K_M.gguf -c 4096 -b 4096 -ub 512 --alias decisor --host 127.0.0.1 --port 8352 -dev none -ngl 0",
+  "loadDecider": 6,
+  "reviewer": "-m ~/Models/GGUF/Inkling-2-Mini/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf -c 8192 -fit off -dev none -ngl 0 --parallel 1 --alias modelo-revisor --host 127.0.0.1 --port 8351",
+  "loadReviewer": 38,
+  "vramLoaded": 7302,
+  "conjunto": {
+    "mode": "trio",
+    "pedidos": 2,
+    "conferidos": 2,
+    "refeitos": 0,
+    "estagios": [
+      "decisor",
+      "principal",
+      "revisor",
+      "pronto",
+      "erro"
+    ]
+  },
+  "abortado": {
+    "motivo": "tempo por pergunta alto: não é usável",
+    "minimo": 9,
+    "secsMediana": 164.7,
+    "maxSecs": 120,
+    "respondidas": 3
+  }
+}

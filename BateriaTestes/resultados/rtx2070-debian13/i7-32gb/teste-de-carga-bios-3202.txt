@@ -1,0 +1,26 @@
+### 1 CPU+memoria 06:12:10
+FIM 10 min | pico CPU 84 C | 13959 GB gravados+lidos | erros de memoria 0 | erros de calculo 0
+### 2 so GPU 06:22:56
+min 1: temp max 70 C | 167 W medio, 178 pico | uso 93% | 1744 MHz | ventoinha 60%
+min 2: temp max 70 C | 169 W medio, 178 pico | uso 95% | 1734 MHz | ventoinha 61%
+min 3: temp max 70 C | 169 W medio, 177 pico | uso 94% | 1732 MHz | ventoinha 62%
+min 4: temp max 70 C | 168 W medio, 179 pico | uso 95% | 1737 MHz | ventoinha 67%
+min 5: temp max 70 C | 172 W medio, 178 pico | uso 94% | 1737 MHz | ventoinha 64%
+min 6: temp max 70 C | 165 W medio, 176 pico | uso 95% | 1731 MHz | ventoinha 68%
+min 7: temp max 70 C | 168 W medio, 177 pico | uso 94% | 1728 MHz | ventoinha 67%
+min 8: temp max 70 C | 173 W medio, 177 pico | uso 95% | 1730 MHz | ventoinha 67%
+pedidos {'ok': 180, 'erro': 0, 'tok': 54000} | motivos de reducao ['0x0000000000000004', '0x0000000000000400', '0x0000000000000600', '0x0000000000000604', '0x0000000000000624']
+### 3 CPU+memoria+GPU 06:31:52
+min 1: temp max 69 C | 159 W medio, 180 pico | uso 80% | 1759 MHz | ventoinha 107%
+min 2: temp max 69 C | 159 W medio, 180 pico | uso 81% | 1761 MHz | ventoinha 56%
+min 3: temp max 69 C | 157 W medio, 178 pico | uso 82% | 1759 MHz | ventoinha 57%
+min 4: temp max 69 C | 160 W medio, 177 pico | uso 81% | 1756 MHz | ventoinha 57%
+min 5: temp max 68 C | 148 W medio, 177 pico | uso 78% | 1763 MHz | ventoinha 56%
+min 6: temp max 68 C | 164 W medio, 177 pico | uso 80% | 1761 MHz | ventoinha 56%
+min 7: temp max 68 C | 157 W medio, 180 pico | uso 82% | 1772 MHz | ventoinha 57%
+min 8: temp max 69 C | 156 W medio, 179 pico | uso 79% | 1764 MHz | ventoinha 62%
+min 9: temp max 69 C | 155 W medio, 179 pico | uso 81% | 1749 MHz | ventoinha 58%
+min 10: temp max 69 C | 154 W medio, 178 pico | uso 85% | 1757 MHz | ventoinha 57%
+pedidos {'ok': 183, 'erro': 0, 'tok': 54900} | motivos de reducao ['0x0000000000000000', '0x0000000000000004', '0x0000000000000400', '0x0000000000000404', '0x0000000000000600', '0x0000000000000604']
+FIM 10 min | pico CPU 86 C | 12250 GB gravados+lidos | erros de memoria 0 | erros de calculo 0
+### FIM 06:41:53

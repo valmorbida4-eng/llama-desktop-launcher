@@ -1,0 +1,15 @@
+{"t":1798022277755,"id":1,"stage":"decisor"}
+{"t":1798022288890,"id":1,"stage":"decisor","info":{"conferir":true,"confianca":0.7304661055111332}}
+{"t":1798022288890,"id":1,"stage":"principal"}
+{"t":1798022316509,"id":1,"stage":"revisor"}
+{"t":1798022442387,"id":1,"stage":"pronto","info":{"conferir":true,"confianca":0.7304661055111332,"conferido":true,"refeito":false}}
+{"t":1798022442393,"id":2,"stage":"decisor"}
+{"t":1798022446871,"id":2,"stage":"decisor","info":{"conferir":true,"confianca":0.66822755296496}}
+{"t":1798022446871,"id":2,"stage":"principal"}
+{"t":1798022462468,"id":2,"stage":"revisor"}
+{"t":1798022523052,"id":2,"stage":"pronto","info":{"conferir":true,"confianca":0.66822755296496,"conferido":true,"refeito":false}}
+{"t":1798022523057,"id":3,"stage":"decisor"}
+{"t":1798022527464,"id":3,"stage":"decisor","info":{"conferir":true,"confianca":0.9427549117574114}}
+{"t":1798022527464,"id":3,"stage":"principal"}
+{"t":1798022577837,"id":3,"stage":"revisor"}
+{"t":1798022703181,"id":3,"stage":"erro","info":{"message":"Pedido cancelado."}}
