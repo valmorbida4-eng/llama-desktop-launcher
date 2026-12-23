@@ -1326,6 +1326,250 @@
         },
         "family": "cuda"
       }
+    },
+    {
+      "name": "Qwen4 35B · 2 × 128K · Sessões = 2",
+      "note": "Ponha Sessões simultâneas = 2 antes de iniciar. Uma conexão em uso: 47,6 tok/s. Todas respondendo juntas: 24,9 a 32,2 tok/s em cada. Lento nos primeiros minutos, até sair do disco. VRAM 7404 MiB.",
+      "createdAt": "2026-12-23T21:00:45.596Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T20:53:37.000Z",
+          "source": "teste",
+          "generationTps": 47.6,
+          "context": 262144,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T20:53:37.000Z",
+          "source": "teste",
+          "generationTps": 50.2,
+          "context": 262144,
+          "note": "soma de 2 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "262144",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "moeCacheMib": "2400",
+          "moeCacheCpuShare": "0.95",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 2048 --no-mmproj-offload"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      }
+    },
+    {
+      "name": "Qwen4 35B · 2 × 64K · Sessões = 2",
+      "note": "Ponha Sessões simultâneas = 2 antes de iniciar. Uma conexão em uso: 47,7 tok/s. Todas respondendo juntas: 25,1 a 32,2 tok/s em cada. Lento nos primeiros minutos, até sair do disco. VRAM 6978 MiB.",
+      "createdAt": "2026-12-23T21:00:45.605Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T20:48:11.000Z",
+          "source": "teste",
+          "generationTps": 47.7,
+          "context": 131072,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T20:48:11.000Z",
+          "source": "teste",
+          "generationTps": 50.5,
+          "context": 131072,
+          "note": "soma de 2 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "131072",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "moeCacheMib": "3100",
+          "moeCacheCpuShare": "0.95",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 2048 --no-mmproj-offload"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      }
+    },
+    {
+      "name": "Qwen4 35B + decisor lev · 2 × 128K · Sessões = 2",
+      "note": "Ponha Sessões simultâneas = 2 antes de iniciar. Velocidade irregular, porque o Qwen4 e o decisor disputam a RAM. Em 2 medidas: uma conexão em uso, 19,8 a 47,4 tok/s; as duas juntas, 18,6 a 31,6 em cada. Decisor na CPU: 1,5 a 1,6 s por decisão. VRAM 7404 MiB.",
+      "createdAt": "2026-12-23T21:00:45.606Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T20:59:07.000Z",
+          "source": "teste",
+          "generationTps": 19.8,
+          "context": 262144,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T20:59:07.000Z",
+          "source": "teste",
+          "generationTps": 37.4,
+          "context": 262144,
+          "note": "soma de 2 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "262144",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "moeCacheMib": "2400",
+          "moeCacheCpuShare": "0.95",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 2048 --no-mmproj-offload"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "32768"
+        },
+        "family": "cuda"
+      }
+    },
+    {
+      "name": "Qwen4 35B + decisor lev · 2 × 64K · Sessões = 2",
+      "note": "Ponha Sessões simultâneas = 2 antes de iniciar. Velocidade irregular, porque o Qwen4 e o decisor disputam a RAM. Em 3 medidas: uma conexão em uso, 6,8 a 22,3 tok/s; as duas juntas, 6,8 a 23,1 em cada. Decisor na CPU: 1,5 a 1,7 s por decisão. VRAM 6978 MiB.",
+      "createdAt": "2026-12-23T21:00:45.606Z",
+      "measurements": [
+        {
+          "at": "2026-12-23T20:57:39.000Z",
+          "source": "teste",
+          "generationTps": 22.3,
+          "context": 131072,
+          "note": "uma conexão em uso"
+        },
+        {
+          "at": "2026-12-23T20:57:39.000Z",
+          "source": "teste",
+          "generationTps": 38.6,
+          "context": 131072,
+          "note": "soma de 2 conexões respondendo juntas"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+          "sizeBytes": 20516282464,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "131072",
+          "device": "CUDA0",
+          "threads": "4",
+          "threadsBatch": "4",
+          "ubatch": "512",
+          "flash": "on",
+          "ctxCheckpoints": "8",
+          "cpuMoe": "41",
+          "moeCacheMib": "3100",
+          "moeCacheCpuShare": "0.95",
+          "cacheK": "q4_0",
+          "cacheV": "q4_0",
+          "extraArgs": "-cram 2048 --no-mmproj-offload"
+        },
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel Core i7-11700K (VM, 8 vCPU)",
+        "ramBytes": 33649852416,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "cuda",
+        "build": "b13591"
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "32768"
+        },
+        "family": "cuda"
+      }
     }
   ]
 }
