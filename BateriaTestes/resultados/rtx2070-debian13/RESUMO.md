@@ -111,3 +111,41 @@ Um arquivo `.jsonl` por modelo, com cada variante medida: argumentos, geração 
 ### Combinações salvas no launcher (`ajustes/combinacoes-rtx2070.json`)
 
 Exportação das 17 combinações salvas nesta máquina, no mesmo formato da RX 6600 (`llama-launcher-combinacoes`, versão 1), com ajuste, nota e medições de cada uma. Caminhos pessoais trocados por `~` e o IP da máquina remota por `IP-DA-MAQUINA-REMOTA` (troque pelo seu antes de importar); nenhuma chave de API. As 4 combinações cortadas por lentidão foram removidas do launcher; os resultados delas continuam em `v1-conjuntos/`.
+
+## Atualização: mesma RTX 2070, agora com i7-9700K e 32 GB (pasta `i7-32gb/`)
+
+CPU limitada a 70 W por temperatura. As combinações do Qwen4 usam cache de especialistas de 2700 MiB: com 3100 MiB faltava VRAM ao carregar o conjunto. As linhas marcadas com † rodaram depois da atualização da BIOS (3202), quando a placa passou a sustentar ~1740 MHz em vez de 1410 MHz; os tempos delas não são comparáveis com os das outras.
+
+### v1 nas combinações
+
+"Revisada" aceita os erros falsos do corretor: "Camberra", "100 minutos" citado na explicação e "23" na conta.
+
+| Combinação | Corretor | Revisada | Tempo |
+|---|---|---|---|
+| Ornith 1.5 + revisor Gemma 4 E4B (CPU) | 16/16 | 16/16 | 5,0 min |
+| Qwen4 + decisor † | 14/16 | 16/16 | 5,1 min |
+| Inkling 2 + revisor Gemma 4 E4B (CPU) | 16/16 | 16/16 | 6,4 min |
+| Qwen4 + revisor Gemma 4 E4B (CPU) † | 14/16 | 16/16 | 11,0 min |
+| Tiel + revisor Gemma 4 E4B (CPU) | 15/16 | 15/16 | 3,8 min |
+| Tiel + revisor Gemma 4 E4B (CPU) + decisor | 15/16 | 15/16 | 6,4 min |
+| Qwen4 + revisor Gemma 4 E4B (CPU) + decisor † | 13/16 | 15/16 | 8,0 min |
+| Qwen4 + revisor Qwen3-4B (CPU) † | 13/16 | 15/16 | 14,1 min |
+| Inkling 2 + decisor | 14/16 | 14/16 | 5,0 min |
+| Inkling 2 + revisor Qwen3-4B (CPU) | 14/16 | 14/16 | 13,4 min |
+| Qwen4 + revisor Coder-7B (GPU) + decisor † | 12/16 | 14/16 | 7,4 min |
+| Coder-30B + revisor Inkling 2 (CPU) † | 10/16 | 10/16 | 16,8 min, com perguntas acima de 180 s |
+| Coder-7B + revisor Inkling 2 (CPU) † | 7/16 | 7/16 | 16,9 min, com perguntas acima de 180 s |
+| Qwen4 + revisor Inkling 2 (CPU) + decisor † | cortada | — | mediana de 165 s por pergunta |
+
+### Janelas de 192K e 256K, um modelo sozinho (teste dos 3 códigos)
+
+Todos acharam os 3 códigos. A leitura do prompt cheio é o gargalo.
+
+| Modelo | 192K: geração · espera até a resposta | 256K: geração · espera até a resposta |
+|---|---|---|
+| Tiel Coder 35B | 15,9 tok/s · 12 min | 13,5 tok/s · 18 min |
+| Ornith 1.5 35B | 16,0 tok/s · 14 min | 13,0 tok/s · 20 min |
+| Gemma 4 26B | 13,4 tok/s · 12 min | 11,3 tok/s · 19 min |
+| Qwen4 LoRA | 12,2 tok/s · 14 min | 10,6 tok/s · 20 min |
+
+`teste-de-carga-bios-3202.txt`: 30 min de carga (CPU com 24 GB de memória, só a placa, tudo junto) sem erro de memória, de cálculo ou da placa.
