@@ -181,3 +181,23 @@ Textos lidos à mão: Qwen4 (sozinho e com decisor) e Inkling 2 usáveis sem cor
 ### Limite da placa: 175 W × 150 W
 
 Estresse de 3 min: 64 × 62 respostas (−3%), 71 × 67 °C. Tiel 64K: mesma velocidade, dentro da variação entre rodadas. O limite permanente escolhido foi 165 W, não medido à parte.
+
+### Perfis com mais contexto e conexões, trazidos da VM Ubuntu (`i7-32gb/ajustes/perfis-da-vm-ubuntu.jsonl`)
+
+Mesma placa da pasta `rtx2070-vm-linux`, aqui com llama.cpp CUDA b13023 e placa limitada a 165 W. Mesmo script para todos: prompt curto, conexões respondendo juntas e um código escondido em 35 mil tokens.
+
+| Perfil | 1 conexão | Juntas, cada uma | Com 35 mil tokens (geração · leitura) | VRAM | v1 revisada |
+|---|---|---|---|---|---|
+| Ornith 1 × 64K (atual) | 58–62 tok/s | — | 38 · 437 tok/s | 6,3 GB | 16/16 |
+| Ornith 2 × 256K (VM) | 50–51 tok/s | 35 tok/s | 31 · 314 tok/s | 7,4 GB | 16/16 |
+| Gemma 4 E4B 1 × 32K (atual) | 79 tok/s | — | não cabe | 3,9 GB | 16/16, medida no i3 |
+| Gemma 4 E4B 4 × 128K (VM) | 75 tok/s | 41 tok/s | 45 · 2405 tok/s | 7,7 GB | 15/16 (código do CPF) |
+| Qwen4 2 × 64K, cache de 2700 MiB | 42 tok/s | 32 tok/s | 28 · 420 tok/s | 7,4 GB | 16/16 |
+| Qwen4 1 × 512K, `-ub 512` (VM) | não carregou | — | — | faltou VRAM | — |
+| Qwen4 1 × 512K, `-ub 256` | 28 tok/s | — | 23 · 182 tok/s | 7,6 GB | não testada |
+
+O código foi achado em todos os perfis em que a resposta ficou registrada. As janelas de 256K e 128K por conexão não foram testadas cheias nesses perfis. Não testados: Qwen4 com 384K e 256K e Ornith 2 × 128K, porque o PC reiniciou sozinho durante a sequência (sem calor e sem erro nos logs; causa em investigação).
+
+### Combinações salvas no launcher, i7 (`i7-32gb/ajustes/combinacoes-rtx2070-i7.json`)
+
+Exportação das 19 combinações atuais. Diferenças para `ajustes/combinacoes-rtx2070.json`: Qwen4 com cache de 2700 MiB nas três que usavam 3100, e os perfis novos Ornith 2 × 256K e Gemma 4 E4B 4 × 128K. O IP foi trocado por `IP-DA-MAQUINA-REMOTA`: ponha o seu antes de importar. "Sessões simultâneas" é um ajuste global do launcher; o número certo está no nome ou na nota.
