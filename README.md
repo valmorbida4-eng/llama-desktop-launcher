@@ -1,5 +1,11 @@
 # Llama Desktop Launcher
 
+**Llama Desktop Launcher** é um aplicativo gratuito e de código aberto para rodar modelos de IA (LLMs) no seu próprio computador, com interface gráfica, no Windows, Linux e macOS. Ele instala o llama.cpp, ajusta cada modelo GGUF ao seu hardware, abre a conversa e oferece uma API compatível com a da OpenAI. Também funciona com vLLM, Strata, PolyStrata, Basalt e NInfer.
+
+**Llama Desktop Launcher** is a free, open-source desktop app (GUI) to run local LLMs on Windows, Linux and macOS. It installs llama.cpp, tunes each GGUF model to your hardware, opens a chat and serves an OpenAI-compatible API. It also works with vLLM, Strata, PolyStrata, Basalt and NInfer. The interface is mostly in Brazilian Portuguese; the manuals are available in English.
+
+**[Baixar a versão mais recente / Download the latest release](https://github.com/valmorbida4-eng/llama-desktop-launcher/releases/latest)**
+
 **Documentação:**
 
 | Guia | Português (Brasil) | English |
@@ -20,7 +26,7 @@ https://github.com/user-attachments/assets/f9040d18-eee7-4ed8-bddd-9832189fc058
 
 </details>
 
-Aplicativo instalável para executar modelos de linguagem locais no Windows, Linux e macOS, com [llama.cpp](https://github.com/ggml-org/llama.cpp) (GGUF), [vLLM](https://github.com/vllm-project/vllm) (pastas Hugging Face) e [Strata](https://github.com/Niko1221/Strata)/[PolyStrata](https://github.com/simplexai-labs/PolyStrata). Derivado das ideias e dos ajustes do launcher WinForms feito para Célio em `Laucher Ollama.cpp com vulkan`. Este aplicativo **não é o Ollama** e não é um produto oficial da ggml-org, do vLLM ou do Strata.
+Os motores são [llama.cpp](https://github.com/ggml-org/llama.cpp) (GGUF), [vLLM](https://github.com/vllm-project/vllm) (pastas Hugging Face), [Strata](https://github.com/Niko1221/Strata)/[PolyStrata](https://github.com/simplexai-labs/PolyStrata), [Basalt](https://github.com/jesdga95/basalt) e [NInfer](https://github.com/igorls/ninfer). O aplicativo é derivado das ideias e dos ajustes do launcher WinForms feito para Célio em `Laucher Ollama.cpp com vulkan`. Este aplicativo **não é o Ollama** e não é um produto oficial da ggml-org, do vLLM ou do Strata.
 
 ## Funcionalidades
 
