@@ -1,0 +1,93 @@
+{
+  "model": "/root/Models/GGUF/colab/Muse-Glimmer-1.5-30B-UD-Q3_K_XL.gguf",
+  "ctx": 28672,
+  "results": [
+    {
+      "id": "mat-percent",
+      "area": "Matemática",
+      "verdict": true,
+      "detail": "",
+      "secs": 43,
+      "tokens": 386,
+      "promptTokens": 180,
+      "reasoningChars": 1128,
+      "finish": "stop",
+      "tg": 9.2,
+      "answer": "589,8",
+      "error": ""
+    },
+    {
+      "id": "mat-problema",
+      "area": "Matemática",
+      "verdict": true,
+      "detail": "",
+      "secs": 30.2,
+      "tokens": 267,
+      "promptTokens": 187,
+      "reasoningChars": 804,
+      "finish": "stop",
+      "tg": 9,
+      "answer": "7",
+      "error": ""
+    },
+    {
+      "id": "mat-juros",
+      "area": "Matemática",
+      "verdict": false,
+      "detail": "",
+      "secs": null,
+      "reasoningChars": 0,
+      "answer": "",
+      "error": "Error: sem resposta em 180s"
+    },
+    {
+      "id": "logica-ordem",
+      "area": "Lógica",
+      "verdict": true,
+      "detail": "",
+      "secs": 27.6,
+      "tokens": 196,
+      "promptTokens": 190,
+      "reasoningChars": 711,
+      "finish": "stop",
+      "tg": 7.5,
+      "answer": "Carla",
+      "error": ""
+    },
+    {
+      "id": "logica-letras",
+      "area": "Lógica",
+      "verdict": true,
+      "detail": "",
+      "secs": 50.4,
+      "tokens": 395,
+      "promptTokens": 178,
+      "reasoningChars": 1103,
+      "finish": "stop",
+      "tg": 7.9,
+      "answer": "5",
+      "error": ""
+    },
+    {
+      "id": "logica-pegadinha",
+      "area": "Lógica",
+      "verdict": true,
+      "detail": "",
+      "secs": 63.8,
+      "tokens": 506,
+      "promptTokens": 183,
+      "reasoningChars": 2036,
+      "finish": "stop",
+      "tg": 8,
+      "answer": "5 minutos",
+      "error": ""
+    }
+  ],
+  "abortado": {
+    "motivo": "velocidade baixa: não é usável",
+    "tgMedia3": 7.8,
+    "minimo": 9,
+    "secsMediana": 43,
+    "respondidas": 6
+  }
+}

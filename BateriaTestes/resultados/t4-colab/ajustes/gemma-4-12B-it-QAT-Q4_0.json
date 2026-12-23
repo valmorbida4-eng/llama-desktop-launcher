@@ -1,0 +1,35 @@
+{
+  "modelo": "gemma-4-12B-it-QAT-Q4_0.gguf",
+  "gpu": "Tesla T4",
+  "launcher": "0.44.1",
+  "motor": "b13591",
+  "contexto": 28672,
+  "ajustes": {
+    "placa-inteira": {
+      "geracao_tok_s": 21.1,
+      "leitura_tok_s": 620.2,
+      "vram_pico_MiB": 7841,
+      "camadas_na_gpu": "49/49 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99"
+      }
+    },
+    "placa-inteira-ub1024": {
+      "geracao_tok_s": 20.6,
+      "leitura_tok_s": 627.4,
+      "vram_pico_MiB": 8151,
+      "camadas_na_gpu": "49/49 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "ubatch": "1024"
+      }
+    }
+  },
+  "melhor": "placa-inteira-ub1024",
+  "baixa_velocidade": false,
+  "concluido": [
+    "baterias",
+    "contexto",
+    "imagens"
+  ]
+}

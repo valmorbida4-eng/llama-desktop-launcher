@@ -1,0 +1,35 @@
+{
+  "modelo": "LFM2.5-8B-A1B-Q4_K_M.gguf",
+  "gpu": "Tesla T4",
+  "launcher": "0.44.1",
+  "motor": "b13591",
+  "contexto": 28672,
+  "ajustes": {
+    "placa-inteira": {
+      "geracao_tok_s": 128.3,
+      "leitura_tok_s": 3056.4,
+      "vram_pico_MiB": 5459,
+      "camadas_na_gpu": "25/25 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99"
+      }
+    },
+    "placa-inteira-ub1024": {
+      "geracao_tok_s": 127.8,
+      "leitura_tok_s": 2976.8,
+      "vram_pico_MiB": 5547,
+      "camadas_na_gpu": "25/25 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "ubatch": "1024"
+      }
+    }
+  },
+  "melhor": "placa-inteira",
+  "baixa_velocidade": false,
+  "concluido": [
+    "baterias",
+    "contexto",
+    "imagens"
+  ]
+}

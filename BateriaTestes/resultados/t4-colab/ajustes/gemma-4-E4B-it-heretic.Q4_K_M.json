@@ -1,0 +1,35 @@
+{
+  "modelo": "gemma-4-E4B-it-heretic.Q4_K_M.gguf",
+  "gpu": "Tesla T4",
+  "launcher": "0.44.1",
+  "motor": "b13591",
+  "contexto": 28672,
+  "ajustes": {
+    "placa-inteira": {
+      "geracao_tok_s": 49.7,
+      "leitura_tok_s": 2425.9,
+      "vram_pico_MiB": 3737,
+      "camadas_na_gpu": "43/43 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99"
+      }
+    },
+    "placa-inteira-ub1024": {
+      "geracao_tok_s": 47.5,
+      "leitura_tok_s": 2367.9,
+      "vram_pico_MiB": 3887,
+      "camadas_na_gpu": "43/43 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "ubatch": "1024"
+      }
+    }
+  },
+  "melhor": "placa-inteira",
+  "baixa_velocidade": false,
+  "concluido": [
+    "baterias",
+    "contexto",
+    "imagens"
+  ]
+}

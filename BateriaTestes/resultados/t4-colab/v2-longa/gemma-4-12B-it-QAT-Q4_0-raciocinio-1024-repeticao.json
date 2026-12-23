@@ -1,0 +1,57 @@
+{
+  "model": "/root/Models/GGUF/colab/gemma-4-12B-it-QAT-Q4_0.gguf",
+  "ctx": 28672,
+  "bateria": "v2",
+  "nivel": "longa",
+  "maxTokens": 6000,
+  "ctxLongo": [
+    "16k",
+    "24k"
+  ],
+  "resumo": {
+    "ok": 1,
+    "errado": 1,
+    "cortado": 0,
+    "manual": 0,
+    "erro": 0,
+    "pulado": 0,
+    "automaticos": 2,
+    "secs": 138.6
+  },
+  "results": [
+    {
+      "id": "l-instr-restricoes",
+      "area": "Seguir instruções",
+      "nivel": "longa",
+      "verdict": false,
+      "status": "errado",
+      "detail": "iniciais não formam MARES",
+      "secs": 54.4,
+      "tokens": 1081,
+      "promptTokens": 125,
+      "reasoningChars": 2922,
+      "finish": "stop",
+      "tg": 20.1,
+      "pp": 210.1,
+      "answer": "Mar azul brilha ao sol.\nOndas dançam na costa.\nRevela segredos do fundo?\nEstende o horizonte vasto.\nSente o sal no rosto.",
+      "error": ""
+    },
+    {
+      "id": "l-codigo-expr",
+      "area": "Programação",
+      "nivel": "longa",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 84.2,
+      "tokens": 1737,
+      "promptTokens": 115,
+      "reasoningChars": 3674,
+      "finish": "stop",
+      "tg": 20.7,
+      "pp": 388,
+      "answer": "```python\ndef avaliar(expr: str) -> float:\n    if not expr or not expr.strip():\n        raise ValueError(\"Expressão vazia\")\n\n    # Tokenização\n    tokens = []\n    i = 0\n    while i < len(expr):\n        char = expr[i]\n        if char.isspace():\n            i += 1\n        elif char.isdigit() or char == '.':\n            num_str = \"\"\n            while i < len(expr) and (expr[i].isdigit() or expr[i] == '.'):\n                num_str += expr[i]\n                i += 1\n            if num_str.count('.') > 1:\n                raise ValueError(\"Número inválido\")\n            try:\n                tokens.append(float(num_str))\n            except ValueError:\n                raise ValueError(\"Número inválido\")\n        elif char in \"+-*/()\":\n            tokens.append(char)\n            i += 1\n        else:\n            raise ValueError(f\"Caractere inválido: {char}\")\n\n    if not tokens:\n        raise ValueError(\"Expressão vazia\")\n\n    pos = 0\n\n    def parse_expression():\n        nonlocal pos\n        node = parse_term()\n        while pos < len(tokens) and tokens[pos] in ('+', '-'):\n            op = tokens[pos]\n            pos += 1\n            right = parse_term()\n            if op == '+':\n                node += right\n            else:\n                node -= right\n        return node\n\n    def parse_term():\n        nonlocal pos\n        node = parse_unary()\n        while pos < len(tokens) and tokens[pos] in ('*', '/'):\n            op = tokens[pos]\n            pos += 1\n            right = parse_unary()\n            if op == '*':\n                node *= right\n            else:\n                if right == 0:\n                    raise ZeroDivisionError(\"Divisão por zero\")\n                node /= right\n        return node\n\n    def parse_unary():\n        nonlocal pos\n        if pos < len(tokens) and tokens[pos] == '-':\n            pos += 1\n            return -parse_unary()\n        return parse_primary()\n\n    def parse_primary():\n        nonlocal pos\n        if pos >= len(tokens):\n            raise ValueError(\"Expressão incompleta\")\n        \n        token = tokens[pos]\n        \n        if isinstance(token, float):\n            pos += 1\n            return token\n        elif token == '(':\n            pos += 1\n            result = parse_expression()\n            if pos >= len(tokens) or tokens[pos] != ')':\n                raise ValueError(\"Parênteses não fechados\")\n            pos += 1\n            return result\n        else:\n            raise ValueError(f\"Token inesperado: {token}\")\n\n    try:\n        result = parse_expression()\n        if pos != len(tokens):\n            raise ValueError(\"Expressão inválida\")\n        return float(result)\n    except (IndexError, TypeError):\n        raise ValueError(\"Expressão inválida\")\n```",
+      "error": ""
+    }
+  ]
+}

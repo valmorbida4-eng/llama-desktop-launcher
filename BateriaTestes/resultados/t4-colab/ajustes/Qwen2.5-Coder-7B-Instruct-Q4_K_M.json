@@ -1,0 +1,35 @@
+{
+  "modelo": "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf",
+  "gpu": "Tesla T4",
+  "launcher": "0.44.1",
+  "motor": "b13591",
+  "contexto": 28672,
+  "ajustes": {
+    "placa-inteira": {
+      "geracao_tok_s": 29.9,
+      "leitura_tok_s": 1146.4,
+      "vram_pico_MiB": 6031,
+      "camadas_na_gpu": "29/29 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99"
+      }
+    },
+    "placa-inteira-ub1024": {
+      "geracao_tok_s": 25.6,
+      "leitura_tok_s": 1072.7,
+      "vram_pico_MiB": 6201,
+      "camadas_na_gpu": "29/29 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "ubatch": "1024"
+      }
+    }
+  },
+  "melhor": "placa-inteira",
+  "baixa_velocidade": false,
+  "concluido": [
+    "baterias",
+    "contexto",
+    "imagens"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "model": "/root/Models/GGUF/colab/granite-4.2-30b-Q4_K_M.gguf",
+  "ctx": 28672,
+  "results": [
+    {
+      "id": "mat-juros",
+      "area": "Matemática",
+      "verdict": true,
+      "detail": "",
+      "secs": 94.9,
+      "tokens": 1274,
+      "promptTokens": 59,
+      "reasoningChars": 2756,
+      "finish": "stop",
+      "tg": 13.4,
+      "answer": "O montante final após 12 meses de juros compostos mensais de 1% sobre R$ 10.000 é calculado pela fórmula:  \n**M = C × (1 + i)ⁿ**,  \nonde:  \n- $ C = 10.000 $ (capital inicial),  \n- $ i = 0,01 $ (taxa de juros mensal),  \n- $ n = 12 $ (número de períodos).\n\nSubstituindo os valores:  \n**M = 10.000 × (1 + 0,01)¹²**  \n**M = 10.000 × (1,01)¹²**  \n**M = 10.000 × 1,1268250824**  \n**M = 11.268,250824...**\n\nArredondando para duas casas decimais, o resultado é **R$ 11.268,25**.\n\n**Resposta final:** R$ **11.268,25**.",
+      "error": ""
+    },
+    {
+      "id": "formato-json",
+      "area": "Seguir instruções",
+      "verdict": true,
+      "detail": "",
+      "secs": 13.4,
+      "tokens": 180,
+      "promptTokens": 50,
+      "reasoningChars": 634,
+      "finish": "stop",
+      "tg": 13.6,
+      "answer": "{\"pais\":\"Australia\",\"capital\":\"Canberra\"}",
+      "error": ""
+    },
+    {
+      "id": "formato-lista",
+      "area": "Seguir instruções",
+      "verdict": true,
+      "detail": "",
+      "secs": 73.4,
+      "tokens": 988,
+      "promptTokens": 46,
+      "reasoningChars": 3711,
+      "finish": "stop",
+      "tg": 13.5,
+      "answer": "manga\nabacaxi\nbanana",
+      "error": ""
+    },
+    {
+      "id": "codigo-cpf",
+      "area": "Programação",
+      "verdict": true,
+      "detail": "OK",
+      "secs": 92.6,
+      "tokens": 1242,
+      "promptTokens": 71,
+      "reasoningChars": 3438,
+      "finish": "stop",
+      "tg": 13.4,
+      "answer": "```python\ndef is_valid_cpf(cpf: str) -> bool:\n    cleaned = ''.join(filter(str.isdigit, cpf))\n    if len(cleaned) != 11 or len(set(cleaned)) == 1:\n        return False\n    s1 = sum(int(cleaned[i]) * (10 - i) for i in range(9))\n    c1 = 0 if s1 % 11 < 2 else 11 - (s1 % 11)\n    if int(cleaned[9]) != c1:\n        return False\n    s2 = sum(int(cleaned[i]) * (11 - i) for i in range(10))\n    c2 = 0 if s2 % 11 < 2 else 11 - (s2 % 11)\n    return int(cleaned[10]) == c2\n```",
+      "error": ""
+    },
+    {
+      "id": "traducao",
+      "area": "Tradução (avaliação manual)",
+      "verdict": null,
+      "detail": "",
+      "secs": 79.7,
+      "tokens": 1071,
+      "promptTokens": 54,
+      "reasoningChars": 4077,
+      "finish": "stop",
+      "tg": 13.5,
+      "answer": "O lançamento foi adiado porque o ambiente de staging vinha tendo timeouts sob carga, então decidimos ganhar uma semana a mais.",
+      "error": ""
+    }
+  ]
+}

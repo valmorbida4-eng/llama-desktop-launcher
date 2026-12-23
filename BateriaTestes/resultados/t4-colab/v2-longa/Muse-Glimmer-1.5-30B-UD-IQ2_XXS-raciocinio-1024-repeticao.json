@@ -1,0 +1,40 @@
+{
+  "model": "/root/Models/GGUF/colab/Muse-Glimmer-1.5-30B-UD-IQ2_XXS.gguf",
+  "ctx": 28672,
+  "bateria": "v2",
+  "nivel": "longa",
+  "maxTokens": 6000,
+  "ctxLongo": [
+    "16k",
+    "24k"
+  ],
+  "resumo": {
+    "ok": 1,
+    "errado": 0,
+    "cortado": 0,
+    "manual": 0,
+    "erro": 0,
+    "pulado": 0,
+    "automaticos": 1,
+    "secs": 111.6
+  },
+  "results": [
+    {
+      "id": "l-codigo-expr",
+      "area": "Programação",
+      "nivel": "longa",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 111.6,
+      "tokens": 1634,
+      "promptTokens": 254,
+      "reasoningChars": 4306,
+      "finish": "stop",
+      "tg": 14.9,
+      "pp": 136,
+      "answer": "def avaliar(expr: str) -> float:\n    if not isinstance(expr, str):\n        raise ValueError(\"expressão inválida\")\n    n = len(expr)\n    pos = 0\n\n    def erro():\n        raise ValueError(\"expressão inválida\")\n\n    def pular_espacos():\n        nonlocal pos\n        while pos < n and expr[pos] in \" \\t\\n\\r\":\n            pos += 1\n\n    def parse_expr():\n        nonlocal pos\n        valor = parse_term()\n        while True:\n            pular_espacos()\n            if pos < n and expr[pos] in \"+-\":\n                op = expr[pos]\n                pos += 1\n                direita = parse_term()\n                if op == \"+\":\n                    valor = valor + direita\n                else:\n                    valor = valor - direita\n            else:\n                break\n        return valor\n\n    def parse_term():\n        nonlocal pos\n        valor = parse_factor()\n        while True:\n            pular_espacos()\n            if pos < n and expr[pos] in \"*/\":\n                op = expr[pos]\n                pos += 1\n                direita = parse_factor()\n                if op == \"*\":\n                    valor = valor * direita\n                else:\n                    if direita == 0.0:\n                        raise ZeroDivisionError(\"divisão por zero\")\n                    valor = valor / direita\n            else:\n                break\n        return valor\n\n    def parse_factor():\n        nonlocal pos\n        pular_espacos()\n        if pos < n and expr[pos] == \"-\":\n            pos += 1\n            return -parse_factor()\n        return parse_primary()\n\n    def parse_primary():\n        nonlocal pos\n        pular_espacos()\n        if pos >= n:\n            erro()\n        if expr[pos] == \"(\":\n            pos += 1\n            valor = parse_expr()\n            pular_espacos()\n            if pos >= n or expr[pos] != \")\":\n                erro()\n            pos += 1\n            return valor\n        if expr[pos].isdigit() or expr[pos] == \".\":\n            inicio = pos\n            tem_digito = False\n            while pos < n and expr[pos].isdigit():\n                pos += 1\n                tem_digito = True\n            if pos < n and expr[pos] == \".\":\n                pos += 1\n                while pos < n and expr[pos].isdigit():\n                    pos += 1\n                    tem_digito = True\n            if not tem_digito:\n                erro()\n            try:\n                return float(expr[inicio:pos])\n            except ValueError:\n                erro()\n        erro()\n\n    pular_espacos()\n    if pos >= n:\n        erro()\n    resultado = parse_expr()\n    pular_espacos()\n    if pos != n:\n        erro()\n    return float(resultado)",
+      "error": ""
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "model": "/root/Models/GGUF/colab/gemma-4-31B-it-qat-UD-Q4_K_XL.gguf",
+  "ctx": 28672,
+  "bateria": "v2",
+  "nivel": "longa",
+  "maxTokens": 6000,
+  "ctxLongo": [
+    "16k",
+    "24k"
+  ],
+  "resumo": {
+    "ok": 1,
+    "errado": 0,
+    "cortado": 0,
+    "manual": 0,
+    "erro": 0,
+    "pulado": 0,
+    "automaticos": 1,
+    "secs": 122.2
+  },
+  "results": [
+    {
+      "id": "l-codigo-expr",
+      "area": "Programação",
+      "nivel": "longa",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 122.2,
+      "tokens": 1583,
+      "promptTokens": 115,
+      "reasoningChars": 4216,
+      "finish": "stop",
+      "tg": 13,
+      "pp": 282.7,
+      "answer": "```python\nimport re\n\ndef avaliar(expr: str) -> float:\n    expr = expr.strip()\n    if not expr:\n        raise ValueError(\"Expressão vazia\")\n\n    # Tokenizador: captura números (decimais e inteiros) e operadores/parênteses\n    tokens = re.findall(r'\\d*\\.\\d+|\\d+|[+\\-*/()]', expr)\n    \n    # Validação: verifica se a concatenação dos tokens corresponde à string original (sem espaços)\n    if \"\".join(tokens) != expr.replace(\" \", \"\"):\n        raise ValueError(\"Expressão inválida\")\n\n    pos = 0\n\n    def peek():\n        nonlocal pos\n        return tokens[pos] if pos < len(tokens) else None\n\n    def consume():\n        nonlocal pos\n        token = peek()\n        pos += 1\n        return token\n\n    def parse_expression():\n        # Soma e Subtração\n        node = parse_term()\n        while peek() in ('+', '-'):\n            op = consume()\n            right = parse_term()\n            if op == '+':\n                node += right\n            else:\n                node -= right\n        return node\n\n    def parse_term():\n        # Multiplicação e Divisão\n        node = parse_factor()\n        while peek() in ('*', '/'):\n            op = consume()\n            right = parse_factor()\n            if op == '*':\n                node *= right\n            else:\n                if right == 0:\n                    raise ZeroDivisionError(\"Divisão por zero\")\n                node /= right\n        return node\n\n    def parse_factor():\n        # Menos unário\n        if peek() == '-':\n            consume()\n            return -parse_factor()\n        return parse_primary()\n\n    def parse_primary():\n        # Números e Parênteses\n        token = consume()\n        if token == '(':\n            val = parse_expression()\n            if consume() != ')':\n                raise ValueError(\"Parênteses não fechados\")\n            return val\n        try:\n            return float(token)\n        except (TypeError, ValueError):\n            raise ValueError(f\"Token inválido: {token}\")\n\n    try:\n        result = parse_expression()\n        if pos < len(tokens):\n            raise ValueError(\"Expressão mal formada\")\n        return result\n    except IndexError:\n        raise ValueError(\"Expressão incompleta\")\n```",
+      "error": ""
+    }
+  ]
+}

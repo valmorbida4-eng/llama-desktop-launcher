@@ -1,0 +1,46 @@
+{
+  "modelo": "North-Mini-Code-1.0-UD-Q4_K_M.gguf",
+  "gpu": "NVIDIA L4",
+  "launcher": "0.44.1",
+  "motor": "b13591",
+  "contexto": 28672,
+  "ajustes": {
+    "placa-inteira": {
+      "geracao_tok_s": 73.1,
+      "leitura_tok_s": 2360.9,
+      "vram_pico_MiB": 19728,
+      "camadas_na_gpu": "50/50 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99"
+      }
+    },
+    "placa-inteira-ub1024": {
+      "geracao_tok_s": 72.9,
+      "leitura_tok_s": 2803.3,
+      "vram_pico_MiB": 19894,
+      "camadas_na_gpu": "50/50 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "ubatch": "1024"
+      }
+    },
+    "fit-600-kv-q8": {
+      "geracao_tok_s": 70.6,
+      "leitura_tok_s": 2394.9,
+      "vram_pico_MiB": 19328,
+      "camadas_na_gpu": "50/50 layers to GPU",
+      "perfil": {
+        "fitTarget": "600",
+        "cacheK": "q8_0",
+        "cacheV": "q8_0"
+      }
+    }
+  },
+  "melhor": "placa-inteira-ub1024",
+  "baixa_velocidade": false,
+  "concluido": [
+    "baterias",
+    "contexto",
+    "imagens"
+  ]
+}

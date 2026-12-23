@@ -1,0 +1,42 @@
+# Resultados: Tesla T4 15 GB · Google Colab
+
+| Item | Valor |
+|---|---|
+| Placa | NVIDIA Tesla T4, 15 GB (15360 MiB); driver 580.82.07 |
+| Processador | 2 vCPU |
+| RAM | 12,7 GB |
+| Sistema | máquina virtual Linux do Google Colab |
+| Motor | llama.cpp b13591, CUDA 12.8 (pacote oficial) |
+| Launcher | 0.44.1, sem tela; cada modelo foi iniciado por ele |
+| Contexto das baterias | 28672 |
+| Data | 22 e 23/12/2026 |
+| Baterias | branch `resultados-testes`, commit `91f2fc1`, sem alterações |
+
+Os nove modelos rodaram inteiros na placa. O teste foi feito em três sessões do Colab, todas com a mesma placa e a mesma RAM.
+
+## Origem dos modelos
+
+| Modelo | Repositório no Hugging Face |
+|---|---|
+| Muse-Glimmer 1.5 30B e o auxiliar DFlash | `unsloth/Muse-Glimmer-1.5-30B-GGUF` |
+| Gemma 4 12B QAT | `lmstudio-community/gemma-4-12B-it-QAT-GGUF` |
+| Gemma 4 E4B | `unsloth/gemma-4-E4B-it-GGUF` |
+| Gemma 4 E4B heretic | `mradermacher/gemma-4-E4B-it-heretic-GGUF` |
+| Qwen3-4B | `Qwen/Qwen3-4B-GGUF` |
+| Qwen3.5-9B | `lmstudio-community/Qwen3.5-9B-GGUF` |
+| Jan-Nano 2x4B | `mradermacher/Qwen3-MOE-2x4B-8B-Jan-Nano-Instruct-II-GGUF` |
+| LFM2.5 8B-A1B | `LiquidAI/LFM2.5-8B-A1B-GGUF` |
+| Qwen2.5-Coder-7B | `bartowski/Qwen2.5-Coder-7B-Instruct-GGUF` |
+
+## Como o ajuste foi escolhido
+
+Cada ajuste é a média das duas últimas de quatro respostas. Entre os que ficam a até 3% da maior geração, vale o que lê mais rápido. No Muse-Glimmer valeu só a maior geração.
+
+## Pastas
+
+- `v1/`, `v2-curta/`, `v2-longa/`: JSON das baterias, sem edição. `*-raciocinio-1024-repeticao.json` refaz só as perguntas que estouraram o tempo, com `--reasoning-budget 1024`; não muda a nota.
+- `contexto-3codigos/`: janela cheia em 32K, 64K e 128K, parando na primeira que falha.
+- `visao/`: leitura de documentos fictícios por imagem.
+- `ajustes/`: velocidade, VRAM e parâmetros de cada ajuste, um JSON por modelo.
+- `baixa-velocidade.jsonl`: modelos abaixo de 9 tok/s.
+- `RESUMO.md`: tabelas e revisão dos erros.

@@ -1,0 +1,13 @@
+Launcher (500): O motor encerrou antes de ficar pronto.
+ithub.com/ggml-org/llama.cpp/pull/25655)
+0.00.171.781 I srv    load_model: loading model '/root/Models/GGUF/colab/Laguna-XS-2.1-Q4_K_M.gguf'
+0.00.382.484 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.00.382.496 W load: special_eot_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.06.134.651 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 5120.00 MiB on device 0: cudaMalloc failed: out of memory
+0.06.134.661 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 5368709120
+0.06.144.312 E llama_init_from_model: failed to initialize the context: failed to allocate buffer for kv cache
+0.06.144.329 E cmn  common_init_: failed to create context with model '/root/Models/GGUF/colab/Laguna-XS-2.1-Q4_K_M.gguf'
+0.06.144.334 E cmn  common_init_: failed to create context with model '/root/Models/GGUF/colab/Laguna-XS-2.1-Q4_K_M.gguf'
+0.06.144.340 E srv    load_model: failed to create_context with model '/root/Models/GGUF/colab/Laguna-XS-2.1-Q4_K_M.gguf'
+0.06.144.360 I srv    operator(): operator(): cleaning up before exit...
+0.06.144.845 E srv  server_run_i: exiting due to model loading error

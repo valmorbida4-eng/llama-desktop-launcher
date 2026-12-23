@@ -1,0 +1,37 @@
+{
+  "model": "/root/Models/GGUF/colab/granite-4.2-30b-Q4_K_M.gguf",
+  "ctx": 28672,
+  "bateria": "v2",
+  "nivel": "curta",
+  "maxTokens": 3000,
+  "ctxLongo": [],
+  "resumo": {
+    "ok": 1,
+    "errado": 0,
+    "cortado": 0,
+    "manual": 0,
+    "erro": 0,
+    "pulado": 0,
+    "automaticos": 1,
+    "secs": 79.7
+  },
+  "results": [
+    {
+      "id": "c-formato-json",
+      "area": "Seguir instruções",
+      "nivel": "curta",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 79.7,
+      "tokens": 1071,
+      "promptTokens": 53,
+      "reasoningChars": 3632,
+      "finish": "stop",
+      "tg": 13.5,
+      "pp": 390.1,
+      "answer": "{\"pais\": \"Polônia\", \"capital\": \"Varsóvia\", \"moeda\": \"złoty polonês\"}",
+      "error": ""
+    }
+  ]
+}

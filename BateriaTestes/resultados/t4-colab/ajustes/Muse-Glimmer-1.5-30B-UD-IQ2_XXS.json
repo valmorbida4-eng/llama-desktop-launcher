@@ -1,0 +1,40 @@
+{
+  "modelo": "Muse-Glimmer-1.5-30B-UD-IQ2_XXS.gguf",
+  "gpu": "Tesla T4",
+  "launcher": "0.44.1",
+  "motor": "b13591",
+  "contexto": 28672,
+  "ajustes": {
+    "placa-inteira": {
+      "geracao_tok_s": 8.7,
+      "leitura_tok_s": 291.8,
+      "vram_pico_MiB": 10469,
+      "camadas_na_gpu": "53/53 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99"
+      }
+    },
+    "placa-inteira-dflash-3": {
+      "geracao_tok_s": 13.9,
+      "leitura_tok_s": 295.1,
+      "vram_pico_MiB": 12869,
+      "camadas_na_gpu": "53/53 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "extraArgs": "-md /content/trabalho/auxiliares/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf --spec-type draft-dflash2 -ngld 99 --spec-draft-n-max 3"
+      }
+    },
+    "placa-inteira-dflash-7": {
+      "geracao_tok_s": 10.6,
+      "leitura_tok_s": 288.9,
+      "vram_pico_MiB": 12869,
+      "camadas_na_gpu": "53/53 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "extraArgs": "-md /content/trabalho/auxiliares/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf --spec-type draft-dflash2 -ngld 99 --spec-draft-n-max 7"
+      }
+    }
+  },
+  "melhor": "placa-inteira-dflash-3",
+  "baixa_velocidade": false
+}
