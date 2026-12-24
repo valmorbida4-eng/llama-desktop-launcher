@@ -65,7 +65,7 @@ Limites usados (ver `BateriaTestes/LIMITES.md`): corte abaixo de 9 tok/s, 180 s 
 | Ornith 1.5, 32K, cache + MTP | 22/24 | 13,0 min | 32 tok/s |
 | Tiel Coder 35B UD-IQ3_XXS, 64K, cache | 21/24 | 10,6 min | 43 tok/s |
 | Gemma 4 E4B | 20/24 | 5,1 min | 80 tok/s |
-| Gemma 4 26B | 16/18 respondidas (6 sem resposta, ver nota) | — | 22 tok/s |
+| Gemma 4 26B | 16/18 respondidas (6 sem resposta; refeita no i7: 20/24) | — | 22 tok/s |
 | LFM2.5 8B | 14/24 | 2,7 min | 209 tok/s |
 | Qwen3-4B (raciocínio limitado a 1024) | 14/24 | 4,4 min | 101 tok/s |
 | Qwen3-4B (raciocínio limitado a 2048) | 14/24 | 6,6 min | 100 tok/s |
@@ -174,9 +174,10 @@ O Qwen4 2 × 64K com cache de 3100 MiB caiu por falta de VRAM na primeira pergun
 | Qwen4 + decisor | 24/24 | 12,6 min | — |
 | Inkling 2 + revisor Gemma 4 E4B (CPU) | 23/24 | 23,8 min | contagem de letras |
 | Ornith + revisor Gemma 4 E4B (CPU) | 19/24 | 27,3 min | 3 de contexto cortadas em 2000 tokens de raciocínio, 1 de código, 1 de restrições |
-| Ternary Bonsai 27B Q2_0 | 19/20 respondidas (4 sem resposta, ver nota) | — | 1 acima de 300 s; as 5 certas com `--reasoning-budget 1024` |
+| Ternary Bonsai 27B Q2_0 (refeita em 24/12, CPU a 75%) | 22/24 | 26,6 min | 2 de código acima de 300 s; as 2 certas com `--reasoning-budget 1024` |
+| Gemma 4 26B (refeita em 24/12, CPU a 75%) | 20/24 | 25,8 min | nenhuma errada; 4 cortadas no limite de tokens (3 em 6000, contexto de 24K em 2000) |
 
-Textos lidos à mão: Qwen4 (sozinho e com decisor) e Inkling 2 usáveis sem correção, com o comunicado do Qwen4 sozinho 5 palavras abaixo do mínimo; Bonsai inventou um horário limite ("até as 12h"); Ornith teve um erro de grafia ("Preados") e traduziu mal "shed non-critical loads".
+Textos lidos à mão: Qwen4 (sozinho e com decisor) e Inkling 2 usáveis sem correção, com o comunicado do Qwen4 sozinho 5 palavras abaixo do mínimo; Bonsai inventou um horário limite ("até as 12h"), também na repetição de 24/12; Gemma 4 26B usável sem correção no comunicado e no resumo, com "descarte de cargas" no lugar de desligamento na tradução; Ornith teve um erro de grafia ("Preados") e traduziu mal "shed non-critical loads".
 
 ### Limite da placa: 175 W × 150 W
 
@@ -242,10 +243,10 @@ O executor usado aqui não lia o log do servidor enquanto a bateria rodava. Quan
 - **Gemma 4 26B** (publicada como 16/24): 16 certas e 2 erradas em 18 respondidas; as 6 últimas não chegaram a ser respondidas. Refeitas com `--reasoning-budget 1024`: 4 certas e as 2 de contexto cortadas em 2000 tokens.
 - **Ternary Bonsai 27B Q2_0** (publicada como 19/24): 19 certas e 1 acima de 300 s em 20; 4 não chegaram a ser respondidas. As 5 ficaram certas com `--reasoning-budget 1024`.
 
-A repetição completa das duas ainda não foi feita: o PC reiniciou sozinho antes. O tempo total foi retirado porque incluía o servidor parado.
+As duas foram refeitas por inteiro em 24/12/2026, no i7: Bonsai 22/24 e Gemma 4 26B 20/24 (tabela da v2 longa do i7). Os arquivos do Bonsai em `i7-32gb/v2-longa/` foram trocados pelos da repetição.
 
 O `BateriaTestes/rodar-todos.js` tinha o mesmo defeito e já foi corrigido nesta branch (commit 9ad2dce). Baterias longas rodadas com a versão anterior merecem conferência.
 
 ### 5 testes novos (pasta `i7-32gb/testes-novos/`)
 
-17 configurações, 170 respostas, em 23 e 24/12/2026. Melhores: Qwen4 2 × 64K (5/10) e Qwen4 LoRA 128K (4/10). Tabela completa no `README.md` da pasta.
+17 configurações, 170 respostas, em 23 e 24/12/2026. Melhores: Qwen4 2 × 64K (5/10) e Qwen4 LoRA 128K (4/10). Com limite de 900 s e 30.000 tokens nas que tinham sido cortadas ou limitadas (58 repetições, 12 certas): Qwen4-35B-A3B-UD-IQ4_XS-2x64K-cache-2700 6/10, Ornith-1.5-35B-A3B-I-Compact-64K-PolyStrata-poly17 5/10, Tiel-Coder-35B-A3B-IQ3_XXS-64K-cache-especialistas 5/10, Ornith-1.5-35B-A3B-I-Compact-64K-cache-especialistas 4/10. Tabelas completas no `README.md` da pasta.

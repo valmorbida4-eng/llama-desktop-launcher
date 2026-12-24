@@ -39,6 +39,45 @@ Só nota 100 é acerto. "cortado" é resposta que passou de 12.000 tokens; "temp
 - Limites diferentes da rodada na nuvem (`../../../nuvem-referencia/`), que deu 900 s por resposta.
 - Com 2 rodadas, diferença de 1 ou 2 acertos é empate.
 
+## Repetição com limite maior
+Em 24/12/2026, as respostas cortadas ou acima do tempo foram repetidas com até 900 s e 30.000 tokens, e contexto mínimo de 40K. No PolyStrata entraram as que saíram erradas com o raciocínio cortado em uns 9 mil tokens; na repetição ele foi até uns 22 mil. Foram 58 repetições e 12 acertos. CPU limitada a 70 W e a 75% da velocidade; placa a 125 W.
+
+| Configuração | Motor | Certas na repetição | Total | `l-razao` | `l-deps-semver` | `l-mcdc` | `l-conciliacao` | `l-agenda` | tok/s | Tempo mediano |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Qwen4-35B-A3B-UD-IQ4_XS-2x64K-cache-2700 | llama.cpp b13023 | 1 de 4 | 5/10 → 6/10 | — | — | cortado / cortado | — | ✓ / cortado | 40,3 | 748 s |
+| Ornith-1.5-35B-A3B-I-Compact-64K-PolyStrata-poly17 | PolyStrata poly.17 | 2 de 6 | 3/10 → 5/10 | — | ✓ / · | 0 / 59 | · / ✓ | 6 / 6 | 65,3 | 351 s |
+| Tiel-Coder-35B-A3B-IQ3_XXS-64K-cache-especialistas | llama.cpp b13023 | 3 de 7 | 2/10 → 5/10 | — | ✓ / · | cortado / cortado | ✓ / ✓ | cortado / cortado | 44,7 | 673 s |
+| Ornith-1.5-35B-A3B-I-Compact-64K-cache-especialistas | llama.cpp b13023 | 2 de 7 | 2/10 → 4/10 | — | 80 / ✓ | cortado / cortado | ✓ / · | cortado / cortado | 47,3 | 637 s |
+| Qwen4-35B-A3B-UD-IQ4_XS-LoRA-128K | llama.cpp b13023 | 0 de 4 | 4/10 → 4/10 | — | — | tempo / cortado | — | cortado / cortado | 33,7 | 892 s |
+| Tiel-Coder-35B-A3B-IQ3_XXS-64K-PolyStrata-poly17 | PolyStrata poly.17 | 0 de 6 | 3/10 → 3/10 | — | 15 / 80 | 0 / 0 | — | 0 / 4 | 72,7 | 328 s |
+| gemma-4-26B-q4_0-32K-fit-q4 | llama.cpp b13023 | 2 de 10 | 0/10 → 2/10 | tempo / tempo | tempo / tempo | tempo / tempo | ✓ / ✓ | tempo / tempo | 30,3 | 900 s |
+| Ternary-Bonsai-2.5-27B-Q2_0-32K-fit-q4 | llama.cpp b13023 | 2 de 10 | 0/10 → 2/10 | ✓ / ✓ | tempo / tempo | tempo / tempo | tempo / tempo | tempo / tempo | 9,6 | 900 s |
+| LFM2.5-8B-A1B-Q4_K_M-32K-f16 | llama.cpp b13023 | 0 de 4 | 0/10 → 0/10 | — | — | cortado / 0 | — | cortado / cortado | 167 | 180 s |
+
+"·" ou "—": não precisou repetir. O total soma os acertos da tabela principal com os da repetição, então não é comparável com quem só rodou o limite menor.
+
+| Teste | Certas no limite menor | Certas na repetição |
+|---|---|---|
+| `l-razao` | 14 | 2 |
+| `l-deps-semver` | 5 | 3 |
+| `l-mcdc` | 0 | 0 |
+| `l-conciliacao-regras` | 8 | 6 |
+| `l-agenda` | 0 | 1 |
+
+- As 10 repetições do Inkling 2 no llama.cpp foram puladas: com 40K de contexto ele ficou em 7,6 tok/s, abaixo do mínimo de 9.
+- Ajustes usados na repetição, quando diferentes ou explícitos:
+
+| Configuração | Argumentos |
+|---|---|
+| Qwen4-35B-A3B-UD-IQ4_XS-2x64K-cache-2700 | `--moe-cache-mib 2700` |
+| Ornith-1.5-35B-A3B-I-Compact-64K-cache-especialistas | `-c 65536 -fit on -fa on -ncmoe 38 --moe-cache-mib 3100 --moe-cache-cpu-share 0.95 -ub 768 -ctk q4_0 -ctv q4_0` |
+| Tiel-Coder-35B-A3B-IQ3_XXS-64K-cache-especialistas | `-c 65536 -fit on -fa on -ncmoe 38 --moe-cache-mib 3100 --moe-cache-cpu-share 0.95 -ub 768 -ctk q4_0 -ctv q4_0` |
+| LFM2.5-8B-A1B-Q4_K_M-32K-f16 | `-c 40960 -fit off -ngl 99 -fa on -ub 1024` |
+| gemma-4-26B-q4_0-32K-fit-q4 | `-c 40960 -fit on -fa on -ub 768 -ctk q4_0 -ctv q4_0` |
+| Ternary-Bonsai-2.5-27B-Q2_0-32K-fit-q4 | `-c 40960 -fit on -fa on -ctk q4_0 -ctv q4_0` |
+
+Notas uma a uma em `notas-limite-maior.csv`.
+
 ## Ajustes
 | Configuração | Arquivo ou origem | Argumentos |
 |---|---|---|
