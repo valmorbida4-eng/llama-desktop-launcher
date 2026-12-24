@@ -1,0 +1,46 @@
+{
+  "modelo": "Laguna-S-2.1-UD-Q4_K_M-00001-of-00003.gguf",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "launcher": "0.44.1",
+  "motor": "b13591",
+  "contexto": 28672,
+  "ajustes": {
+    "placa-inteira": {
+      "geracao_tok_s": 82.2,
+      "leitura_tok_s": 1840.7,
+      "vram_pico_MiB": 71632,
+      "camadas_na_gpu": "49/49 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99"
+      }
+    },
+    "placa-inteira-ub1024": {
+      "geracao_tok_s": 82.3,
+      "leitura_tok_s": 2146.5,
+      "vram_pico_MiB": 71894,
+      "camadas_na_gpu": "49/49 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "ubatch": "1024"
+      }
+    },
+    "fit-600-kv-q8": {
+      "geracao_tok_s": 81.1,
+      "leitura_tok_s": 1843.7,
+      "vram_pico_MiB": 71040,
+      "camadas_na_gpu": "49/49 layers to GPU",
+      "perfil": {
+        "fitTarget": "600",
+        "cacheK": "q8_0",
+        "cacheV": "q8_0"
+      }
+    }
+  },
+  "melhor": "placa-inteira-ub1024",
+  "baixa_velocidade": false,
+  "concluido": [
+    "baterias",
+    "contexto",
+    "imagens"
+  ]
+}

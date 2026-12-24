@@ -1,0 +1,22 @@
+{
+  "modelo": "Clef-2-Q4_K_M.gguf",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "launcher": "0.44.1",
+  "motor": "b13591",
+  "contexto": 28672,
+  "ajustes": {
+    "placa-inteira": {
+      "erro": "Launcher (422): Este é um modelo de decisão: use role \"decider\".\n",
+      "perfil": {
+        "gpuLayers": "99"
+      }
+    },
+    "placa-inteira-ub1024": {
+      "erro": "Launcher (422): Este é um modelo de decisão: use role \"decider\".\n",
+      "perfil": {
+        "gpuLayers": "99",
+        "ubatch": "1024"
+      }
+    }
+  }
+}

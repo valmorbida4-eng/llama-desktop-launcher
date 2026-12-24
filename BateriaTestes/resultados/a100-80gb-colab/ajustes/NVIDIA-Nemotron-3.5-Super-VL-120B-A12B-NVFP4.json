@@ -1,0 +1,46 @@
+{
+  "modelo": "NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4-00001-of-00003.gguf",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "launcher": "0.44.1",
+  "motor": "b13591",
+  "contexto": 28672,
+  "ajustes": {
+    "placa-inteira": {
+      "geracao_tok_s": 58.6,
+      "leitura_tok_s": 845.2,
+      "vram_pico_MiB": 73012,
+      "camadas_na_gpu": "90/90 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99"
+      }
+    },
+    "placa-inteira-ub1024": {
+      "geracao_tok_s": 58.5,
+      "leitura_tok_s": 1044.2,
+      "vram_pico_MiB": 73224,
+      "camadas_na_gpu": "90/90 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "ubatch": "1024"
+      }
+    },
+    "fit-600-kv-q8": {
+      "geracao_tok_s": 58.4,
+      "leitura_tok_s": 859.2,
+      "vram_pico_MiB": 72908,
+      "camadas_na_gpu": "90/90 layers to GPU",
+      "perfil": {
+        "fitTarget": "600",
+        "cacheK": "q8_0",
+        "cacheV": "q8_0"
+      }
+    }
+  },
+  "melhor": "placa-inteira-ub1024",
+  "baixa_velocidade": false,
+  "concluido": [
+    "baterias",
+    "contexto",
+    "imagens"
+  ]
+}

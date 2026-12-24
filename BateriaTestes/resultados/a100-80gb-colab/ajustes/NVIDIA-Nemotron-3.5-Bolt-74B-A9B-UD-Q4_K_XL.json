@@ -1,0 +1,35 @@
+{
+  "modelo": "NVIDIA-Nemotron-3.5-Bolt-74B-A9B-UD-Q4_K_XL-00001-of-00003.gguf",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "launcher": "0.44.1",
+  "motor": "b13591",
+  "contexto": 28672,
+  "ajustes": {
+    "placa-inteira": {
+      "geracao_tok_s": 85.7,
+      "leitura_tok_s": 148.9,
+      "vram_pico_MiB": 48390,
+      "camadas_na_gpu": "89/89 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99"
+      }
+    },
+    "placa-inteira-ub1024": {
+      "geracao_tok_s": 85.7,
+      "leitura_tok_s": 1762.8,
+      "vram_pico_MiB": 48582,
+      "camadas_na_gpu": "89/89 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "ubatch": "1024"
+      }
+    }
+  },
+  "melhor": "placa-inteira-ub1024",
+  "baixa_velocidade": false,
+  "concluido": [
+    "baterias",
+    "contexto",
+    "imagens"
+  ]
+}

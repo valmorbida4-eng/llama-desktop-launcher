@@ -1,0 +1,35 @@
+{
+  "modelo": "NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "launcher": "0.44.1",
+  "motor": "b13591",
+  "contexto": 28672,
+  "ajustes": {
+    "placa-inteira": {
+      "geracao_tok_s": 92.2,
+      "leitura_tok_s": 1806.1,
+      "vram_pico_MiB": 51182,
+      "camadas_na_gpu": "41/41 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99"
+      }
+    },
+    "placa-inteira-ub1024": {
+      "geracao_tok_s": 92.3,
+      "leitura_tok_s": 2118.4,
+      "vram_pico_MiB": 51414,
+      "camadas_na_gpu": "41/41 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "ubatch": "1024"
+      }
+    }
+  },
+  "melhor": "placa-inteira-ub1024",
+  "baixa_velocidade": false,
+  "concluido": [
+    "baterias",
+    "contexto",
+    "imagens"
+  ]
+}
