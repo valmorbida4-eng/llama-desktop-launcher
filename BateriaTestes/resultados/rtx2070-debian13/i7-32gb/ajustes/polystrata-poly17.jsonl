@@ -1,0 +1,4 @@
+{"perfil":"inkling-p16","motor":"PolyStrata v0.2.20-poly.16","modelo":"Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf","args":"--max-context 32768","arch":"inkling2_loop","geracao_mediana_v1_tok_s":41.5,"placa_w":125}
+{"perfil":"inkling-p17","motor":"PolyStrata v0.2.20-poly.17","modelo":"Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf","args":"--max-context 32768","arch":"inkling2_loop","geracao_mediana_v1_tok_s":41.5,"placa_w":125}
+{"perfil":"tiel-p17","motor":"PolyStrata v0.2.20-poly.17","modelo":"Tiel-Coder-35B-A3B-MTP-UD-IQ3_XXS.gguf","args":"--max-context 65536 --vram-pool --vram-reserve-mib 256","arch":"qwen35moe","geracao_mediana_v1_tok_s":75.9,"placa_w":125}
+{"perfil":"ornith-p17","motor":"PolyStrata v0.2.20-poly.17","modelo":"Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf","args":"--max-context 65536 --vram-pool --vram-reserve-mib 256","arch":"qwen35moe","geracao_mediana_v1_tok_s":70.9,"placa_w":125}
