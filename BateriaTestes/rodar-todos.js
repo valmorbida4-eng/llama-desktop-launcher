@@ -37,8 +37,10 @@ async function testOne(modelPath){
   const args=core.argsForModel({path:modelPath},settings,'server',port,{host:'127.0.0.1',parallel:1});
   const log=path.join(outDir,slug(modelPath)+'.server.log');
   fs.writeFileSync(log,`motor: ${engine} (${key})\nargs: ${args.join(' ')}\n`);
-  const child=spawn(path.join(engine,'llama-server.exe'),args,{cwd:engine,env:{...process.env,...params.llamaEnv(settings)},windowsHide:true});
-  for(const s of [child.stdout,child.stderr])s.on('data',d=>fs.appendFileSync(log,d));
+  // O log vai direto para o arquivo: por pipe, o spawnSync da bateria impede a leitura, o pipe enche e o servidor para.
+  const fd=fs.openSync(log,'a');
+  const child=spawn(path.join(engine,'llama-server.exe'),args,{cwd:engine,env:{...process.env,...params.llamaEnv(settings)},windowsHide:true,stdio:['ignore',fd,fd]});
+  fs.closeSync(fd);
   let exited=null;child.on('exit',c=>{exited=`saiu com código ${c}`;});
   const t0=Date.now();let ready=false;
   for(let i=0;i<600&&!exited;i++){await sleep(1000);try{if((await fetch(`http://127.0.0.1:${port}/health`)).ok){ready=true;break;}}catch{}}
