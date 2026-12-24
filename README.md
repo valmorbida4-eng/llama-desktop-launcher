@@ -6,6 +6,14 @@
 
 **[Baixar a versão mais recente / Download the latest release](https://github.com/valmorbida4-eng/llama-desktop-launcher/releases/latest)**
 
+**Vídeo de apresentação (v0.44.0, 3 min 21 s):** instalação com SHA-256, cartões recolhíveis, Vídeos de ajuda, motores (llama.cpp, forks, vLLM, Strata, Basalt e NInfer), perfis e autotuning, teste de contexto cheio, Principal, Revisor e Decisor com origem Local, API ou CLI, integrações, rede, Monitor com Vigia e as ferramentas do modelo (Pesquisa na web, Navegador e Pastas).
+
+https://github.com/user-attachments/assets/57fce8b2-35d2-48f3-b7dd-a6f4b1caa04f
+
+**Vídeo com legendas em inglês / Video with English subtitles (3 min 21 s):**
+
+https://github.com/user-attachments/assets/f9040d18-eee7-4ed8-bddd-9832189fc058
+
 **Documentação:**
 
 | Guia | Português (Brasil) | English |
@@ -15,16 +23,6 @@
 | Diagnóstico: problemas por motor, mensagens, dados e relatório | [Guia de diagnóstico](docs/DIAGNOSTICS-pt-BR.md) | [Diagnostics guide](docs/DIAGNOSTICS-en.md) |
 
 As versões PDF ficam em `docs/`, acompanham o instalador e abrem pelo rodapé do aplicativo.
-
-**Vídeo de apresentação (v0.44.0, 3 min 21 s):** instalação com SHA-256, cartões recolhíveis, Vídeos de ajuda, motores (llama.cpp, forks, vLLM, Strata, Basalt e NInfer), perfis e autotuning, teste de contexto cheio, Principal, Revisor e Decisor com origem Local, API ou CLI, integrações, rede, Monitor com Vigia e as ferramentas do modelo (Pesquisa na web, Navegador e Pastas).
-
-https://github.com/user-attachments/assets/57fce8b2-35d2-48f3-b7dd-a6f4b1caa04f
-
-<details><summary>Versão com legendas em inglês / English subtitles</summary>
-
-https://github.com/user-attachments/assets/f9040d18-eee7-4ed8-bddd-9832189fc058
-
-</details>
 
 Os motores são [llama.cpp](https://github.com/ggml-org/llama.cpp) (GGUF), [vLLM](https://github.com/vllm-project/vllm) (pastas Hugging Face), [Strata](https://github.com/Niko1221/Strata)/[PolyStrata](https://github.com/simplexai-labs/PolyStrata), [Basalt](https://github.com/jesdga95/basalt) e [NInfer](https://github.com/igorls/ninfer). O aplicativo é derivado das ideias e dos ajustes do launcher WinForms feito para Célio em `Laucher Ollama.cpp com vulkan`. Este aplicativo **não é o Ollama** e não é um produto oficial da ggml-org, do vLLM ou do Strata.
 
