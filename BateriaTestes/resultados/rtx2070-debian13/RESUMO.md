@@ -245,3 +245,7 @@ O executor usado aqui não lia o log do servidor enquanto a bateria rodava. Quan
 A repetição completa das duas ainda não foi feita: o PC reiniciou sozinho antes. O tempo total foi retirado porque incluía o servidor parado.
 
 O `BateriaTestes/rodar-todos.js` tinha o mesmo defeito e já foi corrigido nesta branch (commit 9ad2dce). Baterias longas rodadas com a versão anterior merecem conferência.
+
+### 5 testes novos (pasta `i7-32gb/testes-novos/`)
+
+17 configurações, 170 respostas, em 23 e 24/12/2026. Melhores: Qwen4 2 × 64K (5/10) e Qwen4 LoRA 128K (4/10). Tabela completa no `README.md` da pasta.
