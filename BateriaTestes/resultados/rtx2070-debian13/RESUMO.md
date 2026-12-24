@@ -65,7 +65,7 @@ Limites usados (ver `BateriaTestes/LIMITES.md`): corte abaixo de 9 tok/s, 180 s 
 | Ornith 1.5, 32K, cache + MTP | 22/24 | 13,0 min | 32 tok/s |
 | Tiel Coder 35B UD-IQ3_XXS, 64K, cache | 21/24 | 10,6 min | 43 tok/s |
 | Gemma 4 E4B | 20/24 | 5,1 min | 80 tok/s |
-| Gemma 4 26B | 16/24 | 18,8 min | 22 tok/s |
+| Gemma 4 26B | 16/18 respondidas (6 sem resposta, ver nota) | — | 22 tok/s |
 | LFM2.5 8B | 14/24 | 2,7 min | 209 tok/s |
 | Qwen3-4B (raciocínio limitado a 1024) | 14/24 | 4,4 min | 101 tok/s |
 | Qwen3-4B (raciocínio limitado a 2048) | 14/24 | 6,6 min | 100 tok/s |
@@ -174,7 +174,7 @@ O Qwen4 2 × 64K com cache de 3100 MiB caiu por falta de VRAM na primeira pergun
 | Qwen4 + decisor | 24/24 | 12,6 min | — |
 | Inkling 2 + revisor Gemma 4 E4B (CPU) | 23/24 | 23,8 min | contagem de letras |
 | Ornith + revisor Gemma 4 E4B (CPU) | 19/24 | 27,3 min | 3 de contexto cortadas em 2000 tokens de raciocínio, 1 de código, 1 de restrições |
-| Ternary Bonsai 27B Q2_0 | 19/24 | 17,1 min | 5 acima de 300 s; as 5 certas com `--reasoning-budget 1024` |
+| Ternary Bonsai 27B Q2_0 | 19/20 respondidas (4 sem resposta, ver nota) | — | 1 acima de 300 s; as 5 certas com `--reasoning-budget 1024` |
 
 Textos lidos à mão: Qwen4 (sozinho e com decisor) e Inkling 2 usáveis sem correção, com o comunicado do Qwen4 sozinho 5 palavras abaixo do mínimo; Bonsai inventou um horário limite ("até as 12h"); Ornith teve um erro de grafia ("Preados") e traduziu mal "shed non-critical loads".
 
@@ -234,3 +234,14 @@ Notas da correção automática, uma rodada em cada máquina.
 No llama.cpp, com a placa em 150 W, o Tiel fez 50 tok/s e o Ornith 52 tok/s na mesma bateria. Falsos erros do Ornith: "23 galinhas e 7 vacas" e a explicação da pegadinha; o erro do CPF é do modelo. O JSON do Ornith não traz os dados da máquina porque o PC reiniciou sozinho logo depois da última resposta.
 
 Não testados: v2 longa no PolyStrata e o Strata 0.2.41. O PC reiniciou sozinho pela terceira vez em 23/12, agora com a placa em 125 W; os testes pararam até a verificação da fonte.
+
+### Correção de 24/12/2026: duas notas da v2 longa
+
+O executor usado aqui não lia o log do servidor enquanto a bateria rodava. Quando o log enchia (64 KB), o llama-server parava e as perguntas seguintes contavam como erro por tempo. Só duas baterias foram atingidas; as outras foram conferidas.
+
+- **Gemma 4 26B** (publicada como 16/24): 16 certas e 2 erradas em 18 respondidas; as 6 últimas não chegaram a ser respondidas. Refeitas com `--reasoning-budget 1024`: 4 certas e as 2 de contexto cortadas em 2000 tokens.
+- **Ternary Bonsai 27B Q2_0** (publicada como 19/24): 19 certas e 1 acima de 300 s em 20; 4 não chegaram a ser respondidas. As 5 ficaram certas com `--reasoning-budget 1024`.
+
+A repetição completa das duas ainda não foi feita: o PC reiniciou sozinho antes. O tempo total foi retirado porque incluía o servidor parado.
+
+O `BateriaTestes/rodar-todos.js` tinha o mesmo defeito e já foi corrigido nesta branch (commit 9ad2dce). Baterias longas rodadas com a versão anterior merecem conferência.
