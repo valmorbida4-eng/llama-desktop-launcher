@@ -111,6 +111,10 @@ Geração e leitura em tok/s; VRAM e RAM são o pior momento das baterias. As co
 - **`-ub 1024 -b 2048`:** no Gemma 26B, leitura de 662 para 834 tok/s, com quase a mesma geração. Melhor para textos longos.
 - **Modelo auxiliar de geração não ajudou** quando o modelo não cabe na placa: Bonsai com MTP caiu de 11,4 para 8,3 tok/s. No Muse-Glimmer, o DFlash na placa deu 3,8 contra 5,6 sem ele, mas foi uma resposta só, antes de o computador reiniciar.
 
+## 5 testes novos (pasta `testes-novos/`)
+
+18 configurações, 180 respostas, em 23 e 24/12/2026. Melhores: Qwen4, Ornith e Inkling 2 no PolyStrata, com 5/10 cada; o Qwen4 é o mais rápido dos três (86 tok/s). Tabela completa em [testes-novos/README.md](testes-novos/README.md).
+
 ## Não testado
 
 - Imagens no Muse-Glimmer, que ficou abaixo de 9 tok/s, e no Ornith, Tiel-Coder e Bonsai, sem leitor de imagem baixado.
