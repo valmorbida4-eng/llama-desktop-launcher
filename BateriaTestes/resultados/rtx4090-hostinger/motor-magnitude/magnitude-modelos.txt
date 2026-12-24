@@ -1,0 +1,6 @@
+Models on this computer
+
+MODEL                                          QUANT             SIZE     SPEED       CONTEXT  SOURCE  STATUS    MODEL ID
+Gemma 4 26B A4B IT (smart Q4 0, QAT lossless)  4-bit UD-Q4_K_XL  14.2 GB  Measuring…  256K     folder  Unloaded  local:gemma-4-26b-a4b-it-smart-q4-0-qat-lossless-q4_0:c4342de276fc
+
+Assessment: In progress - 24 of 56 models assessed

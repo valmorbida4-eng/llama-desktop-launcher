@@ -1,0 +1,5 @@
+{"label":"qwen4-llamacpp-mtp","at":"2026-12-24T22:30:51.841Z","test":"geracao","model":"/root/bench/models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf","genTps":10.1,"tokens":768,"runs":[8.5,10,10.1]}
+{"label":"qwen4-llamacpp-mtp","at":"2026-12-24T22:30:55.916Z","test":"contexto","fill":0.016,"context":262144,"promptTokens":4331,"pass":true,"found":[true,true,true],"onlyInReasoning":false,"promptTps":1369,"firstTokenS":3.2,"genTps":30.2,"answer":"LD-6681-EV, VJ-0613-HU, SD-7926-EL"}
+{"label":"qwen4-llamacpp-mtp","at":"2026-12-24T22:31:54.860Z","test":"contexto","fill":0.125,"context":262144,"promptTokens":32842,"pass":true,"found":[true,true,true],"onlyInReasoning":false,"promptTps":565,"firstTokenS":58.2,"genTps":34.9,"answer":"BQ-8381-CR, GF-7001-RP, KH-8252-SS"}
+{"label":"qwen4-llamacpp-mtp","at":"2026-12-24T22:32:05.556Z","test":"contexto","fill":0.5,"context":262144,"error":"socket hang up"}
+{"label":"qwen4-llamacpp-mtp","at":"2026-12-24T22:32:05.589Z","test":"contexto","fill":0.95,"context":262144,"error":"connect ECONNREFUSED 127.0.0.1:8350"}

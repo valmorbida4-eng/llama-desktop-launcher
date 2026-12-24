@@ -1,0 +1,12 @@
+Super Server · AMD EPYC 7402 24-Core Processor
+  Linux · x86-64 · CPU inference on 2 cores, 96 logical CPUs
+  64 GB system memory
+  GPU unavailable: cuda: device ordinal 0: device unavailable: CUDA device LUID: named symbol not found (500)
+
+Memory
+  System memory
+  6 GB / 64 GB used
+  Free          58 GB
+
+Current model
+  None
