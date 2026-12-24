@@ -1,0 +1,261 @@
+﻿quando;por_onde;modelo;teste;rodada;resultado;nota;segundos;tokens_saida;custo_usd
+2026-12-24T01:28:33.132Z;AGY;gemini-4-hydrogen-medium;l-razao;1;certo;100;31,2;6021;
+2026-12-24T01:28:34.089Z;AGY;gemini-helium-medium;l-razao;1;certo;100;32,1;6395;
+2026-12-24T01:28:54.494Z;AGY;gemini-4-carbon-medium;l-razao;1;certo;100;52,6;5674;
+2026-12-24T01:29:27.633Z;AGY;gemini-helium-medium;l-deps-semver;1;certo;100;29;5295;
+2026-12-24T01:29:29.744Z;AGY;gemini-4-hydrogen-medium;l-deps-semver;1;certo;100;31,1;5883;
+2026-12-24T01:30:06.243Z;AGY;gemini-4-carbon-medium;l-deps-semver;1;certo;100;67,7;7538;
+2026-12-24T01:30:19.101Z;AGY;gemini-helium-medium;l-mcdc;1;certo;100;51,2;12163;
+2026-12-24T01:30:24.314Z;AGY;gemini-4-hydrogen-medium;l-mcdc;1;certo;100;54,3;13110;
+2026-12-24T01:30:44.644Z;AGY;gemini-helium-medium;l-conciliacao-regras;1;certo;100;25,3;6127;
+2026-12-24T01:30:51.469Z;AGY;gemini-4-hydrogen-medium;l-conciliacao-regras;1;certo;100;26,9;5096;
+2026-12-24T01:30:56.864Z;AGY;gemini-4-carbon-medium;l-conciliacao-regras;1;certo;100;50,4;4985;
+2026-12-24T01:31:04.065Z;AGY;gemini-4-carbon-medium;l-mcdc;1;certo;100;125,3;14638;
+2026-12-24T01:31:38.142Z;AGY;gemini-helium-medium;l-agenda;1;certo;100;46,4;9699;
+2026-12-24T01:31:38.943Z;AGY;gemini-4-hydrogen-medium;l-agenda;1;certo;100;41,8;8577;
+2026-12-24T01:32:05.266Z;AGY;gemini-4-hydrogen-medium;l-razao;2;certo;100;26,2;4922;
+2026-12-24T01:32:07.218Z;AGY;gemini-helium-medium;l-razao;2;certo;100;29;5655;
+2026-12-24T01:32:18.624Z;AGY;gemini-4-carbon-medium;l-razao;2;certo;100;74,5;6285;
+2026-12-24T01:32:22.477Z;AGY;gemini-4-carbon-medium;l-agenda;1;certo;100;97,6;10552;
+2026-12-24T01:32:35.570Z;AGY;gemini-helium-medium;l-deps-semver;2;certo;100;28,3;5494;
+2026-12-24T01:32:51.093Z;AGY;gemini-4-hydrogen-medium;l-deps-semver;2;certo;100;32,3;6115;
+2026-12-24T01:33:12.969Z;AGY;gemini-4-carbon-medium;l-deps-semver;2;certo;100;67,6;6887;
+2026-12-24T01:33:21.913Z;AGY;gemini-helium-medium;l-mcdc;2;certo;100;46,1;10542;
+2026-12-24T01:33:39.863Z;AGY;gemini-4-hydrogen-medium;l-mcdc;2;certo;100;48,6;11691;
+2026-12-24T01:33:49.633Z;AGY;gemini-helium-medium;l-conciliacao-regras;2;certo;100;27,5;5319;
+2026-12-24T01:33:55.250Z;AGY;gemini-4-carbon-medium;l-conciliacao-regras;2;certo;100;42;3690;
+2026-12-24T01:34:05.851Z;AGY;gemini-4-hydrogen-medium;l-conciliacao-regras;2;certo;100;25,7;4618;
+2026-12-24T01:34:44.113Z;AGY;gemini-helium-medium;l-agenda;2;certo;100;48,6;10042;
+2026-12-24T01:34:47.666Z;AGY;gemini-4-hydrogen-medium;l-agenda;2;certo;100;41,6;8827;
+2026-12-24T01:34:58.294Z;AGY;gemini-4-carbon-medium;l-mcdc;2;certo;100;155,6;17896;
+2026-12-24T01:35:26.207Z;AGY;gemini-4-carbon-medium;l-agenda;2;certo;100;96,4;9645;
+2026-12-23T23:57:23.616Z;Claude Code;claude-sonnet-5-6;l-razao;1;certo;100;12,8;1024;
+2026-12-23T23:57:25.423Z;Claude Code;claude-opus-5-6;l-razao;1;certo;100;14,2;1015;
+2026-12-23T23:57:26.346Z;Claude Code;claude-haiku-5-5;l-razao;1;certo;100;15,2;2953;
+2026-12-23T23:57:31.230Z;Claude Code;claude-fable-5-2;l-razao;1;certo;100;20,4;1726;
+2026-12-23T23:57:35.592Z;Claude Code;claude-opus-5-6;l-deps-semver;1;certo;100;10;709;
+2026-12-23T23:57:37.739Z;Claude Code;claude-fable-5-2;l-deps-semver;1;certo;100;13,9;1011;
+2026-12-23T23:57:38.844Z;Claude Code;claude-sonnet-5-6;l-deps-semver;1;certo;100;12,2;1176;
+2026-12-23T23:57:55.872Z;Claude Code;claude-haiku-5-5;l-deps-semver;1;certo;100;24,5;5706;
+2026-12-23T23:57:57.208Z;Claude Code;claude-opus-5-6;l-mcdc;1;certo;100;19,1;1637;
+2026-12-23T23:57:58.889Z;Claude Code;claude-sonnet-5-6;l-mcdc;1;certo;100;19,4;2110;
+2026-12-23T23:58:09.283Z;Claude Code;claude-opus-5-6;l-conciliacao-regras;1;certo;100;9,9;821;
+2026-12-23T23:58:09.873Z;Claude Code;claude-fable-5-2;l-mcdc;1;certo;100;33,8;3175;
+2026-12-23T23:58:10.576Z;Claude Code;claude-fable-5-2;l-conciliacao-regras;1;certo;100;12,8;1059;
+2026-12-23T23:58:20.044Z;Claude Code;claude-sonnet-5-6;l-conciliacao-regras;1;certo;100;10,4;1143;
+2026-12-23T23:58:24.942Z;Claude Code;claude-haiku-5-5;l-conciliacao-regras;1;certo;100;14,7;2877;
+2026-12-23T23:58:35.315Z;Claude Code;claude-opus-5-6;l-agenda;1;certo;100;15;1490;
+2026-12-23T23:58:42.497Z;Claude Code;claude-fable-5-2;l-agenda;1;certo;100;31,5;2827;
+2026-12-23T23:58:50.864Z;Claude Code;claude-sonnet-5-6;l-agenda;1;certo;100;25,6;3105;
+2026-12-23T23:58:58.870Z;Claude Code;claude-fable-5-2;l-razao;2;certo;100;16,3;1697;
+2026-12-23T23:59:01.999Z;Claude Code;claude-opus-5-6;l-razao;2;certo;100;10,8;1054;
+2026-12-23T23:59:08.377Z;Claude Code;claude-sonnet-5-6;l-razao;2;certo;100;9,3;1051;
+2026-12-23T23:59:18.695Z;Claude Code;claude-haiku-5-5;l-razao;2;certo;100;16,5;3801;
+2026-12-23T23:59:20.038Z;Claude Code;claude-fable-5-2;l-deps-semver;2;certo;100;11,5;1000;
+2026-12-23T23:59:20.694Z;Claude Code;claude-haiku-5-5;l-agenda;1;certo;100;44,9;10271;
+2026-12-23T23:59:27.288Z;Claude Code;claude-opus-5-6;l-deps-semver;2;certo;100;8,4;606;
+2026-12-23T23:59:29.978Z;Claude Code;claude-sonnet-5-6;l-deps-semver;2;certo;100;9,7;920;
+2026-12-23T23:59:39.073Z;Claude Code;claude-haiku-5-5;l-deps-semver;2;errado;72;18,2;3793;
+2026-12-23T23:59:47.806Z;Claude Code;claude-opus-5-6;l-mcdc;2;certo;100;17,5;1473;
+2026-12-23T23:59:58.411Z;Claude Code;claude-fable-5-2;l-mcdc;2;certo;100;30,8;2727;
+2026-12-23T23:59:59.537Z;Claude Code;claude-sonnet-5-6;l-mcdc;2;certo;100;20;2574;
+2026-12-24T00:00:11.058Z;Claude Code;claude-fable-5-2;l-conciliacao-regras;2;certo;100;12,2;1061;
+2026-12-24T00:00:11.475Z;Claude Code;claude-opus-5-6;l-conciliacao-regras;2;certo;100;11,6;824;
+2026-12-24T00:00:20.887Z;Claude Code;claude-sonnet-5-6;l-conciliacao-regras;2;certo;100;9,5;1077;
+2026-12-24T00:00:25.029Z;Claude Code;claude-haiku-5-5;l-conciliacao-regras;2;certo;100;13,2;2649;
+2026-12-24T00:00:40.269Z;Claude Code;claude-opus-5-6;l-agenda;2;certo;100;14,9;1407;
+2026-12-24T00:00:57.020Z;Claude Code;claude-fable-5-2;l-agenda;2;certo;100;35,8;3293;
+2026-12-24T00:01:01.452Z;Claude Code;claude-haiku-5-5;l-mcdc;2;certo;100;73,4;17402;
+2026-12-24T00:01:11.029Z;Claude Code;claude-sonnet-5-6;l-agenda;2;certo;100;30,5;3920;
+2026-12-24T00:01:31.225Z;Claude Code;claude-haiku-5-5;l-mcdc;1;certo;100;215,1;50004;
+2026-12-24T00:03:04.185Z;Claude Code;claude-haiku-5-5;l-agenda;2;errado;80;126,9;29275;
+2026-12-23T23:57:20.112Z;Codex CLI;gpt-6.1-terra;l-razao;1;certo;100;8,1;185;
+2026-12-23T23:57:20.608Z;Codex CLI;gpt-6.2-sol;l-razao;1;certo;100;8,6;160;
+2026-12-23T23:57:23.057Z;Codex CLI;gpt-6.3-astra;l-razao;1;certo;100;11,1;119;
+2026-12-23T23:57:25.678Z;Codex CLI;gpt-6-luna;l-razao;1;certo;100;13,6;492;
+2026-12-23T23:57:31.056Z;Codex CLI;gpt-6.2-sol;l-deps-semver;1;certo;100;10,2;208;
+2026-12-23T23:57:33.277Z;Codex CLI;gpt-6.1-terra;l-deps-semver;1;certo;100;10,1;295;
+2026-12-23T23:57:47.021Z;Codex CLI;gpt-6-luna;l-deps-semver;1;errado;92;21,2;937;
+2026-12-23T23:57:50.721Z;Codex CLI;gpt-6.3-astra;l-mcdc;1;certo;100;19,4;426;
+2026-12-23T23:58:08.354Z;Codex CLI;gpt-6.2-sol;l-mcdc;1;certo;100;34,6;1374;
+2026-12-23T23:58:12.794Z;Codex CLI;gpt-6.1-terra;l-mcdc;1;certo;100;25,1;1103;
+2026-12-23T23:58:26.119Z;Codex CLI;gpt-6.3-astra;l-conciliacao-regras;1;certo;100;17,4;437;
+2026-12-23T23:58:28.751Z;Codex CLI;gpt-6.2-sol;l-conciliacao-regras;1;certo;100;15,5;507;
+2026-12-23T23:58:40.294Z;Codex CLI;gpt-6.1-terra;l-conciliacao-regras;1;certo;100;13,8;510;
+2026-12-23T23:58:47.514Z;Codex CLI;gpt-6-luna;l-conciliacao-regras;1;certo;100;18,4;788;
+2026-12-23T23:58:56.729Z;Codex CLI;gpt-6.3-astra;l-agenda;1;certo;100;16,1;401;
+2026-12-23T23:59:05.750Z;Codex CLI;gpt-6-luna;l-mcdc;1;errado;74,46;74,4;3820;
+2026-12-23T23:59:12.926Z;Codex CLI;gpt-6.2-sol;l-agenda;1;certo;100;25;1037;
+2026-12-23T23:59:22.844Z;Codex CLI;gpt-6.3-astra;l-razao;2;certo;100;9,7;113;
+2026-12-23T23:59:26.258Z;Codex CLI;gpt-6.1-terra;l-agenda;1;errado;31,11;29;1328;
+2026-12-23T23:59:32.075Z;Codex CLI;gpt-6.2-sol;l-razao;2;certo;100;8,9;151;
+2026-12-23T23:59:34.588Z;Codex CLI;gpt-6.1-terra;l-razao;2;certo;100;8,1;197;
+2026-12-23T23:59:44.603Z;Codex CLI;gpt-6.3-astra;l-deps-semver;2;certo;100;9,9;161;
+2026-12-23T23:59:45.355Z;Codex CLI;gpt-6-luna;l-agenda;1;errado;17,5;39,3;1836;
+2026-12-23T23:59:46.830Z;Codex CLI;gpt-6-luna;l-razao;2;certo;100;14,6;572;
+2026-12-23T23:59:53.305Z;Codex CLI;gpt-6.2-sol;l-deps-semver;2;certo;100;8,6;207;
+2026-12-23T23:59:53.732Z;Codex CLI;gpt-6.1-terra;l-deps-semver;2;certo;100;8,2;250;
+2026-12-24T00:00:05.774Z;Codex CLI;gpt-6-luna;l-deps-semver;2;errado;80;18,8;784;
+2026-12-24T00:00:09.026Z;Codex CLI;gpt-6.3-astra;l-mcdc;2;certo;100;15,4;426;
+2026-12-24T00:00:17.593Z;Codex CLI;gpt-6.2-sol;l-mcdc;2;certo;100;23,5;947;
+2026-12-24T00:00:33.238Z;Codex CLI;gpt-6.1-terra;l-mcdc;2;certo;100;27,1;1161;
+2026-12-24T00:00:33.975Z;Codex CLI;gpt-6.3-astra;l-conciliacao-regras;2;certo;100;16;444;
+2026-12-24T00:00:47.778Z;Codex CLI;gpt-6.1-terra;l-conciliacao-regras;2;certo;100;13,5;520;
+2026-12-24T00:00:48.170Z;Codex CLI;gpt-6.2-sol;l-conciliacao-regras;2;certo;100;14,6;496;
+2026-12-24T00:00:55.096Z;Codex CLI;gpt-6-luna;l-mcdc;2;errado;0;45,8;2199;
+2026-12-24T00:01:05.444Z;Codex CLI;gpt-6.3-astra;l-agenda;2;certo;100;17;575;
+2026-12-24T00:01:06.340Z;Codex CLI;gpt-6-luna;l-conciliacao-regras;2;certo;100;18,2;809;
+2026-12-24T00:01:37.614Z;Codex CLI;gpt-6.1-terra;l-agenda;2;certo;100;31,9;1463;
+2026-12-24T00:01:38.853Z;Codex CLI;gpt-6.2-sol;l-agenda;2;certo;100;43,4;1883;
+2026-12-24T00:01:43.424Z;Codex CLI;gpt-6-luna;l-agenda;2;errado;13,61;36,8;1777;
+2026-12-24T00:03:28.377Z;Codex CLI;gpt-6.3-astra;l-deps-semver;1;certo;100;368,1;168;
+2026-12-24T00:05:17.350Z;OpenRouter;qwen/qwen4-35b-a3b;l-razao;1;certo;100;13,7;2301;0,00091
+2026-12-24T00:05:20.227Z;OpenRouter;google/gemma-4-31b-it;l-razao;1;certo;100;16,5;4264;0,001526
+2026-12-24T00:05:25.651Z;OpenRouter;google/gemma-4-26b-a4b-it;l-razao;1;certo;100;22;12162;0,003027
+2026-12-24T00:05:34.788Z;OpenRouter;qwen/qwen3.6-35b-a3b;l-razao;1;certo;100;17,3;9087;0,00834
+2026-12-24T00:05:40.603Z;OpenRouter;thinkingmachines/inkling-2-mini;l-razao;1;certo;100;36,9;6344;0,001599
+2026-12-24T00:05:49.319Z;OpenRouter;qwen/qwen3.5-9b;l-razao;1;errado;87,5;29;9729;0,00133
+2026-12-24T00:05:52.662Z;OpenRouter;openai/gpt-oss-120b;l-razao;1;certo;100;11,9;2860;0,000778
+2026-12-24T00:05:59.027Z;OpenRouter;qwen/qwen3-coder-30b-a3b-instruct;l-razao;1;errado;12,5;9,6;137;0,000136
+2026-12-24T00:06:01.568Z;OpenRouter;nvidia/nemotron-3.5-lightning;l-razao;1;errado;62,5;35,8;15943;0,001629
+2026-12-24T00:06:08.076Z;OpenRouter;openai/gpt-oss-20b;l-razao;1;certo;100;33,2;4121;0,000573
+2026-12-24T00:06:17.340Z;OpenRouter;meta-llama/llama-3.3-70b-instruct;l-razao;1;errado;25;18,2;1387;0,001888
+2026-12-24T00:06:24.902Z;OpenRouter;qwen/qwen4-35b-a3b;l-deps-semver;1;certo;100;23,2;4172;0,001633
+2026-12-24T00:06:34.359Z;OpenRouter;google/gemma-4-26b-a4b-it;l-deps-semver;1;errado;80;16,9;10619;0,002509
+2026-12-24T00:06:54.485Z;OpenRouter;thinkingmachines/inkling-2-mini;l-deps-semver;1;certo;100;46,3;15123;0,003766
+2026-12-24T00:06:56.027Z;OpenRouter;google/gemma-4-31b-it;l-deps-semver;1;certo;100;31;6562;0,002357
+2026-12-24T00:06:57.390Z;OpenRouter;qwen/qwen3.6-35b-a3b;l-deps-semver;1;certo;100;22,9;11926;0,005497
+2026-12-24T00:07:27.438Z;OpenRouter;qwen/qwen3.5-9b;l-deps-semver;1;errado;0;32,8;3651;0,00064
+2026-12-24T00:07:57.098Z;OpenRouter;openai/gpt-oss-120b;l-deps-semver;1;certo;100;29,6;7629;0,002014
+2026-12-24T00:07:58.097Z;OpenRouter;nvidia/nemotron-3.5-lightning;l-deps-semver;1;certo;100;62;24141;0,002468
+2026-12-24T00:08:01.561Z;OpenRouter;qwen/qwen3-coder-30b-a3b-instruct;l-deps-semver;1;errado;23;4,4;152;0,000417
+2026-12-24T00:08:05.370Z;OpenRouter;meta-llama/llama-3.3-70b-instruct;l-deps-semver;1;errado;15;3,7;151;0,001401
+2026-12-24T00:09:01.561Z;OpenRouter;openai/gpt-oss-20b;l-deps-semver;1;certo;100;124,1;4989;0,000487
+2026-12-24T00:09:10.138Z;OpenRouter;qwen/qwen4-35b-a3b;l-mcdc;1;certo;100;64,5;16061;0,005843
+2026-12-24T00:10:31.950Z;OpenRouter;google/gemma-4-26b-a4b-it;l-mcdc;1;errado;74,46;81,6;23304;0,004522
+2026-12-24T00:11:40.096Z;OpenRouter;google/gemma-4-31b-it;l-mcdc;1;errado;9,85;67,9;13548;0,010379
+2026-12-24T00:13:14.043Z;OpenRouter;qwen/qwen3.6-35b-a3b;l-mcdc;1;errado;66;93,6;21325;0,020359
+2026-12-24T00:13:38.859Z;OpenRouter;qwen/qwen3.5-9b;l-mcdc;1;errado;0;24,6;5169;0,000731
+2026-12-24T00:14:04.045Z;OpenRouter;thinkingmachines/inkling-2-mini;l-mcdc;1;certo;100;302,2;43807;0,006609
+2026-12-24T00:14:42.205Z;OpenRouter;recursive/flint-v1.1:free;l-razao;1;certo;100;529,4;8845;0
+2026-12-24T00:15:28.134Z;OpenRouter;nvidia/nemotron-3.5-lightning;l-mcdc;1;errado;76;109;45188;0,004545
+2026-12-24T00:15:32.384Z;OpenRouter;qwen/qwen3-coder-30b-a3b-instruct;l-mcdc;1;errado;0,77;4;248;0,000308
+2026-12-24T00:16:54.579Z;OpenRouter;openai/gpt-oss-120b;l-mcdc;1;errado;92;132;31025;0,007806
+2026-12-24T00:16:58.722Z;OpenRouter;meta-llama/llama-3.3-70b-instruct;l-mcdc;1;errado;30,62;3,9;182;0,000774
+2026-12-24T00:17:24.020Z;OpenRouter;qwen/qwen4-35b-a3b;l-conciliacao-regras;1;errado;85;25;3189;0,000518
+2026-12-24T00:17:41.112Z;OpenRouter;thinkingmachines/inkling-2-mini;l-conciliacao-regras;1;certo;100;16,8;4879;0,001647
+2026-12-24T00:18:01.351Z;OpenRouter;openai/gpt-oss-20b;l-mcdc;1;errado;53,69;237,1;26936;0,003531
+2026-12-24T00:18:02.493Z;OpenRouter;google/gemma-4-26b-a4b-it;l-conciliacao-regras;1;certo;100;21,1;6537;0,00141
+2026-12-24T00:18:14.905Z;OpenRouter;google/gemma-4-31b-it;l-conciliacao-regras;1;certo;100;13,3;4917;0,001921
+2026-12-24T00:18:42.284Z;OpenRouter;qwen/qwen3.5-9b;l-conciliacao-regras;1;errado;80;27,1;11984;0,000852
+2026-12-24T00:19:07.515Z;OpenRouter;qwen/qwen3.6-35b-a3b;l-conciliacao-regras;1;certo;100;64,6;11832;0,010774
+2026-12-24T00:19:08.356Z;OpenRouter;nvidia/nemotron-3.5-lightning;l-conciliacao-regras;1;errado;87,5;25,7;11204;0,001184
+2026-12-24T00:19:22.971Z;OpenRouter;openai/gpt-oss-120b;l-conciliacao-regras;1;certo;100;14,3;3069;0,000878
+2026-12-24T00:19:29.450Z;OpenRouter;qwen/qwen3-coder-30b-a3b-instruct;l-conciliacao-regras;1;errado;20;6,2;447;0,000639
+2026-12-24T00:20:31.836Z;OpenRouter;openai/gpt-oss-20b;l-conciliacao-regras;1;errado;85;84;7595;0,001054
+2026-12-24T00:20:35.580Z;OpenRouter;meta-llama/llama-3.3-70b-instruct;l-conciliacao-regras;1;errado;32,5;3,5;302;0,001593
+2026-12-24T00:22:12.234Z;OpenRouter;qwen/qwen4-35b-a3b;l-agenda;1;certo;100;96,4;26734;0,009687
+2026-12-24T00:22:58.707Z;OpenRouter;recursive/flint-v1.1:free;l-deps-semver;1;tempo;;900,6;0;0
+2026-12-24T00:23:22.311Z;OpenRouter;google/gemma-4-26b-a4b-it;l-agenda;1;errado;66,67;23,2;12189;0,00301
+2026-12-24T00:23:39.548Z;OpenRouter;google/gemma-4-31b-it;l-agenda;1;errado;88;16,9;5838;0,002091
+2026-12-24T00:24:10.817Z;OpenRouter;qwen/qwen3.6-35b-a3b;l-agenda;1;errado;21,39;30,9;15147;0,006879
+2026-12-24T00:24:20.989Z;OpenRouter;thinkingmachines/inkling-2-mini;l-agenda;1;certo;100;128,4;20285;0,006166
+2026-12-24T00:24:21.403Z;OpenRouter;qwen/qwen3.5-9b;l-agenda;1;errado;3,89;10,2;1949;0,000166
+2026-12-24T00:25:26.394Z;OpenRouter;openai/gpt-oss-20b;l-agenda;1;errado;7,78;64,7;8052;0,000702
+2026-12-24T00:26:06.223Z;OpenRouter;openai/gpt-oss-120b;l-agenda;1;certo;100;39,5;10033;0,003706
+2026-12-24T00:26:14.431Z;OpenRouter;nvidia/nemotron-3.5-lightning;l-agenda;1;errado;29,17;113,1;39145;0,003941
+2026-12-24T00:26:14.819Z;OpenRouter;qwen/qwen3-coder-30b-a3b-instruct;l-agenda;1;errado;1,94;8,2;143;0,000118
+2026-12-24T00:26:20.821Z;OpenRouter;meta-llama/llama-3.3-70b-instruct;l-agenda;1;errado;5,83;5,7;128;0,000877
+2026-12-24T00:26:47.997Z;OpenRouter;qwen/qwen4-35b-a3b;l-razao;2;certo;100;27,1;2155;0,000343
+2026-12-24T00:26:59.104Z;OpenRouter;thinkingmachines/inkling-2-mini;l-razao;2;certo;100;11;3648;0,00119
+2026-12-24T00:27:26.950Z;OpenRouter;google/gemma-4-26b-a4b-it;l-razao;2;certo;100;27,7;8113;0,001638
+2026-12-24T00:27:42.129Z;OpenRouter;google/gemma-4-31b-it;l-razao;2;certo;100;15,1;5257;0,001922
+2026-12-24T00:27:59.741Z;OpenRouter;qwen/qwen3.6-35b-a3b;l-razao;2;certo;100;17,5;8830;0,004054
+2026-12-24T00:28:17.978Z;OpenRouter;qwen/qwen3.5-9b;l-razao;2;certo;100;18,1;9236;0,000634
+2026-12-24T00:28:48.787Z;OpenRouter;nvidia/nemotron-3.5-lightning;l-razao;2;errado;62,5;30,7;11006;0,001135
+2026-12-24T00:29:06.818Z;OpenRouter;openai/gpt-oss-20b;l-razao;2;errado;62,5;17,9;2050;0,000196
+2026-12-24T00:29:19.199Z;OpenRouter;openai/gpt-oss-120b;l-razao;2;certo;100;12,3;3020;0,000818
+2026-12-24T00:29:24.352Z;OpenRouter;qwen/qwen3-coder-30b-a3b-instruct;l-razao;2;errado;25;5;136;0,000291
+2026-12-24T00:30:32.985Z;OpenRouter;recursive/flint-v1.1:free;l-mcdc;1;tempo;;900,6;0;0
+2026-12-24T00:30:39.387Z;OpenRouter;meta-llama/llama-3.3-70b-instruct;l-razao;2;errado;37,5;6,3;1210;0,001716
+2026-12-24T00:30:59.141Z;OpenRouter;qwen/qwen4-35b-a3b;l-deps-semver;2;errado;50;19,6;2307;0,000481
+2026-12-24T00:31:20.432Z;OpenRouter;thinkingmachines/inkling-2-mini;l-deps-semver;2;certo;100;21,2;9256;0,002943
+2026-12-24T00:31:43.397Z;OpenRouter;google/gemma-4-26b-a4b-it;l-deps-semver;2;errado;80;22,8;14977;0,003767
+2026-12-24T00:32:17.293Z;OpenRouter;google/gemma-4-31b-it;l-deps-semver;2;certo;100;33,8;6676;0,002394
+2026-12-24T00:32:45.834Z;OpenRouter;qwen/qwen3.6-35b-a3b;l-deps-semver;2;certo;100;28,4;14885;0,006828
+2026-12-24T00:32:55.818Z;OpenRouter;recursive/flint-v1.1:free;l-conciliacao-regras;1;certo;100;805,9;13198;0
+2026-12-24T00:32:59.168Z;OpenRouter;qwen/qwen3.5-9b;l-deps-semver;2;errado;15;13,1;3480;0,000309
+2026-12-24T00:33:28.946Z;OpenRouter;nvidia/nemotron-3.5-lightning;l-deps-semver;2;errado;0;33;12509;0,001304
+2026-12-24T00:33:55.458Z;OpenRouter;openai/gpt-oss-120b;l-deps-semver;2;errado;23;26,4;5953;0,002335
+2026-12-24T00:34:00.322Z;OpenRouter;qwen/qwen3-coder-30b-a3b-instruct;l-deps-semver;2;errado;23;4,7;145;0,000412
+2026-12-24T00:34:51.475Z;OpenRouter;openai/gpt-oss-20b;l-deps-semver;2;certo;100;112,1;7427;0,000706
+2026-12-24T00:34:56.283Z;OpenRouter;meta-llama/llama-3.3-70b-instruct;l-deps-semver;2;errado;15;4,7;136;0,001388
+2026-12-24T00:36:46.502Z;OpenRouter;recursive/flint-v1.1:free;l-razao;2;errado;87,5;442;6547;0
+2026-12-24T00:37:08.250Z;OpenRouter;qwen/qwen4-35b-a3b;l-mcdc;2;errado;79,23;131,7;29791;0,005393
+2026-12-24T00:39:17.449Z;OpenRouter;google/gemma-4-26b-a4b-it;l-mcdc;2;errado;0;128,9;27629;0,008391
+2026-12-24T00:40:20.954Z;OpenRouter;google/gemma-4-31b-it;l-mcdc;2;errado;0;63,2;13655;0,016845
+2026-12-24T00:40:25.461Z;OpenRouter;thinkingmachines/inkling-2-mini;l-mcdc;2;certo;100;218,6;36779;0,030791
+2026-12-24T00:41:15.028Z;OpenRouter;recursive/flint-v1.1:free;l-agenda;1;tempo;;900,6;0;0
+2026-12-24T00:41:30.959Z;OpenRouter;qwen/qwen3.5-9b;l-mcdc;2;errado;3,08;65,2;32402;0,002067
+2026-12-24T00:43:05.988Z;OpenRouter;nvidia/nemotron-3.5-lightning;l-mcdc;2;errado;13,69;110,7;40215;0,004047
+2026-12-24T00:44:04.191Z;OpenRouter;openai/gpt-oss-120b;l-mcdc;2;errado;15,54;57,9;17025;0,004306
+2026-12-24T00:44:09.702Z;OpenRouter;qwen/qwen3-coder-30b-a3b-instruct;l-mcdc;2;errado;10,31;5,2;248;0,000308
+2026-12-24T00:46:09.256Z;OpenRouter;qwen/qwen3.6-35b-a3b;l-mcdc;2;errado;9,85;348;23224;0,02077
+2026-12-24T00:46:13.598Z;OpenRouter;meta-llama/llama-3.3-70b-instruct;l-mcdc;2;errado;3,08;4;185;0,000777
+2026-12-24T00:46:27.008Z;OpenRouter;qwen/qwen4-35b-a3b;l-conciliacao-regras;2;errado;77,5;13,1;2504;0,001048
+2026-12-24T00:46:44.119Z;OpenRouter;thinkingmachines/inkling-2-mini;l-conciliacao-regras;2;certo;100;16,7;6747;0,001104
+2026-12-24T00:46:57.518Z;OpenRouter;google/gemma-4-26b-a4b-it;l-conciliacao-regras;2;certo;100;13,1;6626;0,001608
+2026-12-24T00:47:19.954Z;OpenRouter;google/gemma-4-31b-it;l-conciliacao-regras;2;certo;100;22,1;5010;0,002015
+2026-12-24T00:47:40.084Z;OpenRouter;qwen/qwen3.6-35b-a3b;l-conciliacao-regras;2;certo;100;19,8;10172;0,009446
+2026-12-24T00:47:55.389Z;OpenRouter;qwen/qwen3.5-9b;l-conciliacao-regras;2;certo;100;15;8674;0,000645
+2026-12-24T00:48:52.362Z;OpenRouter;nvidia/nemotron-3.5-lightning;l-conciliacao-regras;2;certo;100;56,7;15808;0,001644
+2026-12-24T00:49:00.897Z;OpenRouter;recursive/flint-v1.1:free;l-deps-semver;2;tempo;;900,6;0;0
+2026-12-24T00:49:16.025Z;OpenRouter;openai/gpt-oss-120b;l-conciliacao-regras;2;certo;100;14,8;3965;0,001102
+2026-12-24T00:49:21.577Z;OpenRouter;qwen/qwen3-coder-30b-a3b-instruct;l-conciliacao-regras;2;errado;35;5,3;456;0,000645
+2026-12-24T00:49:51.001Z;OpenRouter;openai/gpt-oss-20b;l-conciliacao-regras;2;errado;82,5;58,3;7527;0,000678
+2026-12-24T00:49:59.207Z;OpenRouter;meta-llama/llama-3.3-70b-instruct;l-conciliacao-regras;2;errado;0;7,8;355;0,001868
+2026-12-24T00:50:36.060Z;OpenRouter;qwen/qwen4-35b-a3b;l-agenda;2;certo;100;36,6;15399;0,005607
+2026-12-24T00:53:13.060Z;OpenRouter;openai/gpt-oss-20b;l-mcdc;2;errado;47,69;701,8;44973;0,00384
+2026-12-24T00:53:34.912Z;OpenRouter;google/gemma-4-26b-a4b-it;l-agenda;2;errado;50,43;21,6;13608;0,003351
+2026-12-24T00:53:48.486Z;OpenRouter;google/gemma-4-31b-it;l-agenda;2;errado;60;13,3;5866;0,003438
+2026-12-24T00:54:51.652Z;OpenRouter;thinkingmachines/inkling-2-mini;l-agenda;2;certo;100;255,3;33553;0,005073
+2026-12-24T00:55:35.774Z;OpenRouter;qwen/qwen3.5-9b;l-agenda;2;errado;64;43,9;13025;0,000858
+2026-12-24T00:55:36.151Z;OpenRouter;qwen/qwen3.6-35b-a3b;l-agenda;2;errado;21,39;107,4;17316;0,016554
+2026-12-24T00:58:54.968Z;OpenRouter;openai/gpt-oss-20b;l-agenda;2;errado;0;198,6;16682;0,00152
+2026-12-24T00:59:06.868Z;OpenRouter;nvidia/nemotron-3.5-lightning;l-agenda;2;errado;27,22;210,9;45703;0,004597
+2026-12-24T00:59:10.195Z;OpenRouter;recursive/flint-v1.1:free;l-mcdc;2;tempo;;900,5;0;0
+2026-12-24T00:59:11.513Z;OpenRouter;qwen/qwen3-coder-30b-a3b-instruct;l-agenda;2;errado;1,94;4,4;212;0,000294
+2026-12-24T00:59:16.571Z;OpenRouter;meta-llama/llama-3.3-70b-instruct;l-agenda;2;errado;3,89;4,8;128;0,000767
+2026-12-24T00:59:39.737Z;OpenRouter;openai/gpt-oss-120b;l-agenda;2;errado;33,06;44,5;11128;0,0041
+2026-12-24T01:00:17.022Z;OpenRouter;recursive/flint-v1.1:free;l-conciliacao-regras;2;errado;87,5;655,1;12037;0
+2026-12-24T01:14:10.691Z;OpenRouter;recursive/flint-v1.1:free;l-agenda;2;tempo;;900,5;0;0
+2026-12-23T23:57:28.048Z;OpenRouter;deepseek/deepseek-v4.1-flash-1214;l-razao;1;certo;100;14,4;2058;0,000348
+2026-12-23T23:57:36.782Z;OpenRouter;amazon/ergo-1.0;l-razao;1;certo;100;23,2;3303;0,011227
+2026-12-23T23:57:40.363Z;OpenRouter;meta/muse-glimmer-1.5;l-deps-semver;1;certo;100;12,1;2936;0,004185
+2026-12-23T23:57:41.467Z;OpenRouter;meta/muse-glimmer-1.5;l-razao;1;certo;100;28;1679;0,002414
+2026-12-23T23:57:59.830Z;OpenRouter;amazon/ergo-1.0;l-deps-semver;1;certo;100;22,8;6444;0,022034
+2026-12-23T23:58:02.070Z;OpenRouter;deepseek/deepseek-v4.1-flash-1214;l-deps-semver;1;certo;100;21,5;5246;0,001637
+2026-12-23T23:58:06.927Z;OpenRouter;meta/muse-glimmer-1.5;l-mcdc;1;certo;100;25,1;6340;0,007894
+2026-12-23T23:58:25.121Z;OpenRouter;meta/muse-glimmer-1.5;l-conciliacao-regras;1;certo;100;17,8;1618;0,002633
+2026-12-23T23:59:01.905Z;OpenRouter;amazon/ergo-1.0;l-conciliacao-regras;1;certo;100;35,9;13012;0,046295
+2026-12-23T23:59:02.942Z;OpenRouter;deepseek/deepseek-v4.1-flash-1214;l-mcdc;1;certo;100;60,3;16980;0,001816
+2026-12-23T23:59:12.351Z;OpenRouter;deepseek/deepseek-v4.1-flash-1214;l-conciliacao-regras;1;certo;100;10;1693;0,00041
+2026-12-23T23:59:23.946Z;OpenRouter;meta/muse-glimmer-1.5;l-agenda;1;certo;100;20,2;5444;0,006869
+2026-12-23T23:59:51.935Z;OpenRouter;amazon/ergo-1.0;l-mcdc;1;certo;100;111,8;18729;0,057172
+2026-12-24T00:00:00.586Z;OpenRouter;meta/muse-glimmer-1.5;l-razao;2;certo;100;8,5;1368;0,00204
+2026-12-24T00:00:15.300Z;OpenRouter;deepseek/deepseek-v4.1-flash-1214;l-agenda;1;certo;100;50,9;11364;0,002657
+2026-12-24T00:00:21.795Z;OpenRouter;amazon/ergo-1.0;l-razao;2;certo;100;21,1;3447;0,012005
+2026-12-24T00:00:26.107Z;OpenRouter;deepseek/deepseek-v4.1-flash-1214;l-razao;2;certo;100;10,7;2226;0,000248
+2026-12-24T00:00:34.859Z;OpenRouter;meta/muse-glimmer-1.5;l-deps-semver;2;certo;100;12,9;2682;0,00388
+2026-12-24T00:00:48.852Z;OpenRouter;amazon/ergo-1.0;l-deps-semver;2;certo;100;22,6;4288;0,014658
+2026-12-24T00:00:49.317Z;OpenRouter;deepseek/deepseek-v4.1-flash-1214;l-deps-semver;2;certo;100;14,3;4042;0,000814
+2026-12-24T00:01:52.565Z;OpenRouter;meta/muse-glimmer-1.5;l-mcdc;2;errado;94;63,4;10576;0,013011
+2026-12-24T00:02:05.919Z;OpenRouter;amazon/ergo-1.0;l-agenda;1;certo;100;173,2;21758;0,066195
+2026-12-24T00:02:14.438Z;OpenRouter;meta/muse-glimmer-1.5;l-conciliacao-regras;2;errado;82,5;8,2;1648;0,002669
+2026-12-24T00:02:34.092Z;OpenRouter;amazon/ergo-1.0;l-mcdc;2;errado;59,69;104,5;17545;0,053618
+2026-12-24T00:02:43.091Z;OpenRouter;deepseek/deepseek-v4.1-flash-1214;l-conciliacao-regras;2;certo;100;8,7;1477;0,000372
+2026-12-24T00:02:53.047Z;OpenRouter;deepseek/deepseek-v4.1-flash-1214;l-mcdc;2;certo;100;60,2;15392;0,004008
+2026-12-24T00:03:11.686Z;OpenRouter;meta/muse-glimmer-1.5;l-agenda;2;certo;100;28,2;7774;0,009665
+2026-12-24T00:03:47.204Z;OpenRouter;amazon/ergo-1.0;l-conciliacao-regras;2;errado;92,5;92,4;12702;0,040288
+2026-12-24T00:05:01.205Z;OpenRouter;amazon/ergo-1.0;l-agenda;2;certo;100;127,9;17052;0,052075
+2026-12-24T00:05:03.392Z;OpenRouter;deepseek/deepseek-v4.1-flash-1214;l-agenda;2;certo;100;111,5;15207;0,005363
