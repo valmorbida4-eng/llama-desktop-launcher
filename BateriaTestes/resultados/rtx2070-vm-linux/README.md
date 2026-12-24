@@ -38,3 +38,4 @@ Em `ajustes/Qwen4-35B-A3B-UD-IQ4_XS.jsonl`, as medidas `cache2700-r1`, `cache310
 - `RESUMO.md`: tabela e revisão dos erros.
 
 - `visao/`: leitura de documentos por imagem no Qwen4, Gemma 4 26B e Gemma 4 E4B, sem raciocínio.
+- `motores/`: velocidade no PolyStrata e no Strata (23/12/2026).
