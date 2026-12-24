@@ -8,7 +8,7 @@ llama.cpp b13591 (CUDA 12.8). Condições e limites de energia no `README.md`.
 - **Mais velocidade com nota alta: Ornith 1.5 35B** (65,9 tok/s, 49/52) ou **Tiel-Coder 35B** (54,8 tok/s, 49/52).
 - **Programação:** Qwen4. O Flint v1.1 (45/52) é melhor que o Coder-30B e o Coder-7B, mas demora mais e acertou menos que o Qwen4.
 - **Leve, todo na placa: Gemma 4 E4B** (84,4 tok/s, 46/52, 128K).
-- **Motor PolyStrata:** mais rápido que o llama.cpp no Tiel-Coder, Ornith, Flint e Inkling 2, e mais lento no Qwen4. Só a velocidade foi medida: [motores/README.md](motores/README.md).
+- **Motor PolyStrata:** mais rápido que o llama.cpp nos cinco modelos testados (Qwen4, Tiel-Coder, Ornith, Flint e Inkling 2), sem perder nota nas baterias. O Qwen4 precisa estar no SSD: [motores/README.md](motores/README.md).
 - **Muse-Glimmer 1.5 30B: não serve nesta placa.** Ficou entre 4 e 6 tok/s.
 
 ## Notas
@@ -115,5 +115,5 @@ Geração e leitura em tok/s; VRAM e RAM são o pior momento das baterias. As co
 
 - Imagens no Muse-Glimmer, que ficou abaixo de 9 tok/s, e no Ornith, Tiel-Coder e Bonsai, sem leitor de imagem baixado.
 - Flint v1.1 como agente em projetos inteiros, que é o uso para o qual ele foi feito.
-- Qualidade das respostas no PolyStrata e no Strata: até agora, só velocidade, em [motores/README.md](motores/README.md).
+- Qualidade das respostas no Strata, contexto acima de 28K e várias conexões no PolyStrata.
 - Muse-Glimmer com as outras variantes de DFlash.

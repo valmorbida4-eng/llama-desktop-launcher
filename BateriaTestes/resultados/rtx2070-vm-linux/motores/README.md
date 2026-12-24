@@ -1,6 +1,10 @@
-# PolyStrata e Strata na RTX 2070 8 GB · VM Linux · 23/12/2026
+# PolyStrata e Strata na RTX 2070 8 GB · VM Linux · 23 e 24/12/2026
 
-Só velocidade. As baterias de qualidade com estes motores ainda não foram feitas. Os arquivos de modelo são os mesmos usados no llama.cpp.
+Os arquivos de modelo são os mesmos usados no llama.cpp. O PolyStrata tem velocidade e baterias de qualidade; o Strata, só velocidade.
+
+**Correção de 24/12/2026:** a primeira versão deste texto dizia que o Qwen4 era mais lento no PolyStrata (19,6 tok/s). Aquela medida lia o modelo do HD, enquanto a do llama.cpp usou uma cópia no SSD. Com os dois no SSD, o PolyStrata é mais rápido também no Qwen4.
+
+## Velocidade
 
 | Modelo | llama.cpp b13591 | PolyStrata 0.2.20-poly.17 | Strata 0.2.41 | Melhor |
 |---|---|---|---|---|
@@ -8,7 +12,7 @@ Só velocidade. As baterias de qualidade com estes motores ainda não foram feit
 | Ornith 1.5 35B-A3B I-Compact | 65,9 | **73,5** | 51,8 | PolyStrata |
 | Flint v1.1 UD-Q3_K_XL | 42,6 | **53,4 a 54,2** | não testado | PolyStrata |
 | Inkling 2 Mini IQ3_S | 20,0 | **41,1 a 46,3** | 26,4 | PolyStrata |
-| Qwen4 35B-A3B UD-IQ4_XS | **46,7** | 19,6 | não subiu | llama.cpp |
+| Qwen4 35B-A3B UD-IQ4_XS, no SSD | 46,7 | **66,7 a 79,3** nas baterias; 76,1 repetindo as perguntas | não subiu | PolyStrata |
 | Muse-Glimmer 1.5 30B UD-Q4_K_XL | 4,2 | não testado | 3,8 | nenhum: abaixo de 9 |
 
 Geração em tok/s. Leitura de um texto de cerca de 3 a 4 mil tokens, em tok/s:
@@ -19,8 +23,24 @@ Geração em tok/s. Leitura de um texto de cerca de 3 a 4 mil tokens, em tok/s:
 | Ornith | 512 | 702 | 171 |
 | Flint | 457 | 492 a 690 | – |
 | Inkling 2 | 390 | 493 a 571 | 95 |
-| Qwen4 | 383 | 424 a 616 | – |
+| Qwen4, no SSD | 383 | 607 | – |
 | Muse-Glimmer | 245 | – | 10 |
+
+## Qualidade no PolyStrata
+
+Mesmas baterias, contexto de 28672, ajuste `t8w6` (no Inkling 2, só `--threads 8`). Nota oficial da bateria (v1 + v2 curta + v2 longa) e tempo somado das respostas.
+
+| Modelo | llama.cpp | PolyStrata | v1 | v2 curta | v2 longa |
+|---|---|---|---|---|---|
+| Tiel-Coder | 49/52 em 10,3 min | **50/52** em 7,0 min | 16/16 | 12/12 | 22/24 |
+| Ornith | 48/52 em 11,0 min | **50/52** em 10,8 min | 16/16 | 12/12 | 22/24 |
+| Qwen4 | 49/52 em 10,2 min | 49/52 em 7,1 min | 13/16 | 12/12 | 24/24 |
+| Inkling 2 | 49/52 em 31,9 min | 49/52 em 11,0 min | 15/16 | 11/12 | 23/24 |
+| Flint | 45/52 em 29,4 min | **47/52** em 21,1 min | 16/16 | 12/12 | 19/24 |
+
+Nenhum perdeu nota no total. Foi uma rodada por modelo, e diferenças de um ou dois pontos podem ser variação. O Flint errou as três perguntas de contexto longo (8K, 16K e 24K) no PolyStrata e duas das três no llama.cpp.
+
+O PolyStrata limita o raciocínio a 75% do máximo de tokens da resposta; o llama.cpp rodou sem esse limite.
 
 ## Como foi medido
 
@@ -33,8 +53,8 @@ Geração em tok/s. Leitura de um texto de cerca de 3 a 4 mil tokens, em tok/s:
 
 - **Condições diferentes:** o llama.cpp foi medido com 4 threads e a placa em 125 W (Flint em 150 W, Muse-Glimmer UD-Q4_K_XL em 125 W); aqui a placa está em 165 W e o PolyStrata usou até 8 threads. No llama.cpp, subir de 125 para 175 W rendeu menos de 2% no Qwen4 e no Ornith; o efeito das threads não foi medido.
 - **Relógio diferente:** no llama.cpp a velocidade vem do servidor; aqui, do tempo entre o primeiro e o último trecho recebido.
-- **Disco lento:** os modelos ficam em HD, a cerca de 60 MB/s. A primeira medida do Ornith (41,3 tok/s) ainda lia do disco e não vale para comparar.
-- **Qwen4 no PolyStrata:** as três medidas ficaram entre 19,6 e 23,5 tok/s, mesmo repetindo as perguntas por 3 rodadas. O arquivo tem 32 GB e não cabe inteiro na RAM.
+- **Disco:** os modelos ficam em HD, a cerca de 60 MB/s. A primeira medida do Ornith (41,3 tok/s) ainda lia do disco e não vale para comparar.
+- **O Qwen4 precisa do SSD:** o arquivo tem 32 GB e não cabe inteiro na RAM. Lendo do HD, ficou entre 19,6 e 23,5 tok/s no PolyStrata e em 18 no llama.cpp. Em `medidas-polystrata.jsonl`, só `quente-ssd-t8w6` vale para comparar.
 - **Inkling 2 no Strata:** sem o acelerador DFlash 2, que é um download à parte.
 
 ## Cuidado com o Qwen4 no Strata
@@ -43,4 +63,4 @@ Para usar o GGUF da Unsloth, o Strata grava antes uma cópia dividida do modelo,
 
 ## Arquivos
 
-`medidas-polystrata.jsonl` e `medidas-strata.jsonl`: uma linha por medida, com argumentos, VRAM, RAM livre e temperatura da placa.
+`medidas-polystrata.jsonl` e `medidas-strata.jsonl`: uma linha por medida, com argumentos, VRAM, RAM livre e temperatura da placa. As baterias estão em `../v1/`, `../v2-curta/` e `../v2-longa/`, com o final `-PolyStrata`; nelas, só o caminho da pasta do modelo foi encurtado.
