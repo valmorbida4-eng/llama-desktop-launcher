@@ -259,3 +259,13 @@
 2026-12-24T00:03:47.204Z;OpenRouter;amazon/ergo-1.0;l-conciliacao-regras;2;errado;92,5;92,4;12702;0,040288
 2026-12-24T00:05:01.205Z;OpenRouter;amazon/ergo-1.0;l-agenda;2;certo;100;127,9;17052;0,052075
 2026-12-24T00:05:03.392Z;OpenRouter;deepseek/deepseek-v4.1-flash-1214;l-agenda;2;certo;100;111,5;15207;0,005363
+2026-12-24T18:16:25.026Z;OpenRouter;mistralai/mistral-5-nano;l-razao;1;certo;100;6,7;974;0,000209
+2026-12-24T18:16:48.371Z;OpenRouter;mistralai/mistral-5-nano;l-conciliacao-regras;1;certo;100;14,1;3074;0,000572
+2026-12-24T18:16:48.510Z;OpenRouter;mistralai/mistral-5-nano;l-deps-semver;1;certo;100;14,7;3713;0,000665
+2026-12-24T18:16:54.585Z;OpenRouter;mistralai/mistral-5-nano;l-razao;2;certo;100;6;949;0,000205
+2026-12-24T18:17:09.078Z;OpenRouter;mistralai/mistral-5-nano;l-deps-semver;2;certo;100;14,4;3926;0,000696
+2026-12-24T18:17:13.296Z;OpenRouter;mistralai/mistral-5-nano;l-mcdc;1;certo;100;39,3;9507;0,001474
+2026-12-24T18:17:28.057Z;OpenRouter;mistralai/mistral-5-nano;l-conciliacao-regras;2;certo;100;14,5;2196;0,000440
+2026-12-24T18:17:30.381Z;OpenRouter;mistralai/mistral-5-nano;l-agenda;1;certo;100;41,7;11732;0,001810
+2026-12-24T18:17:40.410Z;OpenRouter;mistralai/mistral-5-nano;l-mcdc;2;errado;48,15;31,1;8496;0,001322
+2026-12-24T18:18:13.304Z;OpenRouter;mistralai/mistral-5-nano;l-agenda;2;certo;100;45;12233;0,001885

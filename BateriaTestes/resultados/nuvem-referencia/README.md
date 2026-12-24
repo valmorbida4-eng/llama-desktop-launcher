@@ -1,6 +1,6 @@
 # Rodada de referência dos 5 testes novos
 
-23/12/2026. 26 modelos, 5 testes, 2 rodadas: 260 respostas. Cada pergunta foi uma sessão nova, numa pasta vazia, só com o enunciado. Nenhuma resposta usou ferramenta. Raciocínio pedido em nível médio para todos.
+23/12/2026, com o Mistral 5 Nano acrescentado em 24/12. 27 modelos, 5 testes, 2 rodadas: 270 respostas. Cada pergunta foi uma sessão nova, numa pasta vazia, só com o enunciado. Nenhuma resposta usou ferramenta. Raciocínio pedido em nível médio para todos.
 
 Só nota 100 é acerto. "tempo" é resposta que passou de 900 s.
 
@@ -17,6 +17,7 @@ Só nota 100 é acerto. "tempo" é resposta que passou de 900 s.
 | gemini-4-carbon-medium | AGY | 10/10 | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | 71 s | assinatura |
 | inkling-2-mini | OpenRouter | 10/10 | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | 42 s | 0,061 |
 | gpt-6.1-terra | Codex CLI | 9/10 | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | 31 / ✓ | 14 s | assinatura |
+| mistral-5-nano | OpenRouter | 9/10 | ✓ / ✓ | ✓ / ✓ | ✓ / 48 | ✓ / ✓ | ✓ / ✓ | 15 s | 0,009 |
 | muse-glimmer-1.5 | OpenRouter | 8/10 | ✓ / ✓ | ✓ / ✓ | ✓ / 94 | ✓ / 83 | ✓ / ✓ | 19 s | 0,055 |
 | claude-haiku-5-5 | Claude Code | 8/10 | ✓ / ✓ | ✓ / 72 | ✓ / ✓ | ✓ / ✓ | ✓ / 80 | 21 s | assinatura |
 | ergo-1.0 | OpenRouter | 8/10 | ✓ / ✓ | ✓ / ✓ | ✓ / 60 | ✓ / 93 | ✓ / ✓ | 64 s | 0,376 |
@@ -35,13 +36,13 @@ Só nota 100 é acerto. "tempo" é resposta que passou de 900 s.
 
 | Teste | Respostas certas | Modelos com 2 de 2 |
 |---|---|---|
-| `l-razao` | 43 de 52 | 20 de 26 |
-| `l-deps-semver` | 36 de 52 | 16 de 26 |
-| `l-mcdc` | 27 de 52 | 12 de 26 |
-| `l-conciliacao-regras` | 39 de 52 | 17 de 26 |
-| `l-agenda` | 29 de 52 | 13 de 26 |
+| `l-razao` | 45 de 54 | 21 de 27 |
+| `l-deps-semver` | 38 de 54 | 17 de 27 |
+| `l-mcdc` | 28 de 54 | 12 de 27 |
+| `l-conciliacao-regras` | 41 de 54 | 18 de 27 |
+| `l-agenda` | 31 de 54 | 14 de 27 |
 
-Custo na OpenRouter: US$ 0,82
+Custo na OpenRouter: US$ 0,83
 
 ## Observações
 - Os modelos da OpenRouter não são os arquivos comprimidos que rodam nas máquinas locais; servem de teto para comparar.
@@ -51,6 +52,7 @@ Custo na OpenRouter: US$ 0,82
 - Flint: 6 das 10 perguntas passaram de 900 s na versão gratuita. Não dá para julgar a qualidade.
 - Gemma 4 31B passou do limite de tokens nas duas rodadas do `l-mcdc`, mas respondeu, e errou.
 - gpt-oss-20b: um dos erros do `l-agenda` foi JSON sem a chave final.
+- Mistral 5 Nano (NemoChonk 95B): servido pela própria Mistral, na opção que não guarda dados. O raciocínio pedido foi "medium", mas a página do modelo só lista low, high e max.
 - Com 2 rodadas, diferença de 1 ou 2 acertos é empate.
 
 Notas uma a uma em `notas.csv`. Este registro não traz enunciados, respostas nem gabaritos.
