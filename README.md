@@ -10,7 +10,7 @@
 
 https://github.com/user-attachments/assets/57fce8b2-35d2-48f3-b7dd-a6f4b1caa04f
 
-**[Vídeo com legendas em inglês / Video with English subtitles](https://github.com/user-attachments/assets/f9040d18-eee7-4ed8-bddd-9832189fc058)**
+**[Vídeo com legendas em inglês / Video with English subtitles (MP4)](https://github.com/valmorbida4-eng/llama-desktop-launcher/releases/download/videos-ajuda-0.44/llama-desktop-launcher-v0.44.0-sub-EN-github-10mb.mp4)**
 
 **Documentação:**
 
