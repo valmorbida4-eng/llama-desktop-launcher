@@ -40,3 +40,4 @@ Clock sob carga: clock em carga: medio 2831, maior 2902, limite da placa 3090 MH
 - Com 2 conversas, cada uma ficou mais lenta (196,8 tok/s) do que com 4 (214,8 tok/s). Foi uma medida só; não usar para concluir nada sobre 2 conversas.
 - O Qwen4 no Basalt usa também a RAM do computador: 11 GB com 28K de contexto e quase 16 GB com 128K. Em um PC com menos RAM ou PCIe mais lento, a velocidade pode ser menor.
 - O arquivo do Basalt é o mesmo usado na RTX 5060 Ti (STQ de 3,0 bits).
+- **Raciocínio encerrado pelo motor:** o PolyStrata e o Basalt encerram o raciocínio perto de 22.500 tokens (75% do limite de 30.000) e forçam a resposta final. Isso não aparece como "cortado". Nesta placa atingiu 3 respostas do Qwen4 STQ 3,0 bits nos 5 testes, todas erradas.

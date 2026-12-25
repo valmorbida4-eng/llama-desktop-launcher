@@ -57,3 +57,4 @@ Clock sob carga: clock em carga: medio 2665, maior 2670, limite da placa 3105 MH
 - Nemotron: 7 das 10 respostas dos 5 testes foram cortadas nos 30.000 tokens, ainda pensando. Só uma foi errada de fato. A nota mede mais o limite de tokens do que o acerto.
 - gpt-oss 20B: das 9 respostas sem acerto, 1 foi cortada e 8 foram erradas.
 - Primeira máquina escolhida (Reino Unido) não ligou, por porta já ocupada no servidor do dono; foi destruída em 2 minutos, sem custo, e trocada pela de Massachusetts.
+- **Raciocínio encerrado pelo motor:** o PolyStrata e o Basalt encerram o raciocínio perto de 22.500 tokens (75% do limite de 30.000) e forçam a resposta final. Isso não aparece como "cortado". Nesta placa atingiu 15 respostas, todas erradas: Qwen4, Ornith e Tiel Coder 4 cada (`l-mcdc` e `l-agenda`, nas duas rodadas) e Inkling 2 3. Os modelos do llama.cpp não tiveram esse limite, então a comparação entre motores nos 5 testes fica desigual.

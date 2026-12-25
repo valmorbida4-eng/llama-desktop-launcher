@@ -38,3 +38,4 @@ Clock sob carga: clock em carga: medio 2228, maior 2302, limite da placa 3090 MH
 - Qwen4 35B: a NVFP4 fez 6/10 e a STQ de 4,0 bits fez 7/10. Uma resposta de diferença em 10 não mostra que uma versão é melhor que a outra.
 - Os 40 pedidos terminaram dentro dos limites: nenhum cortado em 30.000 tokens e nenhum passou de 900 s.
 - A placa trabalhou no limite de energia dela (145 W), por isso o clock médio de 74% do máximo; não é trava.
+- **Raciocínio encerrado pelo motor:** o PolyStrata e o Basalt encerram o raciocínio perto de 22.500 tokens (75% do limite de 30.000) e forçam a resposta final. Isso não aparece como "cortado". Nesta placa atingiu 9 respostas, 7 delas erradas: Qwen4 NVFP4 4, Qwen4 STQ 4,0 bits 3 e Muse STQ 2,00 bits 2. A Muse NVFP4 (10/10) não foi atingida.
