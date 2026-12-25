@@ -1,0 +1,17 @@
+{
+ "placa": "NVIDIA GeForce RTX 3060",
+ "vram_mib": 12288,
+ "driver": "620.70.06",
+ "limite_w": "170.00",
+ "pcie": "gen 3 x16 (máx x16)",
+ "vram_ocupada_mib": 1,
+ "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+ "nucleos": 11,
+ "ram_gb": 30.0,
+ "disco_livre_gb": 124,
+ "disco_grava_mb_s": 817,
+ "glibc": "glibc 2.39",
+ "alertas": [
+  "RAM 30.0 GB: o roteiro pede 32"
+ ]
+}

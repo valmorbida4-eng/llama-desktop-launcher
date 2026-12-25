@@ -1,0 +1,17 @@
+{
+ "placa": "NVIDIA GeForce RTX 5060",
+ "vram_mib": 8151,
+ "driver": "610.57.04",
+ "limite_w": "145.00",
+ "pcie": "gen 4 x8 (máx x8)",
+ "vram_ocupada_mib": 34,
+ "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+ "nucleos": 11,
+ "ram_gb": 30.0,
+ "disco_livre_gb": 125,
+ "disco_grava_mb_s": 1415,
+ "glibc": "glibc 2.39",
+ "alertas": [
+  "RAM 30.0 GB: o roteiro pede 32"
+ ]
+}

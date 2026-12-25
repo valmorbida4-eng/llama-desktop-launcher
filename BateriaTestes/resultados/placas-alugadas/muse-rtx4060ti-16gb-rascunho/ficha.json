@@ -1,0 +1,16 @@
+{
+ "placa": "NVIDIA GeForce RTX 4060 Ti",
+ "vram_mib": 16380,
+ "driver": "595.99.02",
+ "limite_w": "165.00",
+ "limite_padrao_w": "165.00",
+ "pcie": "gen 3 x8 (máx x8)",
+ "vram_ocupada_mib": 40,
+ "cpu": "Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz",
+ "nucleos": 8,
+ "ram_gb": 45.1,
+ "disco_livre_gb": 97,
+ "disco_grava_mb_s": 1247,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}

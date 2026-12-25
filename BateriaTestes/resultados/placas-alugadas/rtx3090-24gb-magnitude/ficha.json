@@ -1,0 +1,16 @@
+{
+ "placa": "NVIDIA GeForce RTX 3090",
+ "vram_mib": 24576,
+ "driver": "595.99.02",
+ "limite_w": "320.00",
+ "limite_padrao_w": "390.00",
+ "pcie": "gen 4 x16 (máx x16)",
+ "vram_ocupada_mib": 17,
+ "cpu": "AMD Ryzen Threadripper 3960X 24-Core Processor",
+ "nucleos": 23,
+ "ram_gb": 170.8,
+ "disco_livre_gb": 46,
+ "disco_grava_mb_s": 2292,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}

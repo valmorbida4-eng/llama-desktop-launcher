@@ -1,0 +1,18 @@
+{
+ "placa": "NVIDIA GeForce RTX 3080",
+ "vram_mib": 10240,
+ "driver": "615.71.09",
+ "limite_w": "340.00",
+ "limite_padrao_w": "380.00",
+ "pcie": "gen 3 x8 (máx x16)",
+ "vram_ocupada_mib": 19,
+ "cpu": "Intel(R) Xeon(R) CPU E5-2620 v4 @ 2.10GHz",
+ "nucleos": 15,
+ "ram_gb": 42.6,
+ "disco_livre_gb": 94,
+ "disco_grava_mb_s": 215,
+ "glibc": "glibc 2.39",
+ "alertas": [
+  "disco grava a 215 MB/s: não parece NVMe, e o Qwen4 perde velocidade"
+ ]
+}

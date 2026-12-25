@@ -1,0 +1,16 @@
+{
+ "placa": "NVIDIA GeForce RTX 5080",
+ "vram_mib": 16303,
+ "driver": "595.99.02",
+ "limite_w": "360.00",
+ "limite_padrao_w": "360.00",
+ "pcie": "gen 5 x16 (máx x16)",
+ "vram_ocupada_mib": 2,
+ "cpu": "AMD Ryzen Threadripper 9960X 24-Cores",
+ "nucleos": 11,
+ "ram_gb": 60.1,
+ "disco_livre_gb": 124,
+ "disco_grava_mb_s": 4904,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}

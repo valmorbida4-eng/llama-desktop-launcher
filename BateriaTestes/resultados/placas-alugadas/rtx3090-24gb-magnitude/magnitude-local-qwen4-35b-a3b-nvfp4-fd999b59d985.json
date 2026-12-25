@@ -1,0 +1,214 @@
+{
+ "modelId": "local:qwen4-35b-a3b-nvfp4:fd999b59d985",
+ "legacyAliases": [],
+ "origin": {
+  "_tag": "Found",
+  "source": {
+   "_tag": "Folder",
+   "path": "/workspace/testes/modelos"
+  }
+ },
+ "presentation": {
+  "displayName": "Qwen4 35B A3B",
+  "variantLabel": "NVFP4",
+  "description": "",
+  "sourceLabel": "modelos",
+  "variantOf": "hf:ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",
+  "developer": {
+   "lab": "alibaba",
+   "name": "Alibaba",
+   "country": "CN"
+  },
+  "license": "apache-2.0",
+  "sourceUrls": []
+ },
+ "drafter": {
+  "reference": {
+   "_tag": "Local",
+   "path": "/workspace/testes/modelos/Qwen4-35B-A3B-DFlash2-BF16.gguf"
+  },
+  "name": "Qwen4-35B-A3B-DFlash2-BF16.gguf",
+  "label": "In this folder",
+  "sizeBytes": 790364160,
+  "verdict": {
+   "_tag": "Bound",
+   "method": {
+    "_tag": "DFlash2"
+   },
+   "memoryBytes": 1222652075
+  },
+  "availability": {
+   "_tag": "Present"
+  },
+  "updateAvailable": false
+ },
+ "drafterPending": false,
+ "drafterWithheld": false,
+ "drafterChoice": {
+  "_tag": "Auto"
+ },
+ "contextChoice": {
+  "_tag": "Fixed",
+  "tokens": 131072
+ },
+ "recommendedDrafter": {
+  "category": "NextToModel",
+  "reference": {
+   "_tag": "Local",
+   "path": "/workspace/testes/modelos/Qwen4-35B-A3B-DFlash2-BF16.gguf"
+  },
+  "name": "Qwen4-35B-A3B-DFlash2-BF16.gguf",
+  "label": "In this folder",
+  "sizeBytes": 790364160,
+  "lineage": "Lineage",
+  "verdict": {
+   "_tag": "Bound",
+   "method": {
+    "_tag": "DFlash2"
+   },
+   "memoryBytes": 1222652075
+  },
+  "automatic": true,
+  "onThisComputer": true,
+  "method": {
+   "_tag": "DFlash2"
+  }
+ },
+ "storageBytes": 43887394816,
+ "servingState": {
+  "_tag": "Assessed",
+  "metadata": {
+   "format": "gguf",
+   "architecture": "qwen4exp",
+   "quantization": "NVFP4",
+   "quantizationName": "4-bit",
+   "storageBytes": 44677758976,
+   "maximumContextLength": 1048576
+  },
+  "capabilities": {
+   "vision": false,
+   "tools": true,
+   "structuredOutput": true,
+   "reasoning": {
+    "supported": true,
+    "efforts": [
+     "none",
+     "low",
+     "high",
+     "xhigh"
+    ],
+    "defaultEffort": "high"
+   }
+  },
+  "speculativeMethod": {
+   "_tag": "DFlash2"
+  },
+  "assessment": {
+   "_tag": "Fits",
+   "profile": {
+    "contextLength": 1048576
+   },
+   "served": {
+    "contextLength": 131072
+   },
+   "memory": {
+    "totalRequiredBytes": 26867129971,
+    "requiredSystemMemoryBytes": 2719169119,
+    "breakdown": {
+     "weightsBytes": 22705313480,
+     "contextBytes": 1977389312,
+     "overheadBytes": 2184427179
+    }
+   },
+   "residency": {
+    "_tag": "Resident",
+    "performance": {
+     "_tag": "Estimated",
+     "samples": [
+      {
+       "contextTokens": 25000,
+       "estimatedTokensPerSecond": 210.20343029739618
+      },
+      {
+       "contextTokens": 50000,
+       "estimatedTokensPerSecond": 209.5452504120018
+      },
+      {
+       "contextTokens": 75000,
+       "estimatedTokensPerSecond": 208.89117938986763
+      },
+      {
+       "contextTokens": 131072,
+       "estimatedTokensPerSecond": 207.43892273971812
+      }
+     ]
+    }
+   },
+   "placement": {
+    "deviceBytes": 21863527168,
+    "hostBytes": 21886382080,
+    "diskBytes": 0,
+    "lookupDiskBytes": 0
+   }
+  }
+ },
+ "acquisitionState": {
+  "_tag": "External",
+  "installation": {
+   "installedBytes": 43887394816
+  },
+  "residencyState": {
+   "_tag": "Ready",
+   "allocation": {
+    "contextWindowTokens": 131072,
+    "memoryDomains": [
+     {
+      "modelBytes": 20777174080,
+      "contextBytes": 333222144,
+      "computeBytes": 1405556473,
+      "auxiliaryBytes": 517067719
+     },
+     {
+      "modelBytes": 1415962624,
+      "contextBytes": 0,
+      "computeBytes": 31219712,
+      "auxiliaryBytes": 0
+     }
+    ],
+    "promptGroupPlaces": {
+     "held": 1,
+     "capacity": 256
+    },
+    "streaming": {
+     "experts": 256,
+     "slots": 256,
+     "floorSlots": 6,
+     "ceilingSlots": 256,
+     "tiers": [
+      {
+       "bytes": 18119400960
+      },
+      {
+       "bytes": 396361728
+      }
+     ],
+     "host": {
+      "slots": 0,
+      "ceilingSlots": 256,
+      "bytes": 283115520
+     },
+     "diskBytes": 0,
+     "tables": []
+    }
+   },
+   "device": {
+    "backend": "cuda"
+   },
+   "devices": [
+    {
+     "backend": "cuda"
+    }
+   ]
+  }
+ }
+}

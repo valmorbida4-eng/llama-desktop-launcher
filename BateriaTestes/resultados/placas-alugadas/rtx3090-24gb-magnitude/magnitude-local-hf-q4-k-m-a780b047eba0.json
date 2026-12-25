@@ -1,0 +1,204 @@
+{
+ "modelId": "local:hf-q4_k_m:a780b047eba0",
+ "legacyAliases": [],
+ "origin": {
+  "_tag": "Found",
+  "source": {
+   "_tag": "Folder",
+   "path": "/workspace/testes/modelos"
+  }
+ },
+ "presentation": {
+  "displayName": "Ornith 1.5 35B A3B APEX MTP I Compact",
+  "variantLabel": "Q3_K",
+  "description": "",
+  "sourceLabel": "modelos",
+  "variantOf": "hf:unsloth/Qwen3.6-35B-A3B-MTP-GGUF/Qwen3.6-35B-A3B-UD-Q2_K_XL.gguf",
+  "developer": {
+   "lab": "alibaba",
+   "name": "Alibaba",
+   "country": "CN"
+  },
+  "license": "mit",
+  "sourceUrls": []
+ },
+ "drafter": {
+  "reference": {
+   "_tag": "Local",
+   "path": "/workspace/testes/modelos/Qwen4-35B-A3B-DFlash2-BF16.gguf"
+  },
+  "name": "Qwen4-35B-A3B-DFlash2-BF16.gguf",
+  "label": "In this folder",
+  "sizeBytes": 790364160,
+  "verdict": {
+   "_tag": "Bound",
+   "method": {
+    "_tag": "DFlash2"
+   },
+   "memoryBytes": 1294314005
+  },
+  "availability": {
+   "_tag": "Present"
+  },
+  "updateAvailable": false
+ },
+ "drafterPending": false,
+ "drafterWithheld": false,
+ "drafterChoice": {
+  "_tag": "Auto"
+ },
+ "contextChoice": {
+  "_tag": "Fixed",
+  "tokens": 32768
+ },
+ "recommendedDrafter": {
+  "category": "NextToModel",
+  "reference": {
+   "_tag": "Local",
+   "path": "/workspace/testes/modelos/Qwen4-35B-A3B-DFlash2-BF16.gguf"
+  },
+  "name": "Qwen4-35B-A3B-DFlash2-BF16.gguf",
+  "label": "In this folder",
+  "sizeBytes": 790364160,
+  "lineage": "Lineage",
+  "verdict": {
+   "_tag": "Bound",
+   "method": {
+    "_tag": "DFlash2"
+   },
+   "memoryBytes": 1294314005
+  },
+  "automatic": true,
+  "onThisComputer": true,
+  "method": {
+   "_tag": "DFlash2"
+  }
+ },
+ "storageBytes": 17437861408,
+ "servingState": {
+  "_tag": "Assessed",
+  "metadata": {
+   "format": "gguf",
+   "architecture": "qwen35moe",
+   "quantization": "Q3_K",
+   "quantizationName": "3-bit",
+   "storageBytes": 18228225568,
+   "maximumContextLength": 262144
+  },
+  "capabilities": {
+   "vision": false,
+   "tools": true,
+   "structuredOutput": true,
+   "reasoning": {
+    "supported": true,
+    "efforts": [
+     "none",
+     "high"
+    ],
+    "defaultEffort": "high"
+   }
+  },
+  "speculativeMethod": {
+   "_tag": "DFlash2"
+  },
+  "assessment": {
+   "_tag": "Fits",
+   "profile": {
+    "contextLength": 262144
+   },
+   "served": {
+    "contextLength": 32768
+   },
+   "memory": {
+    "totalRequiredBytes": 20620484397,
+    "requiredSystemMemoryBytes": 1956551265,
+    "breakdown": {
+     "weightsBytes": 17854361256,
+     "contextBytes": 862503040,
+     "overheadBytes": 1903620101
+    }
+   },
+   "residency": {
+    "_tag": "Resident",
+    "performance": {
+     "_tag": "Estimated",
+     "samples": [
+      {
+       "contextTokens": 25000,
+       "estimatedTokensPerSecond": 209.74094708172893
+      },
+      {
+       "contextTokens": 32768,
+       "estimatedTokensPerSecond": 203.95381500197846
+      }
+     ]
+    }
+   },
+   "placement": {
+    "deviceBytes": 17050989568,
+    "hostBytes": 267190272,
+    "diskBytes": 0,
+    "lookupDiskBytes": 0
+   }
+  }
+ },
+ "acquisitionState": {
+  "_tag": "External",
+  "installation": {
+   "installedBytes": 17437861408
+  },
+  "residencyState": {
+   "_tag": "Ready",
+   "allocation": {
+    "contextWindowTokens": 32768,
+    "memoryDomains": [
+     {
+      "modelBytes": 16385726784,
+      "contextBytes": 327729280,
+      "computeBytes": 1492882032,
+      "auxiliaryBytes": 660100048
+     },
+     {
+      "modelBytes": 761061376,
+      "contextBytes": 0,
+      "computeBytes": 228003840,
+      "auxiliaryBytes": 0
+     }
+    ],
+    "promptGroupPlaces": {
+     "held": 1,
+     "capacity": 8
+    },
+    "streaming": {
+     "experts": 256,
+     "slots": 256,
+     "floorSlots": 0,
+     "ceilingSlots": 256,
+     "tiers": [
+      {
+       "bytes": 15017461144
+      },
+      {
+       "bytes": 546242560
+      }
+     ],
+     "host": {
+      "slots": 0,
+      "ceilingSlots": 256,
+      "bytes": 432013312
+     },
+     "diskBytes": 0,
+     "tables": []
+    }
+   },
+   "device": {
+    "backend": "cuda"
+   },
+   "devices": [
+    {
+     "backend": "cuda"
+    }
+   ]
+  }
+ }
+}

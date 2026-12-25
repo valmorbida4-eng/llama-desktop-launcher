@@ -1,0 +1,16 @@
+{
+ "placa": "NVIDIA GeForce RTX 5060 Ti",
+ "vram_mib": 16311,
+ "driver": "610.57.04",
+ "limite_w": "180.00",
+ "limite_padrao_w": "180.00",
+ "pcie": "gen 4 x8 (máx x16)",
+ "vram_ocupada_mib": 20,
+ "cpu": "AMD Ryzen 9 9900X 12-Core Processor",
+ "nucleos": 24,
+ "ram_gb": 42.3,
+ "disco_livre_gb": 127,
+ "disco_grava_mb_s": 3839,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}

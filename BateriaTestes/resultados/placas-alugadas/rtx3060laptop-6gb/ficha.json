@@ -1,0 +1,18 @@
+{
+ "placa": "NVIDIA GeForce RTX 3060 Laptop GPU",
+ "vram_mib": 6144,
+ "driver": "615.71.09",
+ "limite_w": "[N/A]",
+ "limite_padrao_w": "115.00",
+ "pcie": "gen 3 x8 (máx x16)",
+ "vram_ocupada_mib": 1,
+ "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
+ "nucleos": 15,
+ "ram_gb": 59.7,
+ "disco_livre_gb": 25,
+ "disco_grava_mb_s": 2085,
+ "glibc": "glibc 2.39",
+ "alertas": [
+  "disco livre 25 GB: o roteiro pede 120"
+ ]
+}

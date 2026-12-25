@@ -1,0 +1,16 @@
+{
+ "placa": "NVIDIA GeForce RTX 4090",
+ "vram_mib": 24564,
+ "driver": "595.112.13",
+ "limite_w": "450.00",
+ "limite_padrao_w": "450.00",
+ "pcie": "gen 4 x16 (máx x16)",
+ "vram_ocupada_mib": 1,
+ "cpu": "AMD EPYC 7V12 64-Core Processor",
+ "nucleos": 17,
+ "ram_gb": 182.7,
+ "disco_livre_gb": 126,
+ "disco_grava_mb_s": 2025,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}

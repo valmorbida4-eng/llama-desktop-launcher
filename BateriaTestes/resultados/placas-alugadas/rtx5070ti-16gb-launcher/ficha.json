@@ -1,0 +1,18 @@
+{
+ "placa": "NVIDIA GeForce RTX 5070 Ti",
+ "vram_mib": 16303,
+ "driver": "620.73.04",
+ "limite_w": "300.00",
+ "limite_padrao_w": "300.00",
+ "pcie": "gen 5 x16 (máx x16)",
+ "vram_ocupada_mib": 19,
+ "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics",
+ "nucleos": 30,
+ "ram_gb": 27.9,
+ "disco_livre_gb": 124,
+ "disco_grava_mb_s": 3594,
+ "glibc": "glibc 2.39",
+ "alertas": [
+  "RAM 27.9 GB: o roteiro pede 32"
+ ]
+}

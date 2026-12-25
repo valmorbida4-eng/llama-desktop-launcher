@@ -1,0 +1,16 @@
+{
+ "placa": "NVIDIA GeForce RTX 5060",
+ "vram_mib": 8151,
+ "driver": "580.95.05",
+ "limite_w": "145.00",
+ "limite_padrao_w": "145.00",
+ "pcie": "gen 4 x8 (máx x8)",
+ "vram_ocupada_mib": 0,
+ "cpu": "AMD Ryzen 9 3950X 16-Core Processor",
+ "nucleos": 15,
+ "ram_gb": 85.3,
+ "disco_livre_gb": 127,
+ "disco_grava_mb_s": 2338,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}

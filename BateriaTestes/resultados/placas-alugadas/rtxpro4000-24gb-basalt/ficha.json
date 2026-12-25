@@ -1,0 +1,18 @@
+{
+ "placa": "NVIDIA RTX PRO 4000 Blackwell",
+ "vram_mib": 24467,
+ "driver": "610.57.04",
+ "limite_w": "145.00",
+ "limite_padrao_w": "145.00",
+ "pcie": "gen 4 x16 (máx x16)",
+ "vram_ocupada_mib": 1,
+ "cpu": "AMD EPYC 7402 24-Core Processor",
+ "nucleos": 7,
+ "ram_gb": 98.6,
+ "disco_livre_gb": 127,
+ "disco_grava_mb_s": 2367,
+ "glibc": "glibc 2.39",
+ "alertas": [
+  "7 núcleos: o roteiro pede 8"
+ ]
+}

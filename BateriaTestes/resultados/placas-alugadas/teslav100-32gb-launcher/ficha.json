@@ -1,0 +1,16 @@
+{
+ "placa": "Tesla V100-SXM2-32GB",
+ "vram_mib": 32768,
+ "driver": "580.178.04",
+ "limite_w": "300.00",
+ "limite_padrao_w": "300.00",
+ "pcie": "gen 3 x16 (máx x16)",
+ "vram_ocupada_mib": 0,
+ "cpu": "Intel(R) Xeon(R) Gold 6130 CPU @ 2.10GHz",
+ "nucleos": 15,
+ "ram_gb": 180.7,
+ "disco_livre_gb": 124,
+ "disco_grava_mb_s": 1115,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}

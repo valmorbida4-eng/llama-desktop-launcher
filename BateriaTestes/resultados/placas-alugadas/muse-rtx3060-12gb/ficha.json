@@ -1,0 +1,18 @@
+{
+ "placa": "NVIDIA GeForce RTX 3060",
+ "vram_mib": 12288,
+ "driver": "595.99.02",
+ "limite_w": "170.00",
+ "limite_padrao_w": "170.00",
+ "pcie": "gen 4 x16 (máx x16)",
+ "vram_ocupada_mib": 77,
+ "cpu": "12th Gen Intel(R) Core(TM) i5-12400F",
+ "nucleos": 11,
+ "ram_gb": 29.9,
+ "disco_livre_gb": 105,
+ "disco_grava_mb_s": 2765,
+ "glibc": "glibc 2.39",
+ "alertas": [
+  "RAM 29.9 GB: o roteiro pede 32"
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "placa": "NVIDIA RTX PRO 4000 Blackwell",
+ "vram_mib": 24467,
+ "driver": "595.91.07",
+ "limite_w": "145.00",
+ "limite_padrao_w": "145.00",
+ "pcie": "gen 5 x8 (máx x16)",
+ "vram_ocupada_mib": 2,
+ "cpu": "AMD Ryzen Threadripper 9970X 32-Cores",
+ "nucleos": 20,
+ "ram_gb": 51.9,
+ "disco_livre_gb": 125,
+ "disco_grava_mb_s": 3319,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}

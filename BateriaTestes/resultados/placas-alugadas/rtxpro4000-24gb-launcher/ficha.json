@@ -1,0 +1,18 @@
+{
+ "placa": "NVIDIA RTX PRO 4000 Blackwell",
+ "vram_mib": 24467,
+ "driver": "595.91.07",
+ "limite_w": "135.00",
+ "limite_padrao_w": "145.00",
+ "pcie": "gen 4 x16 (máx x16)",
+ "vram_ocupada_mib": 2,
+ "cpu": "AMD EPYC 7R13 48-Core Processor",
+ "nucleos": 15,
+ "ram_gb": 30.0,
+ "disco_livre_gb": 124,
+ "disco_grava_mb_s": 2165,
+ "glibc": "glibc 2.39",
+ "alertas": [
+  "RAM 30.0 GB: o roteiro pede 32"
+ ]
+}

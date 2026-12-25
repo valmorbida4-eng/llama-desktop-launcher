@@ -1,0 +1,19 @@
+{
+ "placa": "NVIDIA GeForce RTX 2070",
+ "vram_mib": 8192,
+ "driver": "595.112.07",
+ "limite_w": "215.00",
+ "pcie": "gen 3 x8 (máx x16)",
+ "vram_ocupada_mib": 1,
+ "cpu": "Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz",
+ "nucleos": 4,
+ "ram_gb": 21.2,
+ "disco_livre_gb": 83,
+ "disco_grava_mb_s": 1389,
+ "glibc": "glibc 2.39",
+ "alertas": [
+  "RAM 21.2 GB: o roteiro pede 32",
+  "disco livre 83 GB: o roteiro pede 120",
+  "4 núcleos: o roteiro pede 8"
+ ]
+}

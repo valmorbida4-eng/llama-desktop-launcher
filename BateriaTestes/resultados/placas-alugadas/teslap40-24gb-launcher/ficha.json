@@ -1,0 +1,16 @@
+{
+ "placa": "Tesla P40",
+ "vram_mib": 24576,
+ "driver": "580.126.09",
+ "limite_w": "250.00",
+ "limite_padrao_w": "250.00",
+ "pcie": "gen 3 x16 (máx x16)",
+ "vram_ocupada_mib": 0,
+ "cpu": "Intel(R) Xeon(R) Gold 6146 CPU @ 3.20GHz",
+ "nucleos": 11,
+ "ram_gb": 120.6,
+ "disco_livre_gb": 124,
+ "disco_grava_mb_s": 949,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}

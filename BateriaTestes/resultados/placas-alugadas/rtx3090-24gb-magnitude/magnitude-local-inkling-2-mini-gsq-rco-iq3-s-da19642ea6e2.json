@@ -1,0 +1,216 @@
+{
+ "modelId": "local:inkling-2-mini-gsq-rco-iq3_s:da19642ea6e2",
+ "legacyAliases": [],
+ "origin": {
+  "_tag": "Found",
+  "source": {
+   "_tag": "Folder",
+   "path": "/workspace/testes/modelos"
+  }
+ },
+ "presentation": {
+  "displayName": "Inkling 2 Mini GSQ RCO",
+  "variantLabel": "IQ4_NL",
+  "description": "",
+  "sourceLabel": "modelos",
+  "variantOf": "hf:ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-Q2_K_XL.gguf",
+  "developer": {
+   "lab": "thinkingmachines",
+   "name": "Thinking Machines Lab",
+   "country": "US"
+  },
+  "license": "apache-2.0",
+  "sourceUrls": []
+ },
+ "drafter": {
+  "reference": {
+   "_tag": "HuggingFace",
+   "repository": "magnitudedev/Inkling-2-Mini-DFlash2-GGUF",
+   "commit": "4f46d7792b40671c19cb464f9f0aa34606371823",
+   "path": "Inkling-2-Mini-DFlash2-BF16.gguf"
+  },
+  "name": "Magnitude DFlash2 for Inkling 2 Mini",
+  "label": "Trained for Inkling 2 Mini",
+  "sizeBytes": 990076928,
+  "verdict": {
+   "_tag": "Bound",
+   "method": {
+    "_tag": "DFlash2"
+   },
+   "memoryBytes": 1558004255
+  },
+  "availability": {
+   "_tag": "Present"
+  },
+  "updateAvailable": false
+ },
+ "drafterPending": false,
+ "drafterWithheld": false,
+ "drafterChoice": {
+  "_tag": "Auto"
+ },
+ "contextChoice": {
+  "_tag": "Fixed",
+  "tokens": 65536
+ },
+ "recommendedDrafter": {
+  "category": "CuratedDrafter",
+  "reference": {
+   "_tag": "HuggingFace",
+   "repository": "magnitudedev/Inkling-2-Mini-DFlash2-GGUF",
+   "commit": "4f46d7792b40671c19cb464f9f0aa34606371823",
+   "path": "Inkling-2-Mini-DFlash2-BF16.gguf"
+  },
+  "name": "Magnitude DFlash2 for Inkling 2 Mini",
+  "label": "Trained for Inkling 2 Mini",
+  "sizeBytes": 990076928,
+  "lineage": "Lineage",
+  "verdict": {
+   "_tag": "Bound",
+   "method": {
+    "_tag": "DFlash2"
+   },
+   "memoryBytes": 1558004255
+  },
+  "automatic": true,
+  "onThisComputer": true,
+  "method": {
+   "_tag": "DFlash2"
+  }
+ },
+ "storageBytes": 11425259648,
+ "servingState": {
+  "_tag": "Assessed",
+  "metadata": {
+   "format": "gguf",
+   "architecture": "inkling2_loop",
+   "quantization": "IQ4_NL",
+   "quantizationName": "4-bit",
+   "storageBytes": 12415336576,
+   "maximumContextLength": 1048576
+  },
+  "capabilities": {
+   "vision": false,
+   "tools": true,
+   "structuredOutput": true,
+   "reasoning": {
+    "supported": true,
+    "efforts": [
+     "none",
+     "minimal",
+     "low",
+     "medium",
+     "high",
+     "max"
+    ],
+    "defaultEffort": "high"
+   }
+  },
+  "speculativeMethod": {
+   "_tag": "DFlash2"
+  },
+  "assessment": {
+   "_tag": "Fits",
+   "profile": {
+    "contextLength": 1048576
+   },
+   "served": {
+    "contextLength": 65536
+   },
+   "memory": {
+    "totalRequiredBytes": 20236888083,
+    "requiredSystemMemoryBytes": 4848018559,
+    "breakdown": {
+     "weightsBytes": 15933193776,
+     "contextBytes": 2730805136,
+     "overheadBytes": 1572889171
+    }
+   },
+   "residency": {
+    "_tag": "Resident",
+    "performance": {
+     "_tag": "Estimated",
+     "samples": [
+      {
+       "contextTokens": 25000,
+       "estimatedTokensPerSecond": 126.53487819814477
+      },
+      {
+       "contextTokens": 50000,
+       "estimatedTokensPerSecond": 114.31383398755418
+      },
+      {
+       "contextTokens": 65536,
+       "estimatedTokensPerSecond": 107.93612941247024
+      }
+     ]
+    }
+   },
+   "placement": {
+    "deviceBytes": 11550897376,
+    "hostBytes": 850821120,
+    "diskBytes": 0,
+    "lookupDiskBytes": 0
+   }
+  }
+ },
+ "acquisitionState": {
+  "_tag": "External",
+  "installation": {
+   "installedBytes": 11425259648
+  },
+  "residencyState": {
+   "_tag": "Ready",
+   "allocation": {
+    "contextWindowTokens": 65536,
+    "memoryDomains": [
+     {
+      "modelBytes": 11349814344,
+      "contextBytes": 1095026576,
+      "computeBytes": 2969721432,
+      "auxiliaryBytes": 736129488
+     },
+     {
+      "modelBytes": 4082204672,
+      "contextBytes": 0,
+      "computeBytes": 248582144,
+      "auxiliaryBytes": 0
+     }
+    ],
+    "promptGroupPlaces": {
+     "held": 1,
+     "capacity": 16
+    },
+    "streaming": {
+     "experts": 128,
+     "slots": 128,
+     "floorSlots": 0,
+     "ceilingSlots": 128,
+     "tiers": [
+      {
+       "bytes": 10007269176
+      },
+      {
+       "bytes": 3535142912
+      }
+     ],
+     "host": {
+      "slots": 0,
+      "ceilingSlots": 128,
+      "bytes": 3210739712
+     },
+     "diskBytes": 0,
+     "tables": []
+    }
+   },
+   "device": {
+    "backend": "cuda"
+   },
+   "devices": [
+    {
+     "backend": "cuda"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "placa": "NVIDIA GeForce RTX 5070",
+ "vram_mib": 12227,
+ "driver": "595.99.02",
+ "limite_w": "250.00",
+ "limite_padrao_w": "250.00",
+ "pcie": "gen 4 x16 (máx x16)",
+ "vram_ocupada_mib": 47,
+ "cpu": "AMD Ryzen 7 3700X 8-Core Processor",
+ "nucleos": 15,
+ "ram_gb": 30.0,
+ "disco_livre_gb": 127,
+ "disco_grava_mb_s": 2575,
+ "glibc": "glibc 2.39",
+ "alertas": [
+  "RAM 30.0 GB: o roteiro pede 32"
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "placa": "NVIDIA GeForce RTX 5080",
+ "vram_mib": 16303,
+ "driver": "615.71.10",
+ "limite_w": "360.00",
+ "limite_padrao_w": "360.00",
+ "pcie": "gen 3 x16 (máx x16)",
+ "vram_ocupada_mib": 6,
+ "cpu": "Intel(R) Xeon(R) CPU E5-2699 v3 @ 2.30GHz",
+ "nucleos": 34,
+ "ram_gb": 60.2,
+ "disco_livre_gb": 125,
+ "disco_grava_mb_s": 797,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}

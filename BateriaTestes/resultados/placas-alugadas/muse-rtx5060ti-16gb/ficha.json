@@ -1,0 +1,16 @@
+{
+ "placa": "NVIDIA GeForce RTX 5060 Ti",
+ "vram_mib": 16311,
+ "driver": "615.71.10",
+ "limite_w": "180.00",
+ "limite_padrao_w": "180.00",
+ "pcie": "gen 4 x8 (máx x16)",
+ "vram_ocupada_mib": 17,
+ "cpu": "AMD EPYC 7502 32-Core Processor",
+ "nucleos": 64,
+ "ram_gb": 85.4,
+ "disco_livre_gb": 68,
+ "disco_grava_mb_s": 848,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}
