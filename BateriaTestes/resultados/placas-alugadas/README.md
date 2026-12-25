@@ -1,6 +1,6 @@
 # Placas alugadas (Vast.ai)
 
-Medidas de 24 e 25/12/2026. Comece por [COMPARACAO-DAS-PLACAS.md](COMPARACAO-DAS-PLACAS.md) e [COMPARACAO-MUSE-GLIMMER.md](COMPARACAO-MUSE-GLIMMER.md). As pastas com `muse-` são do Muse-Glimmer; as com `basalt` e `magnitude`, desses motores.
+Medidas de 24 e 25/12/2026. Comece por [COMPARACAO-DAS-PLACAS.md](COMPARACAO-DAS-PLACAS.md) e [COMPARACAO-MUSE-GLIMMER.md](COMPARACAO-MUSE-GLIMMER.md). As pastas com `muse-` são do Muse-Glimmer; as com `qualidade`, das notas nos 5 testes novos, na v1 e na v2 longa; as com `basalt` e `magnitude`, desses motores.
 
 Em cada pasta: `RESUMO.md`, `ficha.json` (máquina), `velocidade.jsonl`, `sessoes.jsonl`, as baterias e `contexto-3codigos/`. O `energia.csv`, quando existe, traz uso, clock, potência e temperatura a cada 5 s, sem cabeçalho.
 
