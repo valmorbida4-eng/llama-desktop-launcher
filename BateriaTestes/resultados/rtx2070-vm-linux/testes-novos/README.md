@@ -65,3 +65,71 @@ Só nota 100 é acerto. "cortado" é resposta que chegou a 12.000 tokens sem con
 | Ternary-Bonsai-2.5-27B-Q2_0-llamacpp | Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf | `-c 28672 -fit on -fa on -ctk q8_0 -ctv q8_0 -fitt 300 -t 4 -tb 4` |
 
 Notas uma a uma em `notas.csv`. Este registro não traz enunciados, respostas nem gabaritos.
+
+<!-- limite-maior -->
+## Repetição com limite maior
+
+Em 24/12/2026, repeti as respostas cortadas ou acima do tempo com até 900 s e 30.000 tokens, e contexto de 40960. No PolyStrata entraram as erradas que podiam ter sofrido com o limite de raciocínio. Foram 88 repetições e 23 acertos.
+
+| Configuração | Motor | Certas na repetição | Total | `l-razao` | `l-deps-semver` | `l-mcdc` | `l-conciliacao` | `l-agenda` | tok/s | Tempo mediano |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Qwen4-35B-A3B-UD-IQ4_XS-PolyStrata | PolyStrata poly.17 | 1 de 4 | 5/10 → 6/10 | — / — | — / — | 0 / 80 | — / — | 12 / ✓ | 80,4 | 284 s |
+| Tiel-Coder-35B-A3B-UD-IQ3_XXS-PolyStrata | PolyStrata poly.17 | 3 de 7 | 3/10 → 6/10 | — / — | — / 15 | 72 / 13 | ✓ / ✓ | ✓ / 18 | 71,1 | 270 s |
+| Ornith-1.5-35B-A3B-I-Compact-PolyStrata | PolyStrata poly.17 | 1 de 5 | 5/10 → 6/10 | — / — | — / ✓ | 13 / 33 | — / — | 12 / 16 | 60,8 | 376 s |
+| flint-v1.1-UD-Q3_K_XL-PolyStrata | PolyStrata poly.17 | 2 de 6 | 4/10 → 6/10 | — / — | ✓ / ✓ | 1 / 2 | — / — | 16 / 27 | 53,5 | 418 s |
+| Inkling-2-Mini-IQ3_S-PolyStrata | PolyStrata poly.17 | 1 de 5 | 5/10 → 6/10 | — / — | ✓ / — | 0 / 0 | — / — | 67 / 21 | 42,5 | 538 s |
+| Qwen4-35B-A3B-UD-IQ4_XS-llamacpp | llama.cpp b13591 | 1 de 4 | 4/10 → 5/10 | — / — | — / — | cortado / cortado | — / — | ✓ / cortado | 50,4 | 593 s |
+| flint-v1.1-UD-Q3_K_XL-llamacpp | llama.cpp b13591 | 4 de 9 | 1/10 → 5/10 | — / cortado | ✓ / ✓ | cortado / cortado | ✓ / ✓ | cortado / cortado | 39,0 | 708 s |
+| Inkling-2-Mini-IQ3_S-llamacpp | llama.cpp b13591 | 2 de 7 | 3/10 → 5/10 | — / — | ✓ / tempo | tempo / tempo | ✓ / — | tempo / tempo | 18,3 | 900 s |
+| Ornith-1.5-35B-A3B-I-Compact-llamacpp | llama.cpp b13591 | 2 de 6 | 2/10 → 4/10 | — / — | ✓ / ✓ | cortado / cortado | — / — | cortado / cortado | 56,3 | 535 s |
+| Tiel-Coder-35B-A3B-UD-IQ3_XXS-llamacpp | llama.cpp b13591 | 3 de 8 | 1/10 → 4/10 | — / — | 23 / ✓ | cortado / cortado | ✓ / 88 | ✓ / cortado | 49,8 | 406 s |
+| gemma-4-26B-q4_0-llamacpp | llama.cpp b13591 | 1 de 9 | 1/10 → 2/10 | 75 / cortado | ✓ / 23 | cortado / cortado | cortado / — | cortado / cortado | 33,8 | 888 s |
+| Ternary-Bonsai-2.5-27B-Q2_0-llamacpp | llama.cpp b13591 | 2 de 10 | 0/10 → 2/10 | tempo / ✓ | tempo / ✓ | tempo / tempo | tempo / tempo | tempo / tempo | 11,6 | 900 s |
+| Qwen3-4B-Q4_K_M-llamacpp | llama.cpp b13591 | 0 de 4 | 1/10 → 1/10 | — / — | — / — | 13 / 0 | — / — | 10 / cortado | 51,5 | 433 s |
+| LFM2.5-8B-A1B-Q4_K_M-llamacpp | llama.cpp b13591 | 0 de 4 | 0/10 → 0/10 | — / — | — / — | cortado / cortado | — / — | 4 / 8 | 191,6 | 154 s |
+
+"—": não foi repetida. O total soma os acertos da tabela principal com os da repetição, então favorece quem repetiu mais e não é comparável com quem só rodou o limite menor.
+
+Ajustes da repetição:
+
+| Configuração | Argumentos |
+|---|---|
+| Qwen4-35B-A3B-UD-IQ4_XS-PolyStrata | `--vram-pool --vram-reserve-mib 256 --threads 8 --window 6` |
+| Tiel-Coder-35B-A3B-UD-IQ3_XXS-PolyStrata | `--vram-pool --vram-reserve-mib 256 --threads 8 --window 6` |
+| Ornith-1.5-35B-A3B-I-Compact-PolyStrata | `--vram-pool --vram-reserve-mib 256 --threads 8 --window 6` |
+| flint-v1.1-UD-Q3_K_XL-PolyStrata | `--vram-pool --vram-reserve-mib 256 --threads 8 --window 6` |
+| Inkling-2-Mini-IQ3_S-PolyStrata | `--vram-pool --vram-reserve-mib 256 --threads 8` |
+| Qwen4-35B-A3B-UD-IQ4_XS-llamacpp | `-c 40960 -fit on -fa on -ncmoe 38 --moe-cache-mib 2700 --moe-cache-cpu-share 0.95 -ub 512 -ctk q4_0 -ctv q4_0 -t 4 -tb 4` |
+| flint-v1.1-UD-Q3_K_XL-llamacpp | `-c 40960 -fit on -fa on -ncmoe 47 --moe-cache-mib 3100 --moe-cache-cpu-share 0.95 -ub 768 -ctk q4_0 -ctv q4_0 -t 4 -tb 4` |
+| Inkling-2-Mini-IQ3_S-llamacpp | `-c 40960 -fit on -fa on -ctk q8_0 -ctv q8_0 -t 4 -tb 4` |
+| Ornith-1.5-35B-A3B-I-Compact-llamacpp | `-c 40960 -fit on -fa on -ncmoe 38 --moe-cache-mib 3100 --moe-cache-cpu-share 0.95 -ub 768 -ctk q4_0 -ctv q4_0 -t 4 -tb 4` |
+| Tiel-Coder-35B-A3B-UD-IQ3_XXS-llamacpp | `-c 40960 -fit on -fa on -ncmoe 38 --moe-cache-mib 3100 --moe-cache-cpu-share 0.95 -ub 768 -ctk q4_0 -ctv q4_0 -t 4 -tb 4` |
+| gemma-4-26B-q4_0-llamacpp | `-c 40960 -fit on -fa on -ub 768 -ctk q4_0 -ctv q4_0 -t 4 -tb 4` |
+| Ternary-Bonsai-2.5-27B-Q2_0-llamacpp | `-c 40960 -fit on -fa on -ctk q8_0 -ctv q8_0 -fitt 300 -t 4 -tb 4` |
+| Qwen3-4B-Q4_K_M-llamacpp | `-c 40960 -fit off -ngl 99 -fa on -ctk q8_0 -ctv q8_0` |
+| LFM2.5-8B-A1B-Q4_K_M-llamacpp | `-c 40960 -fit off -ngl 99 -fa on -ub 1024` |
+
+Notas uma a uma em `notas-limite-maior.csv`.
+<!-- /limite-maior -->
+
+<!-- modelos-novos -->
+## Modelos novos
+
+25/12/2026. As 10 respostas já rodaram com o limite maior (900 s, 30.000 tokens, contexto de 40960). O gpt-oss-20b não fez estes testes: a fila só levava quem passasse de 45 pontos nas baterias, e ele fez 44.
+
+| Configuração | Motor | Acertos | `l-razao` | `l-deps-semver` | `l-mcdc` | `l-conciliacao` | `l-agenda` | tok/s | Tempo mediano |
+|---|---|---|---|---|---|---|---|---|---|
+| Qwen3.6-35B-A3B-UD-Q4_K_M-PolyStrata | PolyStrata poly.17 | 5/10 | ✓ / ✓ | ✓ / ✓ | 60 / 42 | ✓ / 75 | 31 / 31 | 41,5 | 390 s |
+| Nemotron-3.5-Lightning-30B-A3B-UD-Q3_K_XL-llamacpp | llama.cpp b13591 | 4/10 | ✓ / ✓ | 80 / 80 | cortado / cortado | ✓ / ✓ | cortado / cortado | 43,5 | 635 s |
+| gemma-4-12B-it-qat-UD-Q4_K_XL-llamacpp | llama.cpp b13591 | 3/10 | ✓ / ✓ | cortado / cortado | cortado / cortado | ✓ / cortado | cortado / cortado | 37,1 | 811 s |
+| LFM2.5-24B-A2B-UD-Q4_K_XL-PolyStrata | PolyStrata poly.17 | 2/10 | 38 / 63 | ✓ / 15 | 0 / 23 | ✓ / 78 | 18 / 16 | 79,0 | 231 s |
+
+| Configuração | Arquivo | Argumentos |
+|---|---|---|
+| Qwen3.6-35B-A3B-UD-Q4_K_M-PolyStrata | Qwen3.6-35B-A3B-UD-Q4_K_M.gguf | `--vram-pool --vram-reserve-mib 256 --threads 8` |
+| Nemotron-3.5-Lightning-30B-A3B-UD-Q3_K_XL-llamacpp | NVIDIA-Nemotron-3.5-Lightning-30B-A3B-UD-Q3_K_XL.gguf | `-c 40960 -fit on -fa on -ncmoe 99 --moe-cache-mib 3100 --moe-cache-cpu-share 0.95 -ub 768 -ctk q4_0 -ctv q4_0 -t 4 -tb 4` |
+| gemma-4-12B-it-qat-UD-Q4_K_XL-llamacpp | gemma-4-12B-it-qat-UD-Q4_K_XL.gguf | `-c 40960 -fit off -ngl 99 -fa on -ctk q8_0 -ctv q8_0` |
+| LFM2.5-24B-A2B-UD-Q4_K_XL-PolyStrata | LFM2.5-24B-A2B-UD-Q4_K_XL.gguf | `--vram-pool --vram-reserve-mib 256` |
+
+Notas uma a uma em `notas-modelos-novos.csv`.
+<!-- /modelos-novos -->

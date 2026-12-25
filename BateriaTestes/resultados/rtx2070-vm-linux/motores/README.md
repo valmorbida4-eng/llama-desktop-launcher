@@ -64,3 +64,26 @@ Para usar o GGUF da Unsloth, o Strata grava antes uma cópia dividida do modelo,
 ## Arquivos
 
 `medidas-polystrata.jsonl` e `medidas-strata.jsonl`: uma linha por medida, com argumentos, VRAM, RAM livre e temperatura da placa. As baterias estão em `../v1/`, `../v2-curta/` e `../v2-longa/`, com o final `-PolyStrata`; nelas, só o caminho da pasta do modelo foi encurtado.
+
+<!-- contexto-sessoes -->
+## Contexto cheio e várias sessões no PolyStrata
+
+24/12/2026, mesmos ajustes das baterias, um modelo por vez. Teste dos três códigos com a janela cheia; cada célula traz códigos achados · leitura / resposta em tok/s.
+
+| Modelo | 64K | 128K |
+|---|---|---|
+| Qwen4-35B-A3B-UD-IQ4_XS | 3/3 · 690 / 42,9 | 3/3 · 732 / 35,9 |
+| Inkling-2-Mini-IQ3_S | 3/3 · 602 / 30,8 | 3/3 · 571 / 21,2 |
+| Tiel-Coder-35B-A3B-UD-IQ3_XXS | 3/3 · 543 / 27,2 | 3/3 · 481 / 19,2 |
+| flint-v1.1-UD-Q3_K_XL | 3/3 · 436 / 17,8 | 3/3 · 300 / 14 |
+| Ornith-1.5-35B-A3B-I-Compact | 3/3 · 433 / 10,3 | 3/3 · 501 / 10,1 |
+
+Sessões ao mesmo tempo, contexto de 32K. Cada célula traz velocidade por sessão · total somado · maior espera até a primeira palavra (rodada do meio de 3):
+
+| Modelo | 1 sessão | 2 sessões | 4 sessões |
+|---|---|---|---|
+| Qwen4-35B-A3B-UD-IQ4_XS | 62 · 34,8 · 3,2 s | 33 a 55,1 · 44,3 · 6,9 s | 19,1 a 44,9 · 38,5 · 20,9 s |
+| Tiel-Coder-35B-A3B-UD-IQ3_XXS | 72,5 · 40,4 · 2,8 s | 30,7 a 49,6 · 41,8 · 7,1 s | 19,5 a 40,1 · 34,7 · 23,1 s |
+
+O total inclui o tempo de leitura e por isso fica abaixo da soma das sessões. Com 4 sessões o total não cresce e a espera passa de 20 s: duas é o limite útil. Medidas em `sessoes-polystrata.jsonl`.
+<!-- /contexto-sessoes -->

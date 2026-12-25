@@ -119,5 +119,43 @@ Geração e leitura em tok/s; VRAM e RAM são o pior momento das baterias. As co
 
 - Imagens no Muse-Glimmer, que ficou abaixo de 9 tok/s, e no Ornith, Tiel-Coder e Bonsai, sem leitor de imagem baixado.
 - Flint v1.1 como agente em projetos inteiros, que é o uso para o qual ele foi feito.
-- Qualidade das respostas no Strata, contexto acima de 28K e várias conexões no PolyStrata.
+- Qualidade das respostas no Strata.
 - Muse-Glimmer com as outras variantes de DFlash.
+
+<!-- modelos-novos -->
+## Modelos novos (25/12/2026)
+
+Placa a 165 W. "Revisada" soma só as respostas certas que o corretor recusou.
+
+| Modelo e quantização | Motor e ajuste | v1 | v2 curta | v2 longa | Oficial | Revisada | Testes novos | tok/s |
+|---|---|---|---|---|---|---|---|---|
+| Qwen3.6 35B-A3B UD-Q4_K_M | PolyStrata, `--threads 8` | 14/16 | 12/12 | 23/24 | 49/52 | 50/52 | 5/10 | 46,1 |
+| LFM2.5 24B-A2B UD-Q4_K_XL | PolyStrata, `--vram-pool` | 15/16 | 11/12 | 22/24 | 48/52 | 49/52 | 2/10 | 69,2 |
+| Gemma 4 12B QAT UD-Q4_K_XL | llama.cpp, todo na placa, KV q8 | 16/16 | 12/12 | 20/24 | 48/52 | 48/52 | 3/10 | 42,5 |
+| Nemotron 3.5 Lightning 30B-A3B UD-Q3_K_XL | llama.cpp, cache de especialistas 3100 MiB, KV q4 | 16/16 | 11/12 | 19/24 | 46/52 | 46/52 | 4/10 | 45,6 |
+| gpt-oss-20b Q4_K_M | llama.cpp, `-fit on` | 13/16 | 12/12 | 19/24 | 44/52 | 45/52 | não fez | 33,8 |
+
+Nenhum supera o Qwen4 (51/52 revisada no llama.cpp, 6/10 nos testes novos com o limite maior, e mais rápido no PolyStrata).
+
+Janela cheia: códigos achados · leitura / resposta em tok/s.
+
+| Modelo | 32K | 64K | 128K |
+|---|---|---|---|
+| Qwen3.6 35B-A3B UD-Q4_K_M | 3/3 · 628 / 23,3 | 3/3 · 451 / 22,9 | 3/3 · 357 / 15,3 |
+| LFM2.5 24B-A2B UD-Q4_K_XL | 3/3 · 1166 / 42,6 | 3/3 · 1040 / 39,4 | 3/3 · 931 / 23,9 |
+| Gemma 4 12B QAT UD-Q4_K_XL | 3/3 · 731 / 34,6 | 3/3 · 577 / 30,2 | 3/3 · 402 / 22,8 |
+| Nemotron 3.5 Lightning 30B-A3B UD-Q3_K_XL | 3/3 · 426 / 37,7 | 3/3 · 411 / 34,2 | 3/3 · 386 / 25,9 |
+| gpt-oss-20b Q4_K_M | 3/3 · 844 / 32,8 | 3/3 · 713 / 27,9 | 3/3 · 515 / 22,4 |
+
+- **Gemma 4 12B:** com KV q8, faltou memória na placa para 128K. A medida de 128K usa KV q4.
+- **Ajustes no PolyStrata (só `--vram-pool`, com `--threads 8`, e com `--threads 8 --window 6`), em tok/s:** Qwen3.6 36,0, 46,1 e 38,8; LFM2.5 24B 69,2, 66,2 e 60,4.
+- **LFM2.5 24B:** a licença só permite uso comercial a empresas com receita anual abaixo de US$ 10 milhões.
+- **Erros recusados pelo corretor, mas certos:** `formato-json` no Qwen3.6 ("Camberra"), `logica-pegadinha` no LFM2.5 e `mat-juros` no gpt-oss-20b (valor certo, formatação recusada).
+- **Erros reais:** Qwen3.6 em `logica-letras` e `l-contexto-8k`; LFM2.5 em `c-codigo`, `l-codigo-expr` e `x-contexto-24k`; Gemma 12B só por respostas cortadas; Nemotron em `l-logica-grade` e nos três contextos longos, mais dois cortes; gpt-oss-20b em `logica-letras`, `l-logica-grade` e dois contextos longos, mais três cortes.
+
+## Outros testes de 24 e 25/12/2026
+
+- **Limite maior nos 5 testes novos:** com 900 s e 30.000 tokens, os cinco modelos no PolyStrata empataram em 6/10; o Qwen4 é o mais rápido deles. Tabela em [testes-novos/README.md](testes-novos/README.md).
+- **PolyStrata com 64K e 128K cheios:** os cinco modelos acharam os três códigos. O Qwen4 é o mais rápido na resposta. Tabela em [motores/README.md](motores/README.md).
+- **Magnitude 0.3.52:** mais lento que o PolyStrata em conversa curta nos três modelos testados, e o motor caiu uma vez com o Qwen4. Detalhes em [magnitude/README.md](magnitude/README.md).
+<!-- /modelos-novos -->
