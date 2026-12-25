@@ -1,0 +1,1 @@
+No drafter is known to work with local:gemma-4-26b-a4b-it-smart-q4-0-qat-lossless-q4_0:c4342de276fc, so it runs without one.

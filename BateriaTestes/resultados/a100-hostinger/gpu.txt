@@ -1,0 +1,8 @@
+name, memory.total [MiB], driver_version
+NVIDIA A100 80GB PCIe, 81920 MiB, 580.173.02
+2
+               total        used        free      shared  buff/cache   available
+Mem:              59           0          58           0           1          59
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          89G 1003M   88G   2% /

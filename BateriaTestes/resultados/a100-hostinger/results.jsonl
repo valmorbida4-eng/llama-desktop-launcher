@@ -1,0 +1,34 @@
+{"label":"gemma4-magnitude-auto","at":"2026-12-25T01:02:57.066Z","test":"geracao","model":"local:gemma-4-26b-a4b-it-smart-q4-0-qat-lossless-q4_0:c4342de276fc","genTps":147.1,"tokens":768,"runs":[141.4,141.5,147.1]}
+{"label":"gemma4-magnitude-auto","at":"2026-12-25T01:02:57.937Z","test":"contexto","fill":0.016,"context":262144,"promptTokens":4301,"pass":true,"found":[true,true,true],"onlyInReasoning":false,"promptTps":6188,"firstTokenS":0.7,"genTps":161.5,"answer":"FV-6739-HK, SV-4679-ZD, RA-8834-GM"}
+{"label":"gemma4-magnitude-auto","at":"2026-12-25T01:03:03.895Z","test":"contexto","fill":0.125,"context":262144,"promptTokens":32648,"pass":true,"found":[true,true,true],"onlyInReasoning":false,"promptTps":5681,"firstTokenS":5.7,"genTps":131.3,"answer":"DC-1337-NV, QH-7594-UF, AH-4446-JY"}
+{"label":"gemma4-magnitude-auto","at":"2026-12-25T01:03:46.250Z","test":"contexto","fill":0.5,"context":262144,"promptTokens":130089,"pass":true,"found":[true,true,true],"onlyInReasoning":false,"promptTps":3102,"firstTokenS":41.9,"genTps":68,"answer":"WW-1030-NV, YY-0532-QY, TU-2186-YZ"}
+{"label":"gemma4-magnitude-auto","at":"2026-12-25T01:05:46.728Z","test":"contexto","fill":0.95,"context":262144,"promptTokens":247101,"pass":true,"found":[true,true,true],"onlyInReasoning":false,"promptTps":2061,"firstTokenS":119.9,"genTps":48.2,"answer":"UB-6189-JU, TQ-0176-LH, BZ-4218-GP"}
+{"label":"gemma4-magnitude-auto","at":"2026-12-25T01:05:47Z","test":"vram","picoMiB":"23491"}
+{"label":"gemma4-magnitude-sem-acelerador","at":"2026-12-25T01:07:44.374Z","test":"geracao","model":"local:gemma-4-26b-a4b-it-smart-q4-0-qat-lossless-q4_0:c4342de276fc","genTps":143.7,"tokens":768,"runs":[139.7,143.7,143.1]}
+{"label":"gemma4-magnitude-sem-acelerador","at":"2026-12-25T01:07:45Z","test":"vram","picoMiB":"17609"}
+{"label":"gemma4-llamacpp-mtp","at":"2026-12-25T01:07:52Z","test":"erro","etapa":"não subiu"}
+{"label":"gemma4-llamacpp-mtp","at":"2026-12-25T01:07:52Z","test":"vram","picoMiB":"19391"}
+{"label":"gemma4-llamacpp-sem-mtp","at":"2026-12-25T01:07:59Z","test":"erro","etapa":"não subiu"}
+{"label":"gemma4-llamacpp-sem-mtp","at":"2026-12-25T01:07:59Z","test":"vram","picoMiB":"19391"}
+{"label":"gemma4-magnitude-auto","at":"2026-12-25T01:10:10.057Z","test":"geracao","model":"local:gemma-4-26b-a4b-it-smart-q4-0-qat-lossless-q4_0:c4342de276fc","genTps":147.4,"tokens":768,"runs":[139.5,141.3,147.4]}
+{"label":"gemma4-magnitude-auto","at":"2026-12-25T01:12:47Z","test":"vram","picoMiB":"22849"}
+{"label":"gemma4-magnitude-sem-acelerador","at":"2026-12-25T01:14:41.481Z","test":"geracao","model":"local:gemma-4-26b-a4b-it-smart-q4-0-qat-lossless-q4_0:c4342de276fc","genTps":146.9,"tokens":768,"runs":[141.5,141.6,146.9]}
+{"label":"gemma4-magnitude-sem-acelerador","at":"2026-12-25T01:14:42Z","test":"vram","picoMiB":"17609"}
+{"label":"gemma4-llamacpp-mtp","at":"2026-12-25T01:17:48.507Z","test":"geracao","model":"/root/bench/models/gemma4/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf","genTps":172.8,"tokens":768,"runs":[72.2,172.6,172.8]}
+{"label":"gemma4-llamacpp-mtp","at":"2026-12-25T01:19:26Z","test":"vram","picoMiB":"19967"}
+{"label":"gemma4-llamacpp-sem-mtp","at":"2026-12-25T01:19:49.986Z","test":"geracao","model":"/root/bench/models/gemma4/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf","genTps":148.3,"tokens":768,"runs":[148.2,148.3,148.3]}
+{"label":"gemma4-llamacpp-sem-mtp","at":"2026-12-25T01:19:51Z","test":"vram","picoMiB":"19487"}
+{"label":"gemma4-llamacpp-sem-mtp","at":"2026-12-25T01:20:14.437Z","test":"geracao","model":"/root/bench/models/gemma4/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf","genTps":148.4,"tokens":768,"runs":[148.1,148.2,148.4]}
+{"label":"gemma4-llamacpp-sem-mtp","at":"2026-12-25T01:20:15.396Z","test":"contexto","fill":0.016,"context":262144,"promptTokens":4334,"pass":true,"found":[true,true,true],"onlyInReasoning":false,"promptTps":5718,"firstTokenS":0.8,"genTps":135.4,"answer":"JR-3231-FZ, TE-3278-GK, DL-6999-AG"}
+{"label":"gemma4-llamacpp-sem-mtp","at":"2026-12-25T01:20:21.456Z","test":"contexto","fill":0.125,"context":262144,"promptTokens":32890,"pass":true,"found":[true,true,true],"onlyInReasoning":false,"promptTps":5635,"firstTokenS":5.8,"genTps":120.9,"answer":"AW-1942-CG, SL-9888-HQ, EW-0041-LJ"}
+{"label":"gemma4-llamacpp-sem-mtp","at":"2026-12-25T01:20:59.826Z","test":"contexto","fill":0.5,"context":262144,"promptTokens":131021,"pass":true,"found":[true,true,true],"onlyInReasoning":false,"promptTps":3444,"firstTokenS":38,"genTps":84.9,"answer":"TC-4104-EY, BQ-1040-DY, BS-6628-RM"}
+{"label":"gemma4-llamacpp-sem-mtp","at":"2026-12-25T01:22:47.613Z","test":"contexto","fill":0.95,"context":262144,"promptTokens":248876,"pass":true,"found":[true,true,true],"onlyInReasoning":false,"promptTps":2319,"firstTokenS":107.3,"genTps":62.2,"answer":"CN-0200-KK, QM-6223-BU, ZM-6102-DD"}
+{"label":"gemma4-llamacpp-sem-mtp","at":"2026-12-25T01:22:48Z","test":"vram","picoMiB":"19533"}
+{"label":"gemma4-llamacpp-mtp","at":"2026-12-25T01:23:09.964Z","test":"geracao","model":"/root/bench/models/gemma4/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf","genTps":173.2,"tokens":768,"runs":[173.9,173.1,173.2]}
+{"label":"gemma4-llamacpp-mtp","at":"2026-12-25T01:23:10.853Z","test":"contexto","fill":0.016,"context":262144,"promptTokens":4335,"pass":true,"found":[true,true,true],"onlyInReasoning":false,"promptTps":5704,"firstTokenS":0.8,"genTps":225,"answer":"BV-9191-XM, EX-1058-ZC, YD-9465-BH"}
+{"label":"gemma4-llamacpp-mtp","at":"2026-12-25T01:23:16.835Z","test":"contexto","fill":0.125,"context":262144,"promptTokens":32891,"pass":true,"found":[true,true,true],"onlyInReasoning":false,"promptTps":5637,"firstTokenS":5.8,"genTps":192.9,"answer":"ML-2607-JC, WX-5693-PE, KV-5861-NY"}
+{"label":"gemma4-llamacpp-mtp","at":"2026-12-25T01:23:55.133Z","test":"contexto","fill":0.5,"context":262144,"promptTokens":131021,"pass":true,"found":[true,true,true],"onlyInReasoning":false,"promptTps":3442,"firstTokenS":38.1,"genTps":117.6,"answer":"ZP-4147-PJ, VU-5402-EH, KA-8788-GT"}
+{"label":"gemma4-llamacpp-mtp","at":"2026-12-25T01:25:42.955Z","test":"contexto","fill":0.95,"context":262144,"promptTokens":248875,"pass":true,"found":[true,true,true],"onlyInReasoning":false,"promptTps":2315,"firstTokenS":107.5,"genTps":81.5,"answer":"WG-2449-WP, XL-7032-ED, FY-6133-FJ"}
+{"label":"gemma4-llamacpp-mtp","at":"2026-12-25T01:25:43Z","test":"vram","picoMiB":"19967"}
+{"label":"gemma4-llamacpp-sem-mtp","at":"2026-12-25T01:26:07.186Z","test":"geracao","model":"/root/bench/models/gemma4/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf","genTps":148.6,"tokens":768,"runs":[148.1,148.6,148.6]}
+{"label":"gemma4-llamacpp-sem-mtp","at":"2026-12-25T01:26:08Z","test":"vram","picoMiB":"19487"}

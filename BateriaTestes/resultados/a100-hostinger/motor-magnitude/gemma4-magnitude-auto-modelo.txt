@@ -1,0 +1,27 @@
+Gemma 4 26B A4B IT (smart Q4 0, QAT lossless) (UD-Q4_K_XL)
+  Model ID   local:gemma-4-26b-a4b-it-smart-q4-0-qat-lossless-q4_0:c4342de276fc
+  Quant      4-bit UD-Q4_K_XL
+  Size       14.2 GB
+  Source     modelo-magnitude · /root/bench/modelo-magnitude
+  Drafter    None
+  License    gemma
+  Files      On this computer, managed outside Magnitude
+  Runtime    Preparing
+  Memory     19.3 GB
+  Speed      ~158 tok/s
+  Breakdown  Weights 15.3 GB · 256K context 2.7 GB · Overhead 1.2 GB
+  Context    256K (custom)
+
+Placement - Fits in GPU
+  GPU  14.2 GB
+
+Estimated decode speed
+  25K context            ~172 tok/s
+  50K context            ~158 tok/s
+  75K context            ~145 tok/s
+  256K context (served)  ~92 tok/s
+
+DRAFTER  SIZE  VERDICT  NOTE                   USE
+* None   —     —        Run without a drafter  none
+
+Change: magnitude models drafter local:gemma-4-26b-a4b-it-smart-q4-0-qat-lossless-q4_0:c4342de276fc <auto | none | drafter>
