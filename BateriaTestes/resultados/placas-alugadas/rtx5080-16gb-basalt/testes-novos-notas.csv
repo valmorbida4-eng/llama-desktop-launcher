@@ -1,0 +1,11 @@
+﻿maquina;modelo;motor;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+RTX 5080 (16 GB, Vast.ai);Qwen4-35B-A3B-STQ-3.000bpw;basalt-0.11.0;l-razao;1;certo;100;4,2;2514;744,8;900
+RTX 5080 (16 GB, Vast.ai);Qwen4-35B-A3B-STQ-3.000bpw;basalt-0.11.0;l-deps-semver;1;errado;93;6,5;3766;675;900
+RTX 5080 (16 GB, Vast.ai);Qwen4-35B-A3B-STQ-3.000bpw;basalt-0.11.0;l-mcdc;1;errado;67,23;40,8;22748;570,2;900
+RTX 5080 (16 GB, Vast.ai);Qwen4-35B-A3B-STQ-3.000bpw;basalt-0.11.0;l-conciliacao-regras;1;certo;100;5,5;3121;712;900
+RTX 5080 (16 GB, Vast.ai);Qwen4-35B-A3B-STQ-3.000bpw;basalt-0.11.0;l-agenda;1;errado;23,33;54,9;22638;418,8;900
+RTX 5080 (16 GB, Vast.ai);Qwen4-35B-A3B-STQ-3.000bpw;basalt-0.11.0;l-razao;2;certo;100;4,3;2638;782;900
+RTX 5080 (16 GB, Vast.ai);Qwen4-35B-A3B-STQ-3.000bpw;basalt-0.11.0;l-deps-semver;2;certo;100;4,5;2251;636,3;900
+RTX 5080 (16 GB, Vast.ai);Qwen4-35B-A3B-STQ-3.000bpw;basalt-0.11.0;l-mcdc;2;errado;0;38;22805;614,2;900
+RTX 5080 (16 GB, Vast.ai);Qwen4-35B-A3B-STQ-3.000bpw;basalt-0.11.0;l-conciliacao-regras;2;certo;100;7,2;3959;643,4;900
+RTX 5080 (16 GB, Vast.ai);Qwen4-35B-A3B-STQ-3.000bpw;basalt-0.11.0;l-agenda;2;certo;100;47,2;20212;435,9;900

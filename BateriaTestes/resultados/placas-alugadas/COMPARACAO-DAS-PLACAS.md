@@ -45,21 +45,24 @@ Medidos só no modelo que a fila elegeu em cada placa, sempre no PolyStrata; com
 
 ## Basalt 0.11.0 nas placas Blackwell (Qwen4 35B)
 
-Medido em 24/12/2026, das 14:49 às 15:44. A coluna de perguntas comuns usa a mesma medida da tabela principal. Os arquivos do modelo são diferentes: o PolyStrata usa o UD-IQ4_XS; o Basalt usa arquivos próprios, mais comprimidos nas placas menores.
+Medido em 24/12/2026, das 14:49 às 15:44; a RTX 5080, em 25/12/2026. A coluna de perguntas comuns usa a mesma medida da tabela principal. Os arquivos do modelo são diferentes: o PolyStrata usa o UD-IQ4_XS; o Basalt usa arquivos próprios, mais comprimidos nas placas menores.
 
 | Placa | Arquivo do Basalt | Perguntas comuns: Basalt / PolyStrata | Texto previsível: Basalt / PolyStrata | 2 sessões (cada) | 4 sessões (cada) | 128K | v2 curta, v2 longa, v1 | Custo |
 |---|---|---|---|---|---|---|---|---|
 | RTX 5060 8 GB (a) | STQ 2,5 bits | 127 / 95 | 172 / 143 | 54 | 40 | passa, 84 tok/s | 12/12, 24/24, 12/16 (b) | US$ 0,13 |
 | RTX 5070 12 GB | STQ 2,75 bits | 179 / 147 | 293 / 237 | 113 (PS 60) | 111 (PS 38) | passa, 163 (PS 113) | 12/12, 23/24, 14/16 (b) | US$ 0,25 |
 | RTX 5060 Ti 16 GB (a) | STQ 3,0 bits | 258 / 144 | 270 / 221 | 170 | 119 | passa, 172 tok/s | 12/12, 23/24, 14/16 (b) | US$ 0,20 |
+| RTX 5080 16 GB (c) | STQ 3,0 bits | 484 / 218 | 515 / 330 | 197 (d) | 215 | passa, 469 tok/s | 12/12, sem longa nem v1 | US$ 0,24 |
 | RTX PRO 4000 24 GB (a) | NVFP4 oficial | 321 / 188 | 350 / 290 | 187 (PS 83) | 172 (PS 59) | passa, 385 (PS 200) | 12/12, 24/24, 14/16 (b) | US$ 0,23 com os dois arquivos |
 | RTX PRO 4000 24 GB (a) | STQ 4,0 bits | 273 / 188 | 323 / 290 | 198 (PS 83) | 141 (PS 59) | passa, 333 (PS 200) | 11/12, 23/24, 13/16 (b) | idem |
 
-- (a) O PolyStrata rodou em outra máquina, com outro processador (e, na RTX PRO 4000, com a placa em 135 W em vez de 145 W). Só a RTX 5070 usou a mesma máquina nos dois motores.
-- (b) O corretor da v1 recusou respostas certas ("Camberra", contas mostradas, citação de "100 minutos"). Lidas uma a uma, as notas são 15, 16, 16, 15 e 16 de 16, na ordem da tabela.
+- (a) O PolyStrata rodou em outra máquina, com outro processador (e, na RTX PRO 4000, com a placa em 135 W em vez de 145 W). Só as RTX 5070 e 5080 usaram a mesma máquina nos dois motores.
+- (b) O corretor da v1 recusou respostas certas ("Camberra", contas mostradas, citação de "100 minutos"). Lidas uma a uma, as notas são 15, 16, 16, 15 e 16 de 16, na ordem da tabela (sem a RTX 5080, que não fez a v1).
+- (c) Máquina diferente da RTX 5080 da tabela principal; o PolyStrata foi medido de novo nela.
+- (d) Uma medida só, mais lenta que com 4 sessões: não concluir nada dela.
 - PS = PolyStrata. Nas RTX 5060 e 5060 Ti as sessões do PolyStrata foram medidas com o Tiel Coder, então não há comparação.
 - `perguntas-repetidas.jsonl` repete as mesmas perguntas e dá números maiores na maioria das placas: não usar para comparar com outros motores.
-- Não testado nas RTX 5070 Ti e 5080 (16 GB, mesmo arquivo da RTX 5060 Ti) nem, nesta versão, na RTX 5090.
+- Não testado na RTX 5070 Ti (16 GB, mesmo arquivo da RTX 5060 Ti) nem, nesta versão, na RTX 5090.
 - O Basalt só funciona em placas Blackwell.
 
 ## Qualidade
