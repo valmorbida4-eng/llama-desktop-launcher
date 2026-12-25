@@ -2,9 +2,11 @@
 # Magnitude x llama.cpp, com o mesmo GGUF nos dois motores, numa RTX 4090 24 GB, Ubuntu 24.04.
 # Modelos: Qwen4 35B-A3B UD-IQ4_XS, Gemma 4 26B-A4B QAT UD-Q4_K_XL e Inkling 2 Mini UD-Q4_K_M (escolha com MODELOS="qwen4 gemma4").
 # Extras, se sobrar hora paga: gemma12, qwen36 e nemochonk.
-# Uso (com sudo -H): FIM=<epoch> W=/root/bench bash magnitude-4090.sh prep | testa | extras | llamacpp | magnitude | pacote
+# Uso (com sudo -H): FIM=<epoch> W=/root/bench bash magnitude-4090.sh confere | prep | testa | extras | llamacpp | magnitude | pacote
 # FIM é a hora limite dos testes: nada começa sem MIN_TESTE segundos de folga, e cada etapa é cortada em FIM.
 # Cada motor roda com o acelerador recomendado (completo: geração, leitura, 3 códigos, v1 e v2 curta) e sem ele (geração).
+# confere instala só o Magnitude e sai com código 3 se ele não aceitar a GPU: rode antes de baixar modelos.
+# NOTAS=0 pula v1 e v2 curta; ORDEM="magnitude llamacpp" muda qual motor roda primeiro.
 # Leve ponte.js na mesma pasta deste script. Nada escuta fora de 127.0.0.1.
 set -uo pipefail
 W=${W:-/root/bench}; MODELOS=${MODELOS:-qwen4 gemma4 inkling2}; FILLS=${FILLS:-0.016,0.125,0.5,0.95}
@@ -15,6 +17,7 @@ FIM=${FIM:-9999999999}; MIN_TESTE=${MIN_TESTE:-600}; EXTRAS=${EXTRAS:-gemma12 qw
 REPO=https://github.com/valmorbida4-eng/llama-desktop-launcher
 export HF_XET_HIGH_PERFORMANCE=1 HF_XET_CHUNK_CACHE_SIZE_BYTES=0
 AQUI=$(cd "$(dirname "$0")" && pwd); mkdir -p "$W"/{models,logs,notas}; cd "$W" || exit 1
+NOTAS=${NOTAS:-1}; ORDEM=${ORDEM:-llamacpp magnitude}
 SERVER_PID=; VRAM_PID=; PROXY_PID=
 # Em VM com cota de CPU o llama.cpp abre threads para todos os núcleos do hospedeiro.
 export LLAMA_ARG_THREADS=${LLAMA_ARG_THREADS:-$(nproc)} LLAMA_ARG_THREADS_BATCH=${LLAMA_ARG_THREADS_BATCH:-$(nproc)}
@@ -62,6 +65,17 @@ vram_fim(){ [ -n "$VRAM_PID" ] || return 0; kill "$VRAM_PID" 2>/dev/null; wait "
 limpa(){ [ -n "$PROXY_PID" ] && kill "$PROXY_PID" 2>/dev/null; [ -n "$VRAM_PID" ] && kill "$VRAM_PID" 2>/dev/null; para; }
 trap limpa EXIT
 
+instala_mag(){ [ -x "$MAG" ] && return 0
+  curl -fsSL https://magnitude.dev/install.sh -o magnitude-install.sh && sh magnitude-install.sh --version "$MAG_VERSION" > logs/magnitude-install.log 2>&1 || { log "PARE: a instalação do Magnitude falhou"; tail -5 logs/magnitude-install.log; exit 2; }; }
+confere(){ local i
+  nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv | tee gpu.txt
+  instala_mag; setsid "$MAG" serve > logs/magnitude-serve.log 2>&1 < /dev/null & SERVER_PID=$!
+  for i in $(seq 1 90); do curl -sf -m 5 http://127.0.0.1:10100/health >/dev/null 2>&1 && break; sleep 2; done
+  "$MAG" hardware 2>&1 | tee logs/magnitude-hardware.txt; para
+  if ! grep -q 'CUDA acceleration' logs/magnitude-hardware.txt; then
+    registra magnitude erro etapa "GPU não aceita (logs/magnitude-hardware.txt)"; log "PARE: o Magnitude não aceitou a GPU"; tail -20 logs/magnitude-serve.log; exit 3; fi
+  log "o Magnitude aceitou a GPU"; }
+
 prep(){
   nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv | tee gpu.txt
   { nproc; free -g; df -h "$W"; } | tee -a gpu.txt
@@ -80,7 +94,7 @@ prep(){
   for f in "llama-$LLAMA_TAG" "cudart-llama-$LLAMA_TAG"; do
     curl -fsSL "https://github.com/ggml-org/llama.cpp/releases/download/$LLAMA_TAG/$f-bin-ubuntu-cuda-$CUDA_FLAVOR-x64.tar.gz" | tar xz || log "falhou: $f"
   done
-  curl -fsSL https://magnitude.dev/install.sh -o magnitude-install.sh && sh magnitude-install.sh --version "$MAG_VERSION" > logs/magnitude-install.log 2>&1 || { log "PARE: a instalação do Magnitude falhou"; tail -5 logs/magnitude-install.log; exit 2; }
+  instala_mag
   log "aguardando os modelos (cerca de 66 GB)"; wait $dl || { log "PARE: o download falhou"; tail -5 logs/download.log; exit 2; }
   local m; for m in $MODELOS; do usa "$m"; [ -n "$GGUF" ] || { log "PARE: falta o arquivo de $m"; ls -R "$D"; exit 2; }; done
   du -sh models; log "prep concluída"
@@ -92,7 +106,7 @@ mede(){ # rótulo, porta do motor, prefixo da API, completo|geracao
   local fills=$FILLS; [ "$4" = completo ] || fills=0   # 0 = só a geração
   log "$1: battery.js ($4)"
   timeout "$(corta $T_BATERIA)" node "$GPU_DIR/battery.js" --port 8350 --context "$CTX" --fills "$fills" --label "$1" --out results.jsonl || registra "$1" erro etapa "battery.js: código $?"
-  if [ "$4" = completo ]; then
+  if [ "$4" = completo ] && [ "$NOTAS" = 1 ]; then
     log "$1: v1 e v2 curta"
     PORT=8350 MIN_TG=${MIN_TG:-9} TIMEOUT_S=${TIMEOUT_S:-180} OUT="$W/notas/$1-v1.json" timeout "$(corta $T_NOTAS)" node "$BAT/bateria-testes.js" > "logs/$1-v1.txt" 2>&1 || log "$1: v1 terminou com código $?"
     PORT=8350 MIN_TG=${MIN_TG:-9} TIMEOUT_S=${TIMEOUT_S:-180} NIVEL=curta PYTHON_EXE=$(command -v python3) OUT="$W/notas/$1-v2-curta.json" timeout "$(corta $T_NOTAS)" node "$BAT/v2/bateria-v2.js" > "logs/$1-v2.txt" 2>&1 || log "$1: v2 terminou com código $?"
@@ -142,7 +156,7 @@ magnitude(){
   cp -r "$HOME/.magnitude/logs" logs/magnitude-internos 2>/dev/null; para; }
 
 # Um modelo de cada vez, nos dois motores: se o tempo acabar, o que terminou já tem comparação.
-testa(){ local lista=$MODELOS x; for x in $lista; do MODELOS=$x; llamacpp; magnitude; pacote >/dev/null; done; MODELOS=$lista; }
+testa(){ local lista=$MODELOS x e; for x in $lista; do MODELOS=$x; for e in $ORDEM; do $e; done; pacote >/dev/null; done; MODELOS=$lista; }
 extras(){ local x livre
   for x in $EXTRAS; do cabe "$x" || continue; usa "$x"
     livre=$(df -BG --output=avail "$W" | tail -1 | tr -dc 0-9); [ "$livre" -ge 40 ] || { log "sem disco para $x: $livre GB"; continue; }
@@ -151,7 +165,7 @@ extras(){ local x livre
 pacote(){ tar czf resultados-magnitude-4090.tar.gz results.jsonl gpu.txt notas logs && ls -l resultados-magnitude-4090.tar.gz && sha256sum resultados-magnitude-4090.tar.gz; }
 
 case "${1:-}" in
-  prep) prep;; testa) testa;; extras) extras;; llamacpp) llamacpp;; magnitude) magnitude;; pacote) pacote;;
+  confere) confere;; prep) prep;; testa) testa;; extras) extras;; llamacpp) llamacpp;; magnitude) magnitude;; pacote) pacote;;
   *) echo "etapa desconhecida: $1"; exit 2;;
 esac
 echo "== resultados =="; cat results.jsonl 2>/dev/null; exit 0
