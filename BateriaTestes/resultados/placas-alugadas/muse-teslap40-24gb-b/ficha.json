@@ -1,0 +1,18 @@
+{
+ "placa": "Tesla P40",
+ "vram_mib": 23040,
+ "driver": "580.178.04",
+ "limite_w": "250.00",
+ "limite_padrao_w": "250.00",
+ "pcie": "gen 3 x16 (máx x16)",
+ "vram_ocupada_mib": 28,
+ "cpu": "Intel(R) Xeon(R) CPU E5-2670 v3 @ 2.30GHz",
+ "nucleos": 23,
+ "ram_gb": 85.3,
+ "disco_livre_gb": 126,
+ "disco_grava_mb_s": 300,
+ "glibc": "glibc 2.39",
+ "alertas": [
+  "disco grava a 300 MB/s: não parece NVMe, e o Qwen4 perde velocidade"
+ ]
+}

@@ -4,6 +4,6 @@ Medidas de 24 e 25/12/2026. Comece por [COMPARACAO-DAS-PLACAS.md](COMPARACAO-DAS
 
 Em cada pasta: `RESUMO.md`, `ficha.json` (máquina), `velocidade.jsonl`, `sessoes.jsonl`, as baterias e `contexto-3codigos/`. O `energia.csv`, quando existe, traz uso, clock, potência e temperatura a cada 5 s, sem cabeçalho.
 
-**Clock travado pelo dono da máquina:** `muse-teslap40-24gb` (544 MHz) e `muse-rtx4090-24gb` (2.040 MHz). As velocidades dessas duas estão abaixo do que as placas podem fazer. `teslap40-24gb-launcher` não gravou o clock e provavelmente tem o mesmo problema.
+**Clock travado pelo dono da máquina:** `muse-teslap40-24gb` (544 MHz) e `muse-rtx4090-24gb` (2.040 MHz). As duas foram refeitas em máquinas normais: use `muse-teslap40-24gb-b` e, para a Q5 na RTX 4090, `muse-rtx4090-24gb-q5`. As pastas antigas ficam só como registro. `teslap40-24gb-launcher` não gravou o clock e provavelmente tem o mesmo problema.
 
 Cada placa estava em outro computador, então a velocidade dos modelos que usam RAM é aproximada.
