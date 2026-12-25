@@ -1,0 +1,16 @@
+servidor · AMD EPYC 7713P 64-Core Processor
+  Linux · x86-64 · CPU inference on 2 cores, 64 logical CPUs
+  60 GB system memory
+
+NVIDIA A100 80GB PCIe
+  79 GB VRAM · CUDA acceleration · in use
+
+Memory
+  System memory
+  4.9 GB / 60 GB used
+  Free          55 GB
+  NVIDIA A100 80GB PCIe · GPU 1
+  Current memory usage is unavailable.
+
+Current model
+  None
