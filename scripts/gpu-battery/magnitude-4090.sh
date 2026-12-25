@@ -32,18 +32,18 @@ usa(){ # define arquivo, contexto e acelerador do llama.cpp para o modelo
   D=$W/models/$1; MTP=()
   case "$1" in
     qwen4) REPO_HF=unsloth/Qwen4-35B-A3B-GGUF; INCLUI=(--include "UD-IQ4_XS/*" --include "MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf"); PADRAO='*UD-IQ4_XS-00001-of-*.gguf'
-      FILTRO='qwen-?4.*iq4_xs'; CTX=${CTX_TESTE:-262144}; ACEL='mtp-*.gguf'; N_RASCUNHO=2;;
+      FILTRO='qwen4*iq4_xs'; CTX=${CTX_TESTE:-262144}; ACEL='mtp-*.gguf'; N_RASCUNHO=2;;
     gemma4) REPO_HF=unsloth/gemma-4-26B-A4B-it-qat-GGUF; INCLUI=(--include "gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf" --include "MTP/mtp-gemma-4-26B-A4B-it-Q8_0.gguf"); PADRAO='*qat-UD-Q4_K_XL.gguf'
-      FILTRO='gemma-?4.*26b'; CTX=${CTX_TESTE:-262144}; ACEL='mtp-*.gguf'; N_RASCUNHO=2;;
+      FILTRO='gemma4*26b'; CTX=${CTX_TESTE:-262144}; ACEL='mtp-*.gguf'; N_RASCUNHO=2;;
     # 128K: com 262K o Inkling usou 25,6 GB na RTX 5090. O acelerador dele (DSpark/DFlash) não existe neste llama.cpp.
     inkling2) REPO_HF=unsloth/Inkling-2-Mini-GGUF; INCLUI=(--include "Inkling-2-Mini-UD-Q4_K_M.gguf"); PADRAO='Inkling-2-Mini-UD-Q4_K_M.gguf'
-      FILTRO='inkling-?2.*q4_k_m'; CTX=${CTX_TESTE:-131072}; ACEL=;;
+      FILTRO='inkling2*q4_k_m'; CTX=${CTX_TESTE:-131072}; ACEL=;;
     gemma12) REPO_HF=unsloth/gemma-4-12B-it-qat-GGUF; INCLUI=(--include "gemma-4-12B-it-qat-UD-Q4_K_XL.gguf" --include "MTP/mtp-gemma-4-12B-it-Q8_0.gguf"); PADRAO='*qat-UD-Q4_K_XL.gguf'
-      FILTRO='gemma-?4.*12b'; CTX=${CTX_TESTE:-131072}; ACEL='mtp-*.gguf'; N_RASCUNHO=2;;
+      FILTRO='gemma4*12b'; CTX=${CTX_TESTE:-131072}; ACEL='mtp-*.gguf'; N_RASCUNHO=2;;
     qwen36) REPO_HF=unsloth/Qwen3.6-35B-A3B-MTP-GGUF; INCLUI=(--include "Qwen3.6-35B-A3B-UD-Q3_K_XL.gguf"); PADRAO='*UD-Q3_K_XL.gguf'
-      FILTRO='qwen-?3.6.*q3_k_xl'; CTX=${CTX_TESTE:-131072}; ACEL=; MTP=(--spec-type draft-mtp --spec-draft-n-max 2);;   # cabeça MTP no próprio arquivo
+      FILTRO='qwen3.6*q3_k_xl'; CTX=${CTX_TESTE:-131072}; ACEL=; MTP=(--spec-type draft-mtp --spec-draft-n-max 2);;   # cabeça MTP no próprio arquivo
     nemochonk) REPO_HF=magnitudedev/NemoChonk-Nano-95B-A7B-Preview-GGUF; INCLUI=(--include "IQ2_XXS/*"); PADRAO='*IQ2_XXS.gguf'
-      FILTRO='nemochonk.*iq2_xxs'; CTX=${CTX_TESTE:-131072}; ACEL=;;
+      FILTRO='nemochonk*iq2_xxs'; CTX=${CTX_TESTE:-131072}; ACEL=;;
     *) echo "modelo desconhecido: $1"; exit 2;;
   esac
   GGUF=$(find "$D" -name "$PADRAO" 2>/dev/null | head -1)
@@ -100,8 +100,14 @@ prep(){
   du -sh models; log "prep concluída"
 }
 
+acha_id(){ # primeiro id da entrada que serve ao FILTRO, sem maiúsculas nem separadores, como no ponte.js
+  local id n f; f=$(tr -d '._-' <<<"${FILTRO,,}")
+  while IFS= read -r id; do n=$(tr -d '._-' <<<"${id,,}"); if [[ $n == *$f* ]]; then echo "$id"; return 0; fi; done
+  return 0
+}
+
 mede(){ # rótulo, porta do motor, prefixo da API, completo|geracao
-  local filtro=.; [ -z "$3" ] || filtro=$FILTRO   # o llama-server só tem um modelo
+  local filtro=; [ -z "$3" ] || filtro=$FILTRO   # o llama-server só tem um modelo
   node "$PONTE" 8350 "$2" "$CTX" "$(basename "$GGUF" .gguf)" "$3" "$filtro" > "logs/ponte-$1.log" 2>&1 & PROXY_PID=$!; sleep 1
   local fills=$FILLS; [ "$4" = completo ] || fills=0   # 0 = só a geração
   log "$1: battery.js ($4)"
@@ -146,7 +152,7 @@ magnitude(){
     "$MAG" models stop "$id" >/dev/null 2>&1; vram_fim "$1"; }
   for m in $MODELOS; do usa "$m"; id=
     for i in $(seq 1 60); do
-      id=$(curl -s -m 5 http://127.0.0.1:10100/inference/v1/models | grep -oE '"id": ?"[^"]*"' | sed -E 's/^"id": ?"//; s/"$//' | grep -iE "$FILTRO" | head -1)
+      id=$(curl -s -m 5 http://127.0.0.1:10100/inference/v1/models | grep -oE '"id": ?"[^"]*"' | sed -E 's/^"id": ?"//; s/"$//' | acha_id)
       [ -n "$id" ] && break; sleep 2; done
     "$MAG" models list --all > logs/magnitude-modelos.txt 2>&1
     [ -n "$id" ] || { registra "$m-magnitude" erro etapa "modelo não reconhecido (logs/magnitude-modelos.txt)"; cat logs/magnitude-modelos.txt; continue; }
