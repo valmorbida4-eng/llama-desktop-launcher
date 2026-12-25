@@ -186,7 +186,7 @@
     },
     {
       "name": "Inkling 2 + decisor (PolyStrata)",
-      "note": "Sem revisor. Decisor lev na CPU (~3,4 s por decisão). Melhor combinação com decisor.",
+      "note": "Sem revisor. Decisor lev na CPU (~3,4 s por decisão).",
       "createdAt": "2026-12-14T22:54:24.028Z",
       "measurements": [
         {
@@ -1330,6 +1330,50 @@
         "ramBytes": 33498689536,
         "gpu": "NVIDIA GeForce RTX 2070",
         "vramBytes": 8589934592
+      }
+    },
+    {
+      "name": "Qwen4 + decisor (PolyStrata, 128K)",
+      "note": "Melhor combinação com decisor, sem revisor. PolyStrata poly.17, 1 sessão. Decisor lev na CPU. 25/12/2026: v2 longa 24/24 em 10,2 min; v1 16/16 (revisada). Para 2 sessões, usar \"Qwen4 + decisor\".",
+      "createdAt": "2026-12-25T11:19:55.288Z",
+      "measurements": [
+        {
+          "at": "2026-12-25T11:19:55.288Z",
+          "source": "teste",
+          "generationTps": 74.1,
+          "context": 131072,
+          "note": "mediana da v2 longa, com o decisor carregado"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-qwen4-35b-a3b-poly17-128k.json",
+          "engine": "strata"
+        },
+        "settings": {}
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+        "physicalCores": 8,
+        "logicalCores": 8,
+        "ramBytes": 33498689536,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "4096",
+          "host": "IP-DA-MAQUINA-REMOTA"
+        },
+        "family": "cpu"
       }
     }
   ]

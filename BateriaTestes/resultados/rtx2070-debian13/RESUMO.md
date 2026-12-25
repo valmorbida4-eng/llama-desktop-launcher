@@ -201,7 +201,7 @@ O código foi achado em todos os perfis em que a resposta ficou registrada. As j
 
 ### Combinações salvas no launcher, i7 (`i7-32gb/ajustes/combinacoes-rtx2070-i7.json`)
 
-Exportação das 22 combinações atuais. As três últimas (Qwen4 128K, Tiel 64K e Ornith 64K no PolyStrata poly.17) só abrem com o motor instalado e com os arquivos de `i7-32gb/ajustes/polystrata-configs/` na pasta do PolyStrata do launcher, com os caminhos ajustados. Diferenças para `ajustes/combinacoes-rtx2070.json`: Qwen4 com cache de 2700 MiB nas três que usavam 3100, e os perfis novos Ornith 2 × 256K e Gemma 4 E4B 4 × 128K. O IP foi trocado por `IP-DA-MAQUINA-REMOTA`: ponha o seu antes de importar. "Sessões simultâneas" é um ajuste global do launcher; o número certo está no nome ou na nota.
+Exportação das 23 combinações atuais. As quatro últimas (Qwen4 128K, Tiel 64K, Ornith 64K e Qwen4 128K + decisor, no PolyStrata poly.17) só abrem com o motor instalado e com os arquivos de `i7-32gb/ajustes/polystrata-configs/` na pasta do PolyStrata do launcher, com os caminhos ajustados. Diferenças para `ajustes/combinacoes-rtx2070.json`: Qwen4 com cache de 2700 MiB nas três que usavam 3100, e os perfis novos Ornith 2 × 256K e Gemma 4 E4B 4 × 128K. O IP foi trocado por `IP-DA-MAQUINA-REMOTA`: ponha o seu antes de importar. "Sessões simultâneas" é um ajuste global do launcher; o número certo está no nome ou na nota.
 
 ### Qwen3-Coder-30B Q2_K repetido no i7 (64K)
 
@@ -285,3 +285,18 @@ Qwen4 com a janela cheia (3 códigos escondidos, `i7-32gb/contexto-3codigos/`):
 Magnitude com sessões simultâneas (`i7-32gb/ajustes/magnitude-sessoes.jsonl`): 1 = 20,3; 2 = 10,1; 4 = 7,1 tok/s por sessão.
 
 Ajustes usados: `i7-32gb/ajustes/polystrata-poly17-v2-curta.jsonl`.
+
+### Principal + decisor, sem revisor, no PolyStrata poly.17 (25/12/2026)
+
+Decisor `lev` Q4_K_M na CPU. CPU em 70 W e 75% da velocidade, placa em 125 W. Uma rodada de cada bateria (`i7-32gb/v1-conjuntos/` e `i7-32gb/v2-longa-conjuntos/`, sem o texto das respostas). A linha do llama.cpp é de 23/12, com a CPU sem o teto de 75% e a placa sem o limite de 125 W.
+
+| Combinação | v1 automática | v1 revisada | v2 longa | Tempo da v2 longa | tok/s (mediana na v2) | Erros na v2 longa |
+|---|---|---|---|---|---|---|
+| **Qwen4 128K + decisor (PolyStrata)** | 12/16 | 16/16 | 24/24 | 10,2 min | 74,1 | |
+| Qwen4 2 × 64K + decisor (llama.cpp) | 14/16 | 16/16 | 24/24 | 12,6 min | 44,2 | |
+| Ornith 64K + decisor (PolyStrata) | 15/16 | 15/16 | 22/24 | 11,2 min | 72,9 | restrições, contexto de 24K |
+| Tiel 64K + decisor (PolyStrata) | 14/16 | 14/16 | 22/24 | 11,5 min | 77,4 | restrições, contexto de 24K |
+
+Falsos erros do Qwen4 na v1: "589,80" (o corretor só aceita 589,8), "23 galinhas" na conta, "100 minutos" na explicação e "Camberra". Os erros de CPF do Ornith e do Tiel e a contagem de letras do Tiel são dos modelos.
+
+As questões de código foram corrigidas depois, sobre as mesmas respostas: na execução faltou o Python no caminho e elas saíram como erro.
