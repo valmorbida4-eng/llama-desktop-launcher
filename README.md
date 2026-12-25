@@ -106,6 +106,7 @@ As versões oficiais de Linux são construídas em Ubuntu; a compatibilidade com
 
 ## Histórico de versões
 
+- **v0.44.2:** orientação do PolyStrata atualizada no cartão de outros motores: mais modelos e placas AMD no Windows, com a RX 6600 já testada.
 - **v0.44.1:** Basalt e NInfer passam a funcionar pela tela: na v0.44.0 faltavam o seletor de pasta, os modelos na lista e o início do servidor. O link do NInfer leva ao fork com as opções que o launcher usa. O resultado do teste de contexto some ao parar o servidor. A lista dos vídeos de ajuda fica no repositório e aceita vídeos novos sem atualizar o launcher; entram a apresentação da v0.44 e o episódio 06.
 - **v0.44.0:** Basalt e NInfer no catálogo de motores (incompleto, ver v0.44.1), teste de contexto cheio e bateria de testes para GPU Blackwell.
 - **v0.43.2:** Vigia: proteção preventiva para o principal, o revisor e o decisor, inclusive na GPU integrada; resultados das baterias da RX 6600, RTX 3060 e RTX 2070.
