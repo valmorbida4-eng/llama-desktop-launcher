@@ -1,6 +1,6 @@
 # Os 5 testes novos nas máquinas locais e no Colab
 
-23 a 25/12/2026. Cinco testes, 2 rodadas por modelo. Só nota 100 é acerto (✓); os números são nota parcial. "cortado" passou do limite de tokens e "tempo", do limite de segundos: não são resposta errada.
+23 a 25/12/2026. Cinco testes, 2 rodadas por modelo. Só nota 100 é acerto (✓); os números são nota parcial. **Atenção:** o PolyStrata e o Basalt encerram o raciocínio perto de 22.500 tokens (75% do limite de 30.000) e mandam o modelo responder. No llama.cpp, o raciocínio vai até os 30.000 e, se não terminar, a resposta conta como cortada. Quase todas as respostas encerradas assim saíram erradas, então não compare os acertos entre motores diretamente. "cortado" passou do limite de tokens e "tempo", do limite de segundos: não são resposta errada.
 
 Limite atual: 900 s e 30.000 tokens. Na A100 e nas RTX 2070 a primeira rodada usou 300 s e 12.000; as cortadas foram refeitas e vale a segunda. A coluna `limite_s` do CSV mostra o limite de cada resposta. Com 2 rodadas, diferença de 1 ou 2 acertos é empate.
 

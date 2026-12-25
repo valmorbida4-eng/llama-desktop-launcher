@@ -1,6 +1,6 @@
 # NVIDIA GeForce RTX 5080 (16303 MiB): notas de qualidade
 
-AMD Ryzen 7 7700X 8-Core Processor, 15 núcleos, 59.4 GB de RAM, PCIe gen 5 x16 (máx x16), driver 620.73.04, limite 360.00 W. Tempo de máquina: 11 min; custo: US$ 0,24.
+AMD Ryzen 7 7700X 8-Core Processor, 15 núcleos, 59.4 GB de RAM, PCIe gen 5 x16 (máx x16), driver 620.73.04, limite 360.00 W. Tempo de máquina: 11 min; custo: US$ 0,23.
 
 Alertas: disco livre 96 GB: o roteiro pede 120
 

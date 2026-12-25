@@ -52,7 +52,7 @@ Medido em 24/12/2026, das 14:49 às 15:44; a RTX 5080, em 25/12/2026. A coluna d
 | RTX 5060 8 GB (a) | STQ 2,5 bits | 127 / 95 | 172 / 143 | 54 | 40 | passa, 84 tok/s | 12/12, 24/24, 12/16 (b) | US$ 0,13 |
 | RTX 5070 12 GB | STQ 2,75 bits | 179 / 147 | 293 / 237 | 113 (PS 60) | 111 (PS 38) | passa, 163 (PS 113) | 12/12, 23/24, 14/16 (b) | US$ 0,25 |
 | RTX 5060 Ti 16 GB (a) | STQ 3,0 bits | 258 / 144 | 270 / 221 | 170 | 119 | passa, 172 tok/s | 12/12, 23/24, 14/16 (b) | US$ 0,20 |
-| RTX 5080 16 GB (c) | STQ 3,0 bits | 484 / 218 | 515 / 330 | 197 (d) | 215 | passa, 469 tok/s | 12/12, sem longa nem v1 | US$ 0,24 |
+| RTX 5080 16 GB (c) | STQ 3,0 bits | 484 / 218 | 515 / 330 | 197 (d) | 215 | passa, 469 tok/s | 12/12, sem longa nem v1 | US$ 0,23 |
 | RTX PRO 4000 24 GB (a) | NVFP4 oficial | 321 / 188 | 350 / 290 | 187 (PS 83) | 172 (PS 59) | passa, 385 (PS 200) | 12/12, 24/24, 14/16 (b) | US$ 0,23 com os dois arquivos |
 | RTX PRO 4000 24 GB (a) | STQ 4,0 bits | 273 / 188 | 323 / 290 | 198 (PS 83) | 141 (PS 59) | passa, 333 (PS 200) | 11/12, 23/24, 13/16 (b) | idem |
 
