@@ -1,0 +1,21 @@
+{
+ "exe": "~/.local/share/polystrata/novo-poly17/x/strata-poly-wrap",
+ "args": [
+  "--model",
+  "~/Models/GGUF/Ornith/Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf",
+  "--max-context",
+  "65536",
+  "--vram-pool",
+  "--vram-reserve-mib",
+  "256"
+ ],
+ "cwd": "~/.local/share/polystrata/novo-poly17/x",
+ "tokenizer": "~/.local/share/polystrata/tok-ornith/tokenizer",
+ "model_name": "ornith-1.5-35b-a3b-poly",
+ "arch": "qwen35moe",
+ "lib_dirs": [
+  "~/.local/share/polystrata/base-0.1.83/engine"
+ ],
+ "parallel": 1,
+ "log": "~/.local/state/strata/launch/ornith-1.5-35b-a3b-poly17-64k.engine.log"
+}

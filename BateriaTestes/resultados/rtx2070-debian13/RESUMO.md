@@ -201,7 +201,7 @@ O código foi achado em todos os perfis em que a resposta ficou registrada. As j
 
 ### Combinações salvas no launcher, i7 (`i7-32gb/ajustes/combinacoes-rtx2070-i7.json`)
 
-Exportação das 19 combinações atuais. Diferenças para `ajustes/combinacoes-rtx2070.json`: Qwen4 com cache de 2700 MiB nas três que usavam 3100, e os perfis novos Ornith 2 × 256K e Gemma 4 E4B 4 × 128K. O IP foi trocado por `IP-DA-MAQUINA-REMOTA`: ponha o seu antes de importar. "Sessões simultâneas" é um ajuste global do launcher; o número certo está no nome ou na nota.
+Exportação das 22 combinações atuais. As três últimas (Qwen4 128K, Tiel 64K e Ornith 64K no PolyStrata poly.17) só abrem com o motor instalado e com os arquivos de `i7-32gb/ajustes/polystrata-configs/` na pasta do PolyStrata do launcher, com os caminhos ajustados. Diferenças para `ajustes/combinacoes-rtx2070.json`: Qwen4 com cache de 2700 MiB nas três que usavam 3100, e os perfis novos Ornith 2 × 256K e Gemma 4 E4B 4 × 128K. O IP foi trocado por `IP-DA-MAQUINA-REMOTA`: ponha o seu antes de importar. "Sessões simultâneas" é um ajuste global do launcher; o número certo está no nome ou na nota.
 
 ### Qwen3-Coder-30B Q2_K repetido no i7 (64K)
 
@@ -250,3 +250,38 @@ O `BateriaTestes/rodar-todos.js` tinha o mesmo defeito e já foi corrigido nesta
 ### 5 testes novos (pasta `i7-32gb/testes-novos/`)
 
 17 configurações, 170 respostas, em 23 e 24/12/2026. Melhores: Qwen4 2 × 64K (5/10) e Qwen4 LoRA 128K (4/10). Com limite de 900 s e 30.000 tokens nas que tinham sido cortadas ou limitadas (58 repetições, 12 certas): Qwen4-35B-A3B-UD-IQ4_XS-2x64K-cache-2700 6/10, Ornith-1.5-35B-A3B-I-Compact-64K-PolyStrata-poly17 5/10, Tiel-Coder-35B-A3B-IQ3_XXS-64K-cache-especialistas 5/10, Ornith-1.5-35B-A3B-I-Compact-64K-cache-especialistas 4/10. Tabelas completas no `README.md` da pasta.
+
+### PolyStrata poly.17 e Magnitude, v2 curta (24/12/2026, pasta `i7-32gb/v2-curta/`)
+
+CPU em 70 W e 75% da velocidade, placa em 125 W. Uma rodada por ajuste, 12 perguntas, 3.000 tokens e 180 s por pergunta. Sem reinícios do PC. `pool` = `--vram-pool --vram-reserve-mib 256`; `t8w6` = o mesmo com `--threads 8 --window 6`. Os JSON trazem notas e tempos, sem o texto das respostas.
+
+| Modelo | Motor | Ajuste | Certas | tok/s (mediana) | Erros |
+|---|---|---|---|---|---|
+| Tiel Coder UD-IQ3_XXS | poly.17 | 64K, pool | 12/12 | 77,9 | |
+| Ornith 1.5 35B I-Compact | poly.17 | 64K, pool | 12/12 | 77,1 | |
+| Qwen4 UD-IQ4_XS | poly.17 | 28K, t8w6 | 12/12 | 70,8 | |
+| Qwen4 UD-IQ4_XS | poly.17 | 28K, pool | 12/12 | 69,3 | |
+| Flint v1.1 UD-Q3_K_XL | poly.17 | 28K, pool | 12/12 | 66,5 | |
+| Flint v1.1 UD-Q3_K_XL | poly.17 | 28K, t8w6 | 11/12 | 59,3 | conhecimento |
+| Qwen3.6 35B UD-Q4_K_M | poly.17 | 28K, pool | 12/12 | 56,8 | |
+| Qwen3.6 35B UD-Q4_K_M | poly.17 | 28K, t8w6 | 12/12 | 48,3 | |
+| LFM2.5 24B UD-Q4_K_XL | poly.17 | 28K, pool | 10/12 | 75,4 | código e ferramenta (*) |
+| LFM2.5 24B UD-Q4_K_XL | poly.17 | 28K, t8w6 | 10/12 | 64,8 | os mesmos |
+| Inkling 2 Mini IQ3_S | poly.17 | 32K | 11/12 | 40,8 | contagem de letras |
+| Qwen4 UD-IQ4_XS | Magnitude 0.3.51 (Vulkan) | 32K | 12/12 | 25,1 | |
+
+(*) A chamada escrita pelo modelo estava certa, mas o servidor da base 0.1.83 não interpreta o formato `<|tool_call_start|>`.
+
+Nos três modelos novos (Flint, Qwen3.6, LFM2.5 24B) o `t8w6` rodou primeiro, logo depois de abrir o arquivo; parte da diferença para o `pool` pode vir disso. O servidor da base 0.1.83 não conhece `lfm2` nem `flint`: foi usada uma cópia com `strata_tokenizer.py` e `gguf_reader.py` da poly.17 e com `<|user|>`, `<|observation|>` e `<|end_of_text|>` como fim de resposta. A primeira rodada do Flint, sem esse fim, é inválida e não está aqui.
+
+Qwen4 com a janela cheia (3 códigos escondidos, `i7-32gb/contexto-3codigos/`):
+
+| Motor | Tokens lidos | Códigos | Leitura tok/s | Resposta tok/s |
+|---|---|---|---|---|
+| PolyStrata poly.17, 64K | 61.473 | 3/3 | 666,8 | 50,1 |
+| PolyStrata poly.17, 128K | 123.151 | 3/3 | 652,3 | 37,5 |
+| Magnitude 0.3.51, 64K | 61.473 | 3/3 | 418,6 | 15,6 |
+
+Magnitude com sessões simultâneas (`i7-32gb/ajustes/magnitude-sessoes.jsonl`): 1 = 20,3; 2 = 10,1; 4 = 7,1 tok/s por sessão.
+
+Ajustes usados: `i7-32gb/ajustes/polystrata-poly17-v2-curta.jsonl`.

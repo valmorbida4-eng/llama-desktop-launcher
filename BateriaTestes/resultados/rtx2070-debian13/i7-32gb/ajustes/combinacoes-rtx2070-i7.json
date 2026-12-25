@@ -471,6 +471,7 @@
           "source": "teste",
           "promptTps": 529.5,
           "generationTps": 37.19,
+          "context": "131072",
           "note": "i7-9700K · 32 GB · RTX 2070 8 GB: lote -ub 1024 -b 2048. Prompt de 91K: leitura 454, geração 23,8 tok/s (antes 312 / 23,0). VRAM 7,75 GB."
         }
       ],
@@ -906,6 +907,7 @@
           "source": "teste",
           "promptTps": 723.6,
           "generationTps": 33.67,
+          "context": "32768",
           "note": "i7-9700K · 32 GB · RTX 2070 8 GB: lote -ub 1024 -b 2048. Prompt de 22K: leitura 756, geração 30,4 tok/s (antes 604 / 30,2)."
         }
       ],
@@ -1026,6 +1028,7 @@
           "source": "teste",
           "promptTps": 708.4,
           "generationTps": 56.44,
+          "context": "65536",
           "note": "i7-9700K · 32 GB · RTX 2070 8 GB: lote -ub 1024 -b 2048. Prompt de 45K: leitura 651, geração 39,3 tok/s (antes 501 / 37,5)."
         }
       ],
@@ -1205,6 +1208,128 @@
         "vramBytes": 8589934592,
         "family": "cuda",
         "build": "b13023"
+      }
+    },
+    {
+      "name": "Qwen4 sozinho (PolyStrata, 128K)",
+      "note": "UD-IQ4_XS, PolyStrata poly.17, 1 sessão, cache q8. v2 curta 12/12; 3 códigos em 123 mil tokens: 3/3.",
+      "createdAt": "2026-12-25T01:15:30.283Z",
+      "measurements": [
+        {
+          "at": "2026-12-25T01:15:30.283Z",
+          "source": "teste",
+          "promptTps": 652,
+          "generationTps": 37.5,
+          "context": 131072,
+          "note": "janela cheia, 123 mil tokens"
+        },
+        {
+          "at": "2026-12-25T01:15:30.283Z",
+          "source": "teste",
+          "generationTps": 70.8,
+          "context": 28672,
+          "note": "mediana da v2 curta, ajuste de 28K"
+        },
+        {
+          "at": "2026-12-25T01:15:30.283Z",
+          "source": "teste",
+          "generationTps": 55.6,
+          "context": 131072,
+          "note": "perguntas curtas, aberto pelo comando do launcher"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-qwen4-35b-a3b-poly17-128k.json",
+          "engine": "strata"
+        },
+        "settings": {}
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+        "physicalCores": 8,
+        "logicalCores": 8,
+        "ramBytes": 33498689536,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592
+      }
+    },
+    {
+      "name": "Tiel Coder 35B sozinho (PolyStrata, 64K)",
+      "note": "UD-IQ3_XXS, PolyStrata poly.17, 1 sessão. v2 curta 12/12.",
+      "createdAt": "2026-12-25T01:15:30.283Z",
+      "measurements": [
+        {
+          "at": "2026-12-25T01:15:30.283Z",
+          "source": "teste",
+          "generationTps": 77.9,
+          "context": 65536,
+          "note": "mediana da v2 curta"
+        },
+        {
+          "at": "2026-12-25T01:15:30.283Z",
+          "source": "teste",
+          "generationTps": 70.2,
+          "context": 65536,
+          "note": "perguntas curtas, aberto pelo comando do launcher"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-tiel-coder-35b-a3b-poly17-64k.json",
+          "engine": "strata"
+        },
+        "settings": {}
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+        "physicalCores": 8,
+        "logicalCores": 8,
+        "ramBytes": 33498689536,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592
+      }
+    },
+    {
+      "name": "Ornith 1.5 sozinho (PolyStrata, 64K)",
+      "note": "APEX I-Compact, PolyStrata poly.17, 1 sessão. v2 curta 12/12.",
+      "createdAt": "2026-12-25T01:15:30.283Z",
+      "measurements": [
+        {
+          "at": "2026-12-25T01:15:30.283Z",
+          "source": "teste",
+          "generationTps": 77.1,
+          "context": 65536,
+          "note": "mediana da v2 curta"
+        },
+        {
+          "at": "2026-12-25T01:15:30.283Z",
+          "source": "teste",
+          "generationTps": 68.6,
+          "context": 65536,
+          "note": "perguntas curtas, aberto pelo comando do launcher"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-ornith-1.5-35b-a3b-poly17-64k.json",
+          "engine": "strata"
+        },
+        "settings": {}
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+        "physicalCores": 8,
+        "logicalCores": 8,
+        "ramBytes": 33498689536,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592
       }
     }
   ]

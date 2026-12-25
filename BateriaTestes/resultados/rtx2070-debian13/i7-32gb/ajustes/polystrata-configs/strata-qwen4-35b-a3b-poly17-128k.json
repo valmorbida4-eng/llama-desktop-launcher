@@ -1,0 +1,27 @@
+{
+ "exe": "~/.local/share/polystrata/novo-poly17/x/strata-poly-wrap",
+ "args": [
+  "--model",
+  "~/Models/GGUF/Qwen4-Unsloth-IQ4/Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+  "--max-context",
+  "131072",
+  "--vram-pool",
+  "--vram-reserve-mib",
+  "256",
+  "--threads",
+  "8",
+  "--window",
+  "6",
+  "--kv",
+  "q8_0"
+ ],
+ "cwd": "~/.local/share/polystrata/novo-poly17/x",
+ "tokenizer": "~/.local/share/polystrata/tok-qwen4/tokenizer",
+ "model_name": "qwen4-35b-a3b-poly",
+ "arch": "qwen4exp",
+ "lib_dirs": [
+  "~/.local/share/polystrata/base-0.1.83/engine"
+ ],
+ "parallel": 1,
+ "log": "~/.local/state/strata/launch/qwen4-35b-a3b-poly17-128k.engine.log"
+}
