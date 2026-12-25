@@ -157,5 +157,5 @@ Janela cheia: códigos achados · leitura / resposta em tok/s.
 
 - **Limite maior nos 5 testes novos:** com 900 s e 30.000 tokens, os cinco modelos no PolyStrata empataram em 6/10; o Qwen4 é o mais rápido deles. Tabela em [testes-novos/README.md](testes-novos/README.md).
 - **PolyStrata com 64K e 128K cheios:** os cinco modelos acharam os três códigos. O Qwen4 é o mais rápido na resposta. Tabela em [motores/README.md](motores/README.md).
-- **Magnitude 0.3.52:** mais lento que o PolyStrata em conversa curta nos três modelos testados, e o motor caiu uma vez com o Qwen4. Detalhes em [magnitude/README.md](magnitude/README.md).
+- **Magnitude 0.3.52:** mais lento que o PolyStrata em conversa curta nos três modelos testados, e o motor caiu uma vez com o Qwen4, sem repetir em mais duas rodadas (12/12 nas duas). Detalhes em [magnitude/README.md](magnitude/README.md).
 <!-- /modelos-novos -->
