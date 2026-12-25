@@ -54,3 +54,25 @@ O teste mostra que o modelo acha informação em qualquer ponto do texto, não q
 - **Qwen4 + decisor é irregular com 2 conexões:** provavelmente porque os dois disputam os 32 GB de RAM. A faixa da tabela vem de 2 medidas em 2 × 128K e de 3 em 2 × 64K.
 - **Qwen4 logo após ligar é lento** (6 a 17 tok/s), até o arquivo sair do disco. As medidas dele valem na segunda passada; as primeiras estão nos JSONL.
 - **As medidas de várias conexões usaram textos curtos.** Com todas cheias ao mesmo tempo, a velocidade não foi medida.
+
+## Principal no PolyStrata com decisor, sem revisor (25/12/2026)
+
+PolyStrata 0.2.20-poly.17 aberto com o comando do launcher 0.44; decisor `lev` no processador, janela de 32K. Placa em 165 W. Velocidades em tok/s; duas sessões e "decisor trabalhando" em soma das conversas.
+
+| Principal | Forma | Uma conversa (mediana de 8) | Duas ao mesmo tempo | Com o decisor trabalhando | Decisão, principal parado |
+|---|---|---|---|---|---|
+| **Qwen4** | **1 × 128K** | **69,9 e 74,4** (duas rodadas) | – | 30 a 48 | 1,7 e 1,8 s |
+| Qwen4 | 2 × 64K | 63,1 | 50 a 83 | 35 a 57 | 1,7 s |
+| Qwen4 | 2 × 128K | 35,9 | 67 a 79 | 47 a 58 | 1,7 s |
+| Tiel-Coder | 1 × 128K | 60,5 | – | 22 a 33 | 1,7 s |
+| Tiel-Coder | 2 × 64K | 57,2 | 80 a 86 | 35 a 52 | 1,7 s |
+| Tiel-Coder | 2 × 128K | 73,9 | 71 a 82 | 44 a 48 | 1,7 s |
+| Ornith | 1 × 128K | 55,1 | – | 28 a 30 | 1,6 s |
+| Ornith | 2 × 64K | 64,8 | 60 a 62 | 50 a 52 | 1,7 s |
+| Ornith | 2 × 128K | 70,4 | 70 a 71 | 35 a 44 | 1,7 s |
+
+Com o principal respondendo, cada decisão leva de 3,6 a 9,6 s, provavelmente porque os dois dividem o processador.
+
+**Escolhida: Qwen4, 1 × 128K.** Janela cheia com o decisor carregado (117.567 tokens): 3/3 códigos, leitura 731 e resposta 38,4 tok/s; RAM livre mínima 10,4 GB, placa em 7.560 MiB e 69 °C. Só ela foi repetida com a janela cheia. Para duas sessões, a melhor é o Tiel-Coder com 2 × 128K.
+
+Medidas em `medidas-polystrata-decisor.jsonl`; script em `medir-polystrata-decisor.py`.
