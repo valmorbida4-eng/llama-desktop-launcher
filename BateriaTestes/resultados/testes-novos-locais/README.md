@@ -93,4 +93,14 @@ A referência na nuvem está em [nuvem-referencia](../nuvem-referencia/README.md
 | Jan-Nano-2x4B-Q4_K_M-sozinho-16K-f16 | cuda-b13023 | 0/10 | 0 / 0 | 0 / 0 | 1 / 1 | 0 / 0 | 14 / 14 | 57 |
 | Inkling-2-Mini-IQ3_S-llamacpp-16K-fit | cuda-b13023 | 0/10 | tempo / tempo | tempo / tempo | tempo / tempo | tempo / tempo | tempo / tempo | 12 |
 
+## RTX 3060 Laptop 6 GB (notebook)
+
+| Modelo | Motor | Acertos | `l-razao` | `l-deps-semver` | `l-mcdc` | `l-conciliacao-regras` | `l-agenda` | tok/s |
+|---|---|---|---|---|---|---|---|---|
+| Inkling-2-Mini-UD-Q4_K_M | polystrata-poly16 | 6/10 | ✓ / ✓ | ✓ / ✓ | tempo / tempo | ✓ / ✓ | 23 / 27 | 25 |
+| Qwen4-35B-A3B-UD-IQ4_XS | polystrata-poly16 | 6/10 | 75 / ✓ | ✓ / ✓ | 62 / 93 | ✓ / ✓ | 29 / ✓ | 55 |
+| Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL | polystrata-poly16 | 3/10 | 75 / 88 | 65 / ✓ | 0 / 81 | ✓ / ✓ | 6 / 0 | 52 |
+| gemma-4-E4B-it-Q4_K_M | llamacpp-b13023 | 2/10 | 88 / ✓ | 23 / 92 | 0 / 1 | 98 / ✓ | 4 / 10 | 39 |
+| Qwen2.5-Coder-7B-Instruct-Q4_K_M | llamacpp-b13023 | 0/10 | 0 / 0 | 0 / 23 | 1 / 1 | 33 / 33 | 10 / 14 | 21 |
+
 Dados completos das notas: [notas.csv](notas.csv).
