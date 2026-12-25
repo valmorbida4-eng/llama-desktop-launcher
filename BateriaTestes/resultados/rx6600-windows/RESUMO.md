@@ -97,6 +97,29 @@ Baterias sem modificação da branch `testes`. Os limites seguem o [LIMITES.md](
 - **Strata poly.16 contra poly.15 (Inkling):** 25,6 contra 25,7 tok/s, com 16/16, 11/12 e 23/24. Ficou igual, porque os ganhos da poly.16 são em CUDA e Metal. A RX 6600 continua na poly.15.
 - **Gemma 26B no Vulkan com `-ub 512` e KV q8_0** (pasta `gemma26b-contexto/`): carrega com 32K e com 64K (15,9 GB livres), gera a 19 tok/s e o driver não cai mais. A leitura de 16K passa (~207 s), mas a de 24K ainda leva mais de 300 s. Na prática, o contexto útil dele fica em ~16K.
 
+## Segunda rodada e contexto cheio (25/12/2026)
+
+PolyStrata 0.2.20-poly.15, com a mesma configuração final. Docker fechado e os outros programas também; antes de carregar havia de 20 a 21 GB de RAM livre.
+
+**Qwen4 IQ4_XS, segunda rodada:** v1 14/16, v2 curta 12/12 e v2 longa 24/24, iguais às de 19/12. As duas falhas da v1 são do corretor nas duas rodadas: as respostas "7 vacas" (com a conta mostrada) e "Camberra" estão certas. Lida uma a uma, a v1 dá 16/16. A geração teve mediana de 32,7 tok/s (27 a 40), e a RAM livre caiu até 3,1 GB. Arquivos com o sufixo `-rodada2`.
+
+**Contexto com 3 códigos** (cerca de 90% da janela, uma rodada por janela, pasta `contexto-3codigos/`):
+
+| Modelo | Janela | Códigos | Leitura | Até o 1º token | Geração com a janela cheia | Menor RAM livre |
+|---|---|---|---|---|---|---|
+| Qwen4 IQ4_XS | 32K | 3/3 | 730 tok/s | 40 s | 25,1 tok/s | 4,3 GB |
+| Qwen4 IQ4_XS | 64K | 3/3 | 794 | 73 s | 28,8 | 3,1 GB |
+| Qwen4 IQ4_XS | 128K | 3/3 | 772 | 152 s | 24,0 | 3,0 GB |
+| Ornith I-Compact | 32K | 3/3 | 543 | 53 s | 30,8 | 8,0 GB |
+| Ornith I-Compact | 64K | 3/3 | 381 | 151 s | 24,0 | 7,2 GB |
+| Ornith I-Compact | 128K | 3/3 | 233 | 502 s | 16,9 | 5,4 GB |
+| Tiel Coder UD-Q3_K_XL | 32K | 3/3 | 573 | 50 s | 29,1 | 8,4 GB |
+| Tiel Coder UD-Q3_K_XL | 64K | 3/3 | 396 | 146 s | 23,2 | 7,5 GB |
+| Tiel Coder UD-Q3_K_XL | 128K | 3/3 | 238 | 492 s | 14,3 | 5,8 GB |
+
+- Em prompt curto, o Tiel e o Ornith geram a 45 a 46 tok/s, e o Qwen4, a 28. Em documento longo, o Qwen4 é o melhor: a leitura quase não cai até 128K.
+- A RAM livre ao longo dos testes está em `medicoes/10-memoria-qwen4-rodada2.csv` e `medicoes/11-memoria-contexto-3codigos.csv`.
+
 ## Tipos de teste feitos
 
 1. **Velocidade, modelo sozinho:** geração (tok/s) com o modelo aquecido em pergunta curta e em prompt longo (~7K tokens); leitura de prompt; tempo total do texto longo; RAM livre e VRAM usada.

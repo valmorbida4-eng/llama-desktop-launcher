@@ -14,3 +14,4 @@ O que tem em cada pasta:
 - `ajustes/scripts/`: os scripts que fizeram as medições. `$SCRATCH` é a pasta dos prompts de teste: `short.json`, `long.json` e `long2.json`, os dois últimos com ~7K tokens.
 - `medicoes/`: a saída bruta de cada bateria, numerada na ordem em que rodou.
 - `v1/`, `v2-curta/` e `v2-longa/`: as baterias de qualidade, quando terminarem.
+- `contexto-3codigos/`: Qwen4, Ornith e Tiel com a janela cheia em 32K, 64K e 128K, medidos em 25/12/2026.

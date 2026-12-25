@@ -1,0 +1,31 @@
+Bateria v2 · nível longa · 27 testes · n_ctx 524288 · MAX_TOKENS 6000 · CTX_LONGO 16k,24k · 42.0 tok/linha (padrão)
+OK c-mat-conta               6.4s   189 tok stop 
+OK c-mat-problema            7.4s   259 tok stop 
+OK c-logica-ordem           12.5s   387 tok stop 
+OK c-logica-pegadinha        9.2s   238 tok stop 
+OK c-logica-letras           7.1s   216 tok stop 
+OK c-conhecimento            4.9s   140 tok stop 
+OK c-formato-json            3.4s    88 tok stop 
+OK c-formato-lista           4.3s   126 tok stop 
+OK c-extracao                6.2s   181 tok stop 
+OK c-ferramenta              3.9s    74 tok tool_calls 
+OK c-codigo                 13.3s   444 tok stop 
+OK c-contexto-2k             8.1s    99 tok stop 
+OK l-mat-etapas             17.9s   576 tok stop 
+OK l-logica-grade           42.5s  1474 tok stop 
+OK l-instr-restricoes       16.1s   455 tok stop 
+OK l-extracao-pedido        18.5s   535 tok stop 
+OK l-ferramentas-seq        11.8s   271 tok stop 
+OK l-ferramentas-multi      14.9s   382 tok stop 
+OK l-codigo-expr           114.4s  3745 tok stop 
+OK l-codigo-bug              6.4s   155 tok stop 
+OK l-codigo-sql             15.8s   480 tok stop 
+OK l-contexto-8k            18.9s   158 tok stop 
+-- l-escrita                45.4s  1683 tok stop | 165 palavras (pedido 150–200); fatos citados: 6/6
+-- l-traducao               17.1s   506 tok stop | 80 palavras (original: 68)
+-- l-resumo                 18.5s   526 tok stop | 4 tópicos (pedido 4); cita 310 mil: sim; 1,2 milhão: sim; reforma aprovada: sim
+OK x-contexto-16k             31s   173 tok stop 
+OK x-contexto-24k           40.8s   167 tok stop 
+
+Resumo: 24/24 certos · 0 errados · 0 cortados · 0 com erro · 3 para avaliação manual · 0 pulados · 8.6 min
+Resultado: v2-longa.json
