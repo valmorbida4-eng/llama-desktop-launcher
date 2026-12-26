@@ -42,3 +42,4 @@ Em `ajustes/Qwen4-35B-A3B-UD-IQ4_XS.jsonl`, as medidas `cache2700-r1`, `cache310
 - `testes-novos/`: notas dos 5 testes novos (23 a 25/12/2026), sem enunciados nem respostas.
 - `magnitude/`: motor Magnitude 0.3.52 com o Qwen4, o Ornith e o Inkling 2 (25/12/2026).
 - `cascade-3/`: Nemotron Cascade 3 com pensamento sem limite, limitado e desligado, e janelas cheias de 32K a 512K (26/12/2026).
+- `qwen4-niveis/`: Qwen4 no PolyStrata com o pensamento em `low`, `high`, `xhigh` e desligado; velocidade no llama.cpp com 4, 6 e 8 threads (26/12/2026).
