@@ -1,6 +1,6 @@
 # Rodada de referência dos 5 testes novos
 
-23/12/2026, com o Mistral 5 Nano acrescentado em 24/12. 27 modelos, 5 testes, 2 rodadas: 270 respostas. Cada pergunta foi uma sessão nova, numa pasta vazia, só com o enunciado. Nenhuma resposta usou ferramenta. Raciocínio pedido em nível médio para todos.
+23/12/2026, com o Mistral 5 Nano acrescentado em 24/12 e o Qwen 3.8 27B em 26/12. 28 modelos, 5 testes, 2 rodadas: 280 respostas. Cada pergunta foi uma sessão nova, numa pasta vazia, só com o enunciado. Nenhuma resposta usou ferramenta. Raciocínio pedido em nível médio para todos.
 
 Só nota 100 é acerto. "tempo" é resposta que passou de 900 s.
 
@@ -21,6 +21,7 @@ Só nota 100 é acerto. "tempo" é resposta que passou de 900 s.
 | muse-glimmer-1.5 | OpenRouter | 8/10 | ✓ / ✓ | ✓ / ✓ | ✓ / 94 | ✓ / 83 | ✓ / ✓ | 19 s | 0,055 |
 | claude-haiku-5-5 | Claude Code | 8/10 | ✓ / ✓ | ✓ / 72 | ✓ / ✓ | ✓ / ✓ | ✓ / 80 | 21 s | assinatura |
 | ergo-1.0 | OpenRouter | 8/10 | ✓ / ✓ | ✓ / ✓ | ✓ / 60 | ✓ / 93 | ✓ / ✓ | 64 s | 0,376 |
+| qwen3.8-27b | OpenRouter | 7/10 | 88 / ✓ | ✓ / ✓ | 0 / 79 | ✓ / ✓ | ✓ / ✓ | 18 s | 0,285 |
 | gemma-4-31b-it | OpenRouter | 6/10 | ✓ / ✓ | ✓ / ✓ | 10 / 0 | ✓ / ✓ | 88 / 60 | 20 s | 0,045 |
 | gpt-oss-120b | OpenRouter | 6/10 | ✓ / ✓ | ✓ / 23 | 92 / 16 | ✓ / ✓ | ✓ / 33 | 28 s | 0,028 |
 | qwen4-35b-a3b | OpenRouter | 6/10 | ✓ / ✓ | ✓ / 50 | ✓ / 79 | 85 / 78 | ✓ / ✓ | 26 s | 0,031 |
@@ -36,13 +37,13 @@ Só nota 100 é acerto. "tempo" é resposta que passou de 900 s.
 
 | Teste | Respostas certas | Modelos com 2 de 2 |
 |---|---|---|
-| `l-razao` | 45 de 54 | 21 de 27 |
-| `l-deps-semver` | 38 de 54 | 17 de 27 |
-| `l-mcdc` | 28 de 54 | 12 de 27 |
-| `l-conciliacao-regras` | 41 de 54 | 18 de 27 |
-| `l-agenda` | 31 de 54 | 14 de 27 |
+| `l-razao` | 46 de 56 | 21 de 28 |
+| `l-deps-semver` | 40 de 56 | 18 de 28 |
+| `l-mcdc` | 28 de 56 | 12 de 28 |
+| `l-conciliacao-regras` | 43 de 56 | 19 de 28 |
+| `l-agenda` | 33 de 56 | 15 de 28 |
 
-Custo na OpenRouter: US$ 0,83
+Custo na OpenRouter: US$ 1,11
 
 ## Observações
 - Os modelos da OpenRouter não são os arquivos comprimidos que rodam nas máquinas locais; servem de teto para comparar.
@@ -53,6 +54,7 @@ Custo na OpenRouter: US$ 0,83
 - Gemma 4 31B passou do limite de tokens nas duas rodadas do `l-mcdc`, mas respondeu, e errou.
 - gpt-oss-20b: um dos erros do `l-agenda` foi JSON sem a chave final.
 - Mistral 5 Nano (NemoChonk 95B): servido pela própria Mistral, na opção que não guarda dados. O raciocínio pedido foi "medium", mas a página do modelo só lista low, high e max.
+- Qwen 3.8 27B: só servidores de 8 bits ou mais que não guardam dados.
 - Com 2 rodadas, diferença de 1 ou 2 acertos é empate.
 
 Notas uma a uma em `notas.csv`. Este registro não traz enunciados, respostas nem gabaritos.

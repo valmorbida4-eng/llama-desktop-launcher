@@ -459,6 +459,16 @@ RTX 2070 (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;
 RTX 2070 (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;l-mcdc;2;certo;100;319,3;15964;51;900
 RTX 2070 (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;l-conciliacao-regras;2;certo;100;112,5;4552;48;900
 RTX 2070 (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;l-agenda;2;certo;100;182,9;8930;50,8;900
+RTX 2070 (VM Linux);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13591;l-razao;1;cortado;;800,2;30000;37,7;900
+RTX 2070 (VM Linux);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13591;l-deps-semver;1;cortado;;741;30000;40,8;900
+RTX 2070 (VM Linux);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13591;l-mcdc;1;cortado;;764,3;30000;39,4;900
+RTX 2070 (VM Linux);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13591;l-conciliacao-regras;1;cortado;;819,8;30000;36,9;900
+RTX 2070 (VM Linux);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13591;l-agenda;1;cortado;;782,4;30000;38,5;900
+RTX 2070 (VM Linux);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13591;l-razao;2;cortado;;830,1;30000;36,3;900
+RTX 2070 (VM Linux);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13591;l-deps-semver;2;cortado;;819,7;30000;36,9;900
+RTX 2070 (VM Linux);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13591;l-mcdc;2;cortado;;874,9;30000;34,4;900
+RTX 2070 (VM Linux);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13591;l-conciliacao-regras;2;cortado;;750,8;30000;40,3;900
+RTX 2070 (VM Linux);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13591;l-agenda;2;cortado;;745,3;30000;40,4;900
 RTX 2070 (i7);Qwen4-35B-A3B-UD-IQ4_XS-2x64K-cache-2700;cuda-b13023;l-razao;1;certo;100;69,5;3030;45,8;300
 RTX 2070 (i7);Qwen4-35B-A3B-UD-IQ4_XS-2x64K-cache-2700;cuda-b13023;l-deps-semver;1;certo;100;101,2;4403;45,6;300
 RTX 2070 (i7);Qwen4-35B-A3B-UD-IQ4_XS-2x64K-cache-2700;cuda-b13023;l-mcdc;1;cortado;;747,3;30000;40,3;900

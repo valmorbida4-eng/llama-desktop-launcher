@@ -71,6 +71,7 @@ A referência na nuvem está em [nuvem-referencia](../nuvem-referencia/README.md
 | Qwen2.5-Coder-7B-Instruct-Q4_K_M | llamacpp-b13591 | 0/10 | 0 / 0 | 23 / 23 | 2 / 1 | 35 / 28 | 4 / 10 | 69 |
 | Jan-Nano-2x4B-Q4_K_M | llamacpp-b13591 | 0/10 | 0 / 0 | 0 / 0 | 1 / 1 | 0 / 33 | 14 / 14 | 64 |
 | Qwen3-Coder-30B-A3B-Instruct-Q2_K | llamacpp-b13591 | 0/10 | 13 / 25 | 23 / 23 | 1 / 1 | 28 / 35 | 0 / 0 | 50 |
+| Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M | llamacpp-b13591 | 0/10 | cortado / cortado | cortado / cortado | cortado / cortado | cortado / cortado | cortado / cortado | 39 |
 
 ## RTX 2070 (i7)
 
