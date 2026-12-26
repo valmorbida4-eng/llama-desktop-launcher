@@ -1,5 +1,6 @@
 # Mistral 5 Nano 95B em Q4 com 64 GB de RAM (25 e 26/12/2026)
 
+- **RTX 5090 32 GB da Hostinger (26/12/2026): não use como referência.** Fez 52,7 tok/s em perguntas comuns e, em 128K, 3/3 a 25,6 tok/s com 10 min 24 s de leitura. A máquina tem só 2 núcleos e a placa é dividida com outros clientes. O 256K não rodou por falta de tempo.
 Modelo NemoChonk-Nano-95B-A7B, arquivo UD-Q4_K_XL (53,4 GB em duas partes), o mesmo em todos os motores e placas. Todas as máquinas são alugadas no Vast.ai, com 64 GB de RAM (60 GB dentro da máquina virtual).
 
 ## Resultado com o motor escolhido: PolyStrata poly.18, sem cópia dos experts

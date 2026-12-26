@@ -1,0 +1,18 @@
+{
+ "placa": "NVIDIA GeForce RTX 3090",
+ "vram_mib": 24576,
+ "driver": "595.112.07",
+ "limite_w": "270.00",
+ "limite_padrao_w": "390.00",
+ "pcie": "gen 4 x8 (máx x16)",
+ "vram_ocupada_mib": 1,
+ "cpu": "AMD Ryzen 9 3900X 12-Core Processor",
+ "nucleos": 11,
+ "ram_gb": 85.3,
+ "disco_livre_gb": 125,
+ "disco_grava_mb_s": 2436,
+ "glibc": "glibc 2.39",
+ "alertas": [
+  "placa limitada a 270 W, contra 390 W de padrão: velocidade abaixo do normal"
+ ]
+}

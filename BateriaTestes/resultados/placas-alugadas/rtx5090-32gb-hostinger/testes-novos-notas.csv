@@ -1,0 +1,11 @@
+﻿maquina;modelo;motor;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+RTX 5090 (32 GB, Hostinger);Qwen3.8-27B-UD-Q6_K_XL;llamacpp-b13591;l-razao;1;certo;100;113,9;7916;70,3;900
+RTX 5090 (32 GB, Hostinger);Qwen3.8-27B-UD-Q6_K_XL;llamacpp-b13591;l-deps-semver;1;certo;100;111,5;8077;83,4;900
+RTX 5090 (32 GB, Hostinger);Qwen3.8-27B-UD-Q6_K_XL;llamacpp-b13591;l-mcdc;1;cortado;;363,7;30000;86;900
+RTX 5090 (32 GB, Hostinger);Qwen3.8-27B-UD-Q6_K_XL;llamacpp-b13591;l-conciliacao-regras;1;certo;100;156,3;11449;85,4;900
+RTX 5090 (32 GB, Hostinger);Qwen3.8-27B-UD-Q6_K_XL;llamacpp-b13591;l-agenda;1;certo;100;112,2;9198;83,2;900
+RTX 5090 (32 GB, Hostinger);Qwen3.8-27B-UD-Q6_K_XL;llamacpp-b13591;l-razao;2;certo;100;209,7;8952;60,8;900
+RTX 5090 (32 GB, Hostinger);Qwen3.8-27B-UD-Q6_K_XL;llamacpp-b13591;l-deps-semver;2;certo;100;159,1;9258;58,9;900
+RTX 5090 (32 GB, Hostinger);Qwen3.8-27B-UD-Q6_K_XL;llamacpp-b13591;l-mcdc;2;certo;100;403,2;23613;66,8;900
+RTX 5090 (32 GB, Hostinger);Qwen3.8-27B-UD-Q6_K_XL;llamacpp-b13591;l-conciliacao-regras;2;certo;100;124,6;9965;95,4;900
+RTX 5090 (32 GB, Hostinger);Qwen3.8-27B-UD-Q6_K_XL;llamacpp-b13591;l-agenda;2;certo;100;347,4;22390;68;900

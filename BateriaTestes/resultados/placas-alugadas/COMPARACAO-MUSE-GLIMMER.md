@@ -55,10 +55,19 @@ Bateria completa, uma vez por versão: v1 (16 perguntas), v2 curta (12) e v2 lon
 ## Contexto longo
 
 - **Limite do modelo:** 1.048.576 tokens, segundo a ficha. Na prática, manda a memória da placa.
-- **Maior contexto medido: 256K**, com 238.513 tokens reais e 3 de 3 códigos achados, no llama.cpp com rascunho. Na RTX 4090 com a Q4: 158,4 tok/s, 20,8 GB, leitura em cerca de 2 minutos. Na RTX 4060 Ti 16 GB com a IQ2_XS: 50,4 tok/s, 14,6 GB, leitura em cerca de 6 minutos. As outras placas só foram testadas até 128K.
+- **Maior contexto medido: 1 milhão de tokens** (983.109 reais, 3 de 3 códigos), na RTX 5090 32 GB da Hostinger, com o NVFP4 no Basalt, em 26/12/2026: 126,8 tok/s, 25,1 GB, leitura em 14 min 30 s. Na mesma placa:
+
+| Contexto | NVFP4 no Basalt | Q4_K_XL no llama.cpp, com rascunho |
+|---|---|---|
+| 256K | 349,6 tok/s, 19,3 GB, leitura 1 min 34 s | não medido |
+| 512K | 216,2 tok/s, 21,3 GB, leitura 4 min 29 s | 14,8 tok/s, 24,7 GB, leitura 7 min 11 s |
+| 1M | 126,8 tok/s, 25,1 GB, leitura 14 min 30 s | não rodou (faltou tempo de máquina) |
+
+- **Cuidado com a velocidade dessa RTX 5090:** 341,6 tok/s em perguntas comuns no Basalt e 182,8 no llama.cpp. Ela é dividida com outros clientes e parou de 41% a 48% do tempo nos testes longos; uma placa só sua deve ser mais rápida.
+- **256K nas placas da Vast.ai**, com 238.513 tokens reais e 3 de 3 códigos achados, no llama.cpp com rascunho. Na RTX 4090 com a Q4: 158,4 tok/s, 20,8 GB, leitura em cerca de 2 minutos. Na RTX 4060 Ti 16 GB com a IQ2_XS: 50,4 tok/s, 14,6 GB, leitura em cerca de 6 minutos. As outras placas da Vast.ai só foram testadas até 128K.
 - **Gasto de memória:** cerca de 0,8 GB a cada 64K no llama.cpp com rascunho.
 - **Na mesma placa, a IQ3_S com rascunho** vai até 128K (66,9 tok/s, 15,2 GB). Em 256K faltaria memória, pela conta acima.
-- O teste de 128K envia cerca de 94 mil tokens reais, e o de 64K, cerca de 46 mil. Só o de 256K encheu mais de 90% da janela.
+- O teste de 128K envia cerca de 94 mil tokens reais, e o de 64K, cerca de 46 mil. Só os de 256K para cima encheram mais de 90% da janela.
 - O teste de 128K roda só na versão mais rápida de cada placa. A Q5 em 128K só abre sem o rascunho nas RTX 3090 e 4090 e cai para 33,9 e 37,9 tok/s; na Tesla P40 não coube.
 
 ## Qual motor escolher

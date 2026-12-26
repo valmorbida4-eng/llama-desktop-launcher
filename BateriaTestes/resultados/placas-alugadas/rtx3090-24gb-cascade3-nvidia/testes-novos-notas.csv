@@ -1,0 +1,11 @@
+﻿maquina;modelo;motor;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S-nvidia;llamacpp-b13591;l-razao;1;certo;100;36,8;7160;199,1;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S-nvidia;llamacpp-b13591;l-deps-semver;1;errado;80;43,1;8334;198;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S-nvidia;llamacpp-b13591;l-mcdc;1;errado;0;48,5;9477;198,3;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S-nvidia;llamacpp-b13591;l-conciliacao-regras;1;errado;90;44,6;8620;197,8;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S-nvidia;llamacpp-b13591;l-agenda;1;errado;1,94;43;8372;198,1;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S-nvidia;llamacpp-b13591;l-razao;2;errado;37,5;42,8;8311;198,1;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S-nvidia;llamacpp-b13591;l-deps-semver;2;errado;80;43,2;8339;197,2;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S-nvidia;llamacpp-b13591;l-mcdc;2;errado;0;52,1;10115;197,3;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S-nvidia;llamacpp-b13591;l-conciliacao-regras;2;errado;87,5;45,1;8674;196,7;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S-nvidia;llamacpp-b13591;l-agenda;2;errado;1,94;43,5;8404;197,1;900
