@@ -113,9 +113,26 @@ Placa: 7.484 MiB com a cópia desligada, pico de 71 °C nos testes. O swap já t
 - Raciocínio no padrão do motor. Nenhuma resposta cortada, por tempo ou perto do teto de raciocínio (22.450 a 23.100 tokens), então nada foi repetido com raciocínio baixo.
 - Erros: primeiro presidente do Brasil, função de CPF sem `import re` e uma pergunta de restrições de escrita, com resposta truncada pelo próprio modelo.
 - Sem repetição em laço e sem erro no uso de ferramentas.
-- **Ponto fraco: leitura.** Perguntas de contexto: 8K em 64 s, 16K em 130 s e 24K em 198 s, todas certas. 128K não foi medido.
+- **Ponto fraco: leitura.** Perguntas de contexto: 8K em 64 s, 16K em 130 s e 24K em 198 s, todas certas. Com a janela de 128K, 19 min (abaixo).
 - Só uma sessão por vez neste modelo.
 - O Qwen4 (poly.17) segue mais rápido, com 67 a 79 tok/s e leitura de 607 tok/s.
+
+### 128K e decisor
+
+Nano na placa e decisor `lev-Q4_K_M` no processador, sem revisor, 1 sessão de 128K. O Qwen4 é a mesma medida no poly.17.
+
+| | Nano 95B | Qwen4 35B |
+|---|---|---|
+| Resposta com o decisor parado (mediana de 8 perguntas) | 48,5 tok/s | 70 a 74 tok/s |
+| Resposta com o decisor trabalhando | 22 a 23 tok/s | 30 a 48 tok/s |
+| Decisão com o principal parado | 1,8 s | 1,7 a 1,8 s |
+| Decisão com o principal respondendo | 6,0 a 7,1 s | 3,6 a 7,1 s |
+| Três códigos na janela cheia | 3/3 (121 mil tokens) | 3/3 (118 mil tokens) |
+| Leitura na janela cheia | **105 tok/s: 19 min até a resposta** | 731 tok/s |
+| Resposta na janela cheia | 28,4 tok/s | 38,4 tok/s |
+| RAM disponível mínima | 23,7 GB | 10,4 GB |
+
+A leitura não melhorou com `--prompt-batch` 2048 ou 4096, `STRATA_NEMO_ROUTE_GPU=1` com `STRATA_NEMO_ROUTE_CHUNK=2048`, nem `STRATA_NEMO_STREAM_MIN_USES=1`: ficou entre 102 e 117 tok/s em 6.465 tokens.
 
 Medidas em `medidas-nano-95b.jsonl`. As linhas `8k-base`, `8k-kv-q8` e `8k-sem-trocas` são da primeira tentativa, com o modelo ainda frio.
 <!-- /nano-95b -->

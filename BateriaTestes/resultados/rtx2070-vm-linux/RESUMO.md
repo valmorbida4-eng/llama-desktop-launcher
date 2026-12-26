@@ -9,7 +9,7 @@ llama.cpp b13591 (CUDA 12.8). Condições e limites de energia no `README.md`.
 - **Programação:** Qwen4. O Flint v1.1 (45/52) é melhor que o Coder-30B e o Coder-7B, mas demora mais e acertou menos que o Qwen4.
 - **Leve, todo na placa: Gemma 4 E4B** (84,4 tok/s, 46/52, 128K).
 - **Motor PolyStrata:** mais rápido que o llama.cpp nos cinco modelos testados (Qwen4, Tiel-Coder, Ornith, Flint e Inkling 2), sem perder nota nas baterias. O Qwen4 precisa estar no SSD: [motores/README.md](motores/README.md).
-- **Maior acerto nos testes difíceis: Mistral 5 Nano 95B de 2 bits, no PolyStrata.** 10/10 nos 5 testes novos (os outros modelos ficaram em até 6/10) e 49/52 nas baterias, a 48,5 tok/s. Exige `STRATA_POLY_MIRROR=0`, lê textos longos devagar (108 tok/s) e atende uma sessão por vez: [motores/README.md](motores/README.md).
+- **Maior acerto nos testes difíceis: Mistral 5 Nano 95B de 2 bits, no PolyStrata.** 10/10 nos 5 testes novos (os outros modelos ficaram em até 6/10) e 49/52 nas baterias, a 48,5 tok/s. Exige `STRATA_POLY_MIRROR=0`, lê textos longos devagar (105 a 117 tok/s; 128K passou no teste dos três códigos, mas levou 19 min) e atende uma sessão por vez: [motores/README.md](motores/README.md).
 - **Muse-Glimmer 1.5 30B: não serve nesta placa.** Ficou entre 4 e 6 tok/s.
 
 ## Notas
