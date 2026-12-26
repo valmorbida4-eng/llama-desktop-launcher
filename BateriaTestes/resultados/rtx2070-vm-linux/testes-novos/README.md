@@ -133,3 +133,17 @@ Notas uma a uma em `notas-limite-maior.csv`.
 
 Notas uma a uma em `notas-modelos-novos.csv`.
 <!-- /modelos-novos -->
+
+<!-- nano-95b -->
+## Mistral 5 Nano 95B de 2 bits
+
+25/12/2026, com o limite maior (900 s, 30.000 tokens, contexto de 40960).
+
+| Configuração | Motor | Acertos | `l-razao` | `l-deps-semver` | `l-mcdc` | `l-conciliacao` | `l-agenda` | tok/s | Tempo mediano |
+|---|---|---|---|---|---|---|---|---|---|
+| NemoChonk-Nano-95B-A7B-UD-IQ2_XXS-PolyStrata | PolyStrata poly.18 | **10/10** | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | 49,9 | 154 s |
+
+É o único desta máquina a acertar tudo e o único a acertar `l-mcdc`. Nenhuma resposta chegou ao teto de raciocínio do PolyStrata (a maior teve 19219 tokens).
+
+Argumentos: `--vram-pool --vram-reserve-mib 256 --threads 8 --kv q8_0`, com a variável `STRATA_POLY_MIRROR=0`. Notas uma a uma em `notas-nano-95b.csv`.
+<!-- /nano-95b -->

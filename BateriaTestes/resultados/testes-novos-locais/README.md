@@ -48,6 +48,7 @@ A referência na nuvem está em [nuvem-referencia](../nuvem-referencia/README.md
 
 | Modelo | Motor | Acertos | `l-razao` | `l-deps-semver` | `l-mcdc` | `l-conciliacao-regras` | `l-agenda` | tok/s |
 |---|---|---|---|---|---|---|---|---|
+| NemoChonk-Nano-95B-A7B-UD-IQ2_XXS | polystrata-0.2.20-poly.18 | 10/10 | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | 51 |
 | Tiel-Coder-35B-A3B-UD-IQ3_XXS | polystrata-0.2.20-poly.17 | 6/10 | ✓ / ✓ | ✓ / 15 | 72 / 13 | ✓ / ✓ | ✓ / 18 | 71 |
 | Ornith-1.5-35B-A3B-I-Compact | polystrata-0.2.20-poly.17 | 6/10 | ✓ / ✓ | ✓ / ✓ | 13 / 33 | ✓ / ✓ | 12 / 16 | 63 |
 | Inkling-2-Mini-IQ3_S | polystrata-0.2.20-poly.17 | 6/10 | ✓ / ✓ | ✓ / ✓ | 0 / 0 | ✓ / ✓ | 67 / 21 | 43 |

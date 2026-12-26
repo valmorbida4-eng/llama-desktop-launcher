@@ -87,3 +87,35 @@ Sessões ao mesmo tempo, contexto de 32K. Cada célula traz velocidade por sess�
 
 O total inclui o tempo de leitura e por isso fica abaixo da soma das sessões. Com 4 sessões o total não cresce e a espera passa de 20 s: duas é o limite útil. Medidas em `sessoes-polystrata.jsonl`.
 <!-- /contexto-sessoes -->
+
+<!-- nano-95b -->
+## Mistral 5 Nano 95B de 2 bits no poly.18
+
+25/12/2026, NemoChonk-Nano-95B-A7B-Preview UD-IQ2_XXS (26,8 GB), no SSD, PolyStrata 0.2.20-poly.18, placa a 165 W.
+
+**Só ficou rápido com `STRATA_POLY_MIRROR=0`.** Por padrão o motor guarda na RAM uma segunda cópia dos experts que ficam fora da placa. Aqui ela ocupou 19 GB, o arquivo não coube mais no cache e cada pergunta voltava a ler o SSD.
+
+Contexto de 8K, `--vram-pool --vram-reserve-mib 256 --threads 8 --kv q8_0`, 12 perguntas de 192 tokens com o arquivo já lido; a velocidade é a média das 4 últimas:
+
+| Cópia dos experts | Trocas de experts | Geração (tok/s) | Leitura de 2.721 tokens (tok/s) | RAM disponível mínima | Swap | SSD por pergunta |
+|---|---|---|---|---|---|---|
+| ligada (padrão) | ligadas | 5,2 | 22 | 10,1 GB | 1,0 → 1,8 GB | 2 a 8 GB |
+| ligada (padrão) | desligadas | 6,2 | 24 | 10,2 GB | 1,0 → 1,8 GB | 1,5 a 10 GB |
+| **desligada** | **ligadas** | **48,5** | 108 | 28,7 GB | sem aumento | 0 |
+| desligada | desligadas | 30,5 | 108 | 28,7 GB | sem aumento | 0 |
+
+Placa: 7.484 MiB com a cópia desligada, pico de 71 °C nos testes. O swap já tinha cerca de 1 GB em uso antes do teste.
+
+| v1 | v2 curta | v2 longa | Total | Tempo | 5 testes novos |
+|---|---|---|---|---|---|
+| 14/16 | 12/12 | 23/24 | 49/52 | 18,9 min | **10/10** |
+
+- Raciocínio no padrão do motor. Nenhuma resposta cortada, por tempo ou perto do teto de raciocínio (22.450 a 23.100 tokens), então nada foi repetido com raciocínio baixo.
+- Erros: primeiro presidente do Brasil, função de CPF sem `import re` e uma pergunta de restrições de escrita, com resposta truncada pelo próprio modelo.
+- Sem repetição em laço e sem erro no uso de ferramentas.
+- **Ponto fraco: leitura.** Perguntas de contexto: 8K em 64 s, 16K em 130 s e 24K em 198 s, todas certas. 128K não foi medido.
+- Só uma sessão por vez neste modelo.
+- O Qwen4 (poly.17) segue mais rápido, com 67 a 79 tok/s e leitura de 607 tok/s.
+
+Medidas em `medidas-nano-95b.jsonl`. As linhas `8k-base`, `8k-kv-q8` e `8k-sem-trocas` são da primeira tentativa, com o modelo ainda frio.
+<!-- /nano-95b -->
