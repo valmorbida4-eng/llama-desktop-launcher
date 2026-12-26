@@ -79,3 +79,13 @@ RTX 2070 8 GB (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-poly18;low
 RTX 2070 8 GB (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-poly18;low;l-mcdc;2;certo;100;174,1;8532;51;900
 RTX 2070 8 GB (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-poly18;low;l-conciliacao-regras;2;certo;100;64,8;2220;47,3;900
 RTX 2070 8 GB (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-poly18;low;l-agenda;2;certo;100;157,9;7722;51,1;900
+RTX 2070 8 GB (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-poly18;max;l-razao;1;certo;100;151,9;6952;48,6;900
+RTX 2070 8 GB (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-poly18;max;l-deps-semver;1;certo;100;224,5;10380;50,1;900
+RTX 2070 8 GB (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-poly18;max;l-mcdc;1;certo;100;372,8;18418;50,3;900
+RTX 2070 8 GB (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-poly18;max;l-conciliacao-regras;1;certo;100;281,6;12480;47,3;900
+RTX 2070 8 GB (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-poly18;max;l-agenda;1;certo;100;260,2;12619;49,8;900
+RTX 2070 8 GB (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-poly18;max;l-razao;2;certo;100;88,3;3859;48,7;900
+RTX 2070 8 GB (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-poly18;max;l-deps-semver;2;certo;100;208,2;9537;49,9;900
+RTX 2070 8 GB (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-poly18;max;l-mcdc;2;certo;100;460,7;22674;49,9;900
+RTX 2070 8 GB (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-poly18;max;l-conciliacao-regras;2;errado;82,5;287,2;12847;47,7;900
+RTX 2070 8 GB (VM Linux);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-poly18;max;l-agenda;2;certo;100;281,2;13807;50,4;900

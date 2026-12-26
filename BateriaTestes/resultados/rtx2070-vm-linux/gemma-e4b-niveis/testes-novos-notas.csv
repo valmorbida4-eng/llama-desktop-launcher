@@ -1,0 +1,11 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+RTX 2070 8 GB (VM Linux);gemma-4-E4B-it-Q4_K_M;llamacpp-b13591;off;l-razao;1;errado;62,5;31,5;2459;79;900
+RTX 2070 8 GB (VM Linux);gemma-4-E4B-it-Q4_K_M;llamacpp-b13591;off;l-deps-semver;1;certo;100;56,4;4345;77,9;900
+RTX 2070 8 GB (VM Linux);gemma-4-E4B-it-Q4_K_M;llamacpp-b13591;off;l-mcdc;1;errado;0;3,9;295;80,9;900
+RTX 2070 8 GB (VM Linux);gemma-4-E4B-it-Q4_K_M;llamacpp-b13591;off;l-conciliacao-regras;1;errado;27,5;7,4;534;79;900
+RTX 2070 8 GB (VM Linux);gemma-4-E4B-it-Q4_K_M;llamacpp-b13591;off;l-agenda;1;errado;0;2;143;81,3;900
+RTX 2070 8 GB (VM Linux);gemma-4-E4B-it-Q4_K_M;llamacpp-b13591;off;l-razao;2;errado;75;34,7;2740;79;900
+RTX 2070 8 GB (VM Linux);gemma-4-E4B-it-Q4_K_M;llamacpp-b13591;off;l-deps-semver;2;errado;0;26,2;2059;78,8;900
+RTX 2070 8 GB (VM Linux);gemma-4-E4B-it-Q4_K_M;llamacpp-b13591;off;l-mcdc;2;errado;0;3,2;253;81,5;900
+RTX 2070 8 GB (VM Linux);gemma-4-E4B-it-Q4_K_M;llamacpp-b13591;off;l-conciliacao-regras;2;errado;25;6,8;538;80;900
+RTX 2070 8 GB (VM Linux);gemma-4-E4B-it-Q4_K_M;llamacpp-b13591;off;l-agenda;2;errado;0;1,7;136;81,8;900

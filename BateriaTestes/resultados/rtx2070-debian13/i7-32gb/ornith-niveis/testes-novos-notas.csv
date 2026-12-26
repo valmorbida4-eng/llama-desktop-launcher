@@ -1,0 +1,21 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-razao;1;errado;0;3,8;83;58,3;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-deps-semver;1;certo;100;54,8;3994;77,1;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-mcdc;1;errado;10,31;3,7;215;89,6;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-conciliacao-regras;1;errado;37,5;9,2;435;84,4;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-agenda;1;errado;1,94;3,9;231;86,2;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-razao;2;errado;12,5;3,4;90;85,2;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-deps-semver;2;errado;23;4,9;160;85,8;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-mcdc;2;errado;18,31;4,4;282;90;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-conciliacao-regras;2;errado;37,5;9,4;438;81,3;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-agenda;2;errado;0;4;229;84,4;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-razao;1;certo;100;106,6;8089;77,6;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-deps-semver;1;certo;100;252,4;17806;71,4;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-mcdc;1;errado;0;335,6;22722;68;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-conciliacao-regras;1;certo;100;119,6;8649;74,9;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-agenda;1;errado;13,61;359,8;22655;63,2;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-razao;2;errado;87,5;109,4;8163;76,3;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-deps-semver;2;certo;100;362,3;22657;63,1;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-mcdc;2;errado;72;326,8;22800;70;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-conciliacao-regras;2;certo;100;132,7;9661;75,1;900
+RTX 2070 8 GB (Debian, i7);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-agenda;2;errado;9,72;327,9;22656;69,4;900
