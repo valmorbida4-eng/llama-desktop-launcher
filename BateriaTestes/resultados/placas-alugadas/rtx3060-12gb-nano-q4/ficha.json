@@ -1,0 +1,16 @@
+{
+ "placa": "NVIDIA GeForce RTX 3060",
+ "vram_mib": 12288,
+ "driver": "615.71.09",
+ "limite_w": "170.00",
+ "limite_padrao_w": "170.00",
+ "pcie": "gen 4 x16 (máx x16)",
+ "vram_ocupada_mib": 1,
+ "cpu": "AMD Ryzen 7 5700X 8-Core Processor",
+ "nucleos": 15,
+ "ram_gb": 60.2,
+ "disco_livre_gb": 58,
+ "disco_grava_mb_s": 1469,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}

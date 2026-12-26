@@ -1,0 +1,16 @@
+{
+ "placa": "NVIDIA GeForce RTX 5070 Ti",
+ "vram_mib": 16303,
+ "driver": "610.57.04",
+ "limite_w": "300.00",
+ "limite_padrao_w": "300.00",
+ "pcie": "gen 3 x16 (máx x16)",
+ "vram_ocupada_mib": 41,
+ "cpu": "Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz",
+ "nucleos": 26,
+ "ram_gb": 60.1,
+ "disco_livre_gb": 112,
+ "disco_grava_mb_s": 1746,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}
