@@ -127,7 +127,7 @@ function validateSender(event: any) {
 
 function defaultConfig() {return {modelDirs:[path.join(app.getPath('home'),'Models','GGUF'),''],engineDir:'',vllmDir:'',strataDir:'',basaltDir:'',ninferDir:'',profiles:{},selectedModelPath:'',firstRun:true,accessHost:'127.0.0.1',parallel:1,updateCheck:true};}
 function save() {fs.mkdirSync(path.dirname(configPath),{recursive:true});fs.writeFileSync(configPath,JSON.stringify(configuration,null,2));}
-function load() {configPath=path.join(app.getPath('userData'),'settings.json');try {configuration={...defaultConfig(),...JSON.parse(fs.readFileSync(configPath,'utf8'))};}catch{configuration=defaultConfig();save();}delete configuration.cloudBridge;configuration.roleEngines=roleEngines.normalizeRoles(configuration.roleEngines);rememberExternal(configuration.engineDir);migrateProfiles();}
+function load() {configPath=path.join(app.getPath('userData'),'settings.json');try {configuration={...defaultConfig(),...JSON.parse(fs.readFileSync(configPath,'utf8'))};}catch{configuration=defaultConfig();save();}delete configuration.cloudBridge;configuration.roleEngines=roleEngines.normalizeRoles(configuration.roleEngines);configuration.modelEngines=roleEngines.normalizeModelEngines(configuration.modelEngines);rememberExternal(configuration.engineDir);migrateProfiles();}
 // Pastas de motor escolhidas pelo usuário (fora de <userData>/engines): ficam na lista mesmo quando o principal muda.
 function rememberExternal(dir: string) {
   const list=(Array.isArray(configuration.externalEngines)?configuration.externalEngines:[]).filter((item: any)=>typeof item==='string'&&item);
@@ -435,7 +435,7 @@ ipcMain.handle('install-update',e=>{validateSender(e);return installUpdate();});
 ipcMain.handle('zoom-get',e=>{validateSender(e);return zoomMod.clampZoom(configuration.zoom);});
 ipcMain.handle('zoom-step',(e,direction)=>{validateSender(e);if(!['in','out','reset'].includes(direction))throw Error('Valor inválido.');return setZoom(zoomMod.stepZoom(configuration.zoom,direction));});
 ipcMain.handle('set-update-check',(e,enabled)=>{validateSender(e);if(typeof enabled!=='boolean')throw Error('Valor inválido.');configuration.updateCheck=enabled;save();return state();});
-ipcMain.handle('select-model',(e,modelPath)=>{validateSender(e);selectedModel(modelPath);configuration.selectedModelPath=modelPath;save();return state();});
+ipcMain.handle('select-model',async(e,modelPath)=>{validateSender(e);const model=selectedModel(modelPath);configuration.selectedModelPath=modelPath;const engineHeld=await useModelEngine(model);save();return {...state(),engineHeld};});
 ipcMain.handle('complete-setup',e=>{validateSender(e);configuration.firstRun=false;save();return state();});
 ipcMain.handle('choose-dir',async(e,kind,index)=>{validateSender(e);if(kind==='engine'&&(anythingRunning()||tuneAbort))throw Error('Pare a execução atual antes de trocar o motor.');if(!['engine','models','strata','vllm','basalt','ninfer'].includes(kind))throw Error('Tipo de pasta inválido.');if(['strata','vllm','basalt','ninfer'].includes(kind)&&(serverBusy()||engineBusy))throw Error('Pare o servidor antes de trocar o motor.');if(kind==='vllm'&&engines.vllmMode()!=='venv')throw Error('No Windows o vLLM roda pelo Docker Desktop; não há pasta para escolher.');if(['strata','basalt','ninfer'].includes(kind)&&!engines.engineInfo(kind).supported)throw Error(engines.engineInfo(kind).unsupportedReason);const titles={engine:'Pasta dos binários llama.cpp',models:'Pasta de modelos (GGUF ou Hugging Face)',strata:'Pasta do Strata ou do PolyStrata',vllm:'Ambiente Python com vLLM (contém bin/vllm)',basalt:'Pasta do Basalt (contém bin/basalt)',ninfer:'Pasta do NInfer (com o ninfer-serve compilado)'};const result=await dialog.showOpenDialog(win,{properties:['openDirectory','createDirectory'],title:titles[kind]});if(result.canceled)return state();const dir=result.filePaths[0];const installRoot=app.isPackaged?path.dirname(process.execPath):null;if(installRoot&&core.isWithin(installRoot,dir))throw Error('Escolha uma pasta fora da instalação do aplicativo; ela será removida na desinstalação.');if(kind==='engine'){const executable=path.join(dir,process.platform==='win32'?'llama-server.exe':'llama-server');if(!fs.existsSync(executable))throw Error('A pasta precisa conter llama-server.');useMainEngine(dir);rememberExternal(dir);configuration.engineBackend='external';configuration.engineVersion='';refreshBuild(true);devicesProbes.delete(dir);otherBuilds.delete(dir);}else if(kind==='strata'){if(!engines.detectStrata(dir))throw Error('A pasta precisa ser uma instalação do Strata ou do PolyStrata já configurada (serve/server.py e .venv). Rode o instalador deles primeiro.');configuration.strataDir=dir;}else if(kind==='basalt'){if(!engines.detectBasalt(dir))throw Error('A pasta precisa conter bin/basalt (no Windows, bin\\basalt.exe). Descompacte o pacote do Basalt e escolha a pasta dele.');configuration.basaltDir=dir;}else if(kind==='ninfer'){if(!engines.detectNinfer(dir))throw Error('Não há ninfer-serve nessa pasta. Compile o NInfer primeiro e escolha a pasta do projeto.');configuration.ninferDir=dir;}else if(kind==='vllm'){if(!engines.vllmVenvReady(dir))throw Error('A pasta precisa conter bin/vllm.');configuration.vllmDir=dir;}else {if(index!==0&&index!==1)throw Error('Local de modelos inválido.');if(core.isWithin(app.getPath('userData'),dir))throw Error('Escolha uma pasta de modelos fora dos dados internos do aplicativo.');configuration.modelDirs[index]=dir;}save();return state();});
 ipcMain.handle('clear-dir',(e,index)=>{validateSender(e);if(index!==1)throw Error('A primeira localização é obrigatória.');configuration.modelDirs[1]='';save();return state();});
@@ -456,6 +456,7 @@ function replaceSameType(fresh: string) {
   for(const dir of old){
     if(roleEngines.samePath(dir,configuration.engineDir))mainReplaced=true;
     for(const role of roleEngines.ROLES)if(roleEngines.samePath(configuration.roleEngines?.[role],dir))configuration.roleEngines={...configuration.roleEngines,[role]:fresh};
+    configuration.modelEngines=roleEngines.repointModelEngines(configuration.modelEngines,dir,fresh);
     try{fs.rmSync(dir,{recursive:true,force:true});}catch(error){failed.push(dir);log(`\n[launcher] Não foi possível apagar o motor antigo em ${dir}: ${error.message}\n`);}
     devicesProbes.delete(dir);otherBuilds.delete(dir);
   }
@@ -474,11 +475,26 @@ function useMainEngine(dir: string,before: string=mainKey()) {
   }
   fitCache.clear();migrateProfiles();
 }
+// Por que o motor do principal não pode mudar agora ('' = pode).
+function mainEngineBlocked() {
+  if(serverBusy()||chatBusy()||tuneAbort||engineBusy)return 'Pare o servidor, a conversa e o teste antes de trocar o motor do principal.';
+  const following=roleEngines.ROLES.filter((role: string)=>!configuration.roleEngines?.[role]&&!apiOrigins[role as OriginRole]&&(role==='decider'?deciderBusy():reviewerBusy()));
+  return following.length?`Pare o ${following.map((role: string)=>role==='decider'?'decisor':'revisor').join(' e o ')}: ele usa o mesmo motor do principal.`:'';
+}
+// Passa o principal para o motor salvo com o modelo. Devolve o motivo quando há um motor salvo e a troca não pode acontecer agora.
+let engineHeldFor='';
+async function useModelEngine(model: any) {
+  engineHeldFor='';
+  if((model?.engine||'llamacpp')!=='llamacpp')return '';
+  const dir=roleEngines.modelEngine(configuration.modelEngines,model.path,installedEngines());
+  if(!dir||roleEngines.samePath(dir,configuration.engineDir))return '';
+  const blocked=mainEngineBlocked();if(blocked){engineHeldFor=model.path;return blocked;}
+  useMainEngine(dir);save();await refreshBuild(true);return '';
+}
 ipcMain.handle('set-main-engine',async(e,dir)=>{
   validateSender(e);
-  if(serverBusy()||chatBusy()||tuneAbort||engineBusy)throw Error('Pare o servidor, a conversa e o teste antes de trocar o motor do principal.');
-  const following=roleEngines.ROLES.filter((role: string)=>!configuration.roleEngines?.[role]&&!apiOrigins[role as OriginRole]&&(role==='decider'?deciderBusy():reviewerBusy()));
-  if(following.length)throw Error(`Pare o ${following.map((role: string)=>role==='decider'?'decisor':'revisor').join(' e o ')}: ele usa o mesmo motor do principal.`);
+  const blocked=mainEngineBlocked();if(blocked)throw Error(blocked);
+  engineHeldFor='';
   const target=engineDirFor(dir);
   if(!roleEngines.samePath(target,configuration.engineDir)){useMainEngine(target);save();await refreshBuild(true);}
   return state();
@@ -520,7 +536,11 @@ ipcMain.handle('engine-recipe',async(e,modelPath,dir)=>{validateSender(e);const 
   const build=roleEngines.samePath(target,configuration.engineDir)?currentBuild()||await refreshBuild():await buildFor(target);return engineBuild.recipeFor(build,model,draftModelsFor(model));});
 ipcMain.handle('open-engine-link',async(e,kind)=>{validateSender(e);const url=Object.hasOwn(engineBuild.links,kind)?engineBuild.links[kind]:Object.hasOwn(engines.links,kind)?engines.links[kind]:Object.hasOwn(guidance.engineLinks,kind)?guidance.engineLinks[kind]:Object.hasOwn(decisions.links,kind)?decisions.links[kind]:Object.hasOwn(audio.APP_LINKS,kind)?audio.APP_LINKS[kind]:null;if(!url)throw Error('Link inválido.');await shell.openExternal(url);return url;});
 // dir: motor do perfil editado em Configurações (vazio = o do principal). Salvar no mesmo tipo substitui o perfil desse tipo.
-ipcMain.handle('save-profile',async(e,modelPath,settings,dir)=>{validateSender(e);const model=selectedModel(modelPath);const target=engineDirFor(dir);await checkSettings(model,settings,target);storeProfile(model,settings,target);save();return state();});
+// keepEngine: guarda também o motor com o modelo (botão de Configurações › 03); o esforço do revisor salva só os ajustes.
+ipcMain.handle('save-profile',async(e,modelPath,settings,dir,keepEngine=false)=>{validateSender(e);const model=selectedModel(modelPath);const target=engineDirFor(dir);await checkSettings(model,settings,target);storeProfile(model,settings,target);
+  let engineHeld='';
+  if(keepEngine===true&&model.engine==='llamacpp'&&target){configuration.modelEngines={...configuration.modelEngines,[model.path]:target};if(configuration.selectedModelPath===model.path)engineHeld=await useModelEngine(model);}
+  save();return {...state(),engineHeld};});
 ipcMain.handle('parameter-schema',async(e,modelPath,settings,dir)=>{validateSender(e);const model=selectedModel(modelPath);const target=engineDirFor(dir);const ctx=await paramContext(model,settings||{},target);
   const fit=ctx.engine==='llamacpp'&&!params.manualPlacement(settings||{})?fitCache.get(fitKey(model,settings||{},target))||null:null;return params.schemaFor(ctx,fit);});
 ipcMain.handle('fit-values',async(e,modelPath,settings,dir)=>{validateSender(e);const model=selectedModel(modelPath);requireLlama(model,'O cálculo dos valores automáticos');
@@ -671,6 +691,8 @@ async function startServer(modelPath: string,settings: any,options: {host?: stri
   if(!(server&&active)) {
     if(serverBusy()||chatBusy()||tuneAbort||engineBusy)throw Error('Pare a execução atual antes de iniciar outra.');
     const model=selectedModel(modelPath);requireGenerative(model);
+    // Troca de motor que esperava o servidor parar, ou modelo pedido pela API de controle: vale o motor salvo com ele.
+    if(engineHeldFor===model.path||configuration.selectedModelPath!==model.path){const held=await useModelEngine(model);if(held)log(`\n[launcher] O motor salvo com este modelo não foi usado. ${held}\n`);}
     await starts.run('chat',(signal: AbortSignal)=>launchMain(model,settings,options,signal));
   }
   const started=active;
@@ -1136,9 +1158,12 @@ async function comboApply(name: string,choices: Record<string, string>={},overwr
   if(serverBusy()||chatBusy()||tuneAbort||engineBusy||deciderBusy()||reviewerBusy())throw Error('Pare o servidor, a conversa, o decisor, o revisor e o teste antes de aplicar uma combinação.');
   const main=plan.steps.find((s: any)=>s.role==='main');
   const mainApi=isRemote(main);
+  engineHeldFor='';
   // Motor do principal: troca para o da combinação quando ele está instalado aqui.
   const engineOf=(key: string)=>installedEngines().find((x: any)=>x.key===key)?.dir;
-  if(!mainApi&&main.familyKey&&combo.main.model.engine==='llamacpp'&&main.familyKey!==mainKey()){const dir=engineOf(main.familyKey);if(dir){useMainEngine(dir);await refreshBuild(true);}}
+  // Entre builds do mesmo tipo, vale a que foi salva com o modelo.
+  const own=mainApi?'':roleEngines.modelEngine(configuration.modelEngines,main.modelPath,installedEngines()),pinned=own&&roleEngines.engineKey(own)===main.familyKey?own:'';
+  if(!mainApi&&main.familyKey&&combo.main.model.engine==='llamacpp'&&(main.familyKey!==mainKey()||pinned)){const dir=pinned||engineOf(main.familyKey);if(dir&&!roleEngines.samePath(dir,configuration.engineDir)){useMainEngine(dir);await refreshBuild(true);}}
   if(!mainApi){
     configuration.engineProfiles=profileStore.set(configuration.engineProfiles,main.modelPath,main.familyKey||profileKey(selectedModel(main.modelPath)),main.settings);
     configuration.selectedModelPath=main.modelPath;

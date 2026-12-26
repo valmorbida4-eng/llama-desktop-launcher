@@ -109,4 +109,20 @@ function validateChoice(role: string,dir: any,installed: {dir: string}[]) {
   return found.dir;
 }
 
-module.exports={ROLES,MANIFEST,familyOf,familyLabel,engineKey,replaceable,detectBackends,readManifest,writeManifest,describe,listInstalled,resolve,normalizeRoles,validateChoice,samePath,hasServer};
+// Motor de cada modelo (configuration.modelEngines[caminho do modelo] = pasta): dois motores do mesmo tipo dividem o
+// perfil, então a pasta é o que diz qual build usar. '' = sem motor salvo, ou o salvo não está mais instalado.
+function normalizeModelEngines(value: any) {
+  const out: Record<string,string>={};
+  if(value&&typeof value==='object'&&!Array.isArray(value))for(const [modelPath,dir] of Object.entries(value))if(modelPath&&typeof dir==='string'&&dir)out[modelPath]=dir;
+  return out;
+}
+function modelEngine(map: any,modelPath: string,installed: {dir: string}[]) {
+  const chosen=Object.hasOwn(map||{},modelPath)?map[modelPath]:'';
+  return typeof chosen==='string'&&chosen?installed.find(item=>samePath(item.dir,chosen))?.dir||'':'';
+}
+// Um download do mesmo tipo tomou o lugar do motor antigo: os modelos presos a ele passam para o novo.
+function repointModelEngines(map: any,old: string,fresh: string) {
+  return Object.fromEntries(Object.entries(normalizeModelEngines(map)).map(([modelPath,dir])=>[modelPath,samePath(dir,old)?fresh:dir]));
+}
+
+module.exports={normalizeModelEngines,modelEngine,repointModelEngines,ROLES,MANIFEST,familyOf,familyLabel,engineKey,replaceable,detectBackends,readManifest,writeManifest,describe,listInstalled,resolve,normalizeRoles,validateChoice,samePath,hasServer};
