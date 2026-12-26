@@ -16,3 +16,4 @@ O que tem em cada pasta:
 - `v1/`, `v2-curta/` e `v2-longa/`: as baterias de qualidade, quando terminarem.
 - `contexto-3codigos/`: Qwen4, Ornith e Tiel com a janela cheia em 32K, 64K e 128K (25/12/2026); Mistral 5 Nano e Cascade 3 de 32K a 256K (26/12/2026).
 - `qwen4-niveis/`: Qwen4 nos 5 testes novos com o pensamento em `low`, `high` e desligado, e `xhigh` só no `l-mcdc` (26/12/2026).
+- `tiel-inkling-nano-niveis/`: Tiel, Inkling 2 e Mistral 5 Nano nos 5 testes novos, por nível de pensamento (26/12/2026).

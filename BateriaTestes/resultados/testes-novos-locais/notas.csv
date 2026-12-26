@@ -752,3 +752,13 @@ RX 6600 8 GB (Windows);Ornith-1.5-35B-A3B-I-Compact;polystrata-0.2.20-poly.15;l-
 RX 6600 8 GB (Windows);Ornith-1.5-35B-A3B-I-Compact;polystrata-0.2.20-poly.15;l-mcdc;2;errado;0;604,4;22688;37,7;900
 RX 6600 8 GB (Windows);Ornith-1.5-35B-A3B-I-Compact;polystrata-0.2.20-poly.15;l-conciliacao-regras;2;certo;100;274,4;10747;39,9;900
 RX 6600 8 GB (Windows);Ornith-1.5-35B-A3B-I-Compact;polystrata-0.2.20-poly.15;l-agenda;2;errado;11,67;567,4;22655;40,1;900
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;l-razao;1;certo;100;842,2;22643;27,6;900
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;l-deps-semver;1;tempo;;900;22011;24,7;900
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;l-mcdc;1;errado;0,77;886,2;22704;25,7;900
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;l-conciliacao-regras;1;certo;100;454;10480;23,6;900
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;l-agenda;1;certo;100;580,7;14366;24,9;900
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;l-razao;2;certo;100;314,7;7583;24,7;900
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;l-deps-semver;2;certo;100;561,6;14028;25,4;900
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;l-mcdc;2;errado;0;872,2;22718;26,2;900
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;l-conciliacao-regras;2;certo;100;371,3;8778;24,3;900
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;l-agenda;2;errado;3,89;843,4;22756;27,1;900
