@@ -1,6 +1,6 @@
 # Qwen3.8 Flash Next: níveis de pensamento
 
-NVIDIA A100 80 GB (Google Colab), 26/12/2026. llama.cpp b13591 pelo launcher 0.44.1, 49 de 49 camadas na placa, 72,6 tok/s.
+NVIDIA A100 80 GB (Google Colab), 26/12/2026. llama.cpp b13591 pelo launcher 0.44.1, 49 de 49 camadas na placa, 72,6 tok/s. Usa 54.038 MiB de VRAM e deixa mais 27,3 GiB do modelo mapeados na RAM (`CPU_Mapped`).
 
 Uma rodada das baterias (nota do corretor) e duas dos 5 testes novos (900 s e 30.000 tokens).
 
