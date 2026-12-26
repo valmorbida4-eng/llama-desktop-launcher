@@ -127,6 +127,8 @@ Docker, WSL e os outros programas fechados; cerca de 22,5 GB de RAM livre antes 
 - **Mistral 5 Nano** (NemoChonk Nano 95B-A7B, UD-IQ2_XXS): PolyStrata 0.2.20-poly.18, KV q8_0, 6 threads. 5 testes novos: **8/10**, a 21 a 25 tok/s.
 - **Cascade 3** (Nemotron-Labs-Cascade-3-30B-A3B, Q4_K_M): llama.cpp b13468 Vulkan. 5 testes novos: **2/10**, com 7 respostas acima de 900 s, a 17 a 18 tok/s. Com o raciocínio limitado a 10.000 tokens, errou as 3 que rodaram. **Não aprovado nesta placa.**
 
+Na mesma placa, com o PolyStrata 0.2.20-poly.15: Qwen4 IQ4_XS **9/10**, Tiel UD-Q3_K_XL 5/10 e Ornith I-Compact 1/10. Os níveis de pensamento do Qwen4 estão em [qwen4-niveis](qwen4-niveis/README.md).
+
 As notas por teste estão em [testes-novos-locais](../testes-novos-locais/README.md).
 
 **Contexto com 3 códigos** (cerca de 90% da janela, uma rodada por janela):

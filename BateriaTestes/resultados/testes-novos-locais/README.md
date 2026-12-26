@@ -110,10 +110,13 @@ A referência na nuvem está em [nuvem-referencia](../nuvem-referencia/README.md
 
 | Modelo | Motor | Acertos | `l-razao` | `l-deps-semver` | `l-mcdc` | `l-conciliacao-regras` | `l-agenda` | tok/s |
 |---|---|---|---|---|---|---|---|---|
+| Qwen4-35B-A3B-UD-IQ4_XS | polystrata-0.2.20-poly.15 | 9/10 | ✓ / ✓ | ✓ / ✓ | ✓ / 87 | ✓ / ✓ | ✓ / ✓ | 30 |
 | NemoChonk-Nano-95B-A7B-UD-IQ2_XXS | polystrata-0.2.20-poly.18 | 8/10 | ✓ / ✓ | ✓ / ✓ | ✓ / tempo | ✓ / 83 | ✓ / ✓ | 24 |
+| Tiel-Coder-35B-A3B-UD-Q3_K_XL | polystrata-0.2.20-poly.15 | 5/10 | ✓ / 75 | ✓ / ✓ | 66 / 3 | ✓ / ✓ | 14 / 10 | 37 |
 | Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M | llamacpp-b13468-vulkan | 2/10 | tempo / ✓ | ✓ / tempo | tempo / tempo | tempo / 48 | tempo / tempo | 18 |
+| Ornith-1.5-35B-A3B-I-Compact | polystrata-0.2.20-poly.15 | 1/10 | 75 / 75 | 23 / 23 | 0 / 0 | 88 / ✓ | 10 / 12 | 39 |
 | Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M | llamacpp-b13468-vulkan-pensamento-10000 | 0/3 | 75 / — | 23 / — | 18 / — | — / — | — / — | 17 |
 
-A última linha é uma rodada com o raciocínio limitado a 10.000 tokens (`--reasoning-budget`), interrompida depois de 3 erros seguidos. "—" não rodou.
+A última linha é uma rodada com o raciocínio limitado a 10.000 tokens (`--reasoning-budget`), interrompida depois de 3 erros seguidos. "—" não rodou. O Qwen4 usou o nível `high`, que é o padrão; os outros níveis estão em [qwen4-niveis](../rx6600-windows/qwen4-niveis/README.md).
 
 Dados completos das notas: [notas.csv](notas.csv).
