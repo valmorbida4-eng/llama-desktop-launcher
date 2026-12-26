@@ -1,6 +1,6 @@
-# Mistral 5 Nano 95B em Q4 com 64 GB de RAM (25/12/2026)
+# Mistral 5 Nano 95B em Q4 com 64 GB de RAM (25 e 26/12/2026)
 
-Modelo NemoChonk-Nano-95B-A7B, arquivo UD-Q4_K_XL (53,4 GB em duas partes), o mesmo em todos os motores e placas. As quatro máquinas são alugadas no Vast.ai, com 64 GB de RAM (60 GB dentro da máquina virtual).
+Modelo NemoChonk-Nano-95B-A7B, arquivo UD-Q4_K_XL (53,4 GB em duas partes), o mesmo em todos os motores e placas. Todas as máquinas são alugadas no Vast.ai, com 64 GB de RAM (60 GB dentro da máquina virtual).
 
 ## Resultado com o motor escolhido: PolyStrata poly.18, sem cópia dos experts
 
@@ -15,13 +15,28 @@ Ajuste: `STRATA_POLY_MIRROR=0`, `--vram-pool --vram-reserve-mib 256`, KV em `q8_
 
 A bateria completa foi combinada só para a RTX 3090. Referência com o mesmo arquivo na A100 de 80 GB, em 23/12/2026, com o llama.cpp: 92 tok/s, 52/52 e 10/10.
 
+## Contextos de 128K, 256K e 512K (26/12/2026)
+
+Mesmo motor e mesmo ajuste, em **outras quatro máquinas**; a de 8 GB é uma RTX 3060 Ti, não a RTX 3070 Ti da tabela acima. O teste enche a janela e esconde 3 códigos no texto. A velocidade é a da resposta com a janela cheia, e a leitura é a espera até a resposta começar.
+
+| Placa | Perguntas comuns | 128K (118.545 tokens) | 256K (241.323 tokens) | 512K (492.665 tokens) | Processador e PCIe |
+|---|---|---|---|---|---|
+| RTX 3060 Ti 8 GB | 43,4 tok/s | 3/3, 37,2 tok/s, leitura 2 min 57 s | 3/3, 33,8 tok/s, leitura 8 min 20 s | **não coube** | Ryzen 9 5950X, PCIe 4 |
+| RTX 3060 12 GB | 39,9 tok/s | 3/3, 31,5 tok/s, leitura 4 min 26 s | 3/3, 30,0 tok/s, leitura 12 min | 3/3, 23,2 tok/s, leitura 37 min 53 s | Xeon Gold 6154, PCIe 3 |
+| RTX 5070 Ti 16 GB | 79,5 tok/s | 3/3, 57,6 tok/s, leitura 1 min 30 s | 3/3, 58,0 tok/s, leitura 3 min 49 s | 3/3, 46,6 tok/s, leitura 11 min 18 s | Ryzen 5 7500F, PCIe 5 |
+| RTX 3090 24 GB | 74,0 tok/s | 3/3, 55,2 tok/s, leitura 2 min 4 s | 3/3, 52,3 tok/s, leitura 5 min 20 s | 3/3, 38,3 tok/s, leitura 15 min 50 s | Xeon E5-2696 v3, PCIe 3 |
+
+- **8 GB:** a memória da placa acabou perto de 290 mil tokens, já sem nenhum expert guardado nela. O maior tamanho testado que passou é 256K.
+- **Qwen4 35B (UD-IQ4_XS) na mesma RTX 3090, também no PolyStrata:** 242,6 tok/s nas perguntas comuns; 256K a 185,2 tok/s com 52 s de leitura; 512K a 128,6 tok/s com 2 min 14 s de leitura; 3/3 nos dois.
+- Achar 3 códigos mostra que o contexto funciona; não mede a qualidade de um raciocínio sobre o texto inteiro.
+
 ## Motores (perguntas comuns, tok/s, com 28K de contexto)
 
 | Motor e ajuste | RTX 3070 Ti | RTX 3060 | RTX 5070 Ti | RTX 3090 |
 |---|---|---|---|---|
 | **PolyStrata, sem cópia** | **37,4** | **43,0** | **70,5** | **83,5** |
 | chonk.cpp 2.4.2, preset automático | 15,9 | 35,7 | 39,0 | 63,7 |
-| llama.cpp b13591, `--moe-cache-fit` | 18,6 | não medido | 39,9 | 55,0 |
+| llama.cpp b13591, `--moe-cache-fit` | 18,6 | 23,5 (outra máquina) | 39,9 | 55,0 |
 | llama.cpp b13591, `-fit` | 20,6 | 23,6 | 20 a 24 (8K) | 35,7 (8K) |
 | PolyStrata, com cópia na RAM (padrão) | 9,2 | cerca de 10 (interrompido) | 18 a 23 (curto) | 17 a 28 (curto) |
 
@@ -31,7 +46,7 @@ A bateria completa foi combinada só para a RTX 3090. Referência com o mesmo ar
 
 - **Desligar a cópia dos experts é obrigatório com 64 GB de RAM.** O padrão do PolyStrata derruba a velocidade em todas as placas.
 - **O PolyStrata é o mais rápido nas quatro placas.** Na RTX 3090, o chonk.cpp e o llama.cpp com cache leem textos mais rápido (1.015 e 894 contra 780 tok/s).
-- **O cache de experts do llama.cpp ajuda em 16 e 24 GB, mas não em 8 GB.** Na de 12 GB não foi medido.
+- **O cache de experts do llama.cpp ajuda em 16 e 24 GB, mas não em 8 nem em 12 GB.** Na RTX 3060 deu 23,5 tok/s, igual ao ajuste `-fit` (23,6), que foi medido em outra máquina.
 
 ## Cuidados ao ler
 
@@ -39,6 +54,6 @@ A bateria completa foi combinada só para a RTX 3090. Referência com o mesmo ar
 - A falha da v1 na RTX 5070 Ti é a grafia "Camberra", certa em português; o corretor da v1 só aceita "Canberra".
 - Nos 5 testes novos, o PolyStrata encerrou o raciocínio em 22.500 tokens nas duas rodadas do `l-mcdc`. Uma saiu certa e a outra é a única falha.
 - O rascunho MTP não foi medido: exigiria parar a fila, e a documentação do PolyStrata diz que ele não acelera este modelo.
-- Não testado: contexto de 128K, várias sessões ao mesmo tempo e computador com menos de 64 GB de RAM.
+- Não testado: várias sessões ao mesmo tempo e computador com menos de 64 GB de RAM.
 
-Dados por placa: `placas-alugadas-qualidade/publicar/<placa>-nano-q4/`.
+Dados por placa: `placas-alugadas-qualidade/publicar/<placa>-nano-q4/` e, para os contextos longos, `<placa>-nano-ctx/`.

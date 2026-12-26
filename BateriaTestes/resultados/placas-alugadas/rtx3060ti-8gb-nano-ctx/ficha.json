@@ -1,0 +1,16 @@
+{
+ "placa": "NVIDIA GeForce RTX 3060 Ti",
+ "vram_mib": 8192,
+ "driver": "615.71.09",
+ "limite_w": "200.00",
+ "limite_padrao_w": "200.00",
+ "pcie": "gen 4 x16 (máx x16)",
+ "vram_ocupada_mib": 18,
+ "cpu": "AMD Ryzen 9 5950X 16-Core Processor",
+ "nucleos": 30,
+ "ram_gb": 60.2,
+ "disco_livre_gb": 127,
+ "disco_grava_mb_s": 450,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}

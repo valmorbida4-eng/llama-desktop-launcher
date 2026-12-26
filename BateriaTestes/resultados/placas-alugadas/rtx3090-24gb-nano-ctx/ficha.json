@@ -1,0 +1,16 @@
+{
+ "placa": "NVIDIA GeForce RTX 3090",
+ "vram_mib": 24576,
+ "driver": "610.57.04",
+ "limite_w": "350.00",
+ "limite_padrao_w": "350.00",
+ "pcie": "gen 3 x16 (máx x16)",
+ "vram_ocupada_mib": 1,
+ "cpu": "Intel(R) Xeon(R) CPU E5-2696 v3 @ 2.30GHz",
+ "nucleos": 15,
+ "ram_gb": 60.3,
+ "disco_livre_gb": 125,
+ "disco_grava_mb_s": 1692,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}

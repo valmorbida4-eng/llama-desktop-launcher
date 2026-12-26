@@ -1,0 +1,16 @@
+{
+ "placa": "NVIDIA GeForce RTX 5070 Ti",
+ "vram_mib": 16303,
+ "driver": "610.57.04",
+ "limite_w": "300.00",
+ "limite_padrao_w": "300.00",
+ "pcie": "gen 5 x16 (máx x16)",
+ "vram_ocupada_mib": 40,
+ "cpu": "AMD Ryzen 5 7500F 6-Core Processor",
+ "nucleos": 11,
+ "ram_gb": 59.9,
+ "disco_livre_gb": 127,
+ "disco_grava_mb_s": 5506,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}
