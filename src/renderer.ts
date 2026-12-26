@@ -33,6 +33,13 @@ function savedProfileFor(m: any,dir: string){const key=profileKeyFor(m,dir);retu
 function defaultProfile(m: any){const engine=m?.engine||'llamacpp';return snapshot?.profileDefaults?.[engine]||defaultProfiles[engine]||{};}
 function profileOrDefault(m: any,dir: string){return normalized(savedProfileFor(m,dir)||defaultProfile(m));}
 function mainEngineDir(){return String(snapshot?.config?.engineDir||'');}
+// Motor salvo com o modelo (Configurações › 03), se ainda estiver instalado.
+function modelEngineDir(m: any){const saved=String(snapshot?.config?.modelEngines?.[m?.path]||'').toLowerCase();return saved?installedEngines().find(e=>e.dir.toLowerCase()===saved)?.dir||'':'';}
+// Grava o modelo escolhido; o launcher passa para o motor salvo com ele, se houver.
+async function chooseModel(path: string){const before=mainEngineDir(),s=await window.llama.selectModel(path);
+  if(s.engineHeld){message(`Este modelo foi salvo com outro motor, que entra no próximo início dele. ${s.engineHeld}`,true);return;}
+  if($('model').value!==path)return;
+  if(s.config.engineDir!==before){await refresh(path);$('settings-engine').value=mainEngineDir();updateModelDetail();const e=installedEngines().find(x=>x.dir===mainEngineDir());message(`Motor deste modelo: ${e?.label||keyLabel(engineKeyOf(mainEngineDir()))}.`);}}
 function settingsEngineDir(){const m=selectedSettingsModel();if((m?.engine||'llamacpp')!=='llamacpp')return '';return $('settings-engine').value||mainEngineDir();}
 function settings(): Record<string, string> {
   const v: Record<string, string>={...values};
@@ -147,7 +154,7 @@ function engineOptionsFor(m: any){
   const list=installedEngines();
   if(!list.length)return [option('','Nenhum motor llama.cpp instalado')];
   // Curto para caber ao lado do modelo: tipo, build e se há perfil salvo. O caminho fica no título.
-  return list.map(e=>{const o=option(e.dir,`${e.keyLabel||e.label}${e.release?` · ${e.release}`:''}${m&&snapshot?.config?.engineProfiles?.[m.path]?.[e.key]?' · perfil salvo':m?' · ajuste padrão':''}`);o.title=`${e.label} · ${e.dir}`;return o;});
+  return list.map(e=>{const o=option(e.dir,`${e.keyLabel||e.label}${e.release?` · ${e.release}`:''}${m&&snapshot?.config?.engineProfiles?.[m.path]?.[e.key]?' · perfil salvo':m?' · ajuste padrão':''}${m&&e.dir===modelEngineDir(m)?' · motor do modelo':''}`);o.title=`${e.label} · ${e.dir}`;return o;});
 }
 function fillEngineSelects(){
   const s=snapshot;if(!s)return;
@@ -159,7 +166,7 @@ function fillEngineSelects(){
   main.title=!llama?'Este modelo roda no próprio motor.':choices<2?'Só há um motor llama.cpp instalado. Baixe outro tipo em Configurações › 01.':s.running||s.chatRunning?'Pare o servidor e a conversa antes de trocar o motor.':'';
   const sm=selectedSettingsModel(),box=$('settings-engine'),previous=box.value,smLlama=(sm?.engine||'llamacpp')==='llamacpp';
   box.replaceChildren(...engineOptionsFor(sm));
-  box.value=smLlama?(installedEngines().some(e=>e.dir===previous)?previous:mainEngineDir()):'';
+  box.value=smLlama?(installedEngines().some(e=>e.dir===previous)?previous:modelEngineDir(sm)||mainEngineDir()):'';
   box.disabled=!smLlama||installedEngines().length<2;
   box.title=!smLlama?'Este modelo roda no próprio motor.':installedEngines().length<2?'Só há um motor llama.cpp instalado. Baixe outro tipo em Configurações › 01 para ter um perfil para ele.':'';
   for(const select of [main,box])explainDisabled(select);
@@ -175,7 +182,7 @@ function renderGuidance(data){guidance=data||null;if(!data){$('guidance-summary'
   const h=data.hardware||{};$('models-memory').textContent=bytes(h.memoryBytes);$('models-cpu').textContent=`${h.logicalCores||'—'} threads`;$('disk-space').textContent=bytes(data.availableDiskBytes);$('guidance-summary').textContent=data.summary||`Sugestões com base em ${h.cpu||'este hardware'} (${h.platform||''} ${h.arch||''}).`;
   const list=$('suggestions');list.replaceChildren();for(const item of data.suggestions||[]){const card=document.createElement('article');card.className='suggestion';const title=document.createElement('strong');title.textContent=item.title||'Sugestão';const detail=document.createElement('p');detail.textContent=item.detail||'';card.append(title,detail);const actions=document.createElement('div');actions.className='suggestion-actions';if(item.buttonText&&item.kind){const hfBtn=document.createElement('button');hfBtn.type='button';hfBtn.className='secondary small';hfBtn.textContent=item.buttonText;hfBtn.onclick=()=>action(()=>window.llama.openHF(item.kind));actions.append(hfBtn);}if(item.exampleUrl){const exBtn=document.createElement('button');exBtn.type='button';exBtn.className='ghost small';exBtn.textContent=`Sugestão: ${item.exampleName||'exemplo'} ↗`;exBtn.onclick=()=>action(()=>window.llama.openModelExample(item.exampleUrl));actions.append(exBtn);}if(actions.childNodes.length)card.append(actions);list.append(card);}
   $('local-count').textContent=String(snapshot?.models?.length||0);$('engine-badge').textContent=snapshot?.engineReady?'Motor pronto':'Motor pendente';
-  const local=$('local-models');local.replaceChildren();if(snapshot?.models?.length){const det=document.createElement('details');det.id='local-models-details';det.open=localStorage.getItem('launcher.collapse.local-models')==='open';det.ontoggle=()=>localStorage.setItem('launcher.collapse.local-models',det.open?'open':'closed');const title=document.createElement('summary');title.textContent=TEXTS.localFound(snapshot.models.length);det.append(title);local.append(det);for(const m of snapshot.models){const row=document.createElement('div');row.className='local-model-row';const info=document.createElement('span');info.textContent=`${m.name} · ${(m.size/1024**3).toFixed(2)} GB${m.decision?' · modelo de decisão':''}`;const choose=document.createElement('button');choose.className='secondary small';choose.textContent=m.decision?'Usar no Decisor':'Usar modelo';choose.onclick=m.decision?()=>{if(!snapshot?.decider?.running)$('decider-model').value=m.path;showView('llama');reveal('decider-card');}:()=>action(async()=>{ $('model').value=m.path;$('settings-model').value=m.path;updateModelDetail();await window.llama.selectModel(m.path);showView('llama');});row.append(info,choose);det.append(row);}}
+  const local=$('local-models');local.replaceChildren();if(snapshot?.models?.length){const det=document.createElement('details');det.id='local-models-details';det.open=localStorage.getItem('launcher.collapse.local-models')==='open';det.ontoggle=()=>localStorage.setItem('launcher.collapse.local-models',det.open?'open':'closed');const title=document.createElement('summary');title.textContent=TEXTS.localFound(snapshot.models.length);det.append(title);local.append(det);for(const m of snapshot.models){const row=document.createElement('div');row.className='local-model-row';const info=document.createElement('span');info.textContent=`${m.name} · ${(m.size/1024**3).toFixed(2)} GB${m.decision?' · modelo de decisão':''}`;const choose=document.createElement('button');choose.className='secondary small';choose.textContent=m.decision?'Usar no Decisor':'Usar modelo';choose.onclick=m.decision?()=>{if(!snapshot?.decider?.running)$('decider-model').value=m.path;showView('llama');reveal('decider-card');}:()=>action(async()=>{ $('model').value=m.path;$('settings-model').value=m.path;updateModelDetail();await chooseModel(m.path);showView('llama');});row.append(info,choose);det.append(row);}}
   if(h.gpuName){const gpu=document.createElement('div');gpu.className='hardware-note';gpu.textContent=`GPU detectada: ${h.gpuName}${h.gpuMemoryBytes?` · ${bytes(h.gpuMemoryBytes)} VRAM`:''}`;list.prepend(gpu);}
   const advice=$('engine-advice');advice.replaceChildren();for(const item of data.engines||[]){const card=document.createElement('article');const title=document.createElement('strong');title.textContent=item.title;const detail=document.createElement('p');detail.textContent=item.detail;const actions=document.createElement('div');actions.className='actions';for(const link of item.links||[]){const button=document.createElement('button');button.type='button';button.className='secondary small';button.textContent=link.label;button.onclick=()=>action(()=>window.llama.openEngineLink(link.kind));actions.append(button);}card.append(title,detail,actions);advice.append(card);}
   if(data.caution){const caution=document.createElement('p');caution.className='guidance-caution';caution.textContent=data.caution;list.append(caution);}
@@ -240,7 +247,7 @@ async function refresh(preferred?: string){snapshot=await window.llama.state();c
 
 $('nav-llama').onclick=()=>showView('llama');$('nav-monitor').onclick=()=>showView('monitor');$('nav-models').onclick=()=>showView('models');$('nav-settings').onclick=()=>showView('settings');$('open-settings').onclick=()=>showView('settings');$('open-models').onclick=()=>showView('models');
 $('finish-setup').onclick=()=>action(async()=>{await window.llama.completeSetup();await refresh();showView('llama');});
-$('model').addEventListener('change',async()=>{if(!await discardEdits()){restorePicks();return;}const path=$('model').value;$('settings-model').value=path;updateModelDetail();if(path)action(()=>window.llama.selectModel(path));});$('settings-model').addEventListener('change',async()=>{if(!await discardEdits()){restorePicks();return;}const path=$('settings-model').value;$('model').value=path;$('settings-engine').value='';updateModelDetail();if(path)action(()=>window.llama.selectModel(path));});
+$('model').addEventListener('change',async()=>{if(!await discardEdits()){restorePicks();return;}const path=$('model').value;$('settings-model').value=path;$('settings-engine').value='';updateModelDetail();if(path)action(()=>chooseModel(path));});$('settings-model').addEventListener('change',async()=>{if(!await discardEdits()){restorePicks();return;}const path=$('settings-model').value;$('model').value=path;$('settings-engine').value='';updateModelDetail();if(path)action(()=>chooseModel(path));});
 $('settings-engine').addEventListener('change',async()=>{if(!await discardEdits()){restorePicks();return;}updateModelDetail();});
 $('main-engine').addEventListener('change',()=>action(async()=>{const dir=$('main-engine').value;if(!dir||dir===mainEngineDir())return;if(!await discardEdits()){restorePicks();return;}
   try{await window.llama.setMainEngine(dir);}finally{await refresh();}
@@ -348,10 +355,10 @@ $('tune').onclick=()=>action(async()=>{const m=selectedSettingsModel();if(!m)thr
   finally{$('cancel-tune').hidden=true;updateEngineControls();}});
 $('cancel-tune').onclick=()=>action(async()=>{$('tuning-message').textContent='Cancelando o teste…';await window.llama.cancelTune();});
 $('save-settings-profile').onclick=()=>action(async()=>{const box=$('save-message');box.classList.remove('error');box.textContent='Salvando…';
-  const m=selectedSettingsModel(),dir=settingsEngineDir();
-  try{if(!m)throw Error('Selecione um modelo para salvar os ajustes.');snapshot.config=(await window.llama.saveProfile(m.path,settings(),dir)).config;dirty=false;fillReviewerEffort(snapshot);fillEngineSelects();updateModelDetail();}
+  const m=selectedSettingsModel(),dir=settingsEngineDir();let held='';
+  try{if(!m)throw Error('Selecione um modelo para salvar os ajustes.');const s=await window.llama.saveProfile(m.path,settings(),dir,true),moved=s.config.engineDir!==mainEngineDir();held=s.engineHeld||'';snapshot.config=s.config;dirty=false;fillReviewerEffort(snapshot);fillEngineSelects();updateModelDetail();if(moved)await refresh();}
   catch(error){box.textContent=error.message;box.classList.add('error');throw error;}
-  const text=`Perfil de ${m.name} para ${keyLabel(profileKeyFor(m,dir))} salvo às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.`;box.textContent=text;$('settings-message').textContent=text;$('message').textContent=text;});
+  const saved=installedEngines().find(e=>e.dir===dir),text=`Perfil de ${m.name} para ${keyLabel(profileKeyFor(m,dir))}${saved?.release?` · ${saved.release}`:''} salvo às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.${held?` O motor em uso não mudou: ${held}`:''}`;box.textContent=text;$('settings-message').textContent=text;$('message').textContent=text;});
 $('access-host').onchange=updateNetwork;
 $('show-key').onclick=()=>action(async()=>{if(!$('key-value').hidden){showKey('');return;}showKey(await window.llama.getKey());});
 $('copy-key').onclick=()=>action(async()=>{await window.llama.copyKey();message('Chave copiada. Evite colá-la em locais públicos.');});$('rotate-key').onclick=()=>action(async()=>{showKey(await window.llama.rotateKey());message('Nova chave criada. A anterior deixou de funcionar.');});

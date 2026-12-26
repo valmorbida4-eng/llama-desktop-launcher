@@ -81,7 +81,7 @@ interface RendererApi {
   openEngineLink(kind: string): Promise<string>;
   engineRecipe(modelPath: string, engineDir?: string): Promise<{title: string; note: string; settings: Record<string, string>} | null>;
   onEnginesChanged(callback: () => void): void;
-  saveProfile(modelPath: string, settings: ModelSettings, engineDir?: string): Promise<any>;
+  saveProfile(modelPath: string, settings: ModelSettings, engineDir?: string, keepEngine?: boolean): Promise<any>;
   importLegacyProfiles(): Promise<ImportedProfiles | null>;
   profilesExport(): Promise<string | null>;
   profilesImportRead(): Promise<ProfileImportRead | null>;

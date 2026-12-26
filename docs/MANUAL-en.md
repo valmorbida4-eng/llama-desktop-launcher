@@ -371,9 +371,9 @@ Differences from the launcher's page:
 
 ## 10. Per-model profiles
 
-Each model has its own profile, saved by its file or folder path. The profile is saved when you click **Salvar ajustes deste modelo** (Save this model's settings) and also when you start a server or chat with that model.
+Each model has one profile per engine type (Vulkan, CUDA, CPU…), saved by its file or folder path. The settings are in **Settings > 03 · Perfil do modelo** (Model profile), with **Modelo** (Model) and **Motor** (Engine) selectors, and are stored when you click **Salvar perfil e motor** (Save profile and engine). The **Llama** screen shows which profile will apply.
 
-On the **Llama** screen, the settings are in the **Ajustes avançados deste modelo** accordion, closed at first. In **Settings > 03 · Perfil do modelo**, the same fields are shown open, with a model selector.
+**Engine for each model:** saving also stores the chosen llama.cpp engine, marked in the list as **motor do modelo** (model's engine). When you pick that model, the launcher switches the main model to that engine. Two builds of the same type (two Vulkan builds, for example) share the same settings; the stored engine says which one to use. While the server, the chat or a role that follows the main engine is running, the engine does not change right away: the launcher tells you and uses the saved engine the next time the model starts. You can still switch the engine on the Llama screen for a test: that does not change what was saved.
 
 ### How the panel works
 

@@ -371,9 +371,9 @@ Diferenças em relação à página do launcher:
 
 ## 10. Perfis por modelo
 
-Cada modelo tem um perfil próprio, salvo pelo caminho do arquivo ou da pasta. O perfil é salvo quando você clica em **Salvar ajustes deste modelo** e também quando inicia um servidor ou uma conversa com aquele modelo.
+Cada modelo tem um perfil por tipo de motor (Vulkan, CUDA, CPU…), salvo pelo caminho do arquivo ou da pasta. Os ajustes ficam em **Configurações > 03 · Perfil do modelo**, com os seletores **Modelo** e **Motor**, e são gravados quando você clica em **Salvar perfil e motor**. A tela **Llama** mostra qual perfil vai valer.
 
-Na tela **Llama**, os ajustes ficam no acordeão **Ajustes avançados deste modelo**, fechado no início. Em **Configurações > 03 · Perfil do modelo**, os mesmos campos aparecem abertos, com um seletor de modelo.
+**Motor de cada modelo:** salvar guarda também o motor llama.cpp escolhido, que aparece na lista como **motor do modelo**. Ao escolher esse modelo, o launcher passa o principal para esse motor. Duas builds do mesmo tipo (dois Vulkan, por exemplo) dividem os mesmos ajustes; o motor salvo diz qual das duas usar. Com o servidor, a conversa ou um papel que segue o principal em execução, o motor não muda na hora: o launcher avisa e usa o motor salvo no próximo início do modelo. Você ainda pode trocar o motor na tela Llama para um teste: a troca não altera o que foi salvo.
 
 ### Como o painel funciona
 
