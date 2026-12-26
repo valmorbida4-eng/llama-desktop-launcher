@@ -7,15 +7,14 @@ Uma rodada das baterias (nota do corretor) e duas dos 5 testes novos (900 s e 30
 | Modelo | Nível | v1 | v2 curta | v2 longa | Baterias | Testes novos | Cortadas ou sem tempo | No teto de raciocínio | Minutos dos 10 | Mediana (s) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Muse Glimmer 30B UD-Q4_K_XL | low | 15/16 | 12/12 | 24/24 | **51/52** | **3/10** | 0 | — | 9,8 | 24 |
-| Muse Glimmer 30B UD-Q4_K_XL | medium | 16/16 | 12/12 | — | em andamento | **5/10** | 0 | — | 18,4 | 47 |
-| Muse Glimmer 30B UD-Q4_K_XL | high | — | — | — | em andamento | **9/10** | 0 | — | 25,0 | 101 |
+| Muse Glimmer 30B UD-Q4_K_XL | medium | 16/16 | 12/12 | 24/24 | **52/52** | **5/10** | 0 | — | 18,4 | 47 |
+| Muse Glimmer 30B UD-Q4_K_XL | high | 16/16 | 12/12 | 24/24 | **52/52** | **9/10** | 0 | — | 25,0 | 101 |
 | Muse Glimmer 30B UD-Q4_K_XL | xhigh (padrão) | 16/16 | 12/12 | 24/24 | **52/52** | **9/10** | 0 | — | 32,6 | 148 |
 | Qwen 3.8 27B UD-Q4_K_XL | low | 15/16 | 12/12 | 24/24 | **51/52** | **7/10** | 2 | — | 60,6 | 259 |
 | Qwen 3.8 27B UD-Q4_K_XL | medium | 15/16 | 12/12 | 24/24 | **51/52** | **6/10** | 2 | — | 61,5 | 247 |
 | Qwen 3.8 27B UD-Q4_K_XL | off | 13/16 | 12/12 | 23/24 | **48/52** | **2/10** | 0 | — | 3,8 | 8 |
 
-- **Muse Glimmer:** o nível pesa muito nos testes novos. O `high` empata com o `xhigh` em menos tempo.
-- **Muse no `medium` e no `high`:** as baterias ainda não terminaram.
+- **Muse Glimmer:** o nível pesa muito nos testes novos. O `high` empata com o `xhigh` em menos tempo, nas baterias e nos testes novos.
 - **Qwen 3.8 27B no `xhigh` (padrão):** 50/52 e 8/10; notas em `../testes-novos-qwen3.8-27b-notas.csv`.
 - **Qwen desligado:** 49/52 na nota revisada, porque o corretor recusou "Camberra".
 - Poucas rodadas por nível: diferença de 1 ou 2 acertos pode ser acaso.
