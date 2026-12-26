@@ -1,0 +1,11 @@
+﻿quando;motor;configuracao;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s
+2026-12-26T06:28:08.218Z;llama.cpp b13591;Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M-llamacpp;l-razao;1;cortado;;800,2;30000;37,7
+2026-12-26T06:40:29.221Z;llama.cpp b13591;Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M-llamacpp;l-deps-semver;1;cortado;;741;30000;40,8
+2026-12-26T06:53:13.583Z;llama.cpp b13591;Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M-llamacpp;l-mcdc;1;cortado;;764,3;30000;39,4
+2026-12-26T07:06:53.360Z;llama.cpp b13591;Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M-llamacpp;l-conciliacao-regras;1;cortado;;819,8;30000;36,9
+2026-12-26T07:19:55.771Z;llama.cpp b13591;Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M-llamacpp;l-agenda;1;cortado;;782,4;30000;38,5
+2026-12-26T07:33:45.881Z;llama.cpp b13591;Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M-llamacpp;l-razao;2;cortado;;830,1;30000;36,3
+2026-12-26T07:47:25.648Z;llama.cpp b13591;Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M-llamacpp;l-deps-semver;2;cortado;;819,7;30000;36,9
+2026-12-26T08:02:00.533Z;llama.cpp b13591;Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M-llamacpp;l-mcdc;2;cortado;;874,9;30000;34,4
+2026-12-26T08:14:31.371Z;llama.cpp b13591;Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M-llamacpp;l-conciliacao-regras;2;cortado;;750,8;30000;40,3
+2026-12-26T08:26:56.743Z;llama.cpp b13591;Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M-llamacpp;l-agenda;2;cortado;;745,3;30000;40,4

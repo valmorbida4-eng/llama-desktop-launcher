@@ -41,3 +41,4 @@ Em `ajustes/Qwen4-35B-A3B-UD-IQ4_XS.jsonl`, as medidas `cache2700-r1`, `cache310
 - `motores/`: PolyStrata (velocidade e qualidade) e Strata (só velocidade), de 23 e 24/12/2026.
 - `testes-novos/`: notas dos 5 testes novos (23 a 25/12/2026), sem enunciados nem respostas.
 - `magnitude/`: motor Magnitude 0.3.52 com o Qwen4, o Ornith e o Inkling 2 (25/12/2026).
+- `cascade-3/`: Nemotron Cascade 3 com pensamento sem limite, limitado e desligado, e janelas cheias de 32K a 512K (26/12/2026).

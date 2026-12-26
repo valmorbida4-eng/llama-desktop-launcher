@@ -147,3 +147,15 @@ Notas uma a uma em `notas-modelos-novos.csv`.
 
 Argumentos: `--vram-pool --vram-reserve-mib 256 --threads 8 --kv q8_0`, com a variável `STRATA_POLY_MIRROR=0`. Notas uma a uma em `notas-nano-95b.csv`.
 <!-- /nano-95b -->
+
+<!-- cascade-3 -->
+## Nemotron Cascade 3 30B
+
+26/12/2026, com o limite maior (900 s, 30.000 tokens, contexto de 40960).
+
+| Configuração | Motor | Acertos | `l-razao` | `l-deps-semver` | `l-mcdc` | `l-conciliacao` | `l-agenda` | tok/s | Tempo mediano |
+|---|---|---|---|---|---|---|---|---|---|
+| Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M-llamacpp | llama.cpp b13591 | 0/10 | cortado / cortado | cortado / cortado | cortado / cortado | cortado / cortado | cortado / cortado | 38,1 | 791 s |
+
+Nas 10 respostas o modelo gastou os 30.000 tokens raciocinando. Argumentos: os mesmos do Nemotron 3.5 Lightning. Notas uma a uma em `notas-cascade-3.csv`.
+<!-- /cascade-3 -->

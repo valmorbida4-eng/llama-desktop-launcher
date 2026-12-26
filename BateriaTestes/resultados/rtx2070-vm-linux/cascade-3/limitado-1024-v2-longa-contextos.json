@@ -1,0 +1,91 @@
+{
+  "model": "Nemotron-Cascade-3/Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M.gguf",
+  "ctx": 28672,
+  "bateria": "v2",
+  "nivel": "longa",
+  "maxTokens": 6000,
+  "ctxLongo": [
+    "16k",
+    "24k"
+  ],
+  "resumo": {
+    "ok": 4,
+    "errado": 0,
+    "cortado": 0,
+    "manual": 0,
+    "erro": 0,
+    "pulado": 0,
+    "automaticos": 4,
+    "secs": 228.1
+  },
+  "results": [
+    {
+      "id": "c-contexto-2k",
+      "area": "Contexto longo",
+      "nivel": "curta",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 28,
+      "tokens": 1004,
+      "promptTokens": 1436,
+      "reasoningChars": 2065,
+      "finish": "stop",
+      "tg": 42.6,
+      "pp": 323.9,
+      "answer": "Resposta: Rio Verde, 649",
+      "error": ""
+    },
+    {
+      "id": "l-contexto-8k",
+      "area": "Contexto longo",
+      "nivel": "longa",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 37.8,
+      "tokens": 646,
+      "promptTokens": 7709,
+      "reasoningChars": 2048,
+      "finish": "stop",
+      "tg": 41,
+      "pp": 348.4,
+      "answer": "O registro mostra que o caminhão com a placa **LPE-2973** (o que transportou a carga com o selo de prioridade **safira**) saiu de Pelotas para **Blumenau**, levando **871** caixas.\n\n**Resposta: Blumenau, 871**",
+      "error": ""
+    },
+    {
+      "id": "x-contexto-16k",
+      "area": "Contexto longo",
+      "nivel": "ctx-16k",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 61.2,
+      "tokens": 559,
+      "promptTokens": 16541,
+      "reasoningChars": 1874,
+      "finish": "stop",
+      "tg": 40.5,
+      "pp": 348.6,
+      "answer": "Resposta: Imperatriz, 637",
+      "error": ""
+    },
+    {
+      "id": "x-contexto-24k",
+      "area": "Contexto longo",
+      "nivel": "ctx-24k",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 101.1,
+      "tokens": 1162,
+      "promptTokens": 24872,
+      "reasoningChars": 3658,
+      "finish": "stop",
+      "tg": 40.2,
+      "pp": 344.9,
+      "answer": "A nota de observação indica que a carga com o selo de prioridade safira estava no caminhão de placa **KKV-5553**.\n\nProcurando o registro correspondente a esse caminhão, encontramos o **Registro 150**:\n> \"o caminhão de placa KKV-5553 saiu de Caxias do Sul para Sobral levando 360 caixas de ferramentas\"\n\nPortanto, o destino foi Sobral e o número de caixas foi 360.\n\nResposta: Sobral, 360",
+      "error": ""
+    }
+  ]
+}

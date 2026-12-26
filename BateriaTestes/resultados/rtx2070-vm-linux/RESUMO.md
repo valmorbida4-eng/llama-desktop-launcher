@@ -135,6 +135,7 @@ Placa a 165 W. "Revisada" soma só as respostas certas que o corretor recusou.
 | Gemma 4 12B QAT UD-Q4_K_XL | llama.cpp, todo na placa, KV q8 | 16/16 | 12/12 | 20/24 | 48/52 | 48/52 | 3/10 | 42,5 |
 | Nemotron 3.5 Lightning 30B-A3B UD-Q3_K_XL | llama.cpp, cache de especialistas 3100 MiB, KV q4 | 16/16 | 11/12 | 19/24 | 46/52 | 46/52 | 4/10 | 45,6 |
 | gpt-oss-20b Q4_K_M | llama.cpp, `-fit on` | 13/16 | 12/12 | 19/24 | 44/52 | 45/52 | não fez | 33,8 |
+| Nemotron Cascade 3 30B-A3B Q4_K_M (26/12) | llama.cpp, cache de especialistas 3100 MiB, KV q4 | 14/16 | 9/12 | 11/24 | 34/52 | 34/52 | 0/10 | 37,1 |
 
 Nenhum supera o Qwen4 (51/52 revisada no llama.cpp, 6/10 nos testes novos com o limite maior, e mais rápido no PolyStrata).
 
@@ -147,6 +148,7 @@ Janela cheia: códigos achados · leitura / resposta em tok/s.
 | Gemma 4 12B QAT UD-Q4_K_XL | 3/3 · 731 / 34,6 | 3/3 · 577 / 30,2 | 3/3 · 402 / 22,8 |
 | Nemotron 3.5 Lightning 30B-A3B UD-Q3_K_XL | 3/3 · 426 / 37,7 | 3/3 · 411 / 34,2 | 3/3 · 386 / 25,9 |
 | gpt-oss-20b Q4_K_M | 3/3 · 844 / 32,8 | 3/3 · 713 / 27,9 | 3/3 · 515 / 22,4 |
+| Nemotron Cascade 3 30B-A3B Q4_K_M | 0/3 · 339 / 33,4 | não fez | não fez |
 
 - **Gemma 4 12B:** com KV q8, faltou memória na placa para 128K. A medida de 128K usa KV q4.
 - **Ajustes no PolyStrata (só `--vram-pool`, com `--threads 8`, e com `--threads 8 --window 6`), em tok/s:** Qwen3.6 36,0, 46,1 e 38,8; LFM2.5 24B 69,2, 66,2 e 60,4.
@@ -159,5 +161,6 @@ Janela cheia: códigos achados · leitura / resposta em tok/s.
 - **Limite maior nos 5 testes novos:** com 900 s e 30.000 tokens, os cinco modelos no PolyStrata empataram em 6/10; o Qwen4 é o mais rápido deles. Tabela em [testes-novos/README.md](testes-novos/README.md).
 - **PolyStrata com 64K e 128K cheios:** os cinco modelos acharam os três códigos. O Qwen4 é o mais rápido na resposta. Tabela em [motores/README.md](motores/README.md).
 - **PolyStrata com 256K e 512K cheios:** o Qwen4 passou com 256K usando `--kv q8_0` (682 tok/s de leitura) e não coube com 512K; o Nano 95B passou nos dois. Tabela em [motores/README.md](motores/README.md).
+- **Nemotron Cascade 3 30B (26/12/2026):** 34/52 no ajuste padrão, porque raciocina até o limite de tokens e não responde. Com `--reasoning-budget` e a amostragem da NVIDIA fez 46/52; com o pensamento desligado, 24/52. Com 8K de folga para a resposta, passou de 32K a 256K cheios e falhou em 512K. Detalhes em [cascade-3/README.md](cascade-3/README.md).
 - **Magnitude 0.3.52:** mais lento que o PolyStrata em conversa curta nos três modelos testados, e o motor caiu uma vez com o Qwen4, sem repetir em mais duas rodadas (12/12 nas duas). Detalhes em [magnitude/README.md](magnitude/README.md).
 <!-- /modelos-novos -->
