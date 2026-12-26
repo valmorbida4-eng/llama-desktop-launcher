@@ -13,7 +13,7 @@ RTX 2070 8 GB com i7-9700K e 32 GB (Debian), 26/12/2026. Arquivo Q4_K_M, llama.c
 - **A nota comparável com os outros modelos é a do padrão, 29/52.** A v2 longa dessa linha é a rodada refeita, que substitui a primeira (7/24).
 - **A última linha é a mesma receita da VM Linux**, com `--reasoning-budget` de 2.048 na v1 e na v2 curta, 4.096 na v2 longa e 1.024 nas 4 perguntas de contexto. Deu 46/52 nas duas máquinas.
 - Nas linhas "Padrão", o contexto fica comprimido (KV `q4_0`). Os valores da NVIDIA e o KV `f16` mudaram juntos: não dá para separar o efeito de cada um.
-- **Testes novos, no ajuste padrão:** não passou. Interrompido com 6 respostas feitas e nenhuma certa. As notas por resposta não estão nesta pasta.
+- **Testes novos, no ajuste padrão:** não passou. Interrompido com 6 respostas feitas e nenhuma certa: 4 passaram de 900 s e 2 foram cortadas em 30.000 tokens. As outras 4 não rodaram. Notas em `testes-novos-notas.csv`; enunciados, respostas e gabaritos não são publicados.
 - Uma rodada por ajuste.
 
 ## Contexto cheio, com 8 mil tokens livres para a resposta

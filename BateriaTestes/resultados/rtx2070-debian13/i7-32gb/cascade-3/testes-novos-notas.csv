@@ -1,0 +1,7 @@
+﻿maquina;modelo;motor;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+RTX 2070 (i7);Nemotron-Cascade-3-30B-A3B-Q4_K_M-40K-cache3100;cuda-b13591;l-razao;1;tempo;;900;28559;31,9;900
+RTX 2070 (i7);Nemotron-Cascade-3-30B-A3B-Q4_K_M-40K-cache3100;cuda-b13591;l-deps-semver;1;tempo;;900;28777;32,2;900
+RTX 2070 (i7);Nemotron-Cascade-3-30B-A3B-Q4_K_M-40K-cache3100;cuda-b13591;l-mcdc;1;cortado;;837,7;30000;36;900
+RTX 2070 (i7);Nemotron-Cascade-3-30B-A3B-Q4_K_M-40K-cache3100;cuda-b13591;l-conciliacao-regras;1;tempo;;900;29755;33,3;900
+RTX 2070 (i7);Nemotron-Cascade-3-30B-A3B-Q4_K_M-40K-cache3100;cuda-b13591;l-agenda;1;cortado;;570,6;30000;52,9;900
+RTX 2070 (i7);Nemotron-Cascade-3-30B-A3B-Q4_K_M-40K-cache3100;cuda-b13591;l-razao;2;tempo;;900;27909;31,2;900
