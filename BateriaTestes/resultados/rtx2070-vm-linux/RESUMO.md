@@ -9,7 +9,7 @@ llama.cpp b13591 (CUDA 12.8). Condições e limites de energia no `README.md`.
 - **Programação:** Qwen4. O Flint v1.1 (45/52) é melhor que o Coder-30B e o Coder-7B, mas demora mais e acertou menos que o Qwen4.
 - **Leve, todo na placa: Gemma 4 E4B** (84,4 tok/s, 46/52, 128K).
 - **Motor PolyStrata:** mais rápido que o llama.cpp nos cinco modelos testados (Qwen4, Tiel-Coder, Ornith, Flint e Inkling 2), sem perder nota nas baterias. O Qwen4 precisa estar no SSD: [motores/README.md](motores/README.md).
-- **Maior acerto nos testes difíceis: Mistral 5 Nano 95B de 2 bits, no PolyStrata.** 10/10 nos 5 testes novos (os outros modelos ficaram em até 6/10) e 49/52 nas baterias, a 48,5 tok/s. Exige `STRATA_POLY_MIRROR=0`, lê textos longos devagar (105 a 117 tok/s; 128K passou no teste dos três códigos, mas levou 19 min) e atende uma sessão por vez: [motores/README.md](motores/README.md).
+- **Maior acerto nos testes difíceis: Mistral 5 Nano 95B de 2 bits, no PolyStrata.** 10/10 nos 5 testes novos (os outros modelos ficaram em até 6/10) e 49/52 nas baterias, a 48,5 tok/s. Exige `STRATA_POLY_MIRROR=0`, lê textos longos devagar (105 a 117 tok/s; passou no teste dos três códigos com 128K, 256K e 512K, mas levou 19 min, 42 min e 1 h 45 min) e atende uma sessão por vez: [motores/README.md](motores/README.md).
 - **Muse-Glimmer 1.5 30B: não serve nesta placa.** Ficou entre 4 e 6 tok/s.
 
 ## Notas
@@ -158,5 +158,6 @@ Janela cheia: códigos achados · leitura / resposta em tok/s.
 
 - **Limite maior nos 5 testes novos:** com 900 s e 30.000 tokens, os cinco modelos no PolyStrata empataram em 6/10; o Qwen4 é o mais rápido deles. Tabela em [testes-novos/README.md](testes-novos/README.md).
 - **PolyStrata com 64K e 128K cheios:** os cinco modelos acharam os três códigos. O Qwen4 é o mais rápido na resposta. Tabela em [motores/README.md](motores/README.md).
+- **PolyStrata com 256K e 512K cheios:** o Qwen4 passou com 256K usando `--kv q8_0` (682 tok/s de leitura) e não coube com 512K; o Nano 95B passou nos dois. Tabela em [motores/README.md](motores/README.md).
 - **Magnitude 0.3.52:** mais lento que o PolyStrata em conversa curta nos três modelos testados, e o motor caiu uma vez com o Qwen4, sem repetir em mais duas rodadas (12/12 nas duas). Detalhes em [magnitude/README.md](magnitude/README.md).
 <!-- /modelos-novos -->

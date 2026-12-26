@@ -136,3 +136,31 @@ A leitura não melhorou com `--prompt-batch` 2048 ou 4096, `STRATA_NEMO_ROUTE_GP
 
 Medidas em `medidas-nano-95b.jsonl`. As linhas `8k-base`, `8k-kv-q8` e `8k-sem-trocas` são da primeira tentativa, com o modelo ainda frio.
 <!-- /nano-95b -->
+
+## Janela cheia de 256K e 512K
+
+25 e 26/12/2026, placa em 165 W, decisor `lev-Q4_K_M` no processador, sem revisor, 1 sessão. O teste esconde três códigos no texto e pede os três no fim.
+
+| Modelo e contexto (KV) | 256K cheio | 512K cheio |
+|---|---|---|
+| Qwen4 35B, KV `fp16` (padrão) | falhou: falta de VRAM | falhou: falta de VRAM |
+| Qwen4 35B, KV `q8_0` | **3/3** (239.355 tokens) | falhou: falta de VRAM |
+| Nano 95B, KV `q8_0` | **3/3** (249.237 tokens) | **3/3** (508.781 tokens) |
+
+| Nos testes que passaram | Qwen4 `q8_0` 256K | Nano 256K | Nano 512K |
+|---|---|---|---|
+| Leitura | **682 tok/s** | 97,8 tok/s | 80,6 tok/s |
+| Tempo até a resposta | **5 min 52 s** | 42 min 30 s | 1 h 45 min |
+| Resposta na janela cheia | 35,1 tok/s | 25,7 tok/s | 18,0 tok/s |
+| Perguntas curtas (mediana de 8) | 73,2 tok/s | 48,9 tok/s | 50,0 tok/s |
+| Perguntas curtas com o decisor trabalhando | 31 a 40 tok/s | 18 a 23 tok/s | 20 a 24 tok/s |
+| Decisão com o principal parado | 1,9 s | 1,8 s | 1,8 s |
+| Decisão com o principal respondendo | 4,7 a 7,0 s | 5,8 a 9,4 s | 6,8 a 8,1 s |
+| VRAM | 7.560 MiB | 7.488 MiB | 7.488 MiB |
+| RAM disponível mínima | 10,2 GB | 23,6 GB | 23,7 GB |
+
+- Com 256K e 512K configurados, o Qwen4 carrega e responde perguntas curtas em todos os casos. A falha só aparece quando o texto enche a janela: em `fp16`, ao ampliar o contexto para 200.704 linhas; em `q8_0`, para 331.776 linhas.
+- As baterias de qualidade do Qwen4 não foram repetidas com `--kv q8_0`.
+- O Nano usou `STRATA_POLY_MIRROR=0`. Ajustes: Nano no poly.18 com `--vram-pool --vram-reserve-mib 256 --threads 8 --kv q8_0`; Qwen4 no poly.17 com `--vram-pool --vram-reserve-mib 256 --threads 8 --window 6`, mais `--kv q8_0` onde indicado.
+
+Medidas em `medidas-contexto-grande.jsonl`.
