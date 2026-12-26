@@ -1,6 +1,6 @@
 # Os 5 testes novos nas máquinas locais e no Colab
 
-23 a 25/12/2026. Cinco testes, 2 rodadas por modelo. Só nota 100 é acerto (✓); os números são nota parcial. **Atenção:** o PolyStrata e o Basalt encerram o raciocínio perto de 22.500 tokens (75% do limite de 30.000) e mandam o modelo responder. No llama.cpp, o raciocínio vai até os 30.000 e, se não terminar, a resposta conta como cortada. Quase todas as respostas encerradas assim saíram erradas, então não compare os acertos entre motores diretamente. "cortado" passou do limite de tokens e "tempo", do limite de segundos: não são resposta errada.
+23 a 26/12/2026. Cinco testes, 2 rodadas por modelo. Só nota 100 é acerto (✓); os números são nota parcial. **Atenção:** o PolyStrata e o Basalt encerram o raciocínio perto de 22.500 tokens (75% do limite de 30.000) e mandam o modelo responder. No llama.cpp, o raciocínio vai até os 30.000 e, se não terminar, a resposta conta como cortada. Quase todas as respostas encerradas assim saíram erradas, então não compare os acertos entre motores diretamente. "cortado" passou do limite de tokens e "tempo", do limite de segundos: não são resposta errada.
 
 Limite atual: 900 s e 30.000 tokens. Na A100 e nas RTX 2070 a primeira rodada usou 300 s e 12.000; as cortadas foram refeitas e vale a segunda. A coluna `limite_s` do CSV mostra o limite de cada resposta. Com 2 rodadas, diferença de 1 ou 2 acertos é empate.
 
@@ -105,5 +105,15 @@ A referência na nuvem está em [nuvem-referencia](../nuvem-referencia/README.md
 | Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL | polystrata-poly16 | 3/10 | 75 / 88 | 65 / ✓ | 0 / 81 | ✓ / ✓ | 6 / 0 | 52 |
 | gemma-4-E4B-it-Q4_K_M | llamacpp-b13023 | 2/10 | 88 / ✓ | 23 / 92 | 0 / 1 | 98 / ✓ | 4 / 10 | 39 |
 | Qwen2.5-Coder-7B-Instruct-Q4_K_M | llamacpp-b13023 | 0/10 | 0 / 0 | 0 / 23 | 1 / 1 | 33 / 33 | 10 / 14 | 21 |
+
+## RX 6600 8 GB (Windows)
+
+| Modelo | Motor | Acertos | `l-razao` | `l-deps-semver` | `l-mcdc` | `l-conciliacao-regras` | `l-agenda` | tok/s |
+|---|---|---|---|---|---|---|---|---|
+| NemoChonk-Nano-95B-A7B-UD-IQ2_XXS | polystrata-0.2.20-poly.18 | 8/10 | ✓ / ✓ | ✓ / ✓ | ✓ / tempo | ✓ / 83 | ✓ / ✓ | 24 |
+| Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M | llamacpp-b13468-vulkan | 2/10 | tempo / ✓ | ✓ / tempo | tempo / tempo | tempo / 48 | tempo / tempo | 18 |
+| Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M | llamacpp-b13468-vulkan-pensamento-10000 | 0/3 | 75 / — | 23 / — | 18 / — | — / — | — / — | 17 |
+
+A última linha é uma rodada com o raciocínio limitado a 10.000 tokens (`--reasoning-budget`), interrompida depois de 3 erros seguidos. "—" não rodou.
 
 Dados completos das notas: [notas.csv](notas.csv).

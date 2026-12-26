@@ -699,3 +699,26 @@ RTX 3060 Laptop 6 GB (notebook);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly16;l-deps
 RTX 3060 Laptop 6 GB (notebook);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly16;l-mcdc;2;errado;93,23;410,3;21367;52,5;900
 RTX 3060 Laptop 6 GB (notebook);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly16;l-conciliacao-regras;2;certo;100;59,6;2704;51;900
 RTX 3060 Laptop 6 GB (notebook);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly16;l-agenda;2;certo;100;400,2;22653;57;900
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;l-razao;1;certo;100;122,6;2304;21,1;900
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;l-deps-semver;1;certo;100;289,9;6649;24;900
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;l-mcdc;1;certo;100;671,4;16028;24,1;900
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;l-conciliacao-regras;1;certo;100;263,1;5523;22,1;900
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;l-agenda;1;certo;100;381,9;9162;24,4;900
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;l-razao;2;certo;100;80,5;1703;23,2;900
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;l-deps-semver;2;certo;100;290,4;6717;24,2;900
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;l-mcdc;2;tempo;;900;22329;25;900
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;l-conciliacao-regras;2;errado;82,5;310,8;6637;22,4;900
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;l-agenda;2;certo;100;620,4;13997;22,8;900
+RX 6600 8 GB (Windows);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13468-vulkan;l-razao;1;tempo;;900;15790;17,7;900
+RX 6600 8 GB (Windows);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13468-vulkan;l-deps-semver;1;certo;100;666;11722;17,8;900
+RX 6600 8 GB (Windows);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13468-vulkan;l-mcdc;1;tempo;;900;15681;17,5;900
+RX 6600 8 GB (Windows);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13468-vulkan;l-conciliacao-regras;1;tempo;;900;15481;17,5;900
+RX 6600 8 GB (Windows);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13468-vulkan;l-agenda;1;tempo;;900;15635;17,5;900
+RX 6600 8 GB (Windows);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13468-vulkan;l-razao;2;certo;100;545,6;9662;17,9;900
+RX 6600 8 GB (Windows);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13468-vulkan;l-deps-semver;2;tempo;;900;15860;17,8;900
+RX 6600 8 GB (Windows);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13468-vulkan;l-mcdc;2;tempo;;900;15951;17,8;900
+RX 6600 8 GB (Windows);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13468-vulkan;l-conciliacao-regras;2;errado;47,5;676,8;11880;17,9;900
+RX 6600 8 GB (Windows);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13468-vulkan;l-agenda;2;tempo;;900;15924;17,8;900
+RX 6600 8 GB (Windows);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13468-vulkan-pensamento-10000;l-razao;1;errado;75;475,1;8107;17,4;900
+RX 6600 8 GB (Windows);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13468-vulkan-pensamento-10000;l-deps-semver;1;errado;23;589,4;10165;17,5;900
+RX 6600 8 GB (Windows);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M;llamacpp-b13468-vulkan-pensamento-10000;l-mcdc;1;errado;18,31;595,8;10282;17,4;900

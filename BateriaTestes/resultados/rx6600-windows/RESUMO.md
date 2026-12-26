@@ -120,6 +120,31 @@ PolyStrata 0.2.20-poly.15, com a mesma configuração final. Docker fechado e os
 - Em prompt curto, o Tiel e o Ornith geram a 45 a 46 tok/s, e o Qwen4, a 28. Em documento longo, o Qwen4 é o melhor: a leitura quase não cai até 128K.
 - A RAM livre ao longo dos testes está em `medicoes/10-memoria-qwen4-rodada2.csv` e `medicoes/11-memoria-contexto-3codigos.csv`.
 
+## Mistral 5 Nano e Cascade 3 (25 e 26/12/2026)
+
+Docker, WSL e os outros programas fechados; cerca de 22,5 GB de RAM livre antes de carregar.
+
+- **Mistral 5 Nano** (NemoChonk Nano 95B-A7B, UD-IQ2_XXS): PolyStrata 0.2.20-poly.18, KV q8_0, 6 threads. 5 testes novos: **8/10**, a 21 a 25 tok/s.
+- **Cascade 3** (Nemotron-Labs-Cascade-3-30B-A3B, Q4_K_M): llama.cpp b13468 Vulkan. 5 testes novos: **2/10**, com 7 respostas acima de 900 s, a 17 a 18 tok/s. Com o raciocínio limitado a 10.000 tokens, errou as 3 que rodaram. **Não aprovado nesta placa.**
+
+As notas por teste estão em [testes-novos-locais](../testes-novos-locais/README.md).
+
+**Contexto com 3 códigos** (cerca de 90% da janela, uma rodada por janela):
+
+| Modelo | Janela | Códigos | Leitura | Até o 1º token | Geração com a janela cheia |
+|---|---|---|---|---|---|
+| Mistral 5 Nano | 32K | 3/3 | 151 tok/s | 195 s | 19,3 tok/s |
+| Mistral 5 Nano | 64K | 3/3 | 134 | 436 s | 18,8 |
+| Mistral 5 Nano | 128K | 3/3 | 121 | 972 s | 16,5 |
+| Mistral 5 Nano | 256K | 3/3 | 111 | 2.123 s | 15,3 |
+| Cascade 3 | 32K | 3/3 | 90 | 328 s | 16,9 |
+| Cascade 3 | 64K | 3/3 | 39 | 1.503 s | 16,9 |
+| Cascade 3 | 128K | 3/3 | 24 | 4.849 s | 15,5 |
+| Cascade 3 | 256K | falhou | — | — | RAM livre abaixo de 0,6 GB |
+
+- **Mistral, RAM a partir de 64K:** o motor mantém mapeadas as páginas do arquivo do modelo, e a RAM livre some durante a leitura. Três tentativas em 64K pararam na trava de 0,6 GB do teste. Os resultados de 64K em diante usam `--conversation-cache-mib 0` e um script que devolvia essas páginas ao Windows (`EmptyWorkingSet`) abaixo de 2 GB livres. A memória própria do motor ficou em cerca de 3,3 GB.
+- **Cascade, configuração estável:** `--load-mode none -fitt 1536 --no-host --no-repack -ctxcp 4 --cache-ram 0`. Sem `--no-host`, a memória fixada do driver acabava e o servidor dava erro. Com `-ub 2048`, o driver caiu na leitura de 64K; de 64K em diante foi usado `-b 512 -ub 512`.
+
 ## Tipos de teste feitos
 
 1. **Velocidade, modelo sozinho:** geração (tok/s) com o modelo aquecido em pergunta curta e em prompt longo (~7K tokens); leitura de prompt; tempo total do texto longo; RAM livre e VRAM usada.
