@@ -1,0 +1,83 @@
+[
+ {
+  "ajuste": "t8-kvq8",
+  "carga_s": 5,
+  "ok": true,
+  "tg": [
+   37.2,
+   40.0,
+   45.4,
+   45.7,
+   44.6,
+   41.3,
+   41.5,
+   44.3,
+   40.3,
+   42.8
+  ],
+  "media4": 42.2,
+  "leitura": {
+   "prompt_n": 2809,
+   "prompt_per_second": 90.3
+  },
+  "ssd_gb": 0.5,
+  "vram": 7497,
+  "ram_livre": 28.7,
+  "swap": 0.12,
+  "amostra": ""
+ },
+ {
+  "ajuste": "t7-kvq8",
+  "carga_s": 4,
+  "ok": true,
+  "tg": [
+   38.6,
+   40.6,
+   43.4,
+   43.5,
+   44.2,
+   40.6,
+   41.8,
+   42.1,
+   39.5,
+   42.1
+  ],
+  "media4": 41.4,
+  "leitura": {
+   "prompt_n": 2809,
+   "prompt_per_second": 82.3
+  },
+  "ssd_gb": 0.0,
+  "vram": 7497,
+  "ram_livre": 28.8,
+  "swap": 0.12,
+  "amostra": ""
+ },
+ {
+  "ajuste": "t8-kvfp16",
+  "carga_s": 4,
+  "ok": true,
+  "tg": [
+   39.5,
+   42.7,
+   43.1,
+   44.9,
+   48.8,
+   42.8,
+   44.6,
+   44.9,
+   42.4,
+   44.6
+  ],
+  "media4": 44.1,
+  "leitura": {
+   "prompt_n": 2809,
+   "prompt_per_second": 90.4
+  },
+  "ssd_gb": 0.1,
+  "vram": 7497,
+  "ram_livre": 28.8,
+  "swap": 0.12,
+  "amostra": ""
+ }
+]

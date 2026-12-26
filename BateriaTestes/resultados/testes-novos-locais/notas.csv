@@ -629,6 +629,16 @@ RTX 2070 (i7);Inkling-2-Mini-IQ3_S-llamacpp-16K-fit;cuda-b13023;l-deps-semver;2;
 RTX 2070 (i7);Inkling-2-Mini-IQ3_S-llamacpp-16K-fit;cuda-b13023;l-mcdc;2;tempo;;300;3477;11,7;300
 RTX 2070 (i7);Inkling-2-Mini-IQ3_S-llamacpp-16K-fit;cuda-b13023;l-conciliacao-regras;2;tempo;;300;3469;11,6;300
 RTX 2070 (i7);Inkling-2-Mini-IQ3_S-llamacpp-16K-fit;cuda-b13023;l-agenda;2;tempo;;300;3473;11,7;300
+RTX 2070 (i7);Mistral-5-Nano-95B-UD-IQ2_XXS-40K-PolyStrata-poly18;PolyStrata-v0.2.20-poly.18;l-razao;1;certo;100;56,3;2006;44,1;900
+RTX 2070 (i7);Mistral-5-Nano-95B-UD-IQ2_XXS-40K-PolyStrata-poly18;PolyStrata-v0.2.20-poly.18;l-deps-semver;1;certo;100;131,9;5074;45,3;900
+RTX 2070 (i7);Mistral-5-Nano-95B-UD-IQ2_XXS-40K-PolyStrata-poly18;PolyStrata-v0.2.20-poly.18;l-mcdc;1;certo;100;506,1;22674;45,5;900
+RTX 2070 (i7);Mistral-5-Nano-95B-UD-IQ2_XXS-40K-PolyStrata-poly18;PolyStrata-v0.2.20-poly.18;l-conciliacao-regras;1;errado;82,5;162,1;6185;43,7;900
+RTX 2070 (i7);Mistral-5-Nano-95B-UD-IQ2_XXS-40K-PolyStrata-poly18;PolyStrata-v0.2.20-poly.18;l-agenda;1;certo;100;290,1;12795;45,4;900
+RTX 2070 (i7);Mistral-5-Nano-95B-UD-IQ2_XXS-40K-PolyStrata-poly18;PolyStrata-v0.2.20-poly.18;l-razao;2;certo;100;57;2081;45;900
+RTX 2070 (i7);Mistral-5-Nano-95B-UD-IQ2_XXS-40K-PolyStrata-poly18;PolyStrata-v0.2.20-poly.18;l-deps-semver;2;certo;100;177,1;7063;45;900
+RTX 2070 (i7);Mistral-5-Nano-95B-UD-IQ2_XXS-40K-PolyStrata-poly18;PolyStrata-v0.2.20-poly.18;l-mcdc;2;certo;100;399,5;17808;45,5;900
+RTX 2070 (i7);Mistral-5-Nano-95B-UD-IQ2_XXS-40K-PolyStrata-poly18;PolyStrata-v0.2.20-poly.18;l-conciliacao-regras;2;errado;87,5;163,9;6231;43,5;900
+RTX 2070 (i7);Mistral-5-Nano-95B-UD-IQ2_XXS-40K-PolyStrata-poly18;PolyStrata-v0.2.20-poly.18;l-agenda;2;certo;100;330,6;14618;45,3;900
 RTX 3060 Laptop 6 GB (notebook);gemma-4-E4B-it-Q4_K_M;llamacpp-b13023;l-razao;1;errado;87,5;51;3461;69,3;900
 RTX 3060 Laptop 6 GB (notebook);gemma-4-E4B-it-Q4_K_M;llamacpp-b13023;l-deps-semver;1;errado;23;76,3;5147;68;900
 RTX 3060 Laptop 6 GB (notebook);gemma-4-E4B-it-Q4_K_M;llamacpp-b13023;l-mcdc;1;errado;0;137;9208;67,4;900

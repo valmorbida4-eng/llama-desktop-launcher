@@ -76,6 +76,7 @@ A referência na nuvem está em [nuvem-referencia](../nuvem-referencia/README.md
 
 | Modelo | Motor | Acertos | `l-razao` | `l-deps-semver` | `l-mcdc` | `l-conciliacao-regras` | `l-agenda` | tok/s |
 |---|---|---|---|---|---|---|---|---|
+| Mistral-5-Nano-95B-UD-IQ2_XXS-40K-PolyStrata-poly18 | PolyStrata-v0.2.20-poly.18 | 8/10 | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | 83 / 88 | ✓ / ✓ | 45 |
 | Qwen4-35B-A3B-UD-IQ4_XS-2x64K-cache-2700 | cuda-b13023 | 6/10 | ✓ / ✓ | ✓ / ✓ | cortado / cortado | ✓ / 85 | ✓ / cortado | 45 |
 | Tiel-Coder-35B-A3B-IQ3_XXS-64K-cache-especialistas | cuda-b13023 | 5/10 | ✓ / ✓ | ✓ / 80 | cortado / cortado | ✓ / ✓ | cortado / cortado | 48 |
 | Ornith-1.5-35B-A3B-I-Compact-64K-PolyStrata-poly17 | PolyStrata-v0.2.20-poly.17 | 5/10 | ✓ / 75 | ✓ / ✓ | 0 / 59 | ✓ / ✓ | 6 / 6 | 68 |
