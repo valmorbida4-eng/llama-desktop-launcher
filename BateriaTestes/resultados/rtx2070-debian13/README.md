@@ -8,6 +8,7 @@ Parciais, salvos para revisão antes de subir para a `main`. Launcher 0.31.3, mo
 - `v1-conjuntos/`: bateria v1 pelo conjunto do launcher (Principal + Revisor e/ou Decisor). `*.events.jsonl` registra o que o Decisor conferiu e o que o Revisor refez. Só as 3 primeiras de 9 combinações estão aqui; o resto ainda está rodando.
 - `ajustes/`: medições do ajuste de cada modelo sozinho (velocidade de geração e leitura, carga em ~80% do contexto, VRAM).
 - `i7-32gb/`: a mesma placa com i7-9700K e 32 GB: combinações (v1), janelas de 192K e 256K, v2 curta no PolyStrata e no Magnitude, ajustes e teste de carga.
+- `i7-32gb/cascade-3/`: Nemotron Cascade 3 em cinco ajustes de raciocínio e janelas cheias de 32K a 512K (26/12/2026).
 - `RESUMO.md`: tabela e revisão dos erros da primeira rodada.
 
 Os erros "Camberra", "23" na conta e "100 minutos" na explicação são falsos erros do corretor da v1; a v2 corrige isso.
