@@ -1,6 +1,6 @@
 # Placas alugadas (Vast.ai)
 
-Medidas de 24 e 25/12/2026. Comece por [COMPARACAO-DAS-PLACAS.md](COMPARACAO-DAS-PLACAS.md), [COMPARACAO-MUSE-GLIMMER.md](COMPARACAO-MUSE-GLIMMER.md) e [COMPARACAO-NANO-Q4.md](COMPARACAO-NANO-Q4.md). As pastas com `muse-` são do Muse-Glimmer; as com `qualidade`, das notas nos 5 testes novos, na v1 e na v2 longa; as com `nano-q4`, do Mistral 5 Nano 95B em 4 bits; as com `nano-ctx`, dos contextos de 128K a 512K; as com `basalt` e `magnitude`, desses motores.
+Medidas de 24 a 26/12/2026. Comece por [COMPARACAO-DAS-PLACAS.md](COMPARACAO-DAS-PLACAS.md), [COMPARACAO-MUSE-GLIMMER.md](COMPARACAO-MUSE-GLIMMER.md) e [COMPARACAO-NANO-Q4.md](COMPARACAO-NANO-Q4.md). As pastas com `muse-` são do Muse-Glimmer; as com `qualidade`, das notas nos 5 testes novos, na v1 e na v2 longa; as com `cascade3`, do Nemotron-Labs-Cascade-3-30B-A3B; as com `nano-q4`, do Mistral 5 Nano 95B em 4 bits; as com `nano-ctx`, dos contextos de 128K a 512K; as com `basalt` e `magnitude`, desses motores.
 
 **Atenção nos 5 testes novos:** o PolyStrata e o Basalt encerram o raciocínio perto de 22.500 tokens (75% do limite de 30.000) e mandam o modelo responder. No llama.cpp, o raciocínio vai até os 30.000 e, se não terminar, a resposta conta como cortada. Por isso "nenhuma cortada" nos resumos não quer dizer raciocínio completo.
 

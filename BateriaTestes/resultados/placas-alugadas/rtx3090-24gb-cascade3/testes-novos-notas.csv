@@ -1,0 +1,11 @@
+﻿maquina;modelo;motor;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S;llamacpp-b13591;l-razao;1;errado;62,5;68,5;12505;186,1;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S;llamacpp-b13591;l-deps-semver;1;certo;100;71;13018;186,6;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S;llamacpp-b13591;l-mcdc;1;errado;2,31;51,6;9510;188;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S;llamacpp-b13591;l-conciliacao-regras;1;errado;87,5;93,4;16783;184,3;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S;llamacpp-b13591;l-agenda;1;cortado;;164,9;30000;183,3;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S;llamacpp-b13591;l-razao;2;errado;75;44,5;8106;187,9;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S;llamacpp-b13591;l-deps-semver;2;certo;100;101;18498;185,4;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S;llamacpp-b13591;l-mcdc;2;cortado;;163;30000;184,9;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S;llamacpp-b13591;l-conciliacao-regras;2;errado;85;43;7760;188,5;900
+RTX 3090 (24 GB, Vast.ai);Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_S;llamacpp-b13591;l-agenda;2;cortado;;162,7;30000;185,2;900
