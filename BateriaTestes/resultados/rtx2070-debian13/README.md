@@ -9,6 +9,7 @@ Parciais, salvos para revisão antes de subir para a `main`. Launcher 0.31.3, mo
 - `ajustes/`: medições do ajuste de cada modelo sozinho (velocidade de geração e leitura, carga em ~80% do contexto, VRAM).
 - `i7-32gb/`: a mesma placa com i7-9700K e 32 GB: combinações (v1), janelas de 192K e 256K, v2 curta no PolyStrata e no Magnitude, ajustes e teste de carga.
 - `i7-32gb/cascade-3/`: Nemotron Cascade 3 em cinco ajustes de raciocínio e janelas cheias de 32K a 512K (26/12/2026).
+- `i7-32gb/qwen4-niveis/`: Qwen4 no PolyStrata com o pensamento em `low`, `high`, `xhigh` e desligado (26/12/2026).
 - `RESUMO.md`: tabela e revisão dos erros da primeira rodada.
 
 Os erros "Camberra", "23" na conta e "100 minutos" na explicação são falsos erros do corretor da v1; a v2 corrige isso.
