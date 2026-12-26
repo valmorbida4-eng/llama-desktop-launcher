@@ -1,0 +1,21 @@
+﻿maquina;modelo;motor;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-low;polystrata-0.2.20-poly.18;l-razao;1;certo;100;19,3;950;73,6;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-low;polystrata-0.2.20-poly.18;l-deps-semver;1;certo;100;37,2;2371;78,4;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-low;polystrata-0.2.20-poly.18;l-mcdc;1;certo;100;139,8;11223;83,1;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-low;polystrata-0.2.20-poly.18;l-conciliacao-regras;1;certo;100;25,1;1748;82,1;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-low;polystrata-0.2.20-poly.18;l-agenda;1;certo;100;173;13587;79,9;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-low;polystrata-0.2.20-poly.18;l-razao;2;certo;100;17,1;799;63,2;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-low;polystrata-0.2.20-poly.18;l-deps-semver;2;certo;100;54,8;3869;80,5;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-low;polystrata-0.2.20-poly.18;l-mcdc;2;certo;100;148,5;11820;80,9;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-low;polystrata-0.2.20-poly.18;l-conciliacao-regras;2;certo;100;24;1489;80,4;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-low;polystrata-0.2.20-poly.18;l-agenda;2;certo;100;110,6;8794;81,5;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-max;polystrata-0.2.20-poly.18;l-razao;1;certo;100;50,9;3910;80,9;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-max;polystrata-0.2.20-poly.18;l-deps-semver;1;certo;100;93,8;7069;79,9;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-max;polystrata-0.2.20-poly.18;l-mcdc;1;certo;100;284,1;22674;80,9;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-max;polystrata-0.2.20-poly.18;l-conciliacao-regras;1;certo;100;142,5;11192;81,1;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-max;polystrata-0.2.20-poly.18;l-agenda;1;certo;100;285;22644;80,4;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-max;polystrata-0.2.20-poly.18;l-razao;2;certo;100;50,3;3819;81,4;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-max;polystrata-0.2.20-poly.18;l-deps-semver;2;certo;100;127,3;10030;81,1;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-max;polystrata-0.2.20-poly.18;l-mcdc;2;certo;100;266,6;21409;81,5;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-max;polystrata-0.2.20-poly.18;l-conciliacao-regras;2;certo;100;157;12389;81,6;900
+RTX 3090 (24 GB, Vast.ai);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-nivel-max;polystrata-0.2.20-poly.18;l-agenda;2;certo;100;162,6;12938;81;900

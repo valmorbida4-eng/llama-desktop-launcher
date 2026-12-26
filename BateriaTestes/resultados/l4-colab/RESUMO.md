@@ -78,6 +78,16 @@ Os cinco erros nos limpos vieram todos da foto do romaneio. Nos gastos, só com 
 - **`-ngl 99 -ub 1024`:** nos quatro modelos rápidos, a geração ficou a menos de 1% do `-ngl 99` puro, com leitura maior.
 - **KV `q8_0` com `-fitt 600`:** foi o único ajuste em que o Granite carregou. Nos modelos rápidos, custou de 1% a 4% da geração.
 
+## Qwen 3.8 27B (26/12/2026)
+
+Arquivo UD-Q4_K_XL com rascunho MTP (n=3), llama.cpp b13591 pelo launcher 0.44.1, nível de pensamento padrão (`xhigh`).
+
+- **Baterias:** v1 15/16, v2 curta 12/12, v2 longa 23/24 (50/52). `codigo-cpf` e `l-codigo-expr` foram cortadas no limite de tokens; nenhuma resposta terminada estava errada.
+- **5 testes novos** (900 s, 30.000 tokens): 8/10. O `l-mcdc` passou de 900 s nas duas rodadas. Notas em `testes-novos-qwen3.8-27b-notas.csv`; enunciados, respostas e gabaritos não são publicados.
+- **Velocidade:** 14,3 tok/s sem rascunho, 27,9 com MTP n=3 e 26,3 com n=5. Leitura de 741 tok/s.
+- **Contexto cheio (3 códigos):** 32K a 35,3 tok/s e 64K a 32,3. 128K passou só sem rascunho e com KV q8, a 8,1 tok/s, abaixo do mínimo de 9.
+- **Imagens, sem raciocínio:** 68 de 71 campos nos documentos limpos e 18 de 102 nos gastos.
+
 ## Não testado
 
 - Imagens nos outros cinco modelos, para os quais não foi baixado leitor de imagem.

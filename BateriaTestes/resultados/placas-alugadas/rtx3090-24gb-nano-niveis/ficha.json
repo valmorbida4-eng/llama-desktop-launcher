@@ -1,0 +1,16 @@
+{
+ "placa": "NVIDIA GeForce RTX 3090",
+ "vram_mib": 24576,
+ "driver": "595.91.07",
+ "limite_w": "350.00",
+ "limite_padrao_w": "350.00",
+ "pcie": "gen 4 x8 (máx x16)",
+ "vram_ocupada_mib": 1,
+ "cpu": "AMD EPYC 7K62 48-Core Processor",
+ "nucleos": 23,
+ "ram_gb": 120.7,
+ "disco_livre_gb": 73,
+ "disco_grava_mb_s": 1156,
+ "glibc": "glibc 2.39",
+ "alertas": []
+}

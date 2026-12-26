@@ -1,0 +1,11 @@
+﻿maquina;modelo;motor;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+NVIDIA L4 24 GB;Qwen3.8-27B-UD-Q4_K_XL;llamacpp-b13591;l-razao;1;certo;100;145,9;5068;35,2;900
+NVIDIA L4 24 GB;Qwen3.8-27B-UD-Q4_K_XL;llamacpp-b13591;l-deps-semver;1;certo;100;257,5;9439;37,1;900
+NVIDIA L4 24 GB;Qwen3.8-27B-UD-Q4_K_XL;llamacpp-b13591;l-mcdc;1;tempo;;900;29283;32,6;900
+NVIDIA L4 24 GB;Qwen3.8-27B-UD-Q4_K_XL;llamacpp-b13591;l-conciliacao-regras;1;certo;100;246,9;8549;35,2;900
+NVIDIA L4 24 GB;Qwen3.8-27B-UD-Q4_K_XL;llamacpp-b13591;l-agenda;1;certo;100;452;14610;32,4;900
+NVIDIA L4 24 GB;Qwen3.8-27B-UD-Q4_K_XL;llamacpp-b13591;l-razao;2;certo;100;246,2;8020;32,9;900
+NVIDIA L4 24 GB;Qwen3.8-27B-UD-Q4_K_XL;llamacpp-b13591;l-deps-semver;2;certo;100;248,7;9016;36,7;900
+NVIDIA L4 24 GB;Qwen3.8-27B-UD-Q4_K_XL;llamacpp-b13591;l-mcdc;2;tempo;;900;29190;32,5;900
+NVIDIA L4 24 GB;Qwen3.8-27B-UD-Q4_K_XL;llamacpp-b13591;l-conciliacao-regras;2;certo;100;246,3;8476;35;900
+NVIDIA L4 24 GB;Qwen3.8-27B-UD-Q4_K_XL;llamacpp-b13591;l-agenda;2;certo;100;252,1;8357;33,4;900

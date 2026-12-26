@@ -1,0 +1,48 @@
+{
+  "modelo": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
+  "gpu": "NVIDIA L4",
+  "launcher": "0.44.1",
+  "motor": "b13591",
+  "contexto": 28672,
+  "ajustes": {
+    "placa-inteira-ub1024": {
+      "geracao_tok_s": 14.3,
+      "leitura_tok_s": 785.7,
+      "vram_pico_MiB": 18334,
+      "camadas_na_gpu": "66/66 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "ubatch": "1024"
+      }
+    },
+    "mtp-3": {
+      "geracao_tok_s": 27.9,
+      "leitura_tok_s": 741.4,
+      "vram_pico_MiB": 19618,
+      "camadas_na_gpu": "66/66 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "ubatch": "1024",
+        "extraArgs": "-md /content/trabalho/auxiliares/mtp-Qwen3.8-27B-Q4_0.gguf --spec-type draft-mtp -ngld 99 --spec-draft-n-max 3"
+      }
+    },
+    "mtp-5": {
+      "geracao_tok_s": 26.3,
+      "leitura_tok_s": 728.8,
+      "vram_pico_MiB": 19626,
+      "camadas_na_gpu": "66/66 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "ubatch": "1024",
+        "extraArgs": "-md /content/trabalho/auxiliares/mtp-Qwen3.8-27B-Q4_0.gguf --spec-type draft-mtp -ngld 99 --spec-draft-n-max 5"
+      }
+    }
+  },
+  "melhor": "mtp-3",
+  "baixa_velocidade": false,
+  "concluido": [
+    "baterias",
+    "contexto",
+    "imagens"
+  ]
+}

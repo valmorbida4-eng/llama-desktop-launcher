@@ -16,6 +16,21 @@ Ajuste: `STRATA_POLY_MIRROR=0`, `--vram-pool --vram-reserve-mib 256`, KV em `q8_
 
 A bateria completa foi combinada só para a RTX 3090. Referência com o mesmo arquivo na A100 de 80 GB, em 23/12/2026, com o llama.cpp: 92 tok/s, 52/52 e 10/10.
 
+## Níveis de pensamento na RTX 3090 (26/12/2026)
+
+Mesmo arquivo, motor e ajuste da primeira tabela, com 64K de contexto. O nível vai em cada pergunta (`reasoning_effort`); o padrão do modelo é `high`.
+
+| Nível | 5 testes novos | v1 | v2 curta | v2 longa | Tokens nos testes novos | Minutos nos testes novos | Tokens nas três baterias |
+|---|---|---|---|---|---|---|---|
+| `low` | 10/10 | 15/16 | 12/12 | 23/24 | 56.650 | 12,5 | 17.084 |
+| `high` (outra RTX 3090, 25/12/2026) | 9/10 | 16/16 | 12/12 | 24/24 | 90.270 | 17,6 | 23.835 |
+| `max` | 10/10 | 16/16 | 12/12 | 24/24 | 128.074 | 27,0 | 38.761 |
+
+- **Nos testes novos os níveis empatam na prática.** Uma questão em dez pode ser só variação entre rodadas.
+- **`low` gasta 37% menos tokens que `high`** nos testes novos e errou duas questões das baterias: em uma escreveu "Camberra", e o corretor só aceita "Canberra"; na outra não cumpriu uma restrição do texto.
+- **`max` gasta 42% mais tokens que `high`** sem ganho demonstrado: as baterias já estavam em 52/52.
+- Custo da rodada (`low` e `max`): US$ 0,46 em 82 min. Resultados em `rtx3090-24gb-nano-niveis`.
+
 ## Contextos de 128K, 256K e 512K (26/12/2026)
 
 Mesmo motor e mesmo ajuste, em **outras quatro máquinas**; a de 8 GB é uma RTX 3060 Ti, não a RTX 3070 Ti da tabela acima. O teste enche a janela e esconde 3 códigos no texto. A velocidade é a da resposta com a janela cheia, e a leitura é a espera até a resposta começar.
