@@ -1,0 +1,10 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+VM Linux, RTX 2070 8 GB;loyal-6gb;llama.cpp 1f1e6cb + patch Loyal;xhigh;l-razao;1;errado;87,5;426,3;6558;15,6;900
+VM Linux, RTX 2070 8 GB;loyal-6gb;llama.cpp 1f1e6cb + patch Loyal;xhigh;l-deps-semver;1;errado;0;685,8;10377;15,3;900
+VM Linux, RTX 2070 8 GB;loyal-6gb;llama.cpp 1f1e6cb + patch Loyal;xhigh;l-mcdc;1;tempo;;900;13403;14,9;900
+VM Linux, RTX 2070 8 GB;loyal-6gb;llama.cpp 1f1e6cb + patch Loyal;xhigh;l-conciliacao-regras;1;certo;100;893,7;13339;15;900
+VM Linux, RTX 2070 8 GB;loyal-6gb;llama.cpp 1f1e6cb + patch Loyal;xhigh;l-agenda;1;tempo;;900;13519;15,1;900
+VM Linux, RTX 2070 8 GB;loyal-6gb;llama.cpp 1f1e6cb + patch Loyal;xhigh;l-razao;2;certo;100;210,2;3242;15,7;900
+VM Linux, RTX 2070 8 GB;loyal-6gb;llama.cpp 1f1e6cb + patch Loyal;xhigh;l-deps-semver;2;tempo;;900;13302;14,9;900
+VM Linux, RTX 2070 8 GB;loyal-6gb;llama.cpp 1f1e6cb + patch Loyal;xhigh;l-mcdc;2;tempo;;900;13554;15,1;900
+VM Linux, RTX 2070 8 GB;loyal-6gb;llama.cpp 1f1e6cb + patch Loyal;xhigh;l-conciliacao-regras;2;tempo;;900;13360;15;900
