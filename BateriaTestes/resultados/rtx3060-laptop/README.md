@@ -14,3 +14,7 @@ Os scripts que geraram estes arquivos estão em `../../windows/`. O Inkling 2 Mi
 - `contexto-3codigos/tiel-ctx.json` e `inkling-ctx.json`: última configuração do PolyStrata usada no teste dos 3 códigos (janela de 262.144). As janelas menores mudavam `--max-context`; veja `rodada-3codigos.js`.
 
 - `qwen4-niveis/`: Qwen4 no PolyStrata com o pensamento em `low`, `high`, `xhigh` e desligado (26/12/2026).
+
+## Modelos ajustados para código (27/12/2026)
+
+Qwen4 Fable-5 e Agent-Venus comparados com o Qwen4 original, com 4 testes de programação: [modelos-de-codigo](modelos-de-codigo/README.md).

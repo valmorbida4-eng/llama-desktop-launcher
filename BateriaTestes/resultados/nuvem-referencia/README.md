@@ -58,3 +58,7 @@ Custo na OpenRouter: US$ 1,11
 - Com 2 rodadas, diferença de 1 ou 2 acertos é empate.
 
 Notas uma a uma em `notas.csv`. Este registro não traz enunciados, respostas nem gabaritos.
+
+## Nível high (27/12/2026)
+
+DeepSeek 4.1 Flash e Hy4.1 Flash nos testes novos e em 4 de programação: [nivel-high-27dez](nivel-high-27dez/README.md).

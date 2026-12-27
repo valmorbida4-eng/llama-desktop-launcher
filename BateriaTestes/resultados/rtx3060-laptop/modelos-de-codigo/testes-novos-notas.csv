@@ -1,0 +1,21 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+Notebook, RTX 3060 6 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly16;high;l-razao;1;certo;100;33,3;1798;68,9;900
+Notebook, RTX 3060 6 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly16;high;l-deps-semver;1;certo;100;128,6;7819;64,6;900
+Notebook, RTX 3060 6 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly16;high;l-mcdc;1;errado;57,23;151,9;9606;64,8;900
+Notebook, RTX 3060 6 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly16;high;l-conciliacao-regras;1;errado;77,5;47,9;2673;67,7;900
+Notebook, RTX 3060 6 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly16;high;l-agenda;1;errado;17,5;320,6;22653;71,5;900
+Notebook, RTX 3060 6 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly16;high;l-razao;2;certo;100;29,9;1747;73,5;900
+Notebook, RTX 3060 6 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly16;high;l-deps-semver;2;certo;100;172,7;9959;59,8;900
+Notebook, RTX 3060 6 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly16;high;l-mcdc;2;errado;4,62;339,9;22764;67,6;900
+Notebook, RTX 3060 6 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly16;high;l-conciliacao-regras;2;errado;35;11,9;436;72;900
+Notebook, RTX 3060 6 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly16;high;l-agenda;2;errado;11,67;335,2;22652;68,1;900
+Notebook, RTX 3060 6 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly16;high;l-razao;1;certo;100;179,3;7489;43,3;900
+Notebook, RTX 3060 6 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly16;high;l-deps-semver;1;certo;100;95,4;3653;42,3;900
+Notebook, RTX 3060 6 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly16;high;l-mcdc;1;errado;0;471,1;22725;48,6;900
+Notebook, RTX 3060 6 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly16;high;l-conciliacao-regras;1;errado;70;122,3;5651;49,4;900
+Notebook, RTX 3060 6 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly16;high;l-agenda;1;certo;100;466,2;22653;49;900
+Notebook, RTX 3060 6 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly16;high;l-razao;2;certo;100;106,9;4618;45,4;900
+Notebook, RTX 3060 6 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly16;high;l-deps-semver;2;certo;100;150,2;6967;48,8;900
+Notebook, RTX 3060 6 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly16;high;l-mcdc;2;errado;9,54;447,9;22688;50,9;900
+Notebook, RTX 3060 6 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly16;high;l-conciliacao-regras;2;errado;92,5;165,5;7770;48,5;900
+Notebook, RTX 3060 6 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly16;high;l-agenda;2;errado;11,67;439,2;22653;51,9;900
