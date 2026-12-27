@@ -46,3 +46,4 @@ Em `ajustes/Qwen4-35B-A3B-UD-IQ4_XS.jsonl`, as medidas `cache2700-r1`, `cache310
 - `bonsai-niveis/`: Ternary Bonsai 2.5 27B em `low`, `medium` e `xhigh` (26 e 27/12/2026).
 - `bonsai-ptq1/`: Ternary Bonsai 2.5 27B PTQ1_0 no motor PrismML, 50/52 e 8/10 (27/12/2026).
 - `loyal-6gb/`: Loyal 6GB, 43/52; não passou nos testes novos (27/12/2026).
+- `qwen4-fable5/`: Qwen4 Fable-5, 49/52, 4/10 nos testes novos e 3/8 em programação (27/12/2026).

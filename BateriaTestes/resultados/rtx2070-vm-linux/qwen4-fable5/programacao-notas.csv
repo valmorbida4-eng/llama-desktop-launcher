@@ -1,0 +1,9 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+VM Linux, RTX 2070 8 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly17;high;c-central-asyncio;1;cortado;0;344,2;30000;89,7;900
+VM Linux, RTX 2070 8 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly17;high;c-estoque-lotes;1;errado;20;110;7774;75,5;900
+VM Linux, RTX 2070 8 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly17;high;c-fila-arrendada;1;certo;100;177,1;12471;73,6;900
+VM Linux, RTX 2070 8 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly17;high;c-painel-avisos;1;certo;100;171,3;12690;75,5;900
+VM Linux, RTX 2070 8 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly17;high;c-central-asyncio;2;errado;0;300,1;24183;81,6;900
+VM Linux, RTX 2070 8 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly17;high;c-estoque-lotes;2;errado;20;95,7;7125;80;900
+VM Linux, RTX 2070 8 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly17;high;c-fila-arrendada;2;errado;96;195,2;13358;71,1;900
+VM Linux, RTX 2070 8 GB;Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-poly17;high;c-painel-avisos;2;certo;100;311,8;23602;76,5;900
