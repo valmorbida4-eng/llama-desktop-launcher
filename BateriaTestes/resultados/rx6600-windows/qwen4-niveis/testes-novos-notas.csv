@@ -31,3 +31,5 @@ RX 6600 8 GB (Windows);Qwen4-35B-A3B-UD-IQ4_XS;PolyStrata 0.2.20-poly.15;off;l-c
 RX 6600 8 GB (Windows);Qwen4-35B-A3B-UD-IQ4_XS;PolyStrata 0.2.20-poly.15;off;l-agenda;2;errado;9,72;6,2;141;34,4;900;30000
 RX 6600 8 GB (Windows);Qwen4-35B-A3B-UD-IQ4_XS;PolyStrata 0.2.20-poly.15;xhigh;l-mcdc;1;errado;0;826,4;22726;27,6;900;30000
 RX 6600 8 GB (Windows);Qwen4-35B-A3B-UD-IQ4_XS;PolyStrata 0.2.20-poly.15;xhigh;l-mcdc;1;certo;100;1436,7;41196;28,7;2100;60000
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-UD-IQ4_XS;PolyStrata 0.2.20-poly.15;high;l-mcdc;1;certo;100;943,1;29546;31,7;2100;60000
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-UD-IQ4_XS;PolyStrata 0.2.20-poly.15;high;l-mcdc;2;certo;100;1157;35905;31;2100;60000

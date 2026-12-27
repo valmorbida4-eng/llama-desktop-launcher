@@ -26,7 +26,7 @@ Foi o único teste que o `high` errou aqui. Uma rodada por limite.
 | 2100 s e 60.000 tokens | 100 | 1437 s | 41.196 |
 
 - Com o limite normal, o PolyStrata encerrou o raciocínio perto de 22.500 tokens e a resposta saiu em formato inválido. Com o limite maior, o modelo terminou de pensar e acertou.
-- O `high` não foi testado com o limite maior: não dá para separar o efeito do nível do efeito do limite.
+- Em 27/12/2026, o `high` rodou o `l-mcdc` 2 vezes com o limite maior e acertou as duas (943 s e 1157 s; 29.546 e 35.905 tokens). Neste teste, aumentar o limite basta; o `xhigh` não mostrou vantagem.
 
 **Recomendação:** manter o `high`. São só 2 rodadas por nível; o `high` fez 5/10 na [RTX 2070](../../rtx2070-vm-linux/qwen4-niveis/README.md) e 6/10 na [RTX 3060](../../rtx3060-laptop/qwen4-niveis/README.md), com versões diferentes do motor.
 

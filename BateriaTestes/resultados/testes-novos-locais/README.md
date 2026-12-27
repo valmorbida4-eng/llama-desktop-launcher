@@ -1,6 +1,6 @@
 # Os 5 testes novos nas máquinas locais e no Colab
 
-23 a 26/12/2026. Cinco testes, 2 rodadas por modelo. Só nota 100 é acerto (✓); os números são nota parcial. **Atenção:** o PolyStrata e o Basalt encerram o raciocínio perto de 22.500 tokens (75% do limite de 30.000) e mandam o modelo responder. No llama.cpp, o raciocínio vai até os 30.000 e, se não terminar, a resposta conta como cortada. Quase todas as respostas encerradas assim saíram erradas, então não compare os acertos entre motores diretamente. "cortado" passou do limite de tokens e "tempo", do limite de segundos: não são resposta errada.
+23 a 27/12/2026. Cinco testes, 2 rodadas por modelo. Só nota 100 é acerto (✓); os números são nota parcial. **Atenção:** o PolyStrata e o Basalt encerram o raciocínio perto de 22.500 tokens (75% do limite de 30.000) e mandam o modelo responder. No llama.cpp, o raciocínio vai até os 30.000 e, se não terminar, a resposta conta como cortada. Quase todas as respostas encerradas assim saíram erradas, então não compare os acertos entre motores diretamente. "cortado" passou do limite de tokens e "tempo", do limite de segundos: não são resposta errada.
 
 Limite atual: 900 s e 30.000 tokens. Na A100 e nas RTX 2070 a primeira rodada usou 300 s e 12.000; as cortadas foram refeitas e vale a segunda. A coluna `limite_s` do CSV mostra o limite de cada resposta. Com 2 rodadas, diferença de 1 ou 2 acertos é empate.
 
@@ -113,11 +113,13 @@ A referência na nuvem está em [nuvem-referencia](../nuvem-referencia/README.md
 | Qwen4-35B-A3B-UD-IQ4_XS | polystrata-0.2.20-poly.15 | 9/10 | ✓ / ✓ | ✓ / ✓ | ✓ / 87 | ✓ / ✓ | ✓ / ✓ | 30 |
 | NemoChonk-Nano-95B-A7B-UD-IQ2_XXS | polystrata-0.2.20-poly.18 | 8/10 | ✓ / ✓ | ✓ / ✓ | ✓ / tempo | ✓ / 83 | ✓ / ✓ | 24 |
 | Inkling-2-Mini-UD-Q4_K_M | polystrata-0.2.20-poly.15 | 6/10 | ✓ / ✓ | tempo / ✓ | 1 / 0 | ✓ / ✓ | ✓ / 4 | 25 |
+| Ternary-Bonsai-2.5-27B-PTQ1_0 | llamacpp-prism-b12232-hip | 6/10 | ✓ / ✓ | ✓ / tempo | tempo / tempo | ✓ / ✓ | ✓ / tempo | 20 |
 | Tiel-Coder-35B-A3B-UD-Q3_K_XL | polystrata-0.2.20-poly.15 | 5/10 | ✓ / 75 | ✓ / ✓ | 66 / 3 | ✓ / ✓ | 14 / 10 | 37 |
+| gpt-oss-20b-MXFP4 | llamacpp-b12359-vulkan | 4/10 | ✓ / ✓ | ✓ / 0 | tempo / tempo | ✓ / 80 | 0 / 21 | 21 |
 | Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M | llamacpp-b13468-vulkan | 2/10 | tempo / ✓ | ✓ / tempo | tempo / tempo | tempo / 48 | tempo / tempo | 18 |
 | Ornith-1.5-35B-A3B-I-Compact | polystrata-0.2.20-poly.15 | 1/10 | 75 / 75 | 23 / 23 | 0 / 0 | 88 / ✓ | 10 / 12 | 39 |
 | Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M | llamacpp-b13468-vulkan-pensamento-10000 | 0/3 | 75 / — | 23 / — | 18 / — | — / — | — / — | 17 |
 
-A última linha é uma rodada com o raciocínio limitado a 10.000 tokens (`--reasoning-budget`), interrompida depois de 3 erros seguidos. "—" não rodou. O Qwen4 usou o nível `high`, que é o padrão; os outros níveis estão em [qwen4-niveis](../rx6600-windows/qwen4-niveis/README.md). Os níveis do Tiel, do Inkling 2 e do Mistral 5 Nano estão em [tiel-inkling-nano-niveis](../rx6600-windows/tiel-inkling-nano-niveis/README.md); aqui cada um usa o padrão.
+A última linha é uma rodada com o raciocínio limitado a 10.000 tokens (`--reasoning-budget`), interrompida depois de 3 erros seguidos. "—" não rodou. O Qwen4 usou o nível `high`, que é o padrão; os outros níveis estão em [qwen4-niveis](../rx6600-windows/qwen4-niveis/README.md). Os níveis do Tiel, do Inkling 2 e do Mistral 5 Nano estão em [tiel-inkling-nano-niveis](../rx6600-windows/tiel-inkling-nano-niveis/README.md); aqui cada um usa o padrão. Os do gpt-oss-20b e do Ternary Bonsai estão em [gpt-oss-bonsai-niveis](../rx6600-windows/gpt-oss-bonsai-niveis/README.md).
 
 Dados completos das notas: [notas.csv](notas.csv).
