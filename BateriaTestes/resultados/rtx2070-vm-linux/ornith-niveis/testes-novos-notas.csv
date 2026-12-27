@@ -1,0 +1,21 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-razao;1;errado;25;3,5;61;56,4;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-deps-semver;1;errado;23;6;190;68,5;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-mcdc;1;errado;14,92;4,3;253;82,3;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-conciliacao-regras;1;errado;37,5;9,4;432;75,3;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-agenda;1;errado;0;4,2;230;77,4;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-razao;2;errado;0;4;111;77,7;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-deps-semver;2;errado;23;6;201;74;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-mcdc;2;errado;2,31;4,3;253;81,3;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-conciliacao-regras;2;errado;40;9,4;436;76,3;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;desligado;l-agenda;2;errado;0;4,2;227;78,7;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-razao;1;certo;100;79,4;5644;73,4;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-deps-semver;1;certo;100;402,5;23376;58,5;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-mcdc;1;errado;45,38;410,1;22782;55,7;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-conciliacao-regras;1;certo;100;147,4;9524;66,3;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-agenda;1;errado;5,83;396,7;22656;57,3;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-razao;2;certo;100;149,9;9856;66,8;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-deps-semver;2;certo;100;293,4;18076;62,3;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-mcdc;2;errado;9,85;293,9;22800;77,9;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-conciliacao-regras;2;certo;100;215,7;13509;63,8;900
+RTX 2070 8 GB (VM Linux);Ornith-1.5-35B-A3B-I-Compact;polystrata-poly17;ligado;l-agenda;2;errado;1,94;309,3;23058;74,9;900

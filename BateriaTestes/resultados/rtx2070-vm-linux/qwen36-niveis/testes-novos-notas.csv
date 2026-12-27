@@ -1,0 +1,21 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;desligado;l-razao;1;certo;100;80,5;2984;41,1;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;desligado;l-deps-semver;1;certo;100;302,5;11293;38;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;desligado;l-mcdc;1;errado;15,69;7,3;248;58;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;desligado;l-conciliacao-regras;1;errado;37,5;19,2;508;36,1;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;desligado;l-agenda;1;errado;3,89;7;231;40,6;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;desligado;l-razao;2;errado;87,5;65,3;2670;43,1;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;desligado;l-deps-semver;2;certo;100;154,4;7448;49,4;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;desligado;l-mcdc;2;errado;11,08;6,7;248;67,8;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;desligado;l-conciliacao-regras;2;errado;35;17,4;520;43,7;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;desligado;l-agenda;2;errado;1,94;5,6;226;58;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;ligado;l-razao;1;certo;100;279,6;8532;31,8;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;ligado;l-deps-semver;1;certo;100;356;14191;40,7;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;ligado;l-mcdc;1;errado;59,69;545,7;22766;42;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;ligado;l-conciliacao-regras;1;certo;100;301,2;11727;39,9;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;ligado;l-agenda;1;errado;31,11;430,6;22656;53;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;ligado;l-razao;2;certo;100;257,1;10316;40,9;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;ligado;l-deps-semver;2;certo;100;441,5;18431;42,3;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;ligado;l-mcdc;2;errado;42,15;424,1;18555;44,1;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;ligado;l-conciliacao-regras;2;errado;75;269,6;10709;40,7;900
+RTX 2070 8 GB (VM Linux);Qwen3.6-35B-A3B-UD-Q4_K_M;polystrata-poly17;ligado;l-agenda;2;errado;31,11;459,6;22656;49,6;900
