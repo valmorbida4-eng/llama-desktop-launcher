@@ -1,0 +1,9 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+RTX 3090 24 GB (alugada);DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S;strata;high;c-central-asyncio;1;certo;100;1428,9;51746;36,4;5400
+RTX 3090 24 GB (alugada);DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S;strata;high;c-estoque-lotes;1;certo;100;365,6;14048;39,5;5400
+RTX 3090 24 GB (alugada);DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S;strata;high;c-fila-arrendada;1;certo;100;552,6;19242;35,4;5400
+RTX 3090 24 GB (alugada);DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S;strata;high;c-painel-avisos;1;certo;100;348;11180;32,9;5400
+RTX 3090 24 GB (alugada);DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S;strata;high;c-central-asyncio;2;certo;100;1479,8;51252;34,9;5400
+RTX 3090 24 GB (alugada);DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S;strata;high;c-estoque-lotes;2;certo;100;383;13899;37,2;5400
+RTX 3090 24 GB (alugada);DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S;strata;high;c-fila-arrendada;2;certo;100;449,9;15084;34,2;5400
+RTX 3090 24 GB (alugada);DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S;strata;high;c-painel-avisos;2;certo;100;262,9;8584;33,6;5400

@@ -1,8 +1,51 @@
 # Hy4.1 Flash e DeepSeek 4.1 Flash na RTX 3090 de 24 GB
 
-27/12/2026, máquina alugada (Vast.ai). Motor Strata pelo launcher 0.45.0, contexto de 72K, nível `high`. O DeepSeek ainda está em teste e entra nesta pasta quando terminar.
+27/12/2026, máquina alugada (Vast.ai). Motor Strata pelo launcher 0.45.0, contexto de 72K, nível `high`.
 
 **Limite maior que o das outras máquinas:** 65.000 tokens e 5.400 s por resposta. Nas demais são 30.000 tokens e 900 s, então as notas não se comparam direto. No Hy4.1, 8 das 18 respostas passaram de um desses limites menores, e 5 delas acertaram.
+
+## DeepSeek 4.1 Flash 1214 (GSQ-RCO-IQ1_S)
+
+**Acertou as 18 respostas.** Na OpenRouter fez 17 de 18; a diferença é de uma resposta e não prova que a versão compactada seja melhor.
+
+| | Na RTX 3090 | OpenRouter |
+|---|---|---|
+| Testes novos | **10/10** | 9/10 |
+| Programação | **8/8** | 8/8 |
+| Tempo dos 18 | 122,2 min | 20,2 min |
+| Velocidade nos testes | 36,1 tok/s | – |
+
+- **Memória:** 23,6 GB de VRAM e 92,7 GB de RAM. Em disco, 222,9 GB, contando a tabela Engram e o rascunho.
+- **No limite padrão** (30.000 tokens e 900 s) seriam 16 de 18: as duas respostas do `c-central-asyncio` passaram dele, com cerca de 51.500 tokens, e acertaram.
+- **Motor:** Strata 0.1.96, sem nenhum ajuste.
+
+| Velocidade, 4 perguntas curtas | tok/s | VRAM | RAM |
+|---|---|---|---|
+| Com rascunho | 28,8 | 23,6 GB | 92,7 GB |
+| Sem rascunho | 29,3 | 23,6 GB | 88,3 GB |
+| Placa limitada a 16 GB | 30,9 | 15,6 GB | 95,4 GB |
+
+As três são um empate. A de 16 GB é uma simulação na própria RTX 3090; texto longo e testes não foram medidos assim.
+
+| Janela | Texto | Códigos | Leitura | Espera até responder | Geração |
+|---|---|---|---|---|---|
+| 64K | 59.441 tokens | 3 de 3 | 971,6 tok/s | 62,2 s | 24,7 tok/s |
+| 128K | 120.518 tokens | 3 de 3 | 1007 tok/s | 122,8 s | 26,1 tok/s |
+| 256K | 249.091 tokens | 3 de 3 | 956,4 tok/s | 263,1 s | 25,1 tok/s |
+| 512K | 506.281 tokens | 3 de 3 | 854,4 tok/s | 598,2 s | 23,3 tok/s |
+| 1M | 1.020.585 tokens | 3 de 3 | 693,7 tok/s | 1478,2 s | 23,4 tok/s |
+
+**Sessões simultâneas,** com perguntas curtas: 2 sessões somam 18,5 tok/s e 4 somam 22,5, contando a espera. Uma sessão sozinha rende mais.
+
+| Modelo | Nível | Acertos | `l-razao` | `l-deps-semver` | `l-mcdc` | `l-conciliacao-regras` | `l-agenda` | Minutos |
+|---|---|---|---|---|---|---|---|---|
+| DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S | `high` | **10/10** | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | 34,3 |
+
+| Modelo | Nível | Acertos | `c-fila-arrendada` | `c-painel-avisos` | `c-central-asyncio` | `c-estoque-lotes` | Minutos |
+|---|---|---|---|---|---|---|---|
+| DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S | `high` | **8/8** | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | 87,8 |
+
+## Hy4.1 Flash (IQ2_CH)
 
 | | Hy4.1 Flash IQ2_CH | Hy4.1 Flash na OpenRouter |
 |---|---|---|
