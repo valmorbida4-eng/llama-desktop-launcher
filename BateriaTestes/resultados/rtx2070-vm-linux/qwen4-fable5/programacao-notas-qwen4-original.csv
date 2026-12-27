@@ -1,0 +1,9 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+VM Linux, RTX 2070 8 GB;Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly17;high;c-central-asyncio;1;errado;0;395,1;24885;64,3;900
+VM Linux, RTX 2070 8 GB;Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly17;high;c-estoque-lotes;1;certo;100;172,8;11944;71,9;900
+VM Linux, RTX 2070 8 GB;Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly17;high;c-fila-arrendada;1;certo;100;356,5;24990;71,6;900
+VM Linux, RTX 2070 8 GB;Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly17;high;c-painel-avisos;1;certo;100;166,4;11516;70,6;900
+VM Linux, RTX 2070 8 GB;Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly17;high;c-central-asyncio;2;certo;100;349,4;24784;71,8;900
+VM Linux, RTX 2070 8 GB;Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly17;high;c-estoque-lotes;2;certo;100;179,3;12894;74,9;900
+VM Linux, RTX 2070 8 GB;Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly17;high;c-fila-arrendada;2;certo;100;150;10393;73,1;900
+VM Linux, RTX 2070 8 GB;Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly17;high;c-painel-avisos;2;certo;100;213,4;15011;71,4;900
