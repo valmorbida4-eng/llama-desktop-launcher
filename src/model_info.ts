@@ -74,14 +74,28 @@ function readGgufMetadata(file: string) {
 }
 const num=(v: any)=>typeof v==='number'&&Number.isFinite(v)?v:Array.isArray(v)&&v.length&&v.every(x=>typeof x==='number')?Math.max(...v):null;
 const EFFORT_LEVELS=['none','minimal','low','medium','high','xhigh','max'];
+// Níveis da lista ou do dicionário com que o template compara o esforço; null se ele não compara com nenhum.
+// O template pode copiar o esforço para outra variável antes (NemoChonk) e guardar os níveis à parte (Muse Glimmer).
+function acceptedEfforts(template: string): string[]|null {
+  const quoted=(text: string)=>[...text.matchAll(/['"](\w+)['"]/g)].map(m=>m[1]),keys=(text: string)=>[...text.matchAll(/['"](\w+)['"]\s*:/g)].map(m=>m[1]);
+  const copies=new Set<string>(),stored=new Map<string, string[]>(),holdsEffort=(name: string)=>name.endsWith('reasoning_effort')||copies.has(name);
+  for(const [,name,source,list,map] of template.matchAll(/\bset\s+(\w+)\s*=\s*(?:(\w+)\s*(?=\||if\b|[-+]?%\})|[([]([^()[\]]*)[)\]]|\{([^{}]*)\})/g)) {
+    if(source===undefined)stored.set(name,map===undefined?quoted(list):keys(map));
+    else if(holdsEffort(source))copies.add(name);
+  }
+  for(const [,name,list,variable] of template.matchAll(/\b(\w+)\s+(?:not\s+)?in\b\s*(?:[([]([^()[\]]*)[)\]]|(\w+))/g)) {
+    const levels=list===undefined?stored.get(variable):quoted(list);
+    if(levels&&holdsEffort(name))return levels;
+  }
+  return null;
+}
 // Esforço que o template do modelo aceita. Nível fora da lista dele quebra todos os pedidos (o Qwen3.8 recusa
 // 'high') ou não faz nada (gemma e Qwen3.5 só ligam e desligam). Sem template legível: null.
 function templateEffort(template: unknown): {off: boolean; levels: string[]}|null {
   if(typeof template!=='string'||!template)return null;
   let levels: string[]=[];
   if(/\breasoning_effort\b/.test(template)) {
-    const accepted=/reasoning_effort\s+(?:not\s+)?in\s*[([]([^)\]]*)[)\]]/.exec(template)?.[1];
-    const named=accepted?[...accepted.matchAll(/['"](\w+)['"]/g)].map(m=>m[1]):['low','medium','high'];
+    const named=acceptedEfforts(template)??['low','medium','high'];
     levels=EFFORT_LEVELS.filter(level=>named.includes(level));
   }
   return {off:/\benable_thinking\b/.test(template),levels};
