@@ -36,3 +36,5 @@ Cada ajuste é a média das duas últimas de quatro respostas. Entre os que fica
 - `visao/`: leitura de documentos fictícios por imagem.
 - `ajustes/`: velocidade, VRAM e parâmetros de cada ajuste, um JSON por modelo. `argumentos.jsonl` traz a linha completa do motor em cada ajuste e marca o usado nas baterias (`usado_nas_baterias`). A linha foi montada pelo código do launcher 0.44.1 a partir do perfil salvo e conferida com o log do motor; ficaram de fora só o caminho do modelo, o endereço e a porta. O contexto cheio usou o mesmo ajuste, com `-c` do tamanho da janela.
 - `RESUMO.md`: tabelas e revisão dos erros.
+
+- `muse-coder393/`: Muse Coder393 comparado com o Muse original, com 4 testes de programação (27/12/2026).

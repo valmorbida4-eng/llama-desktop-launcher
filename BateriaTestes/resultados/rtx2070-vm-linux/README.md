@@ -44,3 +44,4 @@ Em `ajustes/Qwen4-35B-A3B-UD-IQ4_XS.jsonl`, as medidas `cache2700-r1`, `cache310
 - `cascade-3/`: Nemotron Cascade 3 com pensamento sem limite, limitado e desligado, e janelas cheias de 32K a 512K (26/12/2026).
 - `qwen4-niveis/`: Qwen4 no PolyStrata com o pensamento em `low`, `high`, `xhigh` e desligado; velocidade no llama.cpp com 4, 6 e 8 threads (26/12/2026).
 - `bonsai-niveis/`: Ternary Bonsai 2.5 27B em `low`, `medium` e `xhigh` (26 e 27/12/2026).
+- `bonsai-ptq1/`: Ternary Bonsai 2.5 27B PTQ1_0 no motor PrismML, 50/52 e 8/10 (27/12/2026).

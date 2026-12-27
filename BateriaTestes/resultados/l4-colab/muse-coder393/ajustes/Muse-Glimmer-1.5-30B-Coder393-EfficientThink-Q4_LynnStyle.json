@@ -1,0 +1,46 @@
+{
+  "modelo": "Muse-Glimmer-1.5-30B-Coder393-EfficientThink-Q4_LynnStyle.gguf",
+  "gpu": "NVIDIA L4",
+  "launcher": "0.44.1",
+  "motor": "b13591",
+  "contexto": 40960,
+  "ajustes": {
+    "placa-inteira-ub1024": {
+      "geracao_tok_s": 14.0,
+      "leitura_tok_s": 771.8,
+      "vram_pico_MiB": 17464,
+      "camadas_na_gpu": "53/53 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "ubatch": "1024"
+      }
+    },
+    "dflash-3": {
+      "geracao_tok_s": 31.2,
+      "leitura_tok_s": 760.3,
+      "vram_pico_MiB": 21128,
+      "camadas_na_gpu": "53/53 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "ubatch": "1024",
+        "extraArgs": "-md /content/trabalho/auxiliares/dflash-Muse-Glimmer-1.5-30B-Coder393-Assistant-Q8_0.gguf --spec-type draft-dflash2 -ngld 99 --spec-draft-n-max 3"
+      }
+    },
+    "dflash-7": {
+      "geracao_tok_s": 37.1,
+      "leitura_tok_s": 763.4,
+      "vram_pico_MiB": 21112,
+      "camadas_na_gpu": "53/53 layers to GPU",
+      "perfil": {
+        "gpuLayers": "99",
+        "ubatch": "1024",
+        "extraArgs": "-md /content/trabalho/auxiliares/dflash-Muse-Glimmer-1.5-30B-Coder393-Assistant-Q8_0.gguf --spec-type draft-dflash2 -ngld 99 --spec-draft-n-max 7"
+      }
+    }
+  },
+  "melhor": "dflash-7",
+  "baixa_velocidade": false,
+  "concluido": [
+    "contexto"
+  ]
+}
