@@ -1,0 +1,25 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s;limite_tokens;teto_raciocinio
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-0.2.20-poly.15;high;c-fila-arrendada;1;errado;57,9;301,6;10516;36,1;900;30000;nao
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-0.2.20-poly.15;high;c-painel-avisos;1;errado;35;383,1;12714;33,7;900;30000;nao
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-0.2.20-poly.15;high;c-central-asyncio;1;errado;0;819,1;24953;30,7;900;30000;sim
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-0.2.20-poly.15;high;c-estoque-lotes;1;certo;100;349,3;11974;35,2;900;30000;nao
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-0.2.20-poly.15;high;c-fila-arrendada;2;certo;100;284,2;9603;34,8;900;30000;nao
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-0.2.20-poly.15;high;c-painel-avisos;2;certo;100;382;13017;34,5;900;30000;nao
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-0.2.20-poly.15;high;c-central-asyncio;2;errado;85;781,2;24999;32,2;900;30000;sim
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-0.2.20-poly.15;high;c-estoque-lotes;2;certo;100;497,7;15986;32,6;900;30000;nao
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-0.2.20-poly.15;high;c-fila-arrendada;1;errado;96;540,3;24327;45,9;900;30000;sim
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-0.2.20-poly.15;high;c-painel-avisos;1;errado;0;541,3;23550;44;900;30000;sim
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-0.2.20-poly.15;high;c-central-asyncio;1;errado;18;565,5;24405;43,6;900;30000;sim
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-0.2.20-poly.15;high;c-estoque-lotes;1;certo;100;173,1;7662;46,7;900;30000;nao
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-0.2.20-poly.15;high;c-fila-arrendada;2;certo;100;166,4;6999;44,3;900;30000;nao
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-0.2.20-poly.15;high;c-painel-avisos;2;certo;100;483,2;23865;49,9;900;30000;sim
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-0.2.20-poly.15;high;c-central-asyncio;2;errado;72;664,5;24066;36,5;900;30000;sim
+RX 6600 8 GB (Windows);Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS;polystrata-0.2.20-poly.15;high;c-estoque-lotes;2;errado;55;173,6;7692;46,2;900;30000;nao
+RX 6600 8 GB (Windows);Tiel-Coder-35B-A3B-UD-Q3_K_XL;polystrata-0.2.20-poly.15;low;c-fila-arrendada;1;errado;93,9;751,9;25124;33,7;900;30000;sim
+RX 6600 8 GB (Windows);Tiel-Coder-35B-A3B-UD-Q3_K_XL;polystrata-0.2.20-poly.15;low;c-painel-avisos;1;certo;100;671,2;23834;35,7;900;30000;sim
+RX 6600 8 GB (Windows);Tiel-Coder-35B-A3B-UD-Q3_K_XL;polystrata-0.2.20-poly.15;low;c-central-asyncio;1;cortado;0;564,8;30000;53,5;900;30000;sim
+RX 6600 8 GB (Windows);Tiel-Coder-35B-A3B-UD-Q3_K_XL;polystrata-0.2.20-poly.15;low;c-estoque-lotes;1;errado;0;666,9;26230;39,7;900;30000;sim
+RX 6600 8 GB (Windows);Tiel-Coder-35B-A3B-UD-Q3_K_XL;polystrata-0.2.20-poly.15;low;c-fila-arrendada;2;certo;100;731,2;24890;34,3;900;30000;sim
+RX 6600 8 GB (Windows);Tiel-Coder-35B-A3B-UD-Q3_K_XL;polystrata-0.2.20-poly.15;low;c-painel-avisos;2;errado;85;619,8;23778;38,6;900;30000;sim
+RX 6600 8 GB (Windows);Tiel-Coder-35B-A3B-UD-Q3_K_XL;polystrata-0.2.20-poly.15;low;c-central-asyncio;2;errado;26;669,2;24325;36,6;900;30000;sim
+RX 6600 8 GB (Windows);Tiel-Coder-35B-A3B-UD-Q3_K_XL;polystrata-0.2.20-poly.15;low;c-estoque-lotes;2;certo;100;670,8;26114;39,3;900;30000;sim

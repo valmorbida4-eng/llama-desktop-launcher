@@ -14,7 +14,7 @@ RX 6600 8 GB (Windows, Ryzen 5 PRO 4650G, 32 GB), 27/12/2026. Arquivo IQ4_XS de 
 - **5 testes novos:** ficou 6 acertos atrás do original.
 - **v1:** as 4 falhas são do corretor, que não aceitou o formato: "7" vacas com a conta mostrada, R$ 11.268,25 escrito em LaTeX, "5 minutos" com a explicação e "Camberra", a grafia em português.
 - **v2 longa:** a falha é real (`l-codigo-sql`).
-- **Contexto 64K:** sem resultado. A tentativa parou na trava de 1,5 GB de RAM livre do teste e será repetida.
+- **Contexto 64K:** passou, 3/3, com 57.317 tokens lidos a 762 tok/s e geração a 29 tok/s. A primeira tentativa havia parado na trava de 1,5 GB de RAM livre do teste; na repetição, o mínimo foi 4,1 GB.
 
 ## 4 testes de programação
 
@@ -27,6 +27,6 @@ RX 6600 8 GB (Windows, Ryzen 5 PRO 4650G, 32 GB), 27/12/2026. Arquivo IQ4_XS de 
 | `c-central-asyncio` | 18 (24.405) | 72 (24.066) |
 | `c-estoque-lotes` | ✓ (7.662) | 55 (7.692) |
 
-**3/8 acertos, nota média 67,6.** As notas mudam muito entre as rodadas, então 2 rodadas não bastam para diferenças pequenas. Em 5 das 8 respostas, o motor encerrou o raciocínio no teto de 22.500 tokens (75% do limite). O Qwen4 original ainda está rodando estes testes.
+**3/8 acertos, nota média 67,6.** As notas mudam muito entre as rodadas, então 2 rodadas não bastam para diferenças pequenas. Em 5 das 8 respostas, o motor encerrou o raciocínio no teto de 22.500 tokens (75% do limite). O Qwen4 original fez 4/8, nota média 72,2: veja [programacao](../programacao/README.md).
 
 Notas em `notas.csv`. Enunciados, respostas e gabaritos não são publicados. Os arquivos deste modelo em `v1/`, `v2-curta/`, `v2-longa/` e `contexto-3codigos/` estão sem o texto das respostas.
