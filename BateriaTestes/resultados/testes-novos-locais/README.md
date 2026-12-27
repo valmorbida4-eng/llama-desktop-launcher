@@ -116,10 +116,15 @@ A referência na nuvem está em [nuvem-referencia](../nuvem-referencia/README.md
 | Ternary-Bonsai-2.5-27B-PTQ1_0 | llamacpp-prism-b12232-hip | 6/10 | ✓ / ✓ | ✓ / tempo | tempo / tempo | ✓ / ✓ | ✓ / tempo | 20 |
 | Tiel-Coder-35B-A3B-UD-Q3_K_XL | polystrata-0.2.20-poly.15 | 5/10 | ✓ / 75 | ✓ / ✓ | 66 / 3 | ✓ / ✓ | 14 / 10 | 37 |
 | gpt-oss-20b-MXFP4 | llamacpp-b12359-vulkan | 4/10 | ✓ / ✓ | ✓ / 0 | tempo / tempo | ✓ / 80 | 0 / 21 | 21 |
+| Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS | polystrata-0.2.20-poly.15 | 3/10 | ✓ / ✓ | 57 / 93 | 74 / 0 | 88 / 88 | ✓ / 88 | 38 |
+| LFM2.5-24B-A2B-UD-Q4_K_XL | polystrata-0.2.20-poly.15 | 2/10 | 13 / 75 | ✓ / ✓ | 2 / tempo | 78 / 70 | 16 / 6 | 28 |
 | Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M | llamacpp-b13468-vulkan | 2/10 | tempo / ✓ | ✓ / tempo | tempo / tempo | tempo / 48 | tempo / tempo | 18 |
+| gemma-4-E4B-it-Q4_K_M | llamacpp-b13468-vulkan | 1/10 | 75 / ✓ | 50 / 50 | 0 / 0 | 80 / 75 | 12 / 21 | 40 |
 | Ornith-1.5-35B-A3B-I-Compact | polystrata-0.2.20-poly.15 | 1/10 | 75 / 75 | 23 / 23 | 0 / 0 | 88 / ✓ | 10 / 12 | 39 |
 | Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M | llamacpp-b13468-vulkan-pensamento-10000 | 0/3 | 75 / — | 23 / — | 18 / — | — / — | — / — | 17 |
 
 A última linha é uma rodada com o raciocínio limitado a 10.000 tokens (`--reasoning-budget`), interrompida depois de 3 erros seguidos. "—" não rodou. O Qwen4 usou o nível `high`, que é o padrão; os outros níveis estão em [qwen4-niveis](../rx6600-windows/qwen4-niveis/README.md). Os níveis do Tiel, do Inkling 2 e do Mistral 5 Nano estão em [tiel-inkling-nano-niveis](../rx6600-windows/tiel-inkling-nano-niveis/README.md); aqui cada um usa o padrão. Os do gpt-oss-20b e do Ternary Bonsai estão em [gpt-oss-bonsai-niveis](../rx6600-windows/gpt-oss-bonsai-niveis/README.md).
+
+O Qwen4 Fable-5 é o Qwen4 ajustado para código; os detalhes estão em [qwen4-fable5](../rx6600-windows/qwen4-fable5/README.md). No LFM2.5-24B, `l-deps-semver` e `l-mcdc` da rodada 1 esgotaram os 900 s com o computador em uso; foram repetidos com ele livre no mesmo dia e valem as repetições (antes: 1/10).
 
 Dados completos das notas: [notas.csv](notas.csv).
