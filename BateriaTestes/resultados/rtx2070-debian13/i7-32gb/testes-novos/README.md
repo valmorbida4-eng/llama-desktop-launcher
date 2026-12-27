@@ -4,6 +4,8 @@
 
 Só nota 100 é acerto. "cortado" é resposta que passou de 12.000 tokens; "tempo" é a que passou de 300 s. As duas não são resposta errada.
 
+**Aviso de 27/12/2026:** o 3/10 do Inkling 2 no PolyStrata poly.17 tem o raciocínio cortado pelo servidor (cerca de 2.200 tokens por resposta). Sem o corte, ele faz 6/10 no nível padrão: veja [inkling-niveis](../inkling-niveis/README.md).
+
 | Configuração | Motor | Acertos | `l-razao` | `l-deps-semver` | `l-mcdc` | `l-conciliacao` | `l-agenda` | tok/s | Tempo mediano |
 |---|---|---|---|---|---|---|---|---|---|
 | Qwen4-35B-A3B-UD-IQ4_XS-2x64K-cache-2700 | llama.cpp b13023 | 5/10 | ✓ / ✓ | ✓ / ✓ | cortado / cortado | ✓ / 85 | cortado / cortado | 44,9 | 127 s |
@@ -11,7 +13,7 @@ Só nota 100 é acerto. "cortado" é resposta que passou de 12.000 tokens; "temp
 | Tiel-Coder-35B-A3B-IQ3_XXS-64K-PolyStrata-poly17 | PolyStrata poly.17 | 3/10 | ✓ / 75 | 15 / 72 | 45 / 13 | ✓ / ✓ | 6 / 4 | 74,6 | 124 s |
 | Ornith-1.5-35B-A3B-I-Compact-64K-PolyStrata-poly17 | PolyStrata poly.17 | 3/10 | ✓ / 75 | 15 / ✓ | 46 / 0 | ✓ / 83 | 2 / 2 | 68,9 | 146 s |
 | gemma-4-E4B-it-Q4_K_M-32K-f16 | llama.cpp b13023 | 3/10 | 75 / ✓ | 0 / ✓ | 10 / 0 | 78 / ✓ | 18 / 16 | 68,5 | 76 s |
-| Inkling-2-Mini-IQ3_S-PolyStrata-poly17 | PolyStrata poly.17 | 3/10 | ✓ / ✓ | 65 / 15 | 1 / 15 | ✓ / 78 | 2 / 2 | 40,9 | 58 s |
+| Inkling-2-Mini-IQ3_S-PolyStrata-poly17 | PolyStrata poly.17 | 3/10 (com corte; 6/10 sem) | ✓ / ✓ | 65 / 15 | 1 / 15 | ✓ / 78 | 2 / 2 | 40,9 | 58 s |
 | Ornith-1.5-35B-A3B-I-Compact-64K-cache-especialistas | llama.cpp b13023 | 2/10 | ✓ / 75 | cortado / cortado | cortado / cortado | cortado / ✓ | cortado / cortado | 52,4 | 229 s |
 | Tiel-Coder-35B-A3B-IQ3_XXS-64K-cache-especialistas | llama.cpp b13023 | 2/10 | ✓ / ✓ | cortado / 80 | cortado / cortado | cortado / cortado | cortado / cortado | 50,6 | 239 s |
 | Inkling-2-Mini-IQ3_S-PolyStrata-poly16 | PolyStrata poly.16 | 2/10 | ✓ / ✓ | 23 / 57 | 0 / 18 | 90 / 83 | 14 / 0 | 41 | 58 s |

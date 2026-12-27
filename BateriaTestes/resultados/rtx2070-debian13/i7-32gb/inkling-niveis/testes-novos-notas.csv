@@ -1,0 +1,71 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low;l-razao;1;certo;100;65,5;2729;43,6;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low;l-deps-semver;1;certo;100;174,3;7303;42,9;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low;l-mcdc;1;errado;0;549;22732;41,6;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low;l-conciliacao-regras;1;certo;100;75;2946;42;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low;l-agenda;1;certo;100;193,7;8333;43,5;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low;l-razao;2;certo;100;72,4;3015;43,3;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low;l-deps-semver;2;certo;100;362,3;15057;42;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low;l-mcdc;2;errado;0;547,9;22639;41,5;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low;l-conciliacao-regras;2;certo;100;92,2;3663;41,9;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low;l-agenda;2;errado;17,5;186,7;8056;43,7;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;l-razao;1;certo;100;81,2;3402;43,4;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;l-deps-semver;1;certo;100;255,6;10706;42,6;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;l-mcdc;1;errado;0;549,4;22746;41,6;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;l-conciliacao-regras;1;certo;100;145,3;5879;41,8;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;l-agenda;1;errado;1,94;548,6;22756;41,7;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;l-razao;2;certo;100;86,6;3577;42,7;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;l-deps-semver;2;certo;100;273;11412;42,4;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;l-mcdc;2;errado;0;548,1;22718;41,6;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;l-conciliacao-regras;2;certo;100;148,2;5983;41,7;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;l-agenda;2;errado;66,67;548,2;22756;41,7;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high;l-razao;1;certo;100;541,2;22643;42,1;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high;l-deps-semver;1;certo;100;324,4;13376;41,8;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high;l-mcdc;1;errado;0,77;543,7;22704;41,9;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high;l-conciliacao-regras;1;certo;100;140;5657;41,8;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high;l-agenda;1;errado;13,61;545;22756;41,9;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high;l-razao;2;certo;100;136,6;5633;42,1;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high;l-deps-semver;2;certo;100;408,4;16835;41,6;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high;l-mcdc;2;errado;0;551,7;22788;41,5;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high;l-conciliacao-regras;2;certo;100;198,3;7997;41,3;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high;l-agenda;2;errado;17,5;548,1;22756;41,7;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;xhigh;l-razao;1;certo;100;112,6;4746;43,2;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;xhigh;l-deps-semver;1;certo;100;410,7;16910;41,6;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;xhigh;l-mcdc;1;errado;0;548,3;22675;41,5;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;xhigh;l-conciliacao-regras;1;certo;100;206,7;8379;41,5;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;xhigh;l-agenda;1;errado;70;548,2;22756;41,7;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;xhigh;l-razao;2;certo;100;148,4;6153;42,2;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;xhigh;l-deps-semver;2;certo;100;362,8;15038;41,9;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;xhigh;l-mcdc;2;errado;0;546;22620;41,6;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;xhigh;l-conciliacao-regras;2;certo;100;218,3;8831;41,4;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;xhigh;l-agenda;2;errado;5,83;546,6;22756;41,8;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low com o corte;l-razao;1;certo;100;53;2191;43,6;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low com o corte;l-deps-semver;1;errado;57;55,8;2254;43,6;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low com o corte;l-mcdc;1;errado;8,31;52,9;2252;44,4;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low com o corte;l-conciliacao-regras;1;errado;87,5;61,9;2460;43,1;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low com o corte;l-agenda;1;errado;11,67;54,4;2304;44,2;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low com o corte;l-razao;2;certo;100;52,7;2191;43,9;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low com o corte;l-deps-semver;2;errado;15;54,9;2226;43,7;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low com o corte;l-mcdc;2;errado;0;51,4;2187;44,4;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low com o corte;l-conciliacao-regras;2;errado;65;61,9;2462;43,1;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;low com o corte;l-agenda;2;errado;3,89;54,4;2304;44,2;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium com o corte;l-razao;1;certo;100;99,7;4199;43,4;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium com o corte;l-deps-semver;1;errado;23;103,2;4303;43,4;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium com o corte;l-mcdc;1;errado;0;97,9;4235;44,2;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium com o corte;l-conciliacao-regras;1;certo;100;110,4;4512;42,7;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium com o corte;l-agenda;1;errado;3,89;101,1;4352;44;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium com o corte;l-razao;2;certo;100;100,5;4239;43,4;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium com o corte;l-deps-semver;2;errado;57;102,8;4293;43,5;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium com o corte;l-mcdc;2;errado;0;97;4202;44,3;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium com o corte;l-conciliacao-regras;2;certo;100;110,1;4507;42,8;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;medium com o corte;l-agenda;2;errado;11,67;101;4352;44,1;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high com o corte;l-razao;1;certo;100;147,1;6195;42,9;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high com o corte;l-deps-semver;1;errado;72;199,8;8382;42,8;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high com o corte;l-mcdc;1;errado;0,77;194,6;8396;43,6;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high com o corte;l-conciliacao-regras;1;certo;100;210,2;8603;41,9;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high com o corte;l-agenda;1;errado;17,5;196,2;8448;43,5;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high com o corte;l-razao;2;certo;100;108;4522;43;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high com o corte;l-deps-semver;2;errado;65;199,5;8384;42,9;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high com o corte;l-mcdc;2;errado;60,92;194,3;8382;43,6;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high com o corte;l-conciliacao-regras;2;certo;100;141,1;5797;42,5;900
+RTX 2070 8 GB (Debian 13, i7);Inkling-2-Mini-IQ3_S;polystrata-poly17;high com o corte;l-agenda;2;errado;3,89;196,6;8448;43,5;900
