@@ -40,3 +40,5 @@ Cada ajuste é a média das duas últimas de quatro respostas. Entre os que fica
 - `ajustes/`: velocidade, VRAM e parâmetros de cada ajuste, um JSON por modelo. `argumentos.jsonl` traz a linha completa do motor em cada ajuste e marca o usado nas baterias (`usado_nas_baterias`). A linha foi montada pelo código do launcher 0.44.1 a partir do perfil salvo e conferida com o log do motor; ficaram de fora só o caminho do modelo, o endereço e a porta. O contexto cheio usou o mesmo ajuste, com `-c` do tamanho da janela. No Muse-Glimmer, as imagens rodaram com `-fitt 2600`, KV q8 e esforço `low`.
 - `baixa-velocidade.jsonl`: modelos abaixo de 9 tok/s.
 - `RESUMO.md`: tabelas e revisão dos erros.
+
+`bonsai-qwen38-27b/`: Bonsai 2.5 27B (PTQ1_0 e Q2_0) e Qwen 3.8 27B (UD-Q2_K_XL e UD-IQ3_S), de 26 e 27/12/2026: baterias, contexto cheio, imagens e notas dos testes novos.

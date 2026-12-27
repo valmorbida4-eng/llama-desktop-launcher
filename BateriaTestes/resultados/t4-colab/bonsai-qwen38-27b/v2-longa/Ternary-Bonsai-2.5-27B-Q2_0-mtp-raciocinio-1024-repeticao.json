@@ -1,0 +1,40 @@
+{
+  "model": "/root/Models/GGUF/colab/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf",
+  "ctx": 28672,
+  "bateria": "v2",
+  "nivel": "longa",
+  "maxTokens": 6000,
+  "ctxLongo": [
+    "16k",
+    "24k"
+  ],
+  "resumo": {
+    "ok": 1,
+    "errado": 0,
+    "cortado": 0,
+    "manual": 0,
+    "erro": 0,
+    "pulado": 0,
+    "automaticos": 1,
+    "secs": 85
+  },
+  "results": [
+    {
+      "id": "l-codigo-expr",
+      "area": "Programação",
+      "nivel": "longa",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 85,
+      "tokens": 1731,
+      "promptTokens": 158,
+      "reasoningChars": 3970,
+      "finish": "stop",
+      "tg": 20.7,
+      "pp": 107.8,
+      "answer": "```python\ndef avaliar(expr: str) -> float:\n    if not isinstance(expr, str):\n        raise ValueError(\"expressão inválida\")\n\n    tokens = []\n    i = 0\n    n = len(expr)\n\n    while i < n:\n        ch = expr[i]\n\n        if ch.isspace():\n            i += 1\n            continue\n\n        if ch.isdigit():\n            j = i\n            while j < n and expr[j].isdigit():\n                j += 1\n\n            if j < n and expr[j] == \".\":\n                j += 1\n                while j < n and expr[j].isdigit():\n                    j += 1\n\n            if i == j:\n                raise ValueError(\"expressão inválida\")\n\n            tokens.append((\"num\", float(expr[i:j])))\n            i = j\n            continue\n\n        if ch in \"+-*/()\":\n            tokens.append((ch, ch))\n            i += 1\n            continue\n\n        raise ValueError(\"expressão inválida\")\n\n    pos = 0\n\n    def peek():\n        return tokens[pos] if pos < len(tokens) else None\n\n    def advance():\n        nonlocal pos\n        token = peek()\n        pos += 1\n        return token\n\n    def parse_expression():\n        value = parse_term()\n\n        while True:\n            token = peek()\n            if token is None:\n                break\n            if token[0] == \"+\":\n                advance()\n                value += parse_term()\n            elif token[0] == \"-\":\n                advance()\n                value -= parse_term()\n            else:\n                break\n\n        return value\n\n    def parse_term():\n        value = parse_factor()\n\n        while True:\n            token = peek()\n            if token is None:\n                break\n            if token[0] == \"*\":\n                advance()\n                value *= parse_factor()\n            elif token[0] == \"/\":\n                advance()\n                divisor = parse_factor()\n                if divisor == 0.0:\n                    raise ZeroDivisionError(\"divisão por zero\")\n                value /= divisor\n            else:\n                break\n\n        return value\n\n    def parse_factor():\n        token = peek()\n\n        if token is None:\n            raise ValueError(\"expressão inválida\")\n\n        if token[0] == \"-\":\n            advance()\n            return -parse_factor()\n\n        if token[0] == \"+\":\n            advance()\n            return parse_factor()\n\n        if token[0] == \"(\":\n            advance()\n            value = parse_expression()\n            token = peek()\n            if token is None or token[0] != \")\":\n                raise ValueError(\"expressão inválida\")\n            advance()\n            return value\n\n        if token[0] == \"num\":\n            advance()\n            return token[1]\n\n        raise ValueError(\"expressão inválida\")\n\n    if not tokens:\n        raise ValueError(\"expressão inválida\")\n\n    result = parse_expression()\n\n    if pos != len(tokens):\n        raise ValueError(\"expressão inválida\")\n\n    return float(result)\n```",
+      "error": ""
+    }
+  ]
+}

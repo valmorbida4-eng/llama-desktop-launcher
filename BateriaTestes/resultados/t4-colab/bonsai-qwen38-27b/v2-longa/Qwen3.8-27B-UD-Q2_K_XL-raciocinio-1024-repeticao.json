@@ -1,0 +1,40 @@
+{
+  "model": "/root/Models/GGUF/colab/Qwen3.8-27B-UD-Q2_K_XL.gguf",
+  "ctx": 28672,
+  "bateria": "v2",
+  "nivel": "longa",
+  "maxTokens": 6000,
+  "ctxLongo": [
+    "16k",
+    "24k"
+  ],
+  "resumo": {
+    "ok": 1,
+    "errado": 0,
+    "cortado": 0,
+    "manual": 0,
+    "erro": 0,
+    "pulado": 0,
+    "automaticos": 1,
+    "secs": 114.6
+  },
+  "results": [
+    {
+      "id": "l-codigo-expr",
+      "area": "Programação",
+      "nivel": "longa",
+      "verdict": true,
+      "status": "ok",
+      "detail": "",
+      "secs": 114.6,
+      "tokens": 1616,
+      "promptTokens": 158,
+      "reasoningChars": 4021,
+      "finish": "stop",
+      "tg": 14.2,
+      "pp": 111.7,
+      "answer": "def avaliar(expr: str) -> float:\n    if not isinstance(expr, str):\n        raise ValueError(\"expressão inválida\")\n\n    n = len(expr)\n    i = 0\n\n    def espacos():\n        nonlocal i\n        while i < n and expr[i].isspace():\n            i += 1\n\n    def numero():\n        nonlocal i\n        espacos()\n        inicio = i\n        while i < n and expr[i].isdigit():\n            i += 1\n        if i < n and expr[i] == '.':\n            i += 1\n            while i < n and expr[i].isdigit():\n                i += 1\n        fim = i\n        if fim == inicio:\n            raise ValueError(\"expressão inválida\")\n        return float(expr[inicio:fim])\n\n    def fator():\n        nonlocal i\n        espacos()\n        if i < n and expr[i] == '-':\n            i += 1\n            return -fator()\n        if i < n and expr[i] == '+':\n            i += 1\n            return fator()\n        if i < n and expr[i] == '(':\n            i += 1\n            valor = expressao()\n            espacos()\n            if i >= n or expr[i] != ')':\n                raise ValueError(\"expressão inválida\")\n            i += 1\n            return valor\n        return numero()\n\n    def termo():\n        nonlocal i\n        valor = fator()\n        while True:\n            espacos()\n            if i < n and expr[i] == '*':\n                i += 1\n                valor *= fator()\n            elif i < n and expr[i] == '/':\n                i += 1\n                divisor = fator()\n                if divisor == 0.0:\n                    raise ZeroDivisionError(\"divisão por zero\")\n                valor /= divisor\n            else:\n                break\n        return valor\n\n    def expressao():\n        nonlocal i\n        valor = termo()\n        while True:\n            espacos()\n            if i < n and expr[i] == '+':\n                i += 1\n                valor += termo()\n            elif i < n and expr[i] == '-':\n                i += 1\n                valor -= termo()\n            else:\n                break\n        return valor\n\n    espacos()\n    if i >= n:\n        raise ValueError(\"expressão inválida\")\n\n    resultado = expressao()\n    espacos()\n    if i != n:\n        raise ValueError(\"expressão inválida\")\n\n    return float(resultado)",
+      "error": ""
+    }
+  ]
+}

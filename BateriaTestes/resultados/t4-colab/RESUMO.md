@@ -4,6 +4,8 @@ llama.cpp b13591 (CUDA 12.8), launcher 0.44.1. Condições no `README.md`.
 
 ## Qual usar
 
+**Atualização de 27/12/2026:** o Bonsai 2.5 27B PTQ1_0 fez 50/52 a 38,2 tok/s e 7/10 nos testes novos, e passa a ser a melhor escolha geral. A Gemma 4 E4B segue mais rápida. Veja [bonsai-qwen38-27b](bonsai-qwen38-27b/README.md). As tabelas abaixo são de antes desse teste.
+
 - **Uso geral: Gemma 4 E4B.** 49,5 tok/s, 48/52 na nota revisada e contexto aprovado até 128K. Fica a dois pontos do Muse e é cerca de 3,5 vezes mais rápido.
 - **Maior nota: Muse-Glimmer 1.5 30B UD-IQ2_XXS com DFlash** (50/52, 13,9 tok/s). Sem o DFlash, fica em 8,7 tok/s, abaixo do mínimo.
 - **Meio-termo: Gemma 4 12B QAT** (49/52, 20,6 tok/s).

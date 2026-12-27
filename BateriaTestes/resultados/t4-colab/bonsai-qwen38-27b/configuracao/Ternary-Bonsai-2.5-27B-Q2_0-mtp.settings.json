@@ -1,0 +1,52 @@
+{
+  "modelDirs": [
+    "/root/Models/GGUF/colab",
+    ""
+  ],
+  "engineDir": "/content/trabalho/motores/b13591-cuda-12.8",
+  "vllmDir": "",
+  "strataDir": "",
+  "basaltDir": "",
+  "ninferDir": "",
+  "profiles": {},
+  "selectedModelPath": "/root/Models/GGUF/colab/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf",
+  "firstRun": false,
+  "accessHost": "127.0.0.1",
+  "parallel": 1,
+  "updateCheck": false,
+  "engineVersion": "b13591",
+  "engineBackend": "cuda-12.8",
+  "controlApi": true,
+  "profilesMigrated": true,
+  "engineProfiles": {
+    "/root/Models/GGUF/colab/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf": {
+      "cuda": {
+        "context": "28672",
+        "flash": "on",
+        "gpuLayers": "99",
+        "ubatch": "1024",
+        "extraArgs": "--log-file /content/trabalho/llama-server.log --cache-ram 1024 --ctx-checkpoints 4 --spec-type draft-mtp --spec-draft-p-min 0.1 --spec-draft-n-max 2",
+        "version": 2
+      }
+    }
+  },
+  "roleEngines": {
+    "reviewer": "",
+    "decider": ""
+  },
+  "externalEngines": [
+    "/content/trabalho/motores/b13591-cuda-12.8"
+  ],
+  "engineBuild": {
+    "flavor": "llamacpp",
+    "label": "llama.cpp",
+    "build": 13591,
+    "commit": "7ccfbb8c0",
+    "repo": null,
+    "reasoning": true,
+    "hasBench": true,
+    "hasFit": true,
+    "checkedAt": "2026-12-27T02:06:56.704Z",
+    "dir": "/content/trabalho/motores/b13591-cuda-12.8"
+  }
+}
