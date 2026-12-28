@@ -152,7 +152,7 @@ interface RendererApi {
   onDeciderStopped(callback: (value: number | string | null) => void): void;
   startReviewer(modelPath: string, options: { device: string; context: string; host?: string }): Promise<any>;
   stopReviewer(): Promise<boolean>;
-  checkReviewer(modelPath: string, options: { device: string; context: string }): Promise<{ device: string; result: MemoryVerdict }>;
+  checkReviewer(modelPath: string, options: { device: string; context: string }): Promise<{device: string; result: MemoryVerdict; moeCacheMib?: string}>;
   copyReviewerEndpoint(): Promise<string>;
   suggestTrio(): Promise<TrioSuggestion | null>;
   onReviewerLog(callback: (value: string) => void): void;

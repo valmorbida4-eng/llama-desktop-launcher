@@ -256,7 +256,11 @@ The **Modelo revisor** (reviewer model) card runs a second text-generating GGUF 
 2. Read the memory line. **Cabe** (fits): there is headroom. **No limite** (tight): it starts but may be slow. **Não cabe** (does not fit): the button is disabled and the launcher refuses to start it. **Sem medição** (not measured): it warns and lets you start. **Medir de novo** (measure again) repeats the check after you close other programs.
 3. Click **Iniciar revisor** (start reviewer). **Copiar link da API** copies the address.
 
-The reviewer runs entirely on the chosen device. From the model's profile it only uses batch, microbatch, KV cache, Flash Attention, threads and effort. **Esforço** (effort), on the card, is saved to the chosen model's profile and also applies when it is the main model; change it while the reviewer is stopped. On Vulkan the microbatch is capped at 128, because larger batches with the whole model on the card can make the AMD driver reset.
+The reviewer runs entirely on the chosen device, unless you turn on **Ajuste automático** (automatic fit). With it on, the memory line shows the GPU/CPU split llama.cpp would make, not the whole model on the card; if llama.cpp cannot work out the split, it shows **Sem medição** and you can still start.
+
+With **Automático**, a MoE model that does not fit on the NVIDIA card can still use it, with the experts on the CPU and a cache of them in the remaining VRAM, instead of running on the CPU only. The launcher does this only if **Especialistas na CPU** (experts on CPU) and **Cache de especialistas** (expert cache) are empty and the engine accepts `--moe-cache-mib`. The memory line shows the cache size, and the fields stay as you left them.
+
+From the model's profile it only uses batch, microbatch, KV cache, Flash Attention, threads and effort. **Esforço** (effort), on the card, is saved to the chosen model's profile and also applies when it is the main model; change it while the reviewer is stopped. On Vulkan the microbatch is capped at 128, because larger batches with the whole model on the card can make the AMD driver reset.
 
 **Sugerir trio** (suggest a trio) searches the downloaded models for a main model that fits entirely on the GPU, a reviewer and a decider that fit together. The search can take a minute and prefers different model families and, off the dedicated card, a reviewer of up to 6 GB, which answers faster. **Usar este trio** (use this trio) only fills in the fields: it starts and stops nothing.
 

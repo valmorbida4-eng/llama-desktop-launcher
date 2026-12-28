@@ -193,3 +193,77 @@ test('o planejador usa o motor só para estimar', async () => {
     assert.equal((await failing.decider(model, { device: 'Vulkan1' }, machine())).level, 'unknown', 'sem estimativa avisa, não bloqueia');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+// L4 de 23 GB com outro modelo aberto e um revisor MoE de 24,9 GiB (números medidos).
+const L4 = { name: 'CUDA0', description: 'NVIDIA L4', total: 23034, budget: 14848, free: 14848, kind: 'dedicated', luid: null };
+const NANO = { path: path.join(os.tmpdir(), 'nano-moe.gguf'), name: 'nano', size: 25500 * resources.MIB };
+function reviewerPlanner({ plan = '-c 49152 -ngl 99 -ot "blk\\.(1|2)\\.ffn_exps=CPU"', planned = 12000, experts = 64, moeCache = true } = {}) {
+  const calls = [];
+  const run = async (file, args) => {
+    calls.push({ file, args });
+    if (!args.includes('--fit-print')) { if (!plan) throw Error('llama-fit-params falhou'); return { stdout: `${plan}\n` }; }
+    if (args.includes('none')) return { stdout: 'Host 25500 900 300\n' };
+    const device = args[args.indexOf('-dev') + 1], total = args.includes('-ot') ? planned : args.includes('-ncmoe') ? 4819 : 26200;
+    return { stdout: `${device} ${total} 0 0\nHost ${25500 - Math.min(25500, total)} 0 50\n` };
+  };
+  const planner = createPlanner({ engineDir: () => 'motor-principal', run, modelInfo: () => ({ expertCount: experts }), supportsMoeCache: async () => moeCache });
+  return { planner, calls };
+}
+const l4 = (over = {}) => machine({ available: 40000, devices: [{ ...L4, ...over }] });
+
+test('revisor com fit ligado: a conta usa o plano do fit, no motor, contexto e dispositivo do revisor', async () => {
+  for (const device of ['', 'CUDA0']) {
+    const { planner, calls } = reviewerPlanner();
+    const got = await planner.reviewer(NANO, { fit: 'on', context: 49152, device }, { context: '262144', device: 'CUDA9' }, l4(), undefined, 'motor-revisor');
+    assert.equal(got.device, 'CUDA0');
+    assert.equal(got.result.level, 'ok');
+    assert.deepEqual([got.fit, got.cpuMoe, got.moeCacheMib], ['on', '', '']);
+    assert.ok(calls.every((c) => c.file.startsWith('motor-revisor')));
+    const fit = calls.find((c) => !c.args.includes('--fit-print')).args.join(' ');
+    assert.ok(fit.includes('-c 49152 -fit on -dev CUDA0'), fit);
+    const print = calls.find((c) => c.args.includes('-ot')).args;
+    assert.equal(print[print.indexOf('-fit') + 1], 'off');
+    assert.equal(print[print.indexOf('-ngl') + 1], '99');
+    assert.equal(print.filter((a) => a === '-c').length, 1);
+    assert.equal(print[print.indexOf('-ot') + 1], 'blk\\.(1|2)\\.ffn_exps=CPU');
+  }
+});
+
+test('revisor com fit ligado e plano que falha: sem medição, sem recusar', async () => {
+  const { planner } = reviewerPlanner({ plan: null });
+  const got = await planner.reviewer(NANO, { fit: 'on', device: 'CUDA0' }, {}, l4());
+  assert.equal(got.result.level, 'unknown');
+});
+
+test('revisor com fit ligado e outro modelo na placa: a margem do fit cobre a VRAM ocupada', async () => {
+  const { planner, calls } = reviewerPlanner();
+  const got = await planner.reviewer(NANO, { fit: 'on' }, {}, l4({ budget: 20000 }));
+  assert.equal(got.fitTarget, 20000 - 14848 + 1024);
+  const fit = calls.find((c) => !c.args.includes('--fit-print')).args;
+  assert.equal(fit[fit.indexOf('-fitt') + 1], String(got.fitTarget));
+});
+
+test('revisor MoE que não cabe inteiro: em Automático o cache de especialistas na CUDA vence a CPU', async () => {
+  const options = Object.freeze({ fit: 'off', context: 49152, device: '', cpuMoe: '', moeCacheMib: '' });
+  const { planner } = reviewerPlanner();
+  const got = await planner.reviewer(NANO, options, {}, l4());
+  assert.deepEqual([got.device, got.fit, got.cpuMoe, got.moeCacheMib], ['CUDA0', 'off', '999', '8960']);
+  assert.equal(got.result.level, 'ok');
+  assert.match(got.result.text, /13,5 GB/, 'o cache entra na conta');
+  // Com o fit falhando, o mesmo candidato ainda serve.
+  assert.equal((await reviewerPlanner({ plan: null }).planner.reviewer(NANO, { fit: 'on' }, {}, l4())).moeCacheMib, '8960');
+});
+
+test('sem os requisitos do cache de especialistas, o revisor em Automático segue para a CPU', async () => {
+  const pick = (setup, snapshot = l4(), options = {}) => reviewerPlanner(setup).planner.reviewer(NANO, options, {}, snapshot);
+  const cpu = (got) => assert.deepEqual([got.device, got.cpuMoe, got.moeCacheMib], ['cpu', '', '']);
+  cpu(await pick({ experts: 0 }));
+  cpu(await pick({ moeCache: false }));
+  cpu(await pick({}, l4({ name: 'Vulkan0' })));
+  cpu(await pick({}, l4({ free: 6000 })));
+  cpu(await pick({}, l4(), { device: 'cpu' }));
+  const chosen = await pick({}, l4(), { device: 'CUDA0' });
+  assert.deepEqual([chosen.result.level, chosen.moeCacheMib], ['no', ''], 'placa escolhida: vale o que o usuário pediu');
+  const typed = await pick({}, l4(), { cpuMoe: '20', moeCacheMib: '3000' });
+  assert.deepEqual([typed.device, typed.cpuMoe, typed.moeCacheMib], ['CUDA0', '20', '3000']);
+});

@@ -689,7 +689,7 @@ function scheduleReviewerCheck(){
   showVerdict('reviewer-resources',{level:'checking',text:'Medindo a memória…'});
   reviewerTimer=setTimeout(async()=>{
     try{const r=await window.llama.checkReviewer(path,options);if(reviewerCheck.key!==key)return;reviewerCheck.result=r.result;
-      showVerdict('reviewer-resources',r.result,options.device||r.result.level==='no'?'':`${deviceName(r.device)} · `);}
+      showVerdict('reviewer-resources',r.result,options.device||r.result.level==='no'?'':`${deviceName(r.device)} · ${!options.moeCacheMib&&r.moeCacheMib?`cache de especialistas ${r.moeCacheMib} MiB · `:''}`);}
     catch(e){if(reviewerCheck.key!==key)return;showVerdict('reviewer-resources',{level:'unknown',text:`Sem medição: ${plainError(e)}`});}
     updateReviewerStart();
   },400);
@@ -706,7 +706,7 @@ function fillReviewer(s: any){
   deviceSelect.replaceChildren(...deviceOptions('reviewer'));
   if(wanted&&![...deviceSelect.options].some(o=>o.value===wanted))deviceSelect.append(option(wanted,wanted));deviceSelect.value=wanted;
   if(!$('reviewer-context').value||r.active)$('reviewer-context').value=r.active?.context||cfg.context||'8192';
-  if(!$('reviewer-fit').dataset.ready||r.active){const src=r.active||cfg;$('reviewer-fit').value=src.fit||'off';$('reviewer-cpumoe').value=src.cpuMoe||'';$('reviewer-moecache').value=src.moeCacheMib||'';$('reviewer-fit').dataset.ready='1';}
+  if(!$('reviewer-fit').dataset.ready||r.active){const src=r.active?.requested||r.active||cfg;$('reviewer-fit').value=src.fit||'off';$('reviewer-cpumoe').value=src.cpuMoe||'';$('reviewer-moecache').value=src.moeCacheMib||'';$('reviewer-fit').dataset.ready='1';}
   const hostSelect=$('reviewer-host'),host=r.active?.host||(hostSelect.dataset.ready?hostSelect.value:cfg.host)||'127.0.0.1';
   hostSelect.dataset.ready='1';
   hostSelect.replaceChildren(...s.accessOptions.map(item=>option(item.host,item.name)));
@@ -716,7 +716,7 @@ function fillReviewer(s: any){
   fillReviewerEffort(s);
   $('start-reviewer').hidden=running;$('check-reviewer').hidden=running;$('stop-reviewer').hidden=!running;$('copy-reviewer-endpoint').hidden=!ready;
   roleBadge('reviewer',s.roles?.reviewer,ready?`Ativo · ${r.active.scope||'Local'}`:'');
-  $('reviewer-endpoint').hidden=!ready;$('reviewer-endpoint').textContent=ready?`API: ${r.active.endpoint} · Modelo API: ${r.active.modelId} · ${r.active.name} · ${deviceName(r.active.device)} · contexto ${r.active.context}${r.active.effort?` · esforço ${effortText[r.active.effort]||r.active.effort}`:''}`:'';
+  $('reviewer-endpoint').hidden=!ready;$('reviewer-endpoint').textContent=ready?`API: ${r.active.endpoint} · Modelo API: ${r.active.modelId} · ${r.active.name} · ${deviceName(r.active.device)}${r.active.moeCacheMib?` · cache de especialistas ${r.active.moeCacheMib} MiB`:''} · contexto ${r.active.context}${r.active.effort?` · esforço ${effortText[r.active.effort]||r.active.effort}`:''}`:'';
   showIntegratedWarning('reviewer',running&&r.active?String(r.active.device||''):deviceSelect.value);
   scheduleReviewerCheck();fillTrio(s);
 }
