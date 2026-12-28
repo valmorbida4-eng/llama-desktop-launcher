@@ -36,3 +36,8 @@ test('cada guia PDF empacotado existe nos dois idiomas, com o Markdown de origem
   for(const ext of ['md','pdf'])assert.ok(fs.existsSync(path.join(__dirname,'..','docs',`${doc}-${lang}.${ext}`)),`${doc}-${lang}.${ext}`);
  }
 });
+test('pacotes Linux mantêm as dependências padrão do empacotador e pedem a biblioteca de som',()=>{
+ const {default:FpmTarget}=require('app-builder-lib/out/targets/FpmTarget');
+ for(const [target,sound] of [['deb','libasound2t64 | libasound2'],['rpm','(alsa-lib or libasound2)']])
+  assert.deepEqual(pkg.build[target].depends,[...FpmTarget.prototype.getDefaultDepends.call(null,target),sound]);
+});

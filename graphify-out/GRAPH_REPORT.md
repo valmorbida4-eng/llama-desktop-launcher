@@ -1,17 +1,17 @@
 # Graph Report - wt-rev  (2026-12-28)
 
 ## Corpus Check
-- 631 files · ~794,961 words
+- 631 files · ~796,009 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 77 file(s) not represented in the graph (top: .jsonl 57, (none) 11, .toml 1)
 
 ## Summary
-- 13420 nodes · 25935 edges · 927 communities (390 shown, 537 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 1150 edges (avg confidence: 0.88)
+- 13431 nodes · 25955 edges · 943 communities (404 shown, 539 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 1151 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7760c799`
+- Built from commit: `7931ad4d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -42,11 +42,11 @@
 - What You Must Do When Invoked
 - ai-memory durable pages
 - Guia de integração — Llama Desktop Launcher
-- AnnotationEditorLayer
+- .add
 - graphify reference: extra exports and benchmark
 - resources.ts
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_manuais_uso_integracao_diagnostico_b0a445_build_app_core_iswithin
-- .getObj
+- .process
 - Integration guide — Llama Desktop Launcher
 - ai-memory routing install
 - audio.ts
@@ -111,7 +111,7 @@
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_build_app_cli
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_build_app_client_commands
 - _FixPath
-- profiles.test.js
+- .parse
 - profiles.ts
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_build_app_core
 - package.json
@@ -153,11 +153,11 @@
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_manuais_uso_integracao_diagnostico_b0a445_build_app_guidance_engineadvice
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_manuais_uso_integracao_diagnostico_b0a445_build_app_guidance_enginelinks
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_manuais_uso_integracao_diagnostico_b0a445_build_app_guidance_gpuvendor
-- engine-install.test.js
+- assistant_model.test.js
 - analyzer.py
 - pdfjs/pdf.min.mjs
 - ai-memory learning and maintenance
-- BasePDFStreamReader
+- .constructor
 - warn
 - electron-api.d.ts
 - AGENTS.md
@@ -166,10 +166,10 @@
 - Relatório geral — bateria de testes dos modelos locais
 - Diagnostics guide — Llama Desktop Launcher
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_manuais_uso_integracao_diagnostico_b0a445_build_app_core_argsformodel
-- admission.ts
+- decider.ts
 - XFAObject
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_manuais_uso_integracao_diagnostico_b0a445_build_app_guidance_links
-- unreachable
+- refresh
 - Writer
 - README.md
 - c_users_celio_onedrive_app_e_projetos_launcher_llama_cpp_llama_desktop_launcher_build_app_benchmark_tune
@@ -253,7 +253,7 @@
 - resources.test.js
 - devDependencies
 - ref_node_os
-- .push
+- .get
 - metadata.py
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_dazzling_roentgen_50179e_build_app_benchmark_tune
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_dazzling_roentgen_50179e_build_app_client_commands_clientcommand
@@ -294,11 +294,11 @@
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_dazzling_roentgen_50179e_build_app_terminal_cli_shquote
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_dazzling_roentgen_50179e_build_app_terminal_cli_terminalcommand
 - ADR: forks compatíveis do llama.cpp (Avalon, tandem.cpp)
-- assistant_model.test.js
+- _tokenizer.py
 - params.test.js
 - monitor.ts
 - terminal_cli.test.js
-- .toggle
+- util.js
 - _parser.py
 - renderer.ts
 - diagnostics.ts
@@ -310,17 +310,17 @@
 - DrawingEditor
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_nervous_booth_9e6922_build_app_admission_createplanner
 - .getOperatorList
-- ._Setting
+- ._TargetConfig
 - bateria
-- core.test.js
-- InfinityType
+- ref_node_fs
+- version.py
 - reviewer-and-memory.md
 - profile_transfer.ts
 - AndroidMkWriter
 - build_app_cloud_bridge
 - launchMain
 - Perfis dos modelos: máquina remota (i3-8100, 16 GB, RTX 2070 8 GB)
-- .add
+- .createElement
 - Bateria de testes de capacidade
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_build_app_admission_createplanner
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_build_app_benchmark_tune
@@ -365,23 +365,23 @@
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_build_app_terminal_cli_terminalcommand
 - msvs_emulation.py
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_nervous_booth_9e6922_build_app_starts_createstarts
-- ExpandVariables
+- BaseLocalCache
 - NinjaWriter
 - WinTool
 - xcode_emulation.py
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_nervous_booth_9e6922_build_app_profile_import_parselegacyprofiles
 - XCObject
-- Specifier
+- FontInfo
 - Ajuste do Qwen4 e comparação de motores na máquina remota (RTX 2070)
 - ninja.py
 - conjunto.ts
 - tags.py
 - combinations.ts
-- Requirement
+- utils.py
 - install.js
 - make.py
 - VisualStudioFinder
-- configure.js
+- [10.1.0](https://github.com/nodejs/node-gyp/compare/v10.0.1...v10.1.0) (2024-03-13)
 - MSVSProject
 - Input Format Reference
 - MakefileWriter
@@ -391,13 +391,13 @@
 - _FixPaths
 - AnnotationEditorUIManager
 - Writer
-- VisualStudioVersion
+- MSVSVersion.py
 - .GetLdflags
 - AnnotationEditor
 - WriteXmlIfChanged
 - StringObject
-- subprocess
-- .PBXProjectAncestor
+- flock_tool.py
+- XCBuildPhase
 - state
 - xcodeproj_file.py
 - api_origin.ts
@@ -406,22 +406,22 @@
 - markers.py
 - .createDocumentHandler
 - assistant_prompt.ts
-- .startDrawing
+- Comment
 - common.py
 - msvs.py
 - _AddConfigurationToMSVSProject
-- XCHierarchicalElement
+- PBXGroup
 - XCConfigurationList
 - _GetWrapper
-- .has
-- `node-gyp` - Node.js native addon build tool
-- core.ts
+- PagesMapper
+- configure
+- Atualização: modelos novos, v2 longa, combinações e PolyStrata poly.16
 - Use Cases
 - .WriteTarget
 - _CreateProjectObjects
 - MSVSSettings.py
-- log.js
-- XCBuildPhase
+- configure.js
+- .#Qr
 - MSVSToolFile.py
 - conjunto.test.js
 - _EscapeCppDefineForMSBuild
@@ -432,14 +432,14 @@
 - Modo conjunto (Decisor, Principal e Revisor num endereço só) — desenho
 - rodar-contexto.js
 - action
-- docs/README.md
+- User Documentation
 - FormatError
 - ContentObject
 - PsWasmCompiler
 - fillDecider
 - gyp/__init__.py
 - _Translate
-- common_test.py
+- TestGetFlavor
 - lib/node-gyp.js
 - .success
 - PDFPageProxy
@@ -449,44 +449,44 @@
 - RendererWorker
 - XcodeArchsDefault
 - MacPrefixHeader
-- PBXGroup
+- MessageHandler
 - Review Focus
-- Assistente de primeira instalação — design
+- revisor.js
 - Model tuning: what has been measured
 - cli_programs.ts
-- TestFindCycles
+- unittest
 - Glyph
 - createPlanner
 - cli_origin.ts
 - MacTool
 - .checkAndRepair
 - _Type
-- PBXContainerItemProxy
-- .__init__
+- api_origin.test.js
+- FileReader
 - Origens por função, etapa 2: Principal, Revisor e Decisor por CLI
 - bin/node-gyp.js
 - plainError
 - eclipse.py
-- .abort
+- PDFDataRangeTransport
 - _Enumeration
-- engines_blackwell.test.js
+- profile_transfer.test.js
 - HighlightEditor
 - .getTextContent
-- AnnotationStorage
+- warn
 - overrides
 - Bateria de testes de capacidade: PC local com RTX 3060 Laptop (notebook)
 - network.ts
 - [9.0.0](https://www.github.com/nodejs/node-gyp/compare/v8.4.1...v9.0.0) (2022-02-24)
-- Test script functions and methods
-- decodeScan
+- docs/README.md
+- .getUint16
 - .WriteSources
-- ColorPicker
+- ._bindElement
 - FreeTextEditor
 - _String
-- Dict
-- easy_xml.py
+- .push
+- re
 - xml_fix.py
-- .compileGlyph
+- .add
 - PythonFinder
 - CanvasGraphics
 - firewall.test.js
@@ -503,30 +503,30 @@
 - ._GetIOSPostbuilds
 - StampEditor
 - cli_programs.test.js
-- template_Value
+- semThink
 - bateria-v2.js
 - origin_server.ts
 - Variables and Conditionals
-- Comment
+- EditorToolbar
 - Annotation
 - CanvasBBoxTracker
 - PDFDocumentProxy
-- PBXTargetDependency
+- WasmImage
 - PDFImage
-- sys
+- gypsh.py
 - Auditoria de interface com práticas do Impeccable
 - Seção Áudio e cartões recolhidos (v0.19.0) — desenho curto
 - origin_server.test.js
 - DOMFilterFactory
 - compile_commands_json.py
-- .save
+- getCurrentTransform
 - CanvasDependencyTracker
 - .GetCflagsObjCC
 - xcode_emulation_test.py
 - XCBuildConfiguration
 - test_gyp.py
-- SpecifierSet
-- AnnotationLayer
+- Specifier
+- .local
 - [11.2.0](https://github.com/nodejs/node-gyp/compare/v11.1.0...v11.2.0) (2025-04-01)
 - [12.2.0](https://github.com/nodejs/node-gyp/compare/v12.1.0...v12.2.0) (2026-01-26)
 - [8.2.0](https://www.github.com/nodejs/node-gyp/compare/v8.1.0...v8.2.0) (2021-08-23)
@@ -539,13 +539,13 @@
 - PopupElement
 - index.js
 - web_tools.ts
-- ColorConverters
+- Assistente de primeira instalação — design
 - [10.2.0](https://github.com/nodejs/node-gyp/compare/v10.1.0...v10.2.0) (2024-07-09)
 - [12.0.0](https://github.com/nodejs/node-gyp/compare/v11.5.0...v12.0.0) (2025-11-10)
 - [8.1.0](https://www.github.com/nodejs/node-gyp/compare/v8.0.0...v8.1.0) (2021-05-28)
 - [9.2.0](https://www.github.com/nodejs/node-gyp/compare/v9.1.0...v9.2.0) (2022-10-02)
 - Contributing to node-gyp
-- GlobalImageCache
+- BasePDFStream
 - FontFaceObject
 - Add a platform-specific source file
 - CanvasNestedDependencyTracker
@@ -553,7 +553,7 @@
 - _GenerateMSBuildProject
 - .fill
 - winstaller-temp/package.json
-- check-engine-release.js
+- engine-install.test.js
 - magnitude-4090.sh
 - linux
 - [10.3.0](https://github.com/nodejs/node-gyp/compare/v10.2.0...v10.3.0) (2024-11-29)
@@ -574,7 +574,7 @@
 - ._createRasterPattern
 - InkDrawOutliner
 - InkDrawOutline
-- ._TargetConfig
+- Jbig2Stream
 - contexto-3codigos.js
 - model_folders.ts
 - Verificação offline da revisão 49
@@ -585,14 +585,14 @@
 - chat_page.test.js
 - launcher_mcp.ts
 - .AdjustLibraries
-- ._ConvertConditionalKeys
+- reviewer.ts
 - [11.4.1](https://github.com/nodejs/node-gyp/compare/v11.4.0...v11.4.1) (2025-08-20)
 - model_folders_core.ts
 - [9.3.0](https://www.github.com/nodejs/node-gyp/compare/v9.2.0...v9.3.0) (2022-10-10)
 - CODE_OF_CONDUCT.md
 - client_commands.ts
 - Review Focus
-- _Validator
+- admission.ts
 - macOS_Catalina_acid_test.sh
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_nervous_booth_9e6922_build_app_benchmark_tune
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_nervous_booth_9e6922_build_app_client_commands_clientcommand
@@ -629,12 +629,12 @@
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_nervous_booth_9e6922_build_app_terminal_cli_shquote
 - c_users_celio_onedrive_app_e_projetos_llama_desktop_launcher_claude_worktrees_nervous_booth_9e6922_build_app_terminal_cli_terminalcommand
 - gyp-next
-- .GetLdflags
+- BasePDFStreamReader
 - TargetCalculator
 - filter_proxy.ts
-- ref_node_child_process
+- ref_node_path
 - FreeDrawOutline
-- xcode.py
+- xcode_ninja.py
 - ._WinIdlRule
 - .get
 - ChunkedStream
@@ -646,7 +646,7 @@
 - _Renamed
 - loadSchema
 - CanvasExtraState
-- 10. Perfis por modelo
+- ctx-qwen4.js
 - Outline
 - Util
 - Util
@@ -656,9 +656,9 @@
 - Ferramentas do launcher em todos os motores (v0.42.0) — desenho
 - context_test.ts
 - FreeDrawOutliner
-- .fill
+- ImageResizer
 - tick
-- .ConvertVSMacros
+- diagnostics.test.js
 - bateria-conjunto.js
 - CalRGBCS
 - XmlObject
@@ -668,12 +668,12 @@
 - hardware.ts
 - Review Focus
 - HighlightOutline
-- .__init__
+- createAssistant
 - combinacoes.js
 - exportar-combos.js
 - zoom.test.js
 - battery.js
-- launcher_mcp.test.js
+- engines.test.js
 - monitor.test.js
 - model_browser_page.ts
 - Logger
@@ -686,13 +686,13 @@
 - Add settings to a target
 - client_commands.test.js
 - c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_0452_build_app_filter_proxy_createlocaladdresscheck
-- .getUint16
-- renderCombos
+- MSVSProject.py
+- PrecompiledHeader
 - xdp_Xdp
-- Language Specification
-- FontFinder
-- Bateria v2: validação de modelos locais
-- revisor.js
+- .#Bn
+- Ajustes de modelos: o que já foi medido
+- planApply
+- Test script functions and methods
 - gemma-e4b.sh
 - gemma-low.sh
 - gemma-vk.sh
@@ -705,7 +705,7 @@
 - FreeHighlightDrawer
 - .#tt
 - parseGuard
-- DeviceRgbCS
+- TestFindCycles
 - 9. Llama screen: chat and start the server
 - 9. Tela Llama: conversar e iniciar o servidor
 - input.py
@@ -713,33 +713,33 @@
 - signature_Signature
 - InputSmoother
 - Stylesheet
-- Traverse
+- .GetArch
 - cx.sh
 - e1.sh
 - tiel.sh
 - Pastas do modelo — desenho
 - getStringOption
 - Debug
-- Ajustes de modelos: o que já foi medido
-- DeviceGrayCS
+- maquinas/rtx2070-debian13/README.md
+- AESBaseCipher
 - zoom.ts
 - .__init__
-- .FindCycles
+- lexer_Lexer
 - gemma-ub.sh
 - intList
-- Task 5: Configurações, seção 10
+- ai-memory retrieval
 - .WriteRules
-- [12.1.0](https://github.com/nodejs/node-gyp/compare/v12.0.0...v12.1.0) (2025-11-12)
+- CycleError
 - c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_0460_build_app_admission_createplanner
 - c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_0460_build_app_api_chat_createapichat
 - c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_0460_build_app_api_keys_createkeystore
-- ref_node_path
-- .constructor
+- help_videos.test.js
+- stringToBytes
 - estragar.ps1
 - novos.sh
 - opt.sh
 - c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_0460_build_app_api_origin_originlogline
-- .GetComputedDefines
+- ._GetAndMunge
 - c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_0460_build_app_assistant_createassistant
 - Teste de contexto "3 códigos"
 - Leitores de imagem: Tiel, Qwen4 e Gemma E4B — RTX 3060 Laptop 6 GB (2026-12-21)
@@ -758,7 +758,7 @@
 - c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_0460_build_app_assistant_knowledge_search
 - c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_0460_build_app_assistant_knowledge_splitsections
 - _GenerateTargets
-- ParallelState
+- PageViewport
 - c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_0460_build_app_assistant_model_candidates
 - c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_0460_build_app_assistant_model_chosen
 - c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_0460_build_app_assistant_model_downloadverified
@@ -935,6 +935,22 @@
 - c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_0460_build_app_zoom_zoomkey
 - c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_0460_build_app_zoom_zoomlabel
 - c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_0460_tools_node_gyp_backport_package
+- v0.44 (branch developer): Basalt, NInfer e teste de contexto cheio
+- Llama Desktop Launcher
+- WriteOnDiff
+- .test_Cycle
+- HighlightOutliner
+- AnnotationBorderStyle
+- Commands
+- ei
+- autoteste
+- checkCtx
+- 5. llama.cpp engine
+- 5. Motor llama.cpp
+- gyp_main.py
+- AlternateCS
+- DeviceRgbaCS
+- ui
 
 ## God Nodes (most connected - your core abstractions)
 1. `XFAObject` - 205 edges
@@ -949,45 +965,45 @@
 10. `FormatError` - 90 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Task 4: Repasse do Decisor (`/v1/systemone`)` --references--> `createApiOrigin()`  [INFERRED]
+  docs/superpowers/plans/2026-12-17-origens-por-funcao.md → src/api_origin.ts
 - `Combinações exportadas e config do launcher (22:00)` --references--> `planApply()`  [INFERRED]
   BateriaTestes/resultados/rtx3060-laptop/RESUMO.md → src/combinations.ts
+- `Parte 1 — Roteiro guiado (sem modelo)` --references--> `detectHardware()`  [INFERRED]
+  docs/superpowers/specs/2026-12-12-assistente-primeira-instalacao-design.md → src/core.ts
+- `Abordagens` --references--> `serverCommand()`  [INFERRED]
+  docs/superpowers/specs/2026-12-20-v044-blackwell-contexto-design.md → src/engines.ts
 - `Erros: sinais e textos` --references--> `result()`  [INFERRED]
   docs/superpowers/notes/2026-12-18-cli-sondagem.md → src/hardware.ts
-- `Rotas e quem pode usar` --references--> `createProxy()`  [INFERRED]
-  docs/superpowers/specs/2026-12-20-navegador-do-modelo-design.md → src/network.ts
-- `Task 2 (Tarefa 2): Repasse comum com fila (`origin_server`) e API como executor` --references--> `createOriginServer()`  [INFERRED]
-  docs/superpowers/plans/2026-12-18-origem-cli.md → src/origin_server.ts
-- `Task 4: IPC no processo principal` --references--> `replace()`  [INFERRED]
-  docs/superpowers/plans/2026-12-14-combinacoes-de-modelos.md → tools/node-gyp-backport/package/gyp/pylib/gyp/easy_xml.py
 
 ## Import Cycles
 - 2-file cycle: `src/api_providers.ts -> src/cli_programs.ts -> src/api_providers.ts`
 
-## Communities (927 total, 537 thin omitted)
+## Communities (943 total, 539 thin omitted)
 
 ### Community 2 - "main.ts"
 Cohesion: 0.02
-Nodes (131): modelPath(), smallRequestExtra(), admit(), apiChatMod, apiContext(), apiKeys, apiOrigin, apiOrigins (+123 more)
+Nodes (119): modelPath(), smallRequestExtra(), apiChatMod, apiContext(), apiKeys, apiOrigin, apiOrigins, apiProviders (+111 more)
 
 ### Community 4 - "scripts"
 Cohesion: 0.11
 Nodes (18): scripts, build, dist:linux, dist:mac, dist:win, smoke:bench, smoke:cli, smoke:engine (+10 more)
 
 ### Community 5 - "User manual — Llama Desktop Launcher"
-Cohesion: 0.06
-Nodes (35): 10. Per-model profiles, 11. Network access and sharing, 12. Data, updates and uninstalling, 13. Credits, 1. What the application does, 2. Requirements, 3. Install the application, 4. First use (+27 more)
+Cohesion: 0.07
+Nodes (30): 10. Per-model profiles, 11. Network access and sharing, 12. Data, updates and uninstalling, 13. Credits, 1. What the application does, 2. Requirements, 3. Install the application, 4. First use (+22 more)
 
 ### Community 6 - "control_api.ts"
 Cohesion: 0.14
 Nodes (24): catalog(), ControlError, createControlServer(), createHandler(), crypto, ensureToken(), fs, http (+16 more)
 
 ### Community 7 - "build"
-Cohesion: 0.15
-Nodes (13): build, appId, directories, extraResources, files, mac, productName, win (+5 more)
+Cohesion: 0.12
+Nodes (17): build, appId, deb, directories, extraResources, files, mac, productName (+9 more)
 
 ### Community 8 - "ref_node_http"
-Cohesion: 0.06
-Nodes (32): build_app_api_chat, build_app_api_origin, build_app_web_tools, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_api_chat_createapichat, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_api_origin_createapiorigin, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_api_origin_originlogline, ref_node_http, http (+24 more)
+Cohesion: 0.04
+Nodes (43): build_app_api_chat, build_app_context_test, build_app_control_api, build_app_filter_proxy, build_app_web_tools, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_api_chat_createapichat, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_filter_proxy_createlocaladdresscheck, ref_node_http (+35 more)
 
 ### Community 9 - "build_manual_pdfs.py"
 Cohesion: 0.15
@@ -995,15 +1011,15 @@ Nodes (16): html, reportlab_lib, reportlab_lib_enums, reportlab_lib_pagesizes, r
 
 ### Community 10 - "updateModelDetail"
 Cohesion: 0.17
-Nodes (23): applySettings(), chatTarget(), chooseModel(), currentRoles(), defaultProfile(), engineKeyOf(), engineOf(), engineOptionsFor() (+15 more)
+Nodes (24): applySettings(), chatTarget(), chooseModel(), currentRoles(), defaultProfile(), engineKeyOf(), engineOf(), engineOptionsFor() (+16 more)
 
 ### Community 11 - "engine.ts"
 Cohesion: 0.06
 Nodes (49): Task 2: Busca no processo principal, IPC e CSP, assetFor(), assetsFor(), backendOptions(), copyRuntimeLibraries(), crypto, download(), findExecutable() (+41 more)
 
 ### Community 12 - "firewall.ts"
-Cohesion: 0.17
-Nodes (24): ALLOWED_RANGES, buildFirewallScript(), buildListRulesScript(), buildRemoveRulesScript(), createRule(), createRules(), crypto, elevatedPowerShellScript() (+16 more)
+Cohesion: 0.16
+Nodes (25): Task 5: Regra de firewall para a função de nuvem, ALLOWED_RANGES, buildFirewallScript(), buildListRulesScript(), buildRemoveRulesScript(), createRule(), createRules(), crypto (+17 more)
 
 ### Community 13 - "compilerOptions"
 Cohesion: 0.12
@@ -1014,40 +1030,44 @@ Cohesion: 0.16
 Nodes (18): {execFile}, findTool(), fs, hexAddress(), Io, linuxSample(), num(), parseFdinfo() (+10 more)
 
 ### Community 15 - "role_engines.ts"
-Cohesion: 0.08
-Nodes (54): buildFor(), checkUpdates(), comboApply(), comboPlan(), createWindow(), currentBuild(), defaultConfig(), diagnosticData() (+46 more)
+Cohesion: 0.11
+Nodes (37): buildFor(), currentBuild(), engineDirFor(), enginesRoot(), installedEngines(), load(), migrateProfiles(), planner (+29 more)
 
 ### Community 16 - "compilerOptions"
 Cohesion: 0.13
 Nodes (14): compilerOptions, forceConsistentCasingInFileNames, lib, module, moduleDetection, moduleResolution, outDir, rootDir (+6 more)
 
 ### Community 19 - "cli_run.ts"
-Cohesion: 0.11
-Nodes (26): Achados que mudam a implementação, Task 5 (Tarefa 5): Executar um pedido (`runCli`), conferir isolamento e listar modelos, Decisões do desenhista (revisão do desenho), abortError(), checkIsolation(), cleanupLeftovers(), CliFailure, cp (+18 more)
+Cohesion: 0.08
+Nodes (33): build_app_launcher_mcp, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_launcher_mcp_createlaunchermcp, Achados que mudam a implementação, Task 5 (Tarefa 5): Executar um pedido (`runCli`), conferir isolamento e listar modelos, Decisões do desenhista (revisão do desenho), abortError(), cleanupLeftovers(), CliFailure (+25 more)
 
 ### Community 20 - "model_folders_routes.test.js"
 Cohesion: 0.03
-Nodes (54): build_app_model_folders, build_app_model_folders_core, build_app_network, build_app_share_proxy, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_engines_enginecatalog, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_model_folders_createmodelfolders, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_share_proxy_createshareproxy, ref_node_zlib (+46 more)
+Nodes (55): build_app_engines, build_app_model_folders, build_app_model_folders_core, build_app_network, build_app_share_proxy, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_engines_enginecatalog, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_model_folders_createmodelfolders, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_share_proxy_createshareproxy (+47 more)
 
 ### Community 21 - "pdf.worker.min.mjs"
 Cohesion: 0.01
-Nodes (219): 14(), 291(), 463(), 750(), 812(), 837(), 944(), 981() (+211 more)
+Nodes (222): 14(), 291(), 463(), 750(), 812(), 837(), 944(), 981() (+214 more)
 
 ### Community 22 - "Manual de uso — Llama Desktop Launcher"
 Cohesion: 0.07
-Nodes (27): 11. Acesso pela rede e compartilhamento, 12. Dados, atualização e desinstalação, 13. Créditos, 1. O que o aplicativo faz, 2. Requisitos, 3. Instalar o aplicativo, 4. Primeiro uso, 5. Motor llama.cpp (+19 more)
+Nodes (30): 10. Perfis por modelo, 11. Acesso pela rede e compartilhamento, 12. Dados, atualização e desinstalação, 13. Créditos, 1. O que o aplicativo faz, 2. Requisitos, 3. Instalar o aplicativo, 4. Primeiro uso (+22 more)
 
 ### Community 23 - "What You Must Do When Invoked"
-Cohesion: 0.08
-Nodes (23): For /graphify add and --watch, For /graphify query, For the commit hook and native AGENTS.md integration, For --update and --cluster-only, /graphify, Honesty Rules, Interpreter guard for subcommands, Part A - Structural extraction for code files (+15 more)
+Cohesion: 0.11
+Nodes (18): For /graphify add and --watch, For /graphify query, For the commit hook and native AGENTS.md integration, For --update and --cluster-only, /graphify, Honesty Rules, Step 0 - GitHub repos and multi-path merge (only if a URL or several paths), Step 1 - Ensure graphify is installed (+10 more)
 
 ### Community 24 - "ai-memory durable pages"
 Cohesion: 0.22
 Nodes (8): ai-memory durable pages, Architectural decisions get ADR structure and a pin, Deleting durable memory, Project rules belong in instructions first, Project scope, Standing user/team preferences go to the global scope, Tools in this cluster, Writing durable memory
 
 ### Community 25 - "Guia de integração — Llama Desktop Launcher"
-Cohesion: 0.08
-Nodes (23): 10. Verificação rápida, 11. API de controle local (DepTriagem), 2. Endpoint e portas, 3. ID do modelo por motor, 4. Chaves e credenciais, 5. Clientes prontos, 6. Integrar o seu aplicativo, 7. Exemplos (+15 more)
+Cohesion: 0.11
+Nodes (18): 10. Verificação rápida, 11. API de controle local (DepTriagem), 2. Endpoint e portas, 3. ID do modelo por motor, 4. Chaves e credenciais, 5. Clientes prontos, 6. Integrar o seu aplicativo, 8. Rede: LAN ou Tailscale (+10 more)
+
+### Community 26 - ".add"
+Cohesion: 0.04
+Nodes (3): AltText, AnnotationEditorLayer, bindEvents()
 
 ### Community 27 - "graphify reference: extra exports and benchmark"
 Cohesion: 0.25
@@ -1057,13 +1077,13 @@ Nodes (7): graphify reference: extra exports and benchmark, Step 6b - Wiki (only
 Cohesion: 0.11
 Nodes (19): assess(), bindDevices(), Device, {execFile}, family(), gb(), LEVELS, measure() (+11 more)
 
-### Community 30 - ".getObj"
-Cohesion: 0.04
-Nodes (35): addHex(), BinaryCMapReader, BinaryCMapStream, Cmd, createBuiltInCMap(), decrypt(), expectInt(), expectString() (+27 more)
+### Community 30 - ".process"
+Cohesion: 0.10
+Nodes (7): addHex(), BinaryCMapReader, BinaryCMapStream, hexToInt(), hexToStr(), IdentityCMap, incHex()
 
 ### Community 31 - "Integration guide — Llama Desktop Launcher"
-Cohesion: 0.07
-Nodes (26): 10. Quick check, 11. Local control API (DepTriagem), 1. Overview, 2. Endpoint and ports, 3. Model ID per engine, 4. Keys and credentials, 5. Ready-made client setups, 6. Integrate your own application (+18 more)
+Cohesion: 0.11
+Nodes (18): 10. Quick check, 11. Local control API (DepTriagem), 2. Endpoint and ports, 3. Model ID per engine, 4. Keys and credentials, 5. Ready-made client setups, 6. Integrate your own application, 8. Network: LAN or Tailscale (+10 more)
 
 ### Community 32 - "ai-memory routing install"
 Cohesion: 0.29
@@ -1071,7 +1091,7 @@ Nodes (6): ai-memory routing install, Managed instruction marker, Managed skill 
 
 ### Community 33 - "audio.ts"
 Cohesion: 0.08
-Nodes (31): Foco de revisão, Restrições globais, Seção Áudio e cartões recolhidos — plano, Tarefa 1: `src/audio.ts`, Tarefa 2: `main.ts`, preload e tipos, Tarefa 3: cartão Áudio (tela Modelos), Tarefa 4: cartões recolhíveis, Tarefa 5: versão e verificação (+23 more)
+Nodes (30): Foco de revisão, Restrições globais, Seção Áudio e cartões recolhidos — plano, Tarefa 1: `src/audio.ts`, Tarefa 2: `main.ts`, preload e tipos, Tarefa 3: cartão Áudio (tela Modelos), Tarefa 4: cartões recolhíveis, Tarefa 5: versão e verificação (+22 more)
 
 ### Community 35 - "nsis"
 Cohesion: 0.29
@@ -1079,7 +1099,7 @@ Nodes (7): nsis, allowToChangeInstallationDirectory, createDesktopShortcut, dele
 
 ### Community 36 - "ref_node_assert"
 Cohesion: 0.02
-Nodes (77): build_app_api_providers, build_app_assistant, build_app_assistant_knowledge, build_app_assistant_prompt, build_app_diagnostics, build_app_guidance, build_app_model_browser_page, build_app_monitor_linux (+69 more)
+Nodes (90): build_app_api_providers, build_app_assistant, build_app_assistant_knowledge, build_app_assistant_prompt, build_app_guidance, build_app_model_browser_core, build_app_model_browser_page, build_app_monitor_linux (+82 more)
 
 ### Community 37 - "Plano simples da interface"
 Cohesion: 0.29
@@ -1090,8 +1110,8 @@ Cohesion: 0.12
 Nodes (17): 10. Mensagens do aplicativo, 11. Antes de abrir uma issue, 1. Por onde começar, 2. Onde ficam os dados, 3. Relatório de diagnóstico, 4. Problemas gerais, 5. llama.cpp, 6. vLLM (+9 more)
 
 ### Community 39 - "_Version"
-Cohesion: 0.05
-Nodes (19): _BaseVersion, NamedTuple, This class abstracts handling of a project's versions. A :class:`Version`…, A representation of the Version that shows all internal state. >>>…, A string representation of the version that can be rounded-tripped. >>>…, The epoch of the version. >>> Version("2.0.0").epoch 0 >>>…, The components of the "release" segment of the version. >>>…, The pre-release segment of the version. >>> print(Version("1.2.3").pre) None… (+11 more)
+Cohesion: 0.06
+Nodes (18): NamedTuple, This class abstracts handling of a project's versions. A :class:`Version`…, A representation of the Version that shows all internal state. >>>…, A string representation of the version that can be rounded-tripped. >>>…, The epoch of the version. >>> Version("2.0.0").epoch 0 >>>…, The components of the "release" segment of the version. >>>…, The pre-release segment of the version. >>> print(Version("1.2.3").pre) None…, The post-release number of the version. >>> print(Version("1.2.3").post) None… (+10 more)
 
 ### Community 40 - "graphify reference: query, path, explain"
 Cohesion: 0.20
@@ -1138,36 +1158,36 @@ Cohesion: 0.08
 Nodes (20): MutableSet, OrderedSet, _AddNormalizedSources(), _AddToolFilesToMSVS(), _AdjustSourcesAndConvertToFilterHierarchy(), _ConvertSourcesToFilterHierarchy(), _FilterActionsFromExcluded(), _GenerateMSVSProject() (+12 more)
 
 ### Community 90 - "model_info.ts"
-Cohesion: 0.16
-Nodes (18): acceptedEfforts(), cache, cached(), EFFORT_LEVELS, FileReader, fs, ggufInfo(), hfInfo() (+10 more)
+Cohesion: 0.23
+Nodes (15): acceptedEfforts(), cache, cached(), EFFORT_LEVELS, fs, ggufInfo(), hfInfo(), modelInfo() (+7 more)
 
 ### Community 92 - "params.ts"
-Cohesion: 0.05
-Nodes (72): benchArgs(), core, createSearch(), measure(), stage(), exe(), fitParams(), freePort() (+64 more)
+Cohesion: 0.04
+Nodes (85): Bateria de testes de capacidade: máquina com RTX 2070 (remoto), Observações, Revisão dos erros, 7. Qwen4 Unsloth com LoRA (perfil "1 sessão MTP e LoRA"): de 8K para 128K, Combinações de modelos — plano de implementação, Global Constraints, benchArgs(), core (+77 more)
 
 ### Community 95 - "_FixPath"
 Cohesion: 0.15
 Nodes (13): _AddAccumulatedActionsToMSVS(), _AddCustomBuildToolForMSVS(), _AddMSBuildAction(), _FixPath(), _GenerateActionsForMSBuild(), _HandlePreCompiledHeaders(), DisableForSourceTree(), _IsWindowsAbsPath() (+5 more)
 
-### Community 96 - "profiles.test.js"
-Cohesion: 0.09
-Nodes (22): build_app_profiles, build_app_role_engines, a, assert, b, c, installed, path (+14 more)
+### Community 96 - ".parse"
+Cohesion: 0.11
+Nodes (7): buildPostScriptWasmFunction(), interpolate(), parsePostScriptFunction(), PDFFunction, setArity(), toNumberArray(), XFAFactory
 
 ### Community 97 - "profiles.ts"
-Cohesion: 0.26
-Nodes (13): DEFAULTS, defaultsFor(), flatten(), get(), isObject(), keys(), legacyKind(), migrate() (+5 more)
+Cohesion: 0.12
+Nodes (23): ref_node_util, importLegacyFile(), storeProfile(), migrateProfile(), decodeProfilePath(), parseLegacyProfiles(), path, SETTINGS_FIELDS (+15 more)
 
 ### Community 99 - "package.json"
 Cohesion: 0.14
 Nodes (13): author, description, homepage, license, main, name, private, version (+5 more)
 
 ### Community 100 - "engines.ts"
-Cohesion: 0.08
-Nodes (42): Abordagens, Decisões, Fora do escopo, Objetivos, Por quê, v0.44 (branch developer): Basalt, NInfer e teste de contexto cheio, src_core_apimodelid, isWithin() (+34 more)
+Cohesion: 0.05
+Nodes (52): execute(), defaults, fs, hfDisplayName(), isWithin(), keepContextIfManual(), libcudaHint(), manualTensorPlacement() (+44 more)
 
 ### Community 101 - "Stream"
-Cohesion: 0.03
-Nodes (25): Ascii85Stream, AsciiHexStream, BrotliStream, bytesToString(), CCITTFaxStream, DecodeStream, DecryptStream, document_find() (+17 more)
+Cohesion: 0.02
+Nodes (58): Ascii85Stream, AsciiHexStream, BrotliStream, CCITTFaxStream, parseOperand(), Cmd, compileFontInfo(), writeBuffer() (+50 more)
 
 ### Community 103 - "smoke-server-buttons.js"
 Cohesion: 0.05
@@ -1181,29 +1201,29 @@ Nodes (10): 1. Esquema de parâmetros por motor, 2. Detecção do que o modelo s
 Cohesion: 0.21
 Nodes (11): exe(), findMtpHead(), FORKS, fs, identifyBuild(), links, parseVersion(), path (+3 more)
 
-### Community 138 - "engine-install.test.js"
+### Community 138 - "assistant_model.test.js"
 Cohesion: 0.03
-Nodes (72): build_app_updater, ref_node_crypto, ref_node_https, ref_node_module, ref_node_stream, tar, AssistantModel, CANDIDATES (+64 more)
+Nodes (65): build_app_assistant_model, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_assistant_model_candidates, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_assistant_model_chosen, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_assistant_model_downloadverified, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_assistant_model_modelpath, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_assistant_model_smallrequestextra, ref_node_crypto, ref_node_module (+57 more)
 
 ### Community 139 - "analyzer.py"
 Cohesion: 0.16
 Nodes (16): _AddSources(), CalculateVariables(), _ExtractSources(), _ExtractSourcesFromAction(), _NamesNotIn(), Resolves |path|, which starts with at least one '../'. Returns an empty string…, Extracts valid sources from |sources| and adds them to |result|. Each source…, # NOTE: gyp paths are always posix style. (+8 more)
 
 ### Community 140 - "pdfjs/pdf.min.mjs"
-Cohesion: 0.02
-Nodes (74): 149(), 463(), 812(), 835(), 837(), 944(), an, BaseBinaryDataFactory (+66 more)
+Cohesion: 0.01
+Nodes (92): 149(), 463(), 812(), 835(), 837(), 944(), an, BaseBinaryDataFactory (+84 more)
 
 ### Community 141 - "ai-memory learning and maintenance"
 Cohesion: 0.22
 Nodes (8): ai-memory learning and maintenance, Approval path, Consolidation and learning review, Dry-run and destructive caution, Flagged pages, Project scope, Tools in this cluster, What not to learn
 
-### Community 142 - "BasePDFStreamReader"
-Cohesion: 0.04
-Nodes (21): BasePDFStreamReader, createResponseError(), ensureResponseOrigin(), ensureResponseStatus(), extractFilenameFromHeader(), fixupEncoding(), rfc2047decode(), rfc5987decode() (+13 more)
+### Community 142 - ".constructor"
+Cohesion: 0.16
+Nodes (4): DefaultAppearanceEvaluator, getB(), MeshShading, MeshStreamReader
 
 ### Community 143 - "warn"
-Cohesion: 0.02
-Nodes (30): AppearanceStreamEvaluator, Binder, Catalog, addPageError(), CmykICCBasedCS, ColorSpaceUtils, createDataNode(), createText() (+22 more)
+Cohesion: 0.03
+Nodes (25): Task 1: Provedores, erros fixos e lista de modelos, AppearanceStreamEvaluator, Catalog, addPageError(), CmykICCBasedCS, createDataNode(), createValidAbsoluteUrl(), DatasetReader (+17 more)
 
 ### Community 144 - "electron-api.d.ts"
 Cohesion: 0.11
@@ -1229,25 +1249,25 @@ Nodes (31): Acertos por área (automáticos), Ajustes usados, Arquivos, Atualiza
 Cohesion: 0.12
 Nodes (17): 10. App messages, 11. Before opening an issue, 1. Where to start, 2. Where data is stored, 3. Diagnostic report, 4. General problems, 5. llama.cpp, 6. vLLM (+9 more)
 
-### Community 151 - "admission.ts"
-Cohesion: 0.06
-Nodes (38): Task 1: Módulo `combinations` — modelo de dados e validação, benchmark, core, decisions, fs, hardware, {modelInfo: readModelInfo}, MOE_CACHE (+30 more)
+### Community 151 - "decider.ts"
+Cohesion: 0.15
+Nodes (13): batchArgs(), DEFAULTS, deviceArgs(), isVulkan(), links, memoryArgs(), MODELS, network (+5 more)
 
 ### Community 152 - "XFAObject"
 Cohesion: 0.01
-Nodes (73): Histórico de versões, Arc, Assist, Barcode, Bind, BindItems, Bookend, Border (+65 more)
+Nodes (72): Histórico de versões, Assist, Barcode, Bind, BindItems, Bookend, Border, Break (+64 more)
 
-### Community 154 - "unreachable"
-Cohesion: 0.05
-Nodes (11): BaseCanvasFactory, BasePDFStreamRangeReader, BaseSVGFactory, DOMCanvasFactory, DOMSVGFactory, getUuid(), NodeCanvasFactory, OptionalContentGroup (+3 more)
+### Community 154 - "refresh"
+Cohesion: 0.09
+Nodes (23): anyEngineReady(), chatBadge(), conjuntoMessage(), fillBackends(), fillControlApi(), fillEngines(), fillFolders(), fillInstalledEngines() (+15 more)
 
 ### Community 155 - "Writer"
 Cohesion: 0.17
 Nodes (6): textwrap, escape_path(), Returns the number of '$' characters right in front of s[i]., Write 'text' word-wrapped at self.width characters., Python module for generating .ninja files. Note that this is emphatically not a…, Writer
 
 ### Community 156 - "README.md"
-Cohesion: 0.07
-Nodes (19): ADR: motores vLLM, Strata e PolyStrata ao lado do llama.cpp, ADR: aviso de atualização do aplicativo, ADR: relatório de diagnóstico copiável e guias separados, ADR: versão fixa do motor llama.cpp, Atualização em 2026-11-08: canal estável semver, Atualização em 2026-11-08: fixação à frente do canal estável, Atualização em 2026-11-15: llama.cpp v1.0.0, Ações concluídas (+11 more)
+Cohesion: 0.09
+Nodes (12): ADR: motores vLLM, Strata e PolyStrata ao lado do llama.cpp, ADR: aviso de atualização do aplicativo, ADR: relatório de diagnóstico copiável e guias separados, ADR: versão fixa do motor llama.cpp, Atualização em 2026-11-08: canal estável semver, Atualização em 2026-11-08: fixação à frente do canal estável, Atualização em 2026-11-15: llama.cpp v1.0.0, Ações concluídas (+4 more)
 
 ### Community 188 - "MarshalAs"
 Cohesion: 0.06
@@ -1270,36 +1290,36 @@ Cohesion: 0.12
 Nodes (22): ref_node_string_decoder, argsForConversation(), core, createSession(), executableName(), executablePath(), fs, path (+14 more)
 
 ### Community 235 - "resources.test.js"
-Cohesion: 0.08
-Nodes (22): build_app_admission, build_app_resources, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_admission_createplanner, assert, { createPlanner }, fs, IGPU, L4 (+14 more)
+Cohesion: 0.06
+Nodes (31): build_app_admission, build_app_resources, build_app_role_engines, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_admission_createplanner, a, assert, b, c (+23 more)
 
 ### Community 236 - "devDependencies"
 Cohesion: 0.29
 Nodes (7): devDependencies, electron, electron-builder, node-gyp, temp, @types/node, typescript
 
 ### Community 237 - "ref_node_os"
-Cohesion: 0.05
-Nodes (31): build_app_api_keys, build_app_control_api, build_app_video_local, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_api_keys_createkeystore, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_video_local_resolvevideolocal, ref_node_os, fs, mountpoint (+23 more)
+Cohesion: 0.04
+Nodes (36): build_app_api_keys, build_app_audio, build_app_engine_build, build_app_video_local, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_api_keys_createkeystore, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_video_local_resolvevideolocal, ref_node_os, fs (+28 more)
 
-### Community 238 - ".push"
+### Community 238 - ".get"
 Cohesion: 0.03
-Nodes (60): addChildren(), addPageDict(), parseNestedOrder(), parseOnOff(), parseOrder(), appendIfJavaScriptDict(), _collectAction(), collectActions() (+52 more)
+Nodes (36): ButtonWidgetAnnotation, addPageDict(), parseNestedOrder(), parseOnOff(), parseOrder(), appendIfJavaScriptDict(), _collectAction(), collectActions() (+28 more)
 
 ### Community 239 - "metadata.py"
-Cohesion: 0.08
-Nodes (27): email_feedparser, email_header, email_message, email_parser, email_policy, ExceptionGroup, _get_payload(), InvalidMetadata (+19 more)
+Cohesion: 0.05
+Nodes (34): email_feedparser, email_header, email_message, email_parser, email_policy, _MetadataVersion, T, ExceptionGroup (+26 more)
 
 ### Community 278 - "ADR: forks compatíveis do llama.cpp (Avalon, tandem.cpp)"
 Cohesion: 0.40
 Nodes (4): ADR: forks compatíveis do llama.cpp (Avalon, tandem.cpp), Consequências, Contexto, Decisão
 
-### Community 279 - "assistant_model.test.js"
-Cohesion: 0.11
-Nodes (16): build_app_assistant_model, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_assistant_model_candidates, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_assistant_model_chosen, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_assistant_model_downloadverified, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_assistant_model_modelpath, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_assistant_model_smallrequestextra, assert, crypto (+8 more)
+### Community 279 - "_tokenizer.py"
+Cohesion: 0.12
+Nodes (12): contextlib, dataclasses, NoReturn, ParserSyntaxError, Exception, Move beyond provided token name, if at current position., Check whether the next token has the provided name. By default, if the check…, Expect a certain token name next, failing with a syntax error otherwise. The… (+4 more)
 
 ### Community 280 - "params.test.js"
-Cohesion: 0.04
-Nodes (50): Ligar ao `rodar-windows.js`, build_app_decider, build_app_hardware, build_app_model_info, build_app_params, build_app_reviewer, build_app_role_status, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_hardware_detectgpu (+42 more)
+Cohesion: 0.03
+Nodes (55): Ligar ao `rodar-windows.js`, build_app_decider, build_app_hardware, build_app_model_info, build_app_params, build_app_reviewer, build_app_role_status, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_hardware_detectgpu (+47 more)
 
 ### Community 281 - "monitor.ts"
 Cohesion: 0.06
@@ -1309,53 +1329,61 @@ Nodes (25): Adapter, AUX_ORDER, Conn, DedicatedGpu, {execFile}, GUARD_DEFAULTS, 
 Cohesion: 0.07
 Nodes (27): build_app_terminal_cli, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_terminal_cli_openexternalcli, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_terminal_cli_posixscript, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_terminal_cli_powershellscript, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_terminal_cli_psquote, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_terminal_cli_shquote, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_terminal_cli_terminalcommand, assert (+19 more)
 
+### Community 283 - "util.js"
+Cohesion: 0.11
+Nodes (18): ref_fs, Bug Fixes, { execFile }, log, semver, winDefaultLocationsArray, { existsSync }, log (+10 more)
+
 ### Community 284 - "_parser.py"
-Cohesion: 0.06
-Nodes (49): MarkerItem, MarkerVar, NoReturn, Node, Op, _parse_extras(), _parse_extras_list(), _parse_full_marker() (+41 more)
+Cohesion: 0.07
+Nodes (43): ast, MarkerItem, MarkerVar, Node, Op, _parse_extras(), _parse_extras_list(), _parse_full_marker() (+35 more)
 
 ### Community 285 - "renderer.ts"
-Cohesion: 0.05
-Nodes (52): anyEngineReady(), askConfirm(), assistantBadge(), assistantError(), assistantNote(), browserAction(), chatBadge(), chatWrite() (+44 more)
+Cohesion: 0.06
+Nodes (36): apiProviderLabel(), askConfirm(), assistantBadge(), browserAction(), chatWrite(), checkRow(), cliProgramLabel(), comboAction() (+28 more)
 
 ### Community 286 - "diagnostics.ts"
 Cohesion: 0.48
 Nodes (5): buildReport(), escapeRegExp(), gib(), redact(), yes()
 
 ### Community 287 - "cli_run.test.js"
-Cohesion: 0.04
-Nodes (38): build_app_cli_origin, build_app_cli_run, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_cli_origin_chatrefusal, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_cli_origin_createcliorigin, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_cli_origin_decisionrequest, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_cli_origin_promptfrommessages, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_cli_origin_tojevanswers, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_cli_run_checkisolation (+30 more)
+Cohesion: 0.05
+Nodes (32): build_app_cli_origin, build_app_cli_run, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_cli_origin_chatrefusal, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_cli_origin_createcliorigin, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_cli_origin_decisionrequest, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_cli_origin_promptfrommessages, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_cli_origin_tojevanswers, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_cli_run_checkisolation (+24 more)
 
 ### Community 289 - "Changelog"
 Cohesion: 0.05
-Nodes (39): 2.0.0 / 2015-05-24, 2.0.1 / 2015-05-28, 2.0.2 / 2015-07-14, Changelog, v3.0.0 2015-09-08, v3.0.1 2015-09-08, v3.0.2 2015-09-12, v3.0.3 2015-09-14 (+31 more)
+Nodes (41): [12.1.0](https://github.com/nodejs/node-gyp/compare/v12.0.0...v12.1.0) (2025-11-12), 2.0.0 / 2015-05-24, 2.0.1 / 2015-05-28, 2.0.2 / 2015-07-14, Changelog, Features, v3.0.0 2015-09-08, v3.0.1 2015-09-08 (+33 more)
 
 ### Community 290 - "XcodeSettings"
 Cohesion: 0.07
-Nodes (23): Gets a list of all the per-target settings. This will only fetch keys whose…, A class that understands the gyp 'xcode_settings' object., Returns the framework version of the current target. Only valid for bundles., Returns the bundle extension (.app, .framework, .plugin, etc). Only valid for…, Returns FULL_PRODUCT_NAME., Returns the directory name of the bundle represented by this target. Only valid…, Returns the qualified path to the bundle's contents folder. E.g.…, Returns the qualified path to the bundle's resource folder. E.g.… (+15 more)
+Nodes (24): Gets a list of all the per-target settings. This will only fetch keys whose…, A class that understands the gyp 'xcode_settings' object., Converts or warns on conditional keys. Xcode supports conditional keys, such as…, Returns the framework version of the current target. Only valid for bundles., Returns the bundle extension (.app, .framework, .plugin, etc). Only valid for…, Returns FULL_PRODUCT_NAME., Returns the directory name of the bundle represented by this target. Only valid…, Returns the qualified path to the bundle's contents folder. E.g.… (+16 more)
 
 ### Community 291 - "api_keys.ts"
-Cohesion: 0.16
-Nodes (19): Area, AREAS, checkArea(), Cipher, createKeyStore(), load(), persist(), remove() (+11 more)
+Cohesion: 0.14
+Nodes (22): Task 2: Cofre de chaves por área, Area, AREAS, checkArea(), Cipher, createKeyStore(), load(), persist() (+14 more)
 
 ### Community 292 - "DrawingEditor"
-Cohesion: 0.03
-Nodes (8): DrawingEditor, DrawingOptions, DrawLayer, DrawnSignatureOptions, HighlightDrawingOptions, InkDrawingOptions, InkEditor, SignatureOptions
+Cohesion: 0.02
+Nodes (12): BasicColorPicker, CurrentPointers, DrawingEditor, DrawingOptions, DrawLayer, DrawnSignatureOptions, getUuid(), HighlightDrawingOptions (+4 more)
 
 ### Community 294 - ".getOperatorList"
-Cohesion: 0.03
-Nodes (35): addCachedImageOps(), AnnotationFactory, BaseShading, buildMeshVertexData(), CheckedOperatorList, DummyShading, EvalState, FunctionBasedShading (+27 more)
+Cohesion: 0.04
+Nodes (39): addCachedImageOps(), argIsDict(), CheckedOperatorList, ColorSpaceUtils, DummyShading, EvalState, fetchBinaryData(), generateFont() (+31 more)
 
-### Community 295 - "._Setting"
-Cohesion: 0.13
-Nodes (8): _GetAndMunge for msvs_settings., If NoImportLibrary: true, ninja will not expect the output to include an import…, Returns the flags that need to be added to ml invocations., Returns a 3-tuple: - the set of flags that need to be added to the link to…, Gets additional manifest files that are added to the default one generated by…, Returns whether the target should be linked via Use Library Dependency Inputs…, Returns whether manifest should be linked into binary., Returns whether the target should be linked incrementally.
+### Community 295 - "._TargetConfig"
+Cohesion: 0.08
+Nodes (21): Convert from VS macro names to something equivalent., Returns the target-specific configuration., _GetAndMunge for msvs_settings., Updates include_dirs to expand VS specific paths, and adds the system include…, Updates midl_include_dirs to expand VS specific paths, and adds the system…, Returns the set of defines that are injected to the defines list based on other…, Get the pdb file name that should be used for compiler invocations, or None if…, Gets the explicitly overridden map file name for a target or returns None if… (+13 more)
 
 ### Community 296 - "bateria"
 Cohesion: 0.25
 Nodes (7): agent, bateria, description, mode, prompt, tools, $schema
 
-### Community 297 - "core.test.js"
-Cohesion: 0.04
-Nodes (58): build_app_benchmark, build_app_cli, build_app_core, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_benchmark_tune, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_core_argsformodel, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_core_defaults, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_core_iswithin, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_core_keepcontextifmanual (+50 more)
+### Community 297 - "ref_node_fs"
+Cohesion: 0.03
+Nodes (78): build_app_benchmark, build_app_cli, build_app_core, build_app_profiles, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_benchmark_tune, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_core_argsformodel, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_core_defaults, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_core_iswithin (+70 more)
+
+### Community 298 - "version.py"
+Cohesion: 0.06
+Nodes (14): itertools, LocalType, SupportsInt, InfinityType, NegativeInfinityType, _BaseVersion, _cmpkey(), parse() (+6 more)
 
 ### Community 300 - "profile_transfer.ts"
 Cohesion: 0.18
@@ -1366,28 +1394,28 @@ Cohesion: 0.07
 Nodes (28): AndroidMkWriter, GenerateOutput(), IsCPPExtension(), AndroidMkWriter packages up the writing of one target-specific Android.mk. Its…, # TODO: search for the first non-'Default' target. This can go, The main entry point: writes a .mk file for a single target. Arguments:…, # TODO: doesn't pull in things through transitive link deps; needed?, Write Makefile code for any 'actions' from the gyp input. extra_sources: a list… (+20 more)
 
 ### Community 303 - "launchMain"
-Cohesion: 0.06
-Nodes (58): Task 6: Integração no processo principal, Restrições encontradas no código, Abordagens consideradas, Anti-objetivos (falha mesmo que funcione), Deixado ao construtor, Intenção e porquê, Não objetivos, O que o usuário vê (+50 more)
+Cohesion: 0.07
+Nodes (61): Task 5: Papel "assistente" no processo principal, activeOf(), admit(), admitMain(), anythingRunning(), apiKeyPath(), assistantMainEndpoint(), assistantPost() (+53 more)
 
 ### Community 304 - "Perfis dos modelos: máquina remota (i3-8100, 16 GB, RTX 2070 8 GB)"
 Cohesion: 0.13
 Nodes (15): Atualizações de 2026-12-18, Perfis dos modelos: máquina remota (i3-8100, 16 GB, RTX 2070 8 GB), Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf (cuda), Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf (vulkan), Qwen3-Coder-30B-A3B-Instruct-Q2_K.gguf (cuda), Qwen3-Coder-30B-A3B-Instruct-Q2_K.gguf (vulkan), Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf (vulkan), Qwen3-MOE-2x4B-8B-Jan-Nano-Instruct-II.Q4_K_M.gguf (vulkan) (+7 more)
 
-### Community 305 - ".add"
+### Community 305 - ".createElement"
 Cohesion: 0.03
-Nodes (30): AnnotationElement, AnnotationElementFactory, bindEvents(), CaretAnnotationElement, CheckboxWidgetAnnotationElement, ChoiceWidgetAnnotationElement, CircleAnnotationElement, FileAttachmentAnnotationElement (+22 more)
+Nodes (32): AnnotationElement, AnnotationElementFactory, BaseSVGFactory, CaretAnnotationElement, CheckboxWidgetAnnotationElement, ChoiceWidgetAnnotationElement, CircleAnnotationElement, DOMSVGFactory (+24 more)
 
 ### Community 307 - "Bateria de testes de capacidade"
 Cohesion: 0.50
 Nodes (3): Bateria de testes de capacidade, Como rodar, Corte por velocidade
 
 ### Community 349 - "msvs_emulation.py"
-Cohesion: 0.05
-Nodes (43): collections, _AddPrefix(), _AppendOrReturn(), _DoRemapping(), EncodeRspFileList(), ExpandMacros(), _ExtractCLPath(), _ExtractImportantEnvironment() (+35 more)
+Cohesion: 0.09
+Nodes (27): collections, EncodeRspFileList(), ExpandMacros(), _ExtractCLPath(), _ExtractImportantEnvironment(), ExtractSharedMSVSSystemIncludes(), _FindDirectXInstallation(), _FormatAsEnvironmentBlock() (+19 more)
 
-### Community 351 - "ExpandVariables"
-Cohesion: 0.12
-Nodes (18): EvalCondition(), EvalSingleCondition(), ExpandVariables(), FindEnclosingBracketGroup(), FixupPlatformCommand(), IsStrCanonicalInt(), LoadAutomaticVariablesFromDict(), LoadVariablesFromVariablesDict() (+10 more)
+### Community 351 - "BaseLocalCache"
+Cohesion: 0.09
+Nodes (7): BaseLocalCache, GlobalColorSpaceCache, LocalFunctionCache, LocalGStateCache, LocalImageCache, LocalTilingPatternCache, RegionalImageCache
 
 ### Community 352 - "NinjaWriter"
 Cohesion: 0.09
@@ -1398,16 +1426,12 @@ Cohesion: 0.05
 Nodes (26): delayimp, DelayLoadInfo, FARPROC, stat, string, main(), Filter diagnostic output from link that looks like: ' Creating library…, A wrapper for handling creating a manifest resource and then executing a link… (+18 more)
 
 ### Community 354 - "xcode_emulation.py"
-Cohesion: 0.07
-Nodes (33): _AddIOSDeviceConfigurations(), CloneConfigurationForDeviceAndEmulator(), ExpandEnvVars(), GetMacBundleResources(), GetMacInfoPlist(), GetSortedXcodeEnv(), GetSpecPostbuildCommands(), _GetXcodeEnv() (+25 more)
+Cohesion: 0.06
+Nodes (34): shlex, _AddIOSDeviceConfigurations(), CloneConfigurationForDeviceAndEmulator(), ExpandEnvVars(), GetMacBundleResources(), GetMacInfoPlist(), GetSortedXcodeEnv(), GetSpecPostbuildCommands() (+26 more)
 
 ### Community 356 - "XCObject"
-Cohesion: 0.08
-Nodes (14): The abstract base of all class types used in Xcode project files. Class…, Make a copy of this object. The new object will have its own copy of lists and…, Return the name corresponding to an object. Not all objects necessarily need to…, Verifies that no two objects have the same ID. Checks all descendants., Returns a list of all of this object's owned (strong) children., Returns a list of all of this object's descendants, including this object., Encodes a comment to be placed in the project file output, mimicking Xcode…, Encodes a string to be placed in the project file output, mimicking Xcode… (+6 more)
-
-### Community 357 - "Specifier"
-Cohesion: 0.08
-Nodes (17): CallableOperator, _is_not_suffix(), _pad_version(), Version, This class abstracts handling of version specifiers. .. tip:: It is generally…, The operator of this specifier. >>> Specifier("==1.2.3").operator '==', The version of this specifier. >>> Specifier("==1.2.3").version '1.2.3', A representation of the Specifier that shows all internal state. >>>… (+9 more)
+Cohesion: 0.05
+Nodes (20): PBXBuildFile, PBXBuildRule, PBXTargetDependency, The abstract base of all class types used in Xcode project files. Class…, Make a copy of this object. The new object will have its own copy of lists and…, Return the name corresponding to an object. Not all objects necessarily need to…, Set "id" properties deterministically. An object's "id" property is set based…, Verifies that no two objects have the same ID. Checks all descendants. (+12 more)
 
 ### Community 358 - "Ajuste do Qwen4 e comparação de motores na máquina remota (RTX 2070)"
 Cohesion: 0.15
@@ -1423,15 +1447,15 @@ Nodes (41): Critérios de correção, Bateria v2 de testes de modelos locais (cr
 
 ### Community 361 - "tags.py"
 Cohesion: 0.08
-Nodes (39): importlib_machinery, logging, MacVersion, PythonVersion, _abi3_applies(), compatible_tags(), _cpython_abis(), cpython_tags() (+31 more)
+Nodes (37): importlib_machinery, logging, MacVersion, PythonVersion, _abi3_applies(), compatible_tags(), _cpython_abis(), cpython_tags() (+29 more)
 
 ### Community 362 - "combinations.ts"
-Cohesion: 0.06
-Nodes (49): Combinações testadas na RTX 3060 Laptop (6 GB), gpu(), Review Focus, Task 2: Achar modelos nesta máquina e planejar a aplicação, Task 3: Exportar e importar o arquivo, Task 4: IPC no processo principal, Task 5: Faixa Combinação na tela Llama, Task 6: Versão 0.27.0 (+41 more)
+Cohesion: 0.08
+Nodes (32): Combinações testadas na RTX 3060 Laptop (6 GB), addMeasurement(), apiProviders, ApiRole, capture(), cliPrograms, CliRole, Combination (+24 more)
 
-### Community 363 - "Requirement"
+### Community 363 - "utils.py"
 Cohesion: 0.09
-Nodes (13): _format_marker(), Marker, Any, MarkerAtom, InvalidRequirement, Any, ValueError, An invalid requirement was found, users should refer to PEP 508. (+5 more)
+Nodes (28): BuildTag, InvalidRequirement, Any, ValueError, An invalid requirement was found, users should refer to PEP 508., Parse a requirement. Parse a given requirement string into its parts, such as…, # TODO: Can we test whether something is contained within a requirement?, # TODO: Can we normalize the name and extra name? (+20 more)
 
 ### Community 364 - "install.js"
 Cohesion: 0.07
@@ -1441,9 +1465,9 @@ Nodes (30): ref_crypto, ref_stream, undici, { Agent, EnvHttpProxyAgent, RetryAge
 Cohesion: 0.10
 Nodes (24): GetEnvironFallback(), Look up a key in the environment, with fallback to secondary keys and finally…, CalculateGeneratorInputInfo(), EscapeCppDefine(), EscapeMakeVariableExpansion(), EscapeShellArgument(), GenerateOutput(), QuoteIfNecessary() (+16 more)
 
-### Community 367 - "configure.js"
-Cohesion: 0.08
-Nodes (32): [10.0.1](https://www.github.com/nodejs/node-gyp/compare/v10.0.0...v10.0.1) (2023-11-02), [10.1.0](https://github.com/nodejs/node-gyp/compare/v10.0.1...v10.1.0) (2024-03-13), Bug Fixes, Core, Doc, Features, Miscellaneous, Miscellaneous (+24 more)
+### Community 367 - "[10.1.0](https://github.com/nodejs/node-gyp/compare/v10.0.1...v10.1.0) (2024-03-13)"
+Cohesion: 0.29
+Nodes (7): [10.0.1](https://www.github.com/nodejs/node-gyp/compare/v10.0.0...v10.0.1) (2023-11-02), [10.1.0](https://github.com/nodejs/node-gyp/compare/v10.0.1...v10.1.0) (2024-03-13), Core, Doc, Features, Miscellaneous, Miscellaneous
 
 ### Community 368 - "MSVSProject"
 Cohesion: 0.09
@@ -1458,12 +1482,12 @@ Cohesion: 0.11
 Nodes (12): MakefileWriter, Return the 'output basename' of a gyp spec. E.g., the loadable module 'foobar'…, Return the 'output' (full output path) of a gyp spec. E.g., the loadable module…, Return the 'output' (full output path) to a bundle output directory., Return the 'output' (full output path) to the binary in a bundle., Compute the dependencies of a gyp spec. Returns a tuple (deps, link_deps),…, Return the shared object files based on sidedeck, Return the shared object files based on sidedeck (+4 more)
 
 ### Community 371 - "PBXProject"
-Cohesion: 0.13
-Nodes (6): PBXProject, Attributes: path: "sample.xcodeproj". TODO(mark) Document me!…, Returns a PBXGroup child of this object to which path should be added. This…, Returns a PBXFileReference corresponding to path in the correct group according…, Calls TakeOverOnlyChild for all groups in the main group., Add a reference to another project file (via PBXProject object) to this one.…
+Cohesion: 0.11
+Nodes (7): PBXContainerItemProxy, PBXProject, Attributes: path: "sample.xcodeproj". TODO(mark) Document me!…, Returns a PBXGroup child of this object to which path should be added. This…, Returns a PBXFileReference corresponding to path in the correct group according…, Calls TakeOverOnlyChild for all groups in the main group., Add a reference to another project file (via PBXProject object) to this one.…
 
 ### Community 372 - "_manylinux.py"
 Cohesion: 0.08
-Nodes (40): contextlib, enum, os, sysconfig, EIClass, EIData, ELFFile, ELFInvalid (+32 more)
+Nodes (40): enum, os, sysconfig, EIClass, EIData, ELFFile, ELFInvalid, EMachine (+32 more)
 
 ### Community 373 - "package/package.json"
 Cohesion: 0.07
@@ -1473,17 +1497,21 @@ Nodes (27): exponential-backoff, author, bin, dependencies, env-paths, exponenti
 Cohesion: 0.10
 Nodes (27): _AddActions(), _AddActionStep(), _AddCopies(), _AdjustSourcesForRules(), _BuildCommandLineForRule(), _BuildCommandLineForRuleRaw(), _Cygwinify(), _FindRuleTriggerFiles() (+19 more)
 
-### Community 376 - "Writer"
-Cohesion: 0.08
-Nodes (18): Generated Visual Studio .vcproj Files, Filter, Adds a configuration to the project. Args: name: Configuration name. attrs:…, Adds files and/or filters to the parent node. Args: parent: Destination node…, Adds files to the project. Args: files: A list of Filter objects and/or…, Initializes the tool. Args: name: Tool name. attrs: Dict of tool attributes;…, Adds a configuration to a file. Args: path: Relative path to the file. config:…, Writes the project file. (+10 more)
+### Community 375 - "AnnotationEditorUIManager"
+Cohesion: 0.02
+Nodes (3): AnnotationEditorUIManager, FloatingToolbar, preventDefault()
 
-### Community 377 - "VisualStudioVersion"
-Cohesion: 0.07
-Nodes (14): skipUnless, TestPrefixesAndSuffixes, JoinPath(), Information regarding a version of Visual Studio., Get the full description of the version., Get the version number of the sln files., Get the version number of the vcproj or vcxproj files., Returns true if this version uses a vcxproj file. (+6 more)
+### Community 376 - "Writer"
+Cohesion: 0.13
+Nodes (10): Adds a configuration to the project. Args: name: Configuration name. attrs:…, Adds files and/or filters to the parent node. Args: parent: Destination node…, Adds files to the project. Args: files: A list of Filter objects and/or…, Adds a configuration to a file. Args: path: Relative path to the file. config:…, Writes the project file., Visual Studio XML project writer., Initializes the project. Args: project_path: Path to the project file. version:…, Adds a tool file to the project. Args: path: Relative path from project to tool… (+2 more)
+
+### Community 377 - "MSVSVersion.py"
+Cohesion: 0.04
+Nodes (38): glob, pathlib, Repair executable modes in an electron-builder Linux tar made on Windows.…, skipUnless, tarfile, _has_visual_studio(), Check if Visual Studio can be detected by gyp's registry-based detection., Unit tests for the ninja.py file. (+30 more)
 
 ### Community 378 - ".GetLdflags"
-Cohesion: 0.16
-Nodes (7): Returns flags that need to be passed to the static linker. Args: configname:…, Returns the architectures this target should be built for., Returns flags that need to be added to .c, .cc, .m, and .mm compilations., Returns flags that need to be added to .c, and .m compilations., Returns flags that need to be added to .cc, and .mm compilations., Checks if ldflag contains a filename and if so remaps it from gyp-directory-…, Returns flags that need to be passed to the linker. Args: configname: The name…
+Cohesion: 0.14
+Nodes (8): Returns flags that need to be passed to the static linker. Args: configname:…, Returns a list of shell commands that contain the shell commands necessary to…, Returns the architectures this target should be built for., Returns flags that need to be added to .c, .cc, .m, and .mm compilations., Returns flags that need to be added to .c, and .m compilations., Returns flags that need to be added to .cc, and .mm compilations., Checks if ldflag contains a filename and if so remaps it from gyp-directory-…, Returns flags that need to be passed to the linker. Args: configname: The name…
 
 ### Community 380 - "WriteXmlIfChanged"
 Cohesion: 0.16
@@ -1493,53 +1521,49 @@ Nodes (14): Writes the XML content to disk, touching the file only if it has cha
 Cohesion: 0.02
 Nodes (43): Rate what you retrieved, Amd, AppearanceFilter, Base, Certificate, config_Picture, connection_set_Uri, ConnectionSet (+35 more)
 
-### Community 382 - "subprocess"
-Cohesion: 0.08
-Nodes (22): fcntl, fnmatch, plistlib, shutil, struct, subprocess, tempfile, gyp script (+14 more)
+### Community 382 - "flock_tool.py"
+Cohesion: 0.18
+Nodes (9): fcntl, struct, FlockTool, main(), This class emulates the 'flock' command., Dispatches a string command to a method., Transforms a tool name like copy-info-plist to CopyInfoPlist, Emulates the most basic behavior of Linux's flock(1). (+1 more)
 
-### Community 383 - ".PBXProjectAncestor"
-Cohesion: 0.14
-Nodes (5): PBXFrameworksBuildPhase, PBXHeadersBuildPhase, PBXNativeTarget, PBXResourcesBuildPhase, PBXSourcesBuildPhase
+### Community 383 - "XCBuildPhase"
+Cohesion: 0.08
+Nodes (12): PBXCopyFilesBuildPhase, PBXFrameworksBuildPhase, PBXHeadersBuildPhase, PBXNativeTarget, PBXResourcesBuildPhase, PBXShellScriptBuildPhase, PBXSourcesBuildPhase, Abstract base for build phase classes. Not represented in a project file.… (+4 more)
 
 ### Community 384 - "state"
-Cohesion: 0.12
-Nodes (35): Task 8 (Tarefa 8): Ligar a origem CLI no processo principal, Forma dos dados, normalizeOrigin(), envGet(), resolveProgram(), unsupportedReason(), chatBusy(), cliProgramsState() (+27 more)
+Cohesion: 0.09
+Nodes (48): ADR: API local de controle para o DepTriagem (antigo DevTools), Task 6: Integração no processo principal, Task 8 (Tarefa 8): Ligar a origem CLI no processo principal, Forma dos dados, missingKeyMessage(), normalizeOrigin(), resolveProgram(), unsupportedReason() (+40 more)
 
 ### Community 385 - "xcodeproj_file.py"
-Cohesion: 0.13
-Nodes (12): PBXAggregateTarget, PBXFileReference, PBXReferenceProxy, PBXVariantGroup, # NOTE: This still has the problem that if an absolute path is encountered,, PBXVariantGroup is used by Xcode to represent localizations., # NOTE: Contrary to most objects, it is advisable to set parent when, Xcode project file generator. This module is both an Xcode project file… (+4 more)
+Cohesion: 0.11
+Nodes (13): posixpath, PBXAggregateTarget, PBXFileReference, PBXReferenceProxy, PBXVariantGroup, # NOTE: This still has the problem that if an absolute path is encountered,, PBXVariantGroup is used by Xcode to represent localizations., # NOTE: Contrary to most objects, it is advisable to set parent when (+5 more)
 
 ### Community 386 - "api_origin.ts"
-Cohesion: 0.14
-Nodes (24): Task 1: Provedores, erros fixos e lista de modelos, Task 3: Repasse de chat (`api_origin.ts`), Task 4: Repasse do Decisor (`/v1/systemone`), ref_node_events, createApiOrigin(), callProvider(), chat(), decide() (+16 more)
+Cohesion: 0.16
+Nodes (21): Task 3: Repasse de chat (`api_origin.ts`), ref_node_events, createApiOrigin(), callProvider(), chat(), decide(), linked(), readJson() (+13 more)
 
 ### Community 387 - "MsvsSettings"
-Cohesion: 0.11
-Nodes (12): MsvsSettings, A class that understands the gyp 'msvs_...' values (especially the…, Returns the extension for the target, with no leading dot. Uses…, Get a dict of variables mapping internal VS macro names to their gyp…, Strip -l from library if it's specified with that., Get architecture based on msvs_configuration_platform and msvs_target_platform.…, Build a command line that runs args via cygwin bash. We assume that all…, Return RuleShellFlags about how the given rule should be run. This includes… (+4 more)
+Cohesion: 0.09
+Nodes (14): MsvsSettings, A class that understands the gyp 'msvs_...' values (especially the…, Strip -l from library if it's specified with that., Get the flags to be added to the cflags for precompiled header support., Returns the flags that need to be added to .c compilations., Returns the flags that need to be added to .cc compilations., Returns the .def file from sources, if any. Otherwise returns None., .def files get implicitly converted to a ModuleDefinitionFile for the linker in… (+6 more)
 
 ### Community 388 - "TestSequenceFunctions"
 Cohesion: 0.14
 Nodes (10): Tests the conversion of an actual project. A VS2008 project with most of the…, Compares recorded lines to expected warnings., Tests that only MSVS tool names are allowed., Tests that for invalid MSBuild settings., Tests that for invalid MSVS settings., Tests an empty conversion., Tests a minimal conversion., Tests conversion that generates warnings. (+2 more)
 
 ### Community 389 - "markers.py"
-Cohesion: 0.06
-Nodes (49): abc, BuildTag, dataclasses, itertools, re, default_environment(), _eval_op(), _evaluate_markers() (+41 more)
+Cohesion: 0.09
+Nodes (24): default_environment(), _eval_op(), _evaluate_markers(), format_full_version(), _format_marker(), InvalidMarker, Marker, _normalize() (+16 more)
 
 ### Community 390 - ".createDocumentHandler"
-Cohesion: 0.03
-Nodes (27): AbortException, BasePdfManager, BasePDFStream, cs, Jbig2Error, LocalPdfManager, MessageHandler, NetworkPdfManager (+19 more)
+Cohesion: 0.04
+Nodes (25): 835(), AbortException, AnnotationFactory, BasePdfManager, clearGlobalCaches(), computeIDs(), cs, DataHandler (+17 more)
 
 ### Community 391 - "assistant_prompt.ts"
 Cohesion: 0.14
-Nodes (18): Task 2: Resumo do PC e montagem do prompt, chunk(), fs, loadIndex(), search(), Section, splitSections(), tokenize() (+10 more)
-
-### Community 392 - ".startDrawing"
-Cohesion: 0.10
-Nodes (4): CurrentPointers, stopEvent(), stopTouchEvent(), TouchManager
+Nodes (19): Task 1: Índice dos manuais e busca BM25, Task 2: Resumo do PC e montagem do prompt, chunk(), fs, loadIndex(), search(), Section, splitSections() (+11 more)
 
 ### Community 393 - "common.py"
-Cohesion: 0.04
-Nodes (46): collections_abc, pprint, AllTargets(), BuildFile(), BuildFileTargets(), CopyTool(), CycleError, DeepDependencyTargets() (+38 more)
+Cohesion: 0.03
+Nodes (65): collections_abc, errno, filecmp, fnmatch, plistlib, pprint, shutil, subprocess (+57 more)
 
 ### Community 394 - "msvs.py"
 Cohesion: 0.10
@@ -1549,29 +1573,25 @@ Nodes (31): ntpath, _AddConfigurationToMSVS(), CalculateVariables(), _ConfigBase
 Cohesion: 0.15
 Nodes (19): _AddConfigurationToMSVSProject(), _FinalizeMSBuildSettings(), _GetDefines(), _GetDisabledWarnings(), _GetIncludeDirs(), _GetLibraries(), _GetLibraryDirs(), _GetModuleDefinition() (+11 more)
 
-### Community 396 - "XCHierarchicalElement"
-Cohesion: 0.12
-Nodes (7): cmp(), CompareProducts(), Custom hashables for XCHierarchicalElements. XCHierarchicalElements are…, If this PBXGroup has only one child and it's also a PBXGroup, take it over by…, Return a comment string for the object. Most objects just use their name as the…, Abstract base for PBXGroup and PBXFileReference. Not represented in a project…, XCHierarchicalElement
+### Community 396 - "PBXGroup"
+Cohesion: 0.08
+Nodes (13): cmp(), PBXGroup, CompareProducts(), Custom hashables for XCHierarchicalElements. XCHierarchicalElements are…, Attributes: _children_by_path: Maps pathnames of children of this PBXGroup to…, Returns an existing or new file reference corresponding to path. If…, Returns an existing or new PBXVariantGroup for name and path. If a…, If this PBXGroup has only one child and it's also a PBXGroup, take it over by… (+5 more)
 
 ### Community 397 - "XCConfigurationList"
 Cohesion: 0.11
 Nodes (9): Convenience accessor to obtain an XCBuildConfiguration by name., Convenience accessor to obtain the default XCBuildConfiguration., Determines the state of a build setting in all XCBuildConfiguration child…, Gets the build setting for key. All child XCConfiguration objects must have the…, Sets the build setting for key to value in all child XCBuildConfiguration…, Appends value to the build setting for key, which is treated as a list, in all…, Deletes the build setting key from all child XCBuildConfiguration objects., Sets the build configuration in all child XCBuildConfiguration objects. (+1 more)
 
 ### Community 398 - "_GetWrapper"
-Cohesion: 0.20
-Nodes (5): _GetWrapper, midl(), Returns the flags that need to be added to .c and .cc compilations., Returns the flags that need to be added to invocations of the resource compiler., Determine the implicit outputs for an idl file. Returns output directory,…
+Cohesion: 0.29
+Nodes (3): _GetWrapper, Returns the flags that need to be added to lib commands., Returns the flags that need to be added to invocations of the resource compiler.
 
-### Community 399 - ".has"
-Cohesion: 0.11
-Nodes (9): dataObj(), endRequests(), FontPathInfo, MessageHandler, ObjectHandler, PatternInfo, PDFObjects, util_assert() (+1 more)
+### Community 400 - "configure"
+Cohesion: 0.08
+Nodes (27): help(), v3.6.1 2017-04-30, configure(), createBuildDir(), createConfigFile(), findConfigs(), getNodeDir(), runGyp() (+19 more)
 
-### Community 400 - "`node-gyp` - Node.js native addon build tool"
-Cohesion: 0.11
-Nodes (18): help(), Build for Third Party Node.js Runtimes, Commands, Configuration, Configuring Python Dependency, Environment variables, Features, Further reading (+10 more)
-
-### Community 401 - "core.ts"
-Cohesion: 0.05
-Nodes (38): Ajustes (pasta `ajustes/`), Atualização: modelos novos, v2 longa, combinações e PolyStrata poly.16, Bateria de testes de capacidade: máquina com RTX 2070 (remoto), Combinações (pastas `v1-conjuntos/` e `v2-longa-conjuntos/`), Combinações salvas no launcher (`ajustes/combinacoes-rtx2070.json`), Limite de raciocínio (Qwen3-4B, v1), Observações, PolyStrata poly.15 × poly.16, Inkling 2 (pasta `polystrata-poly16/`) (+30 more)
+### Community 401 - "Atualização: modelos novos, v2 longa, combinações e PolyStrata poly.16"
+Cohesion: 0.25
+Nodes (8): Ajustes (pasta `ajustes/`), Atualização: modelos novos, v2 longa, combinações e PolyStrata poly.16, Combinações (pastas `v1-conjuntos/` e `v2-longa-conjuntos/`), Combinações salvas no launcher (`ajustes/combinacoes-rtx2070.json`), Limite de raciocínio (Qwen3-4B, v1), PolyStrata poly.15 × poly.16, Inkling 2 (pasta `polystrata-poly16/`), v1 nos modelos novos (pasta `v1/`), v2 longa, modelos sozinhos (pasta `v2-longa/`)
 
 ### Community 402 - "Use Cases"
 Cohesion: 0.11
@@ -1589,21 +1609,21 @@ Nodes (18): _CollapseSingles(), _CreateProjectObjects(), _DictsToFolders(), _Gat
 Cohesion: 0.12
 Nodes (18): _AddTool(), ConvertToMSBuildSettings(), _Moved(), _MovedAndRenamed(), Defines a setting that may have moved to a new section. Args: tool: a…, Represents a tool used by MSVS or MSBuild. Attributes: msvs_name: The name of…, Verify that 'setting' is valid if it is generated from an exclusion list. If…, Converts MSVS settings (VS2008 and earlier) to MSBuild settings (VS2010+).… (+10 more)
 
-### Community 406 - "log.js"
-Cohesion: 0.05
-Nodes (37): ref_fs, graceful-fs, ref_path, proc-log, semver, ref_util, log, log (+29 more)
+### Community 406 - "configure.js"
+Cohesion: 0.06
+Nodes (35): graceful-fs, ref_path, proc-log, semver, ref_util, log, { createConfigGypi }, { findAccessibleSync } (+27 more)
 
-### Community 407 - "XCBuildPhase"
+### Community 407 - ".#Qr"
 Cohesion: 0.16
-Nodes (7): PBXCopyFilesBuildPhase, PBXShellScriptBuildPhase, Abstract base for build phase classes. Not represented in a project file.…, Adds path to the dict tracking paths belonging to this build phase. If the path…, Maintains the _files_by_path and _files_by_xcfilelikeelement dicts. If path is…, Set the dstSubfolderSpec and dstPath properties from path. path may be…, XCBuildPhase
+Nodes (3): CssFontInfo, readString(), SystemFontInfo
 
 ### Community 408 - "MSVSToolFile.py"
 Cohesion: 0.20
 Nodes (6): Visual Studio XML tool file writer., Initializes the tool file. Args: tool_file_path: Path to the tool file. name:…, Adds a rule to the tool file. Args: name: Name of the rule. description:…, Visual Studio project reader/writer., Writes the tool file., Writer
 
 ### Community 409 - "conjunto.test.js"
-Cohesion: 0.08
-Nodes (18): build_app_conjunto, assert, c, completion(), decider(), http, json(), KEY (+10 more)
+Cohesion: 0.16
+Nodes (11): build_app_conjunto, assert, c, completion(), decider(), http, json(), KEY (+3 more)
 
 ### Community 410 - "_EscapeCppDefineForMSBuild"
 Cohesion: 0.14
@@ -1622,8 +1642,8 @@ Cohesion: 0.17
 Nodes (10): CLTVersion(), GetStdout(), GetStdoutQuiet(), Returns a dictionary with extra items to insert into Info.plist., Returns the default SDKROOT to use. Prior to version 5.0.0, if SDKROOT was not…, Returns a tuple of version and build version of installed Xcode., Returns the version of command-line tools from pkgutil., Returns the content of standard output returned by invoking |cmdlist|. Ignores… (+2 more)
 
 ### Community 414 - "unreachable"
-Cohesion: 0.05
-Nodes (9): 835(), BasePDFStreamRangeReader, BasePDFStreamReader, BaseStream, clearGlobalCaches(), JBig2CCITTFaxImage, PDFWorkerStreamReader, unreachable() (+1 more)
+Cohesion: 0.12
+Nodes (3): BaseStream, Pattern, unreachable()
 
 ### Community 415 - "Modo conjunto (Decisor, Principal e Revisor num endereço só) — desenho"
 Cohesion: 0.13
@@ -1634,16 +1654,16 @@ Cohesion: 0.11
 Nodes (21): Step 7d - MCP server (only if --mcp flag), cmdDe(), combo(), comJanela(), command(), config, core, data (+13 more)
 
 ### Community 417 - "action"
-Cohesion: 0.16
-Nodes (18): action(), assistantAvailable(), button(), cell(), closeOnboarding(), emptyRow(), goStep(), launchServer() (+10 more)
+Cohesion: 0.13
+Nodes (21): action(), assistantAvailable(), assistantError(), assistantNote(), button(), cell(), closeOnboarding(), downloadAssistant() (+13 more)
 
-### Community 418 - "docs/README.md"
-Cohesion: 0.18
-Nodes (7): vs. CMake, Generate Your Projects (gyp-next), Introduction, Skeleton of a typical Chromium .gyp file, Skeleton of a typical executable target in a .gyp file, Skeleton of a typical library target in a .gyp file, User Documentation
+### Community 418 - "User Documentation"
+Cohesion: 0.40
+Nodes (5): Introduction, Skeleton of a typical Chromium .gyp file, Skeleton of a typical executable target in a .gyp file, Skeleton of a typical library target in a .gyp file, User Documentation
 
 ### Community 419 - "FormatError"
-Cohesion: 0.03
-Nodes (33): ai-memory retrieval, Broaden on miss, Choose the smallest useful lookup, Project scope, Snippets are not full pages, Tools in this cluster, Validate retrieved evidence, buildPostScriptWasmFunction() (+25 more)
+Cohesion: 0.04
+Nodes (20): bytesToString(), CFF, CFFCharset, CFFCompiler, CFFDict, CFFFDSelect, CFFHeader, CFFIndex (+12 more)
 
 ### Community 420 - "ContentObject"
 Cohesion: 0.02
@@ -1665,33 +1685,33 @@ Nodes (22): importlib_metadata, DebugOutput(), EscapeForCString(), FindBuildFile
 Cohesion: 0.16
 Nodes (12): _ConvertedToAdditionalOption(), _Translate(), _CustomGeneratePreprocessedFile(), _Translate(), _GetMSBuildToolSettings(), _MSBuildOnly(), _MSVSOnly(), Defines a setting that is only found in MSVS. Args: tool: a dictionary that… (+4 more)
 
-### Community 425 - "common_test.py"
-Cohesion: 0.10
-Nodes (10): patch, MockCommunicate, Test that sorting works on a valid graph with one possible order., Test that an exception is thrown on a cyclic graph., Test that gyp.common.GetFlavor works as intended, Unit tests for the common.py file., TestGetFlavor, TestTopologicallySorted (+2 more)
+### Community 425 - "TestGetFlavor"
+Cohesion: 0.18
+Nodes (4): patch, MockCommunicate, Test that gyp.common.GetFlavor works as intended, TestGetFlavor
 
 ### Community 426 - "lib/node-gyp.js"
 Cohesion: 0.10
 Nodes (18): ref_child_process, ref_events, nopt, [10.0.0](https://www.github.com/nodejs/node-gyp/compare/v9.4.0...v10.0.0) (2023-10-28), ⚠ BREAKING CHANGES, Bug Fixes, Core, Doc (+10 more)
 
 ### Community 427 - ".success"
-Cohesion: 0.06
-Nodes (38): applyAssist(), ariaLabel(), Caption, CheckButton, checkDimensions(), ChoiceList, computeBbox(), Corner (+30 more)
+Cohesion: 0.04
+Nodes (40): Step 2 - Detect files, applyAssist(), ariaLabel(), Caption, CheckButton, checkDimensions(), ChoiceList, computeBbox() (+32 more)
 
 ### Community 428 - "PDFPageProxy"
-Cohesion: 0.04
-Nodes (7): AbortException, InternalRenderTask, makeObj(), PageViewport, PDFPageProxy, RenderTask, XfaText
+Cohesion: 0.03
+Nodes (30): AbortException, BasePDFStream, createHeaders(), createResponseError(), dataObj(), endRequests(), FontPathInfo, FormatError (+22 more)
 
 ### Community 430 - "Detailed Design"
-Cohesion: 0.18
-Nodes (11): Actions, Conditionals, configurations, Copies, Detailed Design, Example, Generated Visual Studio .sln Files, Generated Xcode .pbxproj Files (+3 more)
+Cohesion: 0.12
+Nodes (16): Actions, Background, Caveats, Conditionals, configurations, Copies, Detailed Design, Example (+8 more)
 
 ### Community 431 - "Target"
 Cohesion: 0.18
 Nodes (7): Target represents the paths used within a single gyp target. Conceptually,…, Return true if this is a target that can be linked against., Return true if the target should produce a restat rule based on a TOC file., Return the path, if any, that should be used as a dependency of any dependent…, Return the path, if any, that should be used as a dependency of any dependent…, Return the last output of the target, which depends on all prior steps., Target
 
 ### Community 432 - "RendererWorker"
-Cohesion: 0.06
-Nodes (11): closeFrame(), getDocument(), getFactoryUrlProp(), getWorkerSrc(), LoopbackPort, PDFDocumentLoadingTask, PDFWorker, RendererWorker (+3 more)
+Cohesion: 0.05
+Nodes (7): closeFrame(), getWorkerSrc(), PDFWorker, RendererWorker, RenderTask, setAnnotationCanvasName(), WorkerRenderTask
 
 ### Community 433 - "XcodeArchsDefault"
 Cohesion: 0.18
@@ -1701,65 +1721,65 @@ Nodes (9): GetXcodeArchsDefault(), Constructs a dictionary with expansion for $(
 Cohesion: 0.21
 Nodes (7): MacPrefixHeader, A class that helps with emulating Xcode's GCC_PREFIX_HEADER feature. This…, If xcode_settings is None, all methods on this class are no-ops. Args:…, Gets the cflags to include the prefix header for language |lang|., Returns the actual file name of the prefix header for language |lang|., Given a list of source files and the corresponding object files, returns a list…, Returns [(path_to_gch, language_flag, language, header)]. |path_to_gch| and…
 
-### Community 435 - "PBXGroup"
-Cohesion: 0.23
-Nodes (4): PBXGroup, Attributes: _children_by_path: Maps pathnames of children of this PBXGroup to…, Returns an existing or new file reference corresponding to path. If…, Returns an existing or new PBXVariantGroup for name and path. If a…
+### Community 435 - "MessageHandler"
+Cohesion: 0.17
+Nodes (4): MessageHandler, ResponseException, UnknownErrorException, wrapReason()
 
 ### Community 436 - "Review Focus"
-Cohesion: 0.17
-Nodes (9): Assistente de primeira instalação — plano de implementação, Global Constraints, Review Focus, Task 1: Índice dos manuais e busca BM25, Task 3: Estado dos passos do roteiro, Task 4: Download verificado do modelo do assistente, Task 7: Ambiente de teste Linux em container, Task 8: Escolha do modelo na VM-PROD e versão (+1 more)
+Cohesion: 0.15
+Nodes (9): Assistente de primeira instalação — plano de implementação, Global Constraints, Review Focus, Task 3: Estado dos passos do roteiro, Task 4: Download verificado do modelo do assistente, Task 6: Tela "Primeiros passos" e painel do assistente, Task 7: Ambiente de teste Linux em container, Task 8: Escolha do modelo na VM-PROD e versão (+1 more)
 
-### Community 437 - "Assistente de primeira instalação — design"
-Cohesion: 0.05
-Nodes (38): Task 6: Tela "Primeiros passos" e painel do assistente, Abordagens consideradas, Anti-metas (seria fracasso mesmo funcionando), Assistente de primeira instalação — design, Decisões complementares (chamadas do Claude, após a revisão), Escopo das dúvidas (definido pelo usuário), Fica para quem constrói, Intenção (+30 more)
+### Community 437 - "revisor.js"
+Cohesion: 0.06
+Nodes (28): CEN, gpu(), pronto(), Q4, sleep(), { spawn, execSync }, Task 4: IPC no processo principal, Abordagens consideradas (+20 more)
 
 ### Community 438 - "Model tuning: what has been measured"
 Cohesion: 0.18
 Nodes (11): Colab: Tesla T4 15 GB and L4 22.5 GB (llama.cpp CUDA and Strata on Linux), External reference: Cognix video on Qwen4 35B, Machines measured, Model tuning: what has been measured, Other models measured, Qwen4-35B-A3B on the RTX 2070 (CUDA, 8 GB), Qwen4-35B-A3B on the RTX 3060 Laptop (CUDA, 6 GB), Qwen4-35B-A3B on the RX 6600 (Vulkan, 8 GB) (+3 more)
 
 ### Community 439 - "cli_programs.ts"
-Cohesion: 0.08
-Nodes (28): Task 3 (Tarefa 3): Tabela de programas: executável, argumentos, ambiente e isolamento, src_api_providers_model_id, CLAUDE_BASE, CODEX_BASE, CODEX_DISABLE, createReader(), Env, fs (+20 more)
+Cohesion: 0.07
+Nodes (32): Task 3 (Tarefa 3): Tabela de programas: executável, argumentos, ambiente e isolamento, Task 4 (Tarefa 4): Leitura da saída, erros e lista de modelos, src_api_providers_model_id, classifyFailure(), CLAUDE_BASE, CODEX_BASE, CODEX_DISABLE, createReader() (+24 more)
 
-### Community 440 - "TestFindCycles"
-Cohesion: 0.08
-Nodes (9): IO, Unit tests for the easy_xml.py file., TestSequenceFunctions, Unit tests for the msvs.py file., TestSequenceFunctions, Unit tests for the input.py file., TestFindCycles, Unit tests for the MSVSSettings.py file. (+1 more)
+### Community 440 - "unittest"
+Cohesion: 0.10
+Nodes (8): IO, Unit tests for the easy_xml.py file., TestSequenceFunctions, Unit tests for the msvs.py file., TestSequenceFunctions, Unit tests for the input.py file., Unit tests for the MSVSSettings.py file., unittest
 
 ### Community 441 - "Glyph"
 Cohesion: 0.12
 Nodes (4): CompositeGlyph, GlyfTable, Glyph, GlyphHeader
 
 ### Community 442 - "createPlanner"
-Cohesion: 0.11
-Nodes (25): ADR: API local de controle para o DepTriagem (antigo DevTools), Task 5: Papel "assistente" no processo principal, createPlanner(), assistant(), decider(), main(), moeCacheOption(), need() (+17 more)
+Cohesion: 0.30
+Nodes (13): createPlanner(), assistant(), decider(), fitsWhole(), main(), moeCacheOption(), need(), placementText() (+5 more)
 
 ### Community 443 - "cli_origin.ts"
-Cohesion: 0.10
-Nodes (28): Como funciona a opção A, Como funciona a opção B, Desenho: modelos de nuvem do opencode como "motor" no launcher, Fora do escopo, Próximos passos se aprovado, Resposta curta, Leitura da saída, Task 4 (Tarefa 4): Leitura da saída, erros e lista de modelos (+20 more)
+Cohesion: 0.18
+Nodes (19): Task 6 (Tarefa 6): Executor CLI do repasse (`createCliOrigin`), chatRefusal(), CliOptions, contentText(), createCliOrigin(), chat(), decide(), {createOriginServer} (+11 more)
 
 ### Community 444 - "MacTool"
 Cohesion: 0.05
 Nodes (26): MacTool, Copies a .strings file using iconv to reconvert the input into UTF-16., Reads the first few bytes from file_name and tries to guess the text encoding.…, Copies the |source| Info.plist to the destination directory |dest|., This writes the PkgInfo file from the data stored in Info.plist., Emulates the most basic behavior of Linux's flock(1)., Calls libtool and filters out '/path/to/libtool: file: foo.o has no symbols'., Takes a path to Something.framework and the Current version of that and sets up… (+18 more)
 
 ### Community 445 - ".checkAndRepair"
-Cohesion: 0.03
-Nodes (54): adjustMapping(), adjustWidths(), amendFallbackToUnicode(), applyStandardFontGlyphMap(), bi, buildToFontChar(), CharCodeMap, CMapFactory (+46 more)
+Cohesion: 0.04
+Nodes (32): adjustMapping(), adjustWidths(), amendFallbackToUnicode(), CFFFont, CharCodeMap, CMapFactory, createCmapTable(), createNameTable() (+24 more)
 
 ### Community 446 - "_Type"
 Cohesion: 0.17
 Nodes (7): A settings that's a list of strings., Type of settings (Base class)., Verifies that the value is legal for MSVS. Args: value: the value to check for…, Verifies that the value is legal for MSBuild. Args: value: the value to check…, Returns the MSBuild equivalent of the MSVS value given. Args: value: the MSVS…, _StringList, _Type
 
-### Community 447 - "PBXContainerItemProxy"
-Cohesion: 0.17
-Nodes (3): PBXBuildFile, PBXBuildRule, PBXContainerItemProxy
+### Community 447 - "api_origin.test.js"
+Cohesion: 0.16
+Nodes (12): build_app_api_origin, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_api_origin_createapiorigin, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_api_origin_originlogline, assert, { createApiOrigin, originLogLine }, decSetup(), fakeProvider(), http (+4 more)
 
-### Community 448 - ".__init__"
-Cohesion: 0.21
-Nodes (4): Given input_path, returns a tuple with sourceTree and path values. Examples:…, Merge the supplied properties into the _properties dictionary. The input…, Assign object default values according to the schema. This will not overwrite…, SourceTreeAndPathFromPath()
+### Community 448 - "FileReader"
+Cohesion: 0.41
+Nodes (3): FileReader, readGgufMetadata(), readValue()
 
 ### Community 449 - "Origens por função, etapa 2: Principal, Revisor e Decisor por CLI"
-Cohesion: 0.10
-Nodes (17): Task 1 (Tarefa 1): Sondar as quatro CLIs e gravar amostras (etapa 0), Objetivos, Abordagens consideradas, Anti-objetivos (seria fracasso mesmo funcionando), Como cada programa é chamado (referência), Deixado para quem constrói, Intenção e porquê, Não objetivos (+9 more)
+Cohesion: 0.09
+Nodes (22): Interpreter guard for subcommands, Part A - Structural extraction for code files, Part B - Semantic extraction (parallel subagents), Part C - Merge AST + semantic into final extraction, Step 3 - Extract entities and relationships, Review Focus, Task 3: Exportar e importar o arquivo, Task 5: Faixa Combinação na tela Llama (+14 more)
 
 ### Community 450 - "bin/node-gyp.js"
 Cohesion: 0.19
@@ -1767,31 +1787,35 @@ Nodes (12): c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt
 
 ### Community 451 - "plainError"
 Cohesion: 0.17
-Nodes (13): cardMessage(), comboAction(), comboMessage(), connectionAction(), deciderAction(), deciderMessage(), originAction(), plainError() (+5 more)
+Nodes (12): Task 4: Cartão Modo conjunto, cardMessage(), connectionAction(), deciderAction(), deciderMessage(), originAction(), plainError(), profilesAction() (+4 more)
 
 ### Community 452 - "eclipse.py"
-Cohesion: 0.09
-Nodes (26): os_path, shlex, CalculateGeneratorInputInfo(), GenerateCdtSettingsFile(), GenerateClasspathFile(), GenerateOutput(), GenerateOutputForConfig(), GetAllDefines() (+18 more)
+Cohesion: 0.10
+Nodes (25): os_path, CalculateGeneratorInputInfo(), GenerateCdtSettingsFile(), GenerateClasspathFile(), GenerateOutput(), GenerateOutputForConfig(), GetAllDefines(), GetAllIncludeDirectories() (+17 more)
 
-### Community 453 - ".abort"
-Cohesion: 0.08
-Nodes (8): BasePDFStream, createHeaders(), PDFDataRangeTransport, PDFDataTransportStream, PDFFetchStream, PDFNetworkStream, PDFNodeStream, transport_stream_getArrayBuffer()
+### Community 453 - "PDFDataRangeTransport"
+Cohesion: 0.12
+Nodes (4): PDFDataRangeTransport, PDFDataTransportStream, PDFDataTransportStreamRangeReader, transport_stream_getArrayBuffer()
 
 ### Community 454 - "_Enumeration"
 Cohesion: 0.20
 Nodes (3): _Enumeration, _Integer, Type of settings that is an enumeration. In MSVS, the values are indexes like…
 
-### Community 455 - "engines_blackwell.test.js"
-Cohesion: 0.05
-Nodes (36): build_app_combinations, build_app_engines, build_app_profile_transfer, assert, c, localCombo, localMain, models (+28 more)
+### Community 455 - "profile_transfer.test.js"
+Cohesion: 0.10
+Nodes (17): build_app_combinations, build_app_profile_transfer, assert, c, localCombo, localMain, models, test (+9 more)
+
+### Community 456 - "HighlightEditor"
+Cohesion: 0.04
+Nodes (4): ColorPicker, HighlightEditor, KeyboardManager, makeArr()
 
 ### Community 457 - ".getTextContent"
-Cohesion: 0.07
-Nodes (23): BaseLocalCache, GlobalColorSpaceCache, LocalGStateCache, LocalImageCache, LocalTilingPatternCache, addFakeSpaces(), appendEOL(), applyInverseRotation() (+15 more)
+Cohesion: 0.18
+Nodes (16): addFakeSpaces(), appendEOL(), applyInverseRotation(), buildTextContentItem(), closePendingMarkedContentItems(), compareWithLastPosition(), ensureTextContentItem(), flushTextContentItem() (+8 more)
 
-### Community 458 - "AnnotationStorage"
-Cohesion: 0.10
-Nodes (3): AnnotationStorage, MurmurHash3_64, PrintAnnotationStorage
+### Community 458 - "warn"
+Cohesion: 0.06
+Nodes (8): FontLoader, info(), MurmurHash3_64, OptionalContentConfig, OptionalContentGroup, serializeFontFamily(), StatTimer, warn()
 
 ### Community 459 - "overrides"
 Cohesion: 0.17
@@ -1802,52 +1826,56 @@ Cohesion: 0.11
 Nodes (17): Bateria de testes de capacidade: PC local com RTX 3060 Laptop (notebook), Coder-7B refeito, Combinações exportadas e config do launcher (22:00), Comparação, Contexto longo (servidor com 28K, `CTX_LONGO=16k,24k`), Gemma 26B: "modelo que pensa demais", Inkling 2 e Strata neste PC, Jan-Nano 2x4B (+9 more)
 
 ### Community 461 - "network.ts"
-Cohesion: 0.10
-Nodes (34): Task 4: llama.cpp com o launcher na frente (MCP, `/props` e bloqueio de modelos), Task 3: Rotas `/_chat/browser/*`, allowLocalRequest(), BROWSERS, CHAT_ASSETS, CHAT_BROWSER, CHAT_FOLDERS, CHAT_WEB (+26 more)
+Cohesion: 0.07
+Nodes (45): Task 4: llama.cpp com o launcher na frente (MCP, `/props` e bloqueio de modelos), Task 5: vLLM com a página do launcher, sem ferramentas, Task 3: Rotas `/_chat/browser/*`, ref_node_net, allowLocalRequest(), BROWSERS, CHAT_ASSETS, CHAT_BROWSER (+37 more)
 
 ### Community 462 - "[9.0.0](https://www.github.com/nodejs/node-gyp/compare/v8.4.1...v9.0.0) (2022-02-24)"
 Cohesion: 0.20
 Nodes (10): [8.4.1](https://www.github.com/nodejs/node-gyp/compare/v8.4.0...v8.4.1) (2021-11-19), [9.0.0](https://www.github.com/nodejs/node-gyp/compare/v8.4.1...v9.0.0) (2022-02-24), ⚠ BREAKING CHANGES, Bug Fixes, Bug Fixes, Core, Core, Doc (+2 more)
 
-### Community 463 - "Test script functions and methods"
-Cohesion: 0.09
-Nodes (20): Getting the sources, Hacking, Reviewing your change, Testing your change, Debugging tests, Fetching command output, "Hello, world!" GYP test configuration, Initialization (+12 more)
+### Community 463 - "docs/README.md"
+Cohesion: 0.12
+Nodes (12): vs. CMake, Getting the sources, Hacking, Reviewing your change, Testing your change, Generate Your Projects (gyp-next), Debugging tests, "Hello, world!" GYP test configuration (+4 more)
 
-### Community 464 - "decodeScan"
-Cohesion: 0.19
-Nodes (13): buildComponentData(), decodeScan(), decodeBlock(), decodeHuffman(), decodeMcu(), readBit(), receive(), receiveAndExtend() (+5 more)
+### Community 464 - ".getUint16"
+Cohesion: 0.15
+Nodes (18): buildComponentData(), decodeScan(), decodeBlock(), decodeHuffman(), decodeMcu(), readBit(), receive(), receiveAndExtend() (+10 more)
 
 ### Community 465 - ".WriteSources"
 Cohesion: 0.20
 Nodes (7): Linkable(), Write Makefile code for any 'sources' from the gyp input. These are source…, Writes make rules to compile prefix headers., Convert a path to its output directory form., Return true if the file is linkable (should be on the link line)., Translate a compilable filename to its .o target., Target()
 
+### Community 466 - "._bindElement"
+Cohesion: 0.28
+Nodes (4): Binder, createText(), makeMap(), searchNode()
+
 ### Community 468 - "_String"
 Cohesion: 0.20
 Nodes (6): ConvertVCMacrosToMSBuild(), FixVCMacroSlashes(), A setting that's just a string., Replace macros which have excessive following slashes. These macros are known…, Convert the MSVS macros found in the string to the MSBuild equivalent. This…, _String
 
-### Community 469 - "Dict"
-Cohesion: 0.04
-Nodes (27): ButtonWidgetAnnotation, ChoiceWidgetAnnotation, core_utils_numberToString(), createImage(), createImageDict(), createPNGLikeImage(), createRawImage(), DefaultAppearanceEvaluator (+19 more)
+### Community 469 - ".push"
+Cohesion: 0.03
+Nodes (37): addChildren(), ChoiceWidgetAnnotation, codePointIter(), core_utils_numberToString(), createImageDict(), deepCompare(), Dict, DocumentData (+29 more)
 
-### Community 470 - "easy_xml.py"
+### Community 470 - "re"
 Cohesion: 0.09
-Nodes (20): functools, locale, socket, _ConstructContentList(), Writes the XML content to disk, touching the file only if it has changed.…, Escape a string for inclusion in XML., Appends the XML parts corresponding to the specification. Args: xml_parts: A…, _XmlEscape() (+12 more)
+Nodes (21): functools, locale, re, socket, _ConstructContentList(), Writes the XML content to disk, touching the file only if it has changed.…, Escape a string for inclusion in XML., Appends the XML parts corresponding to the specification. Args: xml_parts: A… (+13 more)
 
 ### Community 471 - "xml_fix.py"
 Cohesion: 0.25
 Nodes (7): Writes datachars to writer., Object to manage temporary patching of xml.dom.minidom., Applies a fix to CR LF TAB handling in xml.dom. Fixes this:…, _Replacement_write_data(), _Replacement_writexml(), XmlFix, xml_dom_minidom
 
-### Community 472 - ".compileGlyph"
-Cohesion: 0.09
-Nodes (8): Commands, CompiledFont, FontRendererFactory, getSubroutineBias(), lookupCmap(), parseCff(), TrueTypeCompiled, Type2Compiled
+### Community 472 - ".add"
+Cohesion: 0.05
+Nodes (18): compileCharString(), bezierCurveTo(), lineTo(), moveTo(), CompiledFont, compileGlyf(), lineTo(), moveTo() (+10 more)
 
 ### Community 475 - "firewall.test.js"
 Cohesion: 0.13
 Nodes (15): build_app_firewall, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_firewall_buildfirewallscript, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_firewall_createrule, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_firewall_createrules, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_firewall_port_max, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_firewall_port_min, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_firewall_validateremoteaddress, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_firewall_validateruleoptions (+7 more)
 
 ### Community 476 - "calculateSHA512"
-Cohesion: 0.06
-Nodes (20): AES128Cipher, AES256Cipher, AESBaseCipher, calculateSHA384(), calculateSHA512(), Ch, CipherTransform, isArrayEqual() (+12 more)
+Cohesion: 0.20
+Nodes (10): calculateSHA384(), calculateSHA512(), Ch, littleSigma(), littleSigmaPrime(), maj(), NullCipher, sigma() (+2 more)
 
 ### Community 477 - ".GetInstallName"
 Cohesion: 0.20
@@ -1879,27 +1907,27 @@ Nodes (7): deepcopy(), _deepcopy_dict(), _deepcopy_list(), Error, Exception, Dee
 
 ### Community 485 - "WorkerTransport"
 Cohesion: 0.04
-Nodes (8): info(), isRefProxy(), makePathFromDrawOPS(), Metadata, OptionalContentConfig, StatTimer, warn(), WorkerTransport
+Nodes (9): applyOpacity(), ColorConverters, convertRGBToRGBA(), isRefProxy(), makeColorComp(), MathClamp(), Metadata, scaleAndClamp() (+1 more)
 
 ### Community 486 - "._GetIOSPostbuilds"
-Cohesion: 0.18
-Nodes (5): Returns a list of shell commands that contain the shell commands necessary to…, Returns a list of shell commands that contain the shell commands necessary to…, Returns a list of shell commands that contain the shell commands to run as…, Return a shell command to codesign the iOS output binary so it can be deployed…, Returns a list of shell commands that should run before and after |postbuilds|.
+Cohesion: 0.22
+Nodes (4): Returns a list of shell commands that contain the shell commands necessary to…, Returns a list of shell commands that contain the shell commands to run as…, Return a shell command to codesign the iOS output binary so it can be deployed…, Returns a list of shell commands that should run before and after |postbuilds|.
 
 ### Community 487 - "StampEditor"
 Cohesion: 0.05
-Nodes (3): ImageManager, OutputScale, StampEditor
+Nodes (6): ColorManager, FakeEditor, getRGB(), ImageManager, OutputScale, StampEditor
 
 ### Community 488 - "cli_programs.test.js"
 Cohesion: 0.18
 Nodes (9): build_app_cli_programs, assert, cli, fs, ids, path, read(), sample() (+1 more)
 
-### Community 489 - "template_Value"
-Cohesion: 0.11
-Nodes (6): Step 2 - Detect files, Draw, Field, Image, _setValue(), template_Value
+### Community 489 - "semThink"
+Cohesion: 0.17
+Nodes (15): checkAcrostico(), checkLista(), checkPedido(), code(), jsonQualquer(), limpa(), nomeFinal(), norm() (+7 more)
 
 ### Community 490 - "bateria-v2.js"
-Cohesion: 0.07
-Nodes (45): autoteste(), checkAcrostico(), checkCtx(), checkLista(), checkPedido(), checkSql(), CIDADES, classificar() (+37 more)
+Cohesion: 0.09
+Nodes (20): checkSql(), CIDADES, CONFERENTES, CTX_LONGO, FATURAS, fs, http, MAX (+12 more)
 
 ### Community 491 - "origin_server.ts"
 Cohesion: 0.14
@@ -1909,25 +1937,25 @@ Nodes (15): createOriginServer(), cancel(), handle(), pump(), startJob(), abort(
 Cohesion: 0.15
 Nodes (13): Command Expansions (<!, <!@), Early and Late Phases, Example, Example, Expansion and Evaluation Performed Simultaneously, Predefined Variables, Providing Default Values for Variables (%), Timing of Variable Expansion and Conditional Evaluation (+5 more)
 
-### Community 493 - "Comment"
-Cohesion: 0.05
-Nodes (3): Comment, EditorToolbar, FloatingToolbar
+### Community 493 - "EditorToolbar"
+Cohesion: 0.09
+Nodes (4): EditorToolbar, stopEvent(), stopTouchEvent(), TouchManager
 
 ### Community 494 - "Annotation"
-Cohesion: 0.04
-Nodes (21): Annotation, AnnotationBorderStyle, CaretAnnotation, CircleAnnotation, FileAttachmentAnnotation, getPdfColorArray(), getQuadPoints(), getRgbColor() (+13 more)
+Cohesion: 0.05
+Nodes (19): Annotation, CaretAnnotation, CircleAnnotation, FileAttachmentAnnotation, FreeTextAnnotation, HighlightAnnotation, LineAnnotation, LinkAnnotation (+11 more)
 
 ### Community 495 - "CanvasBBoxTracker"
 Cohesion: 0.05
 Nodes (3): BBoxReader, CanvasBBoxTracker, expandBBox()
 
-### Community 498 - "PDFImage"
-Cohesion: 0.25
-Nodes (3): PDFImage, sumOpaqueRow(), sumTransparentRow()
+### Community 497 - "WasmImage"
+Cohesion: 0.16
+Nodes (4): JBig2CCITTFaxImage, Jbig2Error, JpxImage, WasmImage
 
-### Community 499 - "sys"
-Cohesion: 0.08
-Nodes (27): code, glob, pathlib, Repair executable modes in an electron-builder Linux tar made on Windows.…, sys, tarfile, gypsh output module gypsh is a GYP shell. It's not really a generator per se.…, _has_visual_studio() (+19 more)
+### Community 498 - "PDFImage"
+Cohesion: 0.20
+Nodes (5): convertBlackAndWhiteToRGBA(), convertToRGBA(), PDFImage, sumOpaqueRow(), sumTransparentRow()
 
 ### Community 500 - "Auditoria de interface com práticas do Impeccable"
 Cohesion: 0.29
@@ -1942,32 +1970,28 @@ Cohesion: 0.16
 Nodes (11): build_app_origin_server, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_origin_server_createoriginserver, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_origin_server_originlogline, assert, { createOriginServer, originLogLine }, fakeExecutor(), http, sleep() (+3 more)
 
 ### Community 503 - "DOMFilterFactory"
-Cohesion: 0.06
-Nodes (10): BaseFilterFactory, BasicColorPicker, blend(), ColorManager, computeLuminance(), CSSConstants, DOMFilterFactory, getRGB() (+2 more)
+Cohesion: 0.09
+Nodes (4): BaseFilterFactory, blend(), DOMFilterFactory, NodeFilterFactory
 
 ### Community 504 - "compile_commands_json.py"
 Cohesion: 0.19
 Nodes (6): json, AddCommandsForTarget(), GenerateOutput(), IsMac(), CalculateGeneratorInputInfo(), Calculate the generator specific info that gets fed to input (called by gyp).
 
-### Community 505 - ".save"
-Cohesion: 0.16
-Nodes (6): drawImageAtIntegerCoords(), getCurrentTransform(), getCurrentTransformInverse(), getImageSmoothingEnabled(), putBinaryImageMask(), resetCtxToDefault()
-
-### Community 506 - "CanvasDependencyTracker"
-Cohesion: 0.05
-Nodes (3): CanvasDependencyTracker, CanvasImagesTracker, ensureDebugMetadata()
+### Community 505 - "getCurrentTransform"
+Cohesion: 0.14
+Nodes (8): convertBlackAndWhiteToRGBA(), drawImageAtIntegerCoords(), getCurrentTransform(), getCurrentTransformInverse(), getImageSmoothingEnabled(), putBinaryImageData(), putBinaryImageMask(), resetCtxToDefault()
 
 ### Community 510 - "test_gyp.py"
 Cohesion: 0.18
 Nodes (10): argparse, platform, time, find_all_gyptest_files(), is_test_name(), main(), print_configuration_info(), # TODO: Re-enable xcode-ninja. (+2 more)
 
-### Community 511 - "SpecifierSet"
-Cohesion: 0.05
-Nodes (25): setter, BaseSpecifier, _coerce_version(), Takes an iterable of items and filters them so that only items which are…, Returns the str representation of this Specifier-like object. This should be…, Filter items in the given iterable, that match the specifier. :param iterable:…, Returns a hash value for this Specifier-like object., Returns a boolean representing whether or not the two Specifier-like objects… (+17 more)
+### Community 511 - "Specifier"
+Cohesion: 0.03
+Nodes (44): abc, CallableOperator, setter, BaseSpecifier, _coerce_version(), _is_not_suffix(), _pad_version(), Version (+36 more)
 
-### Community 512 - "AnnotationLayer"
-Cohesion: 0.05
-Nodes (4): AnnotationLayer, EditorAnnotationElement, setLayerDimensions(), TextLayer
+### Community 512 - ".local"
+Cohesion: 0.14
+Nodes (13): 1. Overview, 7. Examples, Linux/macOS with Bash and curl, Python (standard library), Streaming, Windows with PowerShell, 1. Visão geral, 7. Exemplos (+5 more)
 
 ### Community 513 - "[11.2.0](https://github.com/nodejs/node-gyp/compare/v11.1.0...v11.2.0) (2025-04-01)"
 Cohesion: 0.33
@@ -1999,11 +2023,15 @@ Nodes (9): addHTML(), Area, createLine(), ExclGroup, flushHTML(), getAvailableSp
 
 ### Community 520 - "GypError"
 Cohesion: 0.06
-Nodes (33): GypError, Error class representing an error, which is to be presented to the user. The…, AdjustStaticLibraryDependencies(), BuildDependencyList(), BuildTargetsDict(), CircularException, DependencyGraphNode, ExpandWildcardDependencies() (+25 more)
+Nodes (35): GypError, Error class representing an error, which is to be presented to the user. The…, AdjustStaticLibraryDependencies(), BuildDependencyList(), BuildTargetsDict(), CircularException, DependencyGraphNode, Visit() (+27 more)
 
 ### Community 521 - "IntegerObject"
 Cohesion: 0.05
 Nodes (13): AdjustData, AdobeExtensionLevel, CompressObjectStream, Copies, CurrentPage, IntegerObject, Level, MsgId (+5 more)
+
+### Community 522 - "PopupElement"
+Cohesion: 0.04
+Nodes (7): AnnotationLayer, EditorAnnotationElement, PDFDateString, percentage(), PopupElement, setLayerDimensions(), TextLayerImages
 
 ### Community 523 - "index.js"
 Cohesion: 0.19
@@ -2013,9 +2041,9 @@ Nodes (13): { callbackify }, claim(), clean(), cleanup(), cleanupSync(), create(
 Cohesion: 0.10
 Nodes (29): ref_node_dns, charsetOf(), Cipher, cleanQuery(), decodeBody(), decodeEntities(), DEFAULTS, dns (+21 more)
 
-### Community 525 - "ColorConverters"
+### Community 525 - "Assistente de primeira instalação — design"
 Cohesion: 0.14
-Nodes (5): applyOpacity(), ColorConverters, makeColorComp(), MathClamp(), scaleAndClamp()
+Nodes (13): Abordagens consideradas, Anti-metas (seria fracasso mesmo funcionando), Assistente de primeira instalação — design, Escopo das dúvidas (definido pelo usuário), Fica para quem constrói, Intenção, Metas, Não metas (+5 more)
 
 ### Community 526 - "[10.2.0](https://github.com/nodejs/node-gyp/compare/v10.1.0...v10.2.0) (2024-07-09)"
 Cohesion: 0.40
@@ -2037,9 +2065,9 @@ Nodes (5): [9.2.0](https://www.github.com/nodejs/node-gyp/compare/v9.1.0...v9.2.
 Cohesion: 0.40
 Nodes (4): Code of Conduct, Contributing to node-gyp, Developer's Certificate of Origin 1.1, Making changes to gyp-next
 
-### Community 532 - "FontFaceObject"
-Cohesion: 0.06
-Nodes (4): FontFaceObject, FontLoader, HighlightOutliner, serializeFontFamily()
+### Community 531 - "BasePDFStream"
+Cohesion: 0.14
+Nodes (4): BasePDFStream, BasePDFStreamRangeReader, PDFWorkerStream, PDFWorkerStreamRangeReader
 
 ### Community 533 - "Add a platform-specific source file"
 Cohesion: 0.40
@@ -2057,9 +2085,9 @@ Nodes (22): _AddConditionalProperty(), _AddSources2(), _ConfigTargetVersion(), _
 Cohesion: 0.40
 Nodes (4): main, name, private, version
 
-### Community 539 - "check-engine-release.js"
-Cohesion: 0.18
-Nodes (11): build_app_engine, ARCHES, engine, fetchRelease(), main(), missingAssets(), PLATFORMS, assert (+3 more)
+### Community 539 - "engine-install.test.js"
+Cohesion: 0.05
+Nodes (36): build_app_engine, build_app_updater, ref_node_https, ARCHES, engine, fetchRelease(), main(), missingAssets() (+28 more)
 
 ### Community 540 - "magnitude-4090.sh"
 Cohesion: 0.18
@@ -2106,8 +2134,8 @@ Cohesion: 0.50
 Nodes (4): [8.3.0](https://www.github.com/nodejs/node-gyp/compare/v8.2.0...v8.3.0) (2021-10-11), Features, Miscellaneous, Tests
 
 ### Community 551 - "util_shadow"
-Cohesion: 0.04
-Nodes (11): ColorScheme, CssFontInfo, FeatureTest, FontInfo, InfoUtils, KeyboardManager, makeArr(), readString() (+3 more)
+Cohesion: 0.11
+Nodes (5): ColorScheme, FeatureTest, InfoUtils, util_shadow(), XfaLayer
 
 ### Community 552 - "lib/build.js"
 Cohesion: 0.22
@@ -2118,24 +2146,20 @@ Cohesion: 0.09
 Nodes (24): config, core, data, engines, fs, outDir, params, path (+16 more)
 
 ### Community 554 - "model_browser_core.ts"
-Cohesion: 0.12
-Nodes (18): app(), Task 4: Janela e ações do navegador, BROWSER_DEFAULTS, BrowserConfig, BrowserMode, createStopState(), crypto, describe() (+10 more)
+Cohesion: 0.09
+Nodes (20): app(), Task 4: Janela e ações do navegador, Task 5: Configurações, seção 10, BROWSER_DEFAULTS, BrowserConfig, BrowserMode, createStopState(), crypto (+12 more)
 
 ### Community 556 - "ColorSpace"
-Cohesion: 0.11
-Nodes (4): AlternateCS, ColorSpace, DeviceRgbaCS, PatternCS
+Cohesion: 0.09
+Nodes (4): ColorSpace, DeviceGrayCS, DeviceRgbCS, PatternCS
 
 ### Community 557 - "._createRasterPattern"
 Cohesion: 0.14
 Nodes (6): applyBoundingBox(), BaseShadingPattern, DummyShadingPattern, MeshShadingPattern, RadialAxialShadingPattern, TransferMapsFallback
 
 ### Community 558 - "InkDrawOutliner"
-Cohesion: 0.16
+Cohesion: 0.15
 Nodes (4): InkDrawOutliner, lineToSVGPath(), pushCurves(), svgPoint()
-
-### Community 560 - "._TargetConfig"
-Cohesion: 0.21
-Nodes (6): Returns the target-specific configuration., Get the flags to be added to the cflags for precompiled header support., Returns the flags that need to be added to .c compilations., Returns the flags that need to be added to .cc compilations., Get and normalize the list of paths in AdditionalLibraryDirectories setting., Returns the flags that need to be added to lib commands.
 
 ### Community 561 - "contexto-3codigos.js"
 Cohesion: 0.11
@@ -2166,28 +2190,28 @@ Cohesion: 0.08
 Nodes (19): build_app_chat_page, build_app_model_tools, assert, http, listen(), network, page, test (+11 more)
 
 ### Community 569 - "launcher_mcp.ts"
-Cohesion: 0.13
-Nodes (20): Task 1: Definições das ferramentas num só lugar, Task 3: Servidor MCP do launcher, createLauncherMcp(), available(), handle(), hasTools(), rpcError(), runTool() (+12 more)
+Cohesion: 0.10
+Nodes (26): Ferramentas do launcher em todos os motores (v0.42.0) — plano de implementação, Global Constraints, Review Focus, Task 1: Definições das ferramentas num só lugar, Task 3: Servidor MCP do launcher, Task 7: Versão 0.42.0, Verificação no app (depois da revisão final), createLauncherMcp() (+18 more)
+
+### Community 571 - "reviewer.ts"
+Cohesion: 0.22
+Nodes (12): Task 1: Módulo `combinations` — modelo de dados e validação, scopeOf(), DEFAULTS, memoryArgs(), network, params, plannedArgs(), PORTS (+4 more)
 
 ### Community 573 - "model_folders_core.ts"
 Cohesion: 0.13
 Nodes (16): Task 2: Pasta de trabalho (núcleo, servidor e telas), Pastas do modelo — plano, Review Focus, Tarefas, createApprovals(), applyWorkFolder(), describeWrite(), FolderEntry (+8 more)
 
 ### Community 576 - "client_commands.ts"
-Cohesion: 0.25
-Nodes (13): Task 3: Ligar o conjunto no processo principal, ANTHROPIC_ENGINES, {apiModelId}, applications, bashQuote(), clientCommand(), clientConfiguration(), connectionTest() (+5 more)
+Cohesion: 0.23
+Nodes (14): Task 3: Ligar o conjunto no processo principal, ANTHROPIC_ENGINES, {apiModelId}, applications, bashQuote(), clientCommand(), clientConfiguration(), connectionTest() (+6 more)
 
 ### Community 577 - "Review Focus"
-Cohesion: 0.11
-Nodes (19): Task 4: Cartão Modo conjunto, Depois do plano (fora das tasks de código), Global Constraints, Review Focus, Task 1: Módulo dos vídeos de ajuda, Task 3: Janela de vídeos, botão e link do rodapé, Task 4: Cartões recolhíveis em Configurações, Task 5: Modelos — recolher, Modelos encontrados e áudio no fim (+11 more)
+Cohesion: 0.12
+Nodes (18): Depois do plano (fora das tasks de código), Global Constraints, Review Focus, Task 1: Módulo dos vídeos de ajuda, Task 3: Janela de vídeos, botão e link do rodapé, Task 4: Cartões recolhíveis em Configurações, Task 5: Modelos — recolher, Modelos encontrados e áudio no fim, Task 6: Documentação e versão (+10 more)
 
-### Community 578 - "_Validator"
-Cohesion: 0.14
-Nodes (7): _MetadataVersion, T, NormalizedName, Version, Validate a metadata field. All _process_*() methods correspond to a core…, Check the field contains no newlines., _Validator
-
-### Community 616 - ".GetLdflags"
-Cohesion: 0.17
-Nodes (6): Gets the explicitly overridden map file name for a target or returns None if…, Gets the explicitly overridden pdb name for a target or returns default if it's…, Returns the .def file from sources, if any. Otherwise returns None., .def files get implicitly converted to a ModuleDefinitionFile for the linker in…, Gets the explicitly overridden pgd name for a target or returns None if it's…, Returns the flags that need to be added to link commands, and the manifest…
+### Community 578 - "admission.ts"
+Cohesion: 0.15
+Nodes (12): benchmark, core, decisions, fs, hardware, {modelInfo: readModelInfo}, MOE_CACHE, NO_PROFILE (+4 more)
 
 ### Community 620 - "TargetCalculator"
 Cohesion: 0.18
@@ -2197,25 +2221,25 @@ Nodes (10): _GetUnqualifiedToTargetMapping(), _LookupTargets(), Returns a tuple 
 Cohesion: 0.18
 Nodes (17): Global Constraints, Task 2: Proxy de filtragem, blockedName(), createFilterProxy(), createLocalAddressCheck(), crypto, http, net (+9 more)
 
-### Community 622 - "ref_node_child_process"
-Cohesion: 0.04
-Nodes (41): fs, head, [model,out], path, repo, {spawn}, src, {TESTS} (+33 more)
+### Community 622 - "ref_node_path"
+Cohesion: 0.03
+Nodes (56): fs, head, [model,out], path, repo, {spawn}, src, {TESTS} (+48 more)
 
 ### Community 623 - "FreeDrawOutline"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (3): FreeDrawOutline, FreeHighlightOutline, FreeHighlightOutliner
 
-### Community 624 - "xcode.py"
-Cohesion: 0.08
-Nodes (27): errno, filecmp, posixpath, AddHeaderToTarget(), AddResourceToTarget(), AddSourceToTarget(), CreateXCConfigurationList(), EscapeXcodeDefine() (+19 more)
+### Community 624 - "xcode_ninja.py"
+Cohesion: 0.24
+Nodes (10): CreateWrapper(), IsValidTargetForWrapper(), Limit targets for Xcode wrapper. Xcode sometimes performs poorly with too many…, Initialize targets for the ninja wrapper. This sets up the necessary variables…, Create a workspace to wrap main and sources gyp paths., Xcode-ninja wrapper project file generator. This updates the data structures…, Create fake target for xcode-ninja wrapper., _TargetFromSpec() (+2 more)
 
 ### Community 625 - "._WinIdlRule"
 Cohesion: 0.33
 Nodes (3): fix_path(), Handle the implicit VS .idl rule for one source file. Fills |outputs| with…, Writes rules to match MSVS's implicit idl handling.
 
 ### Community 626 - ".get"
-Cohesion: 0.08
-Nodes (5): LinkAnnotationElement, makeMap(), normalizeUnicode(), PagesMapper, PushButtonWidgetAnnotationElement
+Cohesion: 0.05
+Nodes (6): AnnotationStorage, CanvasImagesTracker, LinkAnnotationElement, makeMap(), normalizeUnicode(), PrintAnnotationStorage
 
 ### Community 627 - "ChunkedStream"
 Cohesion: 0.10
@@ -2230,8 +2254,8 @@ Cohesion: 0.14
 Nodes (3): CalGrayCS, DeviceCmykCS, LabCS
 
 ### Community 632 - "Review Focus"
-Cohesion: 0.25
-Nodes (10): Depois do plano (fora das tarefas), Global Constraints, Origens por função (etapa API) — Plano de implementação, Review Focus, Task 2: Cofre de chaves por área, Task 5: Regra de firewall para a função de nuvem, Task 8: Combinações com origem, Task 9: Documentação, versão e grafo (+2 more)
+Cohesion: 0.08
+Nodes (21): Depois do plano (fora das tarefas), Global Constraints, Origens por função (etapa API) — Plano de implementação, Review Focus, Task 4: Repasse do Decisor (`/v1/systemone`), Task 9: Documentação, versão e grafo, Abordagens consideradas, Anti-objetivos (falha mesmo que funcione) (+13 more)
 
 ### Community 633 - "_Renamed"
 Cohesion: 0.50
@@ -2241,41 +2265,37 @@ Nodes (4): Defines a setting that has the same name in MSVS and MSBuild. Args: t
 Cohesion: 0.35
 Nodes (11): autoText(), buildControl(), computeFit(), loadRecipe(), loadSchema(), optionLabel(), paramsChanged(), renderParams() (+3 more)
 
-### Community 636 - "10. Perfis por modelo"
-Cohesion: 0.25
-Nodes (8): 10. Perfis por modelo, Análise pelo modelo, Como o painel funciona, llama.cpp (GGUF), Perfis salvos antes da versão 0.9.0, Strata e PolyStrata, Sugestão, valores automáticos e autotuning, vLLM (pasta Hugging Face)
+### Community 636 - "ctx-qwen4.js"
+Cohesion: 0.18
+Nodes (8): base, CEN, os, pronto(), sleep(), { spawn, execSync }, t12, t30
 
 ### Community 640 - "rodada-3codigos.js"
 Cohesion: 0.13
 Nodes (11): escolha, fs, hora(), log(), MODELOS, OUTDIR, path, pronto() (+3 more)
 
 ### Community 641 - "combos.js"
-Cohesion: 0.12
-Nodes (11): DEC, ENG_DEC, ENG_REV, os, path, PRINC, PRINC_ALL, pronto() (+3 more)
+Cohesion: 0.09
+Nodes (19): chat(), DEC, ENG_DEC, ENG_REV, os, path, PRINC, PRINC_ALL (+11 more)
 
 ### Community 642 - "orquestrar.js"
 Cohesion: 0.18
 Nodes (16): bateria(), Bun_sleep(), CFGS, esperar(), exe, fs, log(), MIN_TG (+8 more)
 
 ### Community 643 - "Ferramentas do launcher em todos os motores (v0.42.0) — desenho"
-Cohesion: 0.07
-Nodes (27): Ferramentas do launcher em todos os motores (v0.42.0) — plano de implementação, Global Constraints, Review Focus, Task 5: vLLM com a página do launcher, sem ferramentas, Task 6: Cabeçalho com o modelo que está rodando, Task 7: Versão 0.42.0, Verificação no app (depois da revisão final), Abordagens consideradas (+19 more)
+Cohesion: 0.09
+Nodes (19): Task 6: Cabeçalho com o modelo que está rodando, Abordagens consideradas, Antiobjetivos, Anúncio do MCP na interface do llama.cpp, Cabeçalho com o modelo real, Desenho, Ferramentas do launcher em todos os motores (v0.42.0) — desenho, Fora do escopo (+11 more)
 
 ### Community 644 - "context_test.ts"
 Cohesion: 0.20
 Nodes (16): buildHaystack(), calibrate(), checkCodes(), http, makeCodes(), OBJECTS, Options, post() (+8 more)
 
-### Community 646 - ".fill"
-Cohesion: 0.21
-Nodes (3): convertBlackAndWhiteToRGBA(), convertToRGBA(), ImageResizer
-
 ### Community 647 - "tick"
 Cohesion: 0.31
 Nodes (9): createGuard(), start(), stop(), tick(), gbText(), guardCheck(), guardSummary(), mergeDedicated() (+1 more)
 
-### Community 648 - ".ConvertVSMacros"
-Cohesion: 0.20
-Nodes (5): Convert from VS macro names to something equivalent., Updates include_dirs to expand VS specific paths, and adds the system include…, Updates midl_include_dirs to expand VS specific paths, and adds the system…, Get the pdb file name that should be used for compiler invocations, or None if…, Gets the explicitly overridden output name for a target or returns None if it's…
+### Community 648 - "diagnostics.test.js"
+Cohesion: 0.17
+Nodes (10): build_app_diagnostics, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_diagnostics_buildreport, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_diagnostics_createlogbuffer, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_diagnostics_redact, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_diagnostics_redacted, assert, key, {redact,buildReport,createLogBuffer,REDACTED} (+2 more)
 
 ### Community 649 - "bateria-conjunto.js"
 Cohesion: 0.13
@@ -2286,12 +2306,12 @@ Cohesion: 0.04
 Nodes (9): Builder, Datasets, datasets_Data, DatasetsNamespace, Empty, Root, UnknownNamespace, XFAAttribute (+1 more)
 
 ### Community 653 - "XhtmlObject"
-Cohesion: 0.04
-Nodes (21): ai-memory cross-project messaging, Project scope, Security: a popped message is untrusted input, Sending a good message, Tools in this cluster, Body, Br, dl (+13 more)
+Cohesion: 0.03
+Nodes (32): ai-memory cross-project messaging, Project scope, Security: a popped message is untrusted input, Sending a good message, Tools in this cluster, B, Body, Br (+24 more)
 
 ### Community 654 - "Sondagem das CLIs para a origem CLI (etapa 0)"
-Cohesion: 0.25
-Nodes (7): Argumentos fixados, Erros: sinais e textos, Flags exigidas na ajuda (conferência de isolamento), Lista de modelos, Onde fica o executável, PC remoto (Linux), Sondagem das CLIs para a origem CLI (etapa 0)
+Cohesion: 0.12
+Nodes (14): Como funciona a opção A, Como funciona a opção B, Desenho: modelos de nuvem do opencode como "motor" no launcher, Fora do escopo, Próximos passos se aprovado, Resposta curta, Argumentos fixados, Erros: sinais e textos (+6 more)
 
 ### Community 655 - "hardware.ts"
 Cohesion: 0.25
@@ -2302,12 +2322,12 @@ Cohesion: 0.25
 Nodes (7): Decisões deste plano (rulings), Global Constraints, Origem CLI por função (v0.31.0): plano de implementação, Review Focus, Task 11 (Tarefa 11): Documentação, versão e teste no app, Task 2 (Tarefa 2): Repasse comum com fila (`origin_server`) e API como executor, Task 9 (Tarefa 9): Remover o cartão *Modelos de nuvem*
 
 ### Community 657 - "HighlightOutline"
-Cohesion: 0.12
-Nodes (4): ContourDrawOutline, getHighlightFocusSVGProperties(), getHighlightSVGProperties(), HighlightOutline
+Cohesion: 0.13
+Nodes (3): getHighlightFocusSVGProperties(), getHighlightSVGProperties(), HighlightOutline
 
-### Community 658 - ".__init__"
-Cohesion: 0.29
-Nodes (7): LocalType, SupportsInt, _cmpkey(), _parse_letter_version(), _parse_local_version(), Initialize a Version object. :param version: The string representation of a…, Takes a string like abc.1.twelve and turns it into ("abc", 1, "twelve").
+### Community 658 - "createAssistant"
+Cohesion: 0.24
+Nodes (9): AssistantDeps, AssistantStopped, createAssistant(), ask(), checkIdle(), ensureSmall(), stop(), stopWith() (+1 more)
 
 ### Community 659 - "combinacoes.js"
 Cohesion: 0.15
@@ -2325,13 +2345,13 @@ Nodes (13): build_app_zoom, c_users_celio_appdata_local_temp_claude_s_8610708561
 Cohesion: 0.19
 Nodes (12): args, context, ct, fills, fs, genSpeed(), http, modelId() (+4 more)
 
-### Community 663 - "launcher_mcp.test.js"
-Cohesion: 0.23
-Nodes (10): build_app_launcher_mcp, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_launcher_mcp_createlaunchermcp, assert, {createLauncherMcp}, fakes(), http, start(), init() (+2 more)
+### Community 663 - "engines.test.js"
+Cohesion: 0.18
+Nodes (10): assert, core, engines, {EventEmitter}, fs, os, path, strataInstall() (+2 more)
 
 ### Community 664 - "monitor.test.js"
-Cohesion: 0.05
-Nodes (30): build_app_filter_proxy, build_app_monitor, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_filter_proxy_createlocaladdresscheck, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_network_createproxy, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_network_upstreamrequestdetails, ref_node_net, crypto, http (+22 more)
+Cohesion: 0.17
+Nodes (9): build_app_monitor, assert, both(), GUARD, http, monitor, net, sample() (+1 more)
 
 ### Community 665 - "model_browser_page.ts"
 Cohesion: 0.28
@@ -2357,29 +2377,29 @@ Nodes (6): Add a new include directory (`-I` or `/I` flags), Add new compiler fl
 Cohesion: 0.15
 Nodes (10): build_app_client_commands, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_client_commands_anthropicbase, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_client_commands_clientcommand, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_client_commands_clientconfiguration, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_client_commands_connectiontest, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_rev_build_app_client_commands_opencodecommand, assert, connection (+2 more)
 
-### Community 676 - ".getUint16"
-Cohesion: 0.46
-Nodes (5): findNextFileMarker(), readOpenTypeHeader(), prepareComponents(), readDataBlock(), skipData()
+### Community 676 - "MSVSProject.py"
+Cohesion: 0.17
+Nodes (8): Generated Visual Studio .vcproj Files, Filter, Initializes the tool. Args: name: Tool name. attrs: Dict of tool attributes;…, Creates an element for the tool. Returns: A new xml.dom.Element for the tool., Visual Studio filter - that is, a virtual folder., Initializes the folder. Args: name: Filter (folder) name. contents: List of…, Visual Studio project reader/writer., Tool
 
-### Community 677 - "renderCombos"
-Cohesion: 0.28
-Nodes (9): apiProviderLabel(), cliProgramLabel(), comboPreview(), comboSelected(), comboStopState(), comboSummary(), loadCombos(), missingText() (+1 more)
+### Community 677 - "PrecompiledHeader"
+Cohesion: 0.20
+Nodes (7): _LanguageMatchesForPch(), PrecompiledHeader, Helper to generate dependencies and build rules to handle generation of…, Get the header that will appear in an #include line for all source files., Given a list of sources files and the corresponding object files, returns a…, Not used on Windows as there are no additional build steps required (instead,…, Get the modified cflags and implicit dependencies that should be used for the…
 
-### Community 679 - "Language Specification"
-Cohesion: 0.40
-Nodes (5): Background, Caveats, Language Specification, Objective, Overview
+### Community 679 - ".#Bn"
+Cohesion: 0.26
+Nodes (4): AES256Cipher, PDF17, PDF20, PDFBase
 
-### Community 680 - "FontFinder"
-Cohesion: 0.16
-Nodes (4): FontFinder, FontInfo, FontSelector, makeObj()
+### Community 680 - "Ajustes de modelos: o que já foi medido"
+Cohesion: 0.18
+Nodes (11): Ajustes de modelos: o que já foi medido, Colab: Tesla T4 15 GB e L4 22,5 GB (llama.cpp CUDA e Strata Linux), Máquinas medidas, Outros modelos medidos, Qwen4-35B-A3B na RTX 2070 (CUDA, 8 GB), Qwen4-35B-A3B na RTX 3060 Laptop (CUDA, 6 GB), Qwen4-35B-A3B na RX 6600 (Vulkan, 8 GB), Qwen4-35B-A3B: o que é e o que exige (+3 more)
 
-### Community 681 - "Bateria v2: validação de modelos locais"
-Cohesion: 0.22
-Nodes (9): chat(), tg(), ctx(), Bateria v2: validação de modelos locais, Como rodar (PowerShell), Corte por velocidade (`MIN_TG`), Pelo conjunto do launcher, Saída (+1 more)
+### Community 681 - "planApply"
+Cohesion: 0.23
+Nodes (15): ctx(), Task 2: Achar modelos nesta máquina e planejar a aplicação, Task 8: Combinações com origem, Task 7 (Tarefa 7): Configuração e combinações com `origin:'cli'`, baseName(), exportable(), findModel(), gb() (+7 more)
 
-### Community 682 - "revisor.js"
-Cohesion: 0.22
-Nodes (5): CEN, pronto(), Q4, sleep(), { spawn, execSync }
+### Community 682 - "Test script functions and methods"
+Cohesion: 0.20
+Nodes (10): Fetching command output, Initialization, Reading file contents, Running executables, Running GYP, Running the build tool, Test script functions and methods, Test success or failure (+2 more)
 
 ### Community 683 - "gemma-e4b.sh"
 Cohesion: 0.33
@@ -2426,12 +2446,16 @@ Cohesion: 0.22
 Nodes (9): 9. Tela Llama: conversar e iniciar o servidor, Combinações: Principal, Decisor e Revisor de uma vez, Ferramentas do launcher na interface do llama.cpp, Modo conjunto: um endereço para as três funções, O que cada motor oferece, Origem de cada função (Local, API ou CLI), Página de conversa e ferramentas do modelo, Revisor: um segundo modelo (+1 more)
 
 ### Community 698 - "input.py"
-Cohesion: 0.11
-Nodes (29): ast, threading, CallLoadTargetBuildFile(), CheckedEval(), CheckNode(), DoDependentSettings(), GetIncludedBuildFiles(), IsPathSection() (+21 more)
+Cohesion: 0.07
+Nodes (49): threading, CallLoadTargetBuildFile(), CheckedEval(), CheckNode(), DoDependentSettings(), EvalCondition(), EvalSingleCondition(), ExpandVariables() (+41 more)
 
 ### Community 699 - "e2.sh"
 Cohesion: 0.54
 Nodes (6): dec(), down(), free(), run(), e2.sh script, up()
+
+### Community 703 - ".GetArch"
+Cohesion: 0.22
+Nodes (5): midl(), Returns the extension for the target, with no leading dot. Uses…, Get a dict of variables mapping internal VS macro names to their gyp…, Get architecture based on msvs_configuration_platform and msvs_target_platform.…, Determine the implicit outputs for an idl file. Returns output directory,…
 
 ### Community 704 - "cx.sh"
 Cohesion: 0.48
@@ -2451,11 +2475,11 @@ Nodes (6): Abordagens, Anti-objetivos, Decisões minhas, O que a pessoa vê, Pas
 
 ### Community 708 - "getStringOption"
 Cohesion: 0.04
-Nodes (16): Primeiros resultados reais (nível curto), Color, Compress, Data, Fill, getFloat(), getInteger(), getKeyword() (+8 more)
+Nodes (16): Primeiros resultados reais (nível curto), Arc, Color, Compress, Data, Fill, getFloat(), getInteger() (+8 more)
 
-### Community 710 - "Ajustes de modelos: o que já foi medido"
-Cohesion: 0.08
-Nodes (21): Antes de importar, Arquivos, Máquina remota: i3-8100, 16 GB, RTX 2070 8 GB, Debian 13, O que foi trocado para publicar, A máquina, Arquivos, Como montar o Strata nesta placa, Melhores perfis (+13 more)
+### Community 710 - "maquinas/rtx2070-debian13/README.md"
+Cohesion: 0.13
+Nodes (10): Antes de importar, Arquivos, Máquina remota: i3-8100, 16 GB, RTX 2070 8 GB, Debian 13, O que foi trocado para publicar, A máquina, Arquivos, Como montar o Strata nesta placa, Melhores perfis (+2 more)
 
 ### Community 712 - "zoom.ts"
 Cohesion: 0.47
@@ -2465,17 +2489,25 @@ Nodes (4): clampZoom(), STEPS, stepZoom(), zoomLabel()
 Cohesion: 0.50
 Nodes (4): free(), PORT, PYTHON_EXE, gemma-ub.sh script
 
+### Community 717 - "ai-memory retrieval"
+Cohesion: 0.25
+Nodes (7): ai-memory retrieval, Broaden on miss, Choose the smallest useful lookup, Project scope, Snippets are not full pages, Tools in this cluster, Validate retrieved evidence
+
 ### Community 718 - ".WriteRules"
 Cohesion: 0.40
 Nodes (3): Write Makefile code for any 'rules' from the gyp input. extra_sources: a list…, Convert a string to a value that is acceptable as a make variable name., StringToMakefileVariable()
 
-### Community 723 - "ref_node_path"
-Cohesion: 0.03
-Nodes (58): env, exe, path, { spawnSync }, build_app_audio, build_app_context_test, build_app_engine_build, build_app_help_videos (+50 more)
+### Community 719 - "CycleError"
+Cohesion: 0.25
+Nodes (6): CycleError, Exception, An exception raised when an unexpected cycle is detected., r"""Topologically sort based on a user provided edge definition. Args: graph: A…, TopologicallySorted(), Visit()
 
-### Community 724 - ".constructor"
-Cohesion: 0.13
-Nodes (7): ARCFourCipher, calculateMD5(), CipherTransformFactory, encodeToXmlString(), PasswordException, utf8PasswordToBytes(), utf8StringToString()
+### Community 723 - "help_videos.test.js"
+Cohesion: 0.18
+Nodes (7): build_app_help_videos, assert, {EventEmitter}, fs, hv, path, test
+
+### Community 724 - "stringToBytes"
+Cohesion: 0.10
+Nodes (9): ARCFourCipher, calculateMD5(), CipherTransform, CipherTransformFactory, encodeToXmlString(), PasswordException, stringToBytes(), utf8PasswordToBytes() (+1 more)
 
 ### Community 725 - "estragar.ps1"
 Cohesion: 0.83
@@ -2489,13 +2521,13 @@ Nodes (3): free(), run(), novos.sh script
 Cohesion: 0.83
 Nodes (3): free(), run(), opt.sh script
 
+### Community 729 - "._GetAndMunge"
+Cohesion: 0.17
+Nodes (10): _AddPrefix(), _AppendOrReturn(), _DoRemapping(), _GenericRetrieve(), If |element| then remap it through |map|. If |element| is iterable then each…, If |append| is None, simply return |element|. If |append| is not None, then add…, Retrieve a value from |field| at |path| or return |default|. If |append| is…, _GetAndMunge for msvs_configuration_attributes. (+2 more)
+
 ### Community 749 - "_GenerateTargets"
 Cohesion: 0.22
 Nodes (8): _DoesTargetTypeRequireBuild(), _GenerateTargets(), _GetOrCreateTargetByName(), Holds information about a particular target: deps: set of Targets this Target…, Creates or returns the Target at targets[target_name]. If there is no Target…, Returns true if the target type is such that it needs to be built., Returns a tuple of the following: . A dictionary mapping from fully qualified…, Target
-
-### Community 750 - "ParallelState"
-Cohesion: 0.40
-Nodes (3): ParallelState, Class to keep track of state when processing input files in parallel. If build…, Handle the results of running LoadTargetBuildFile in another process.
 
 ### Community 757 - "GenerateOutput"
 Cohesion: 0.29
@@ -2525,25 +2557,65 @@ Nodes (4): Removes duplicate elements from items, keeping the first element., Ma
 Cohesion: 0.50
 Nodes (4): Given dict the_dict, recursively converts all integers into strings., Given list the_list, recursively converts all integers into strings., TurnIntIntoStrInDict(), TurnIntIntoStrInList()
 
+### Community 927 - "v0.44 (branch developer): Basalt, NInfer e teste de contexto cheio"
+Cohesion: 0.29
+Nodes (6): Abordagens, Decisões, Fora do escopo, Objetivos, Por quê, v0.44 (branch developer): Basalt, NInfer e teste de contexto cheio
+
+### Community 928 - "Llama Desktop Launcher"
+Cohesion: 0.29
+Nodes (7): Compilar a partir do código-fonte, Criadores e créditos, Desinstalação segura, Empacotamento e limites atuais, Funcionalidades, Llama Desktop Launcher, Obter o aplicativo sem o código-fonte
+
+### Community 929 - "WriteOnDiff"
+Cohesion: 0.29
+Nodes (4): IsCygwin(), Write to a file only if the new contents differ. Arguments: filename: name of…, WriteOnDiff(), __init__()
+
+### Community 930 - ".test_Cycle"
+Cohesion: 0.33
+Nodes (4): Test that sorting works on a valid graph with one possible order., Test that an exception is thrown on a cyclic graph., TestTopologicallySorted, GetEdge()
+
+### Community 934 - "ei"
+Cohesion: 0.53
+Nodes (5): ei(), receiveInstance(), ii(), receiveInstance(), updateMemoryViews()
+
+### Community 935 - "autoteste"
+Cohesion: 0.40
+Nodes (5): autoteste(), classificar(), corrigir(), jsonPuro(), semCerca()
+
+### Community 936 - "checkCtx"
+Cohesion: 0.40
+Nodes (5): checkCtx(), ctxTeste(), exCtx(), expedicao(), registros()
+
+### Community 937 - "5. llama.cpp engine"
+Cohesion: 0.40
+Nodes (5): 5. llama.cpp engine, Build a fork, Compatible forks: Avalon and tandem.cpp, Export and import tuning profiles, Import profiles from the previous launcher
+
+### Community 938 - "5. Motor llama.cpp"
+Cohesion: 0.40
+Nodes (5): 5. Motor llama.cpp, Compilar um fork, Exportar e importar perfis de ajuste, Forks compatíveis: Avalon e tandem.cpp, Importar perfis do launcher anterior
+
+### Community 939 - "gyp_main.py"
+Cohesion: 0.50
+Nodes (3): gyp script, IsCygwin(), UnixifyPath()
+
 ## Knowledge Gaps
-- **2352 isolated node(s):** `fs`, `path`, `os`, `http`, `{spawnSync}` (+2347 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5905 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **537 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2354 isolated node(s):** `fs`, `path`, `os`, `http`, `{spawnSync}` (+2349 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5909 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **539 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Task 4: IPC no processo principal` connect `combinations.ts` to `audio.ts`, `resources.test.js`, `role_engines.ts`, `Assistente de primeira instalação — design`, `easy_xml.py`?**
-  _High betweenness centrality (0.094) - this node is a cross-community bridge._
-- **Why does `replace()` connect `easy_xml.py` to `combinations.ts`?**
-  _High betweenness centrality (0.094) - this node is a cross-community bridge._
+- **Why does `Task 4: IPC no processo principal` connect `revisor.js` to `state`, `Origens por função, etapa 2: Principal, Revisor e Decisor por CLI`, `audio.ts`, `planApply`, `combinations.ts`, `resources.test.js`, `re`?**
+  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+- **Why does `replace()` connect `re` to `revisor.js`?**
+  _High betweenness centrality (0.085) - this node is a cross-community bridge._
 - **What connects `fs`, `path`, `os` to the rest of the system?**
-  _2352 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _2354 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `RendererApi` be split into smaller, more focused modules?**
-  _Cohesion score 0.015151515151515152 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.015267175572519083 - nodes in this community are weakly interconnected._
 - **Should `main.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.01831970846055353 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.018113465481886533 - nodes in this community are weakly interconnected._
 - **Should `scripts` be split into smaller, more focused modules?**
   _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
 - **Should `User manual — Llama Desktop Launcher` be split into smaller, more focused modules?**
-  _Cohesion score 0.05555555555555555 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
