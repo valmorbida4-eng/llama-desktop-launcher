@@ -18,3 +18,5 @@ Os scripts que geraram estes arquivos estão em `../../windows/`. O Inkling 2 Mi
 ## Modelos ajustados para código (27/12/2026)
 
 Qwen4 Fable-5 e Agent-Venus comparados com o Qwen4 original, com 4 testes de programação: [modelos-de-codigo](modelos-de-codigo/README.md).
+
+Inkling 2 (5/8) e Tiel (4/8) nos mesmos testes, em 28/12/2026: [programacao-tiel-inkling](programacao-tiel-inkling/README.md).

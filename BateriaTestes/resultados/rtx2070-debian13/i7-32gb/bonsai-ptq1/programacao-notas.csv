@@ -1,0 +1,9 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+PC remoto, RTX 2070 8 GB (i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397, raciocínio até 22.500;xhigh;c-central-asyncio;1;errado;6;678,2;24822;36,8;900
+PC remoto, RTX 2070 8 GB (i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397, raciocínio até 22.500;xhigh;c-estoque-lotes;1;errado;65;760,3;26583;35,3;900
+PC remoto, RTX 2070 8 GB (i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397, raciocínio até 22.500;xhigh;c-fila-arrendada;1;errado;98,3;696,2;24483;35,6;900
+PC remoto, RTX 2070 8 GB (i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397, raciocínio até 22.500;xhigh;c-painel-avisos;1;certo;100;644,2;23898;37,3;900
+PC remoto, RTX 2070 8 GB (i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397, raciocínio até 22.500;xhigh;c-central-asyncio;2;errado;0;669,6;24549;36,9;900
+PC remoto, RTX 2070 8 GB (i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397, raciocínio até 22.500;xhigh;c-estoque-lotes;2;certo;100;748,2;26240;35,4;900
+PC remoto, RTX 2070 8 GB (i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397, raciocínio até 22.500;xhigh;c-fila-arrendada;2;certo;100;691,2;24350;35,7;900
+PC remoto, RTX 2070 8 GB (i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397, raciocínio até 22.500;xhigh;c-painel-avisos;2;certo;100;647,2;23985;37,3;900

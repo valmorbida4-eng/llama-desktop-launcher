@@ -1,0 +1,25 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+VM Linux, RTX 2070 8 GB;NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS;polystrata-poly18;high;c-central-asyncio;1;errado;80;547,4;24784;49,1;900
+VM Linux, RTX 2070 8 GB;NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS;polystrata-poly18;high;c-estoque-lotes;1;certo;100;557,4;25992;49,2;900
+VM Linux, RTX 2070 8 GB;NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS;polystrata-poly18;high;c-fila-arrendada;1;certo;100;482,1;20998;46,8;900
+VM Linux, RTX 2070 8 GB;NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS;polystrata-poly18;high;c-painel-avisos;1;certo;100;368,4;16890;47,2;900
+VM Linux, RTX 2070 8 GB;NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS;polystrata-poly18;high;c-central-asyncio;2;certo;100;524,7;25057;49;900
+VM Linux, RTX 2070 8 GB;NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS;polystrata-poly18;high;c-estoque-lotes;2;certo;100;555,9;25727;48,7;900
+VM Linux, RTX 2070 8 GB;NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS;polystrata-poly18;high;c-fila-arrendada;2;certo;100;540,5;24126;47,6;900
+VM Linux, RTX 2070 8 GB;NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS;polystrata-poly18;high;c-painel-avisos;2;certo;100;388,9;17796;47,1;900
+VM Linux, RTX 2070 8 GB;Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;c-central-asyncio;1;errado;80;625,2;25138;40,8;900
+VM Linux, RTX 2070 8 GB;Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;c-estoque-lotes;1;certo;100;298,1;11987;41,3;900
+VM Linux, RTX 2070 8 GB;Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;c-fila-arrendada;1;certo;100;632,7;25030;40,1;900
+VM Linux, RTX 2070 8 GB;Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;c-painel-avisos;1;certo;100;209,1;8743;42,5;900
+VM Linux, RTX 2070 8 GB;Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;c-central-asyncio;2;errado;0;614,4;25144;41,2;900
+VM Linux, RTX 2070 8 GB;Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;c-estoque-lotes;2;certo;100;365,9;14650;40,8;900
+VM Linux, RTX 2070 8 GB;Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;c-fila-arrendada;2;certo;100;201,6;8101;41,9;900
+VM Linux, RTX 2070 8 GB;Inkling-2-Mini-IQ3_S;polystrata-poly17;medium;c-painel-avisos;2;errado;40;189,1;7961;42,8;900
+VM Linux, RTX 2070 8 GB;Tiel-Coder-35B-A3B-UD-IQ3_XXS;polystrata-poly17;xhigh;c-central-asyncio;1;errado;0;414,6;24709;60,4;900
+VM Linux, RTX 2070 8 GB;Tiel-Coder-35B-A3B-UD-IQ3_XXS;polystrata-poly17;xhigh;c-estoque-lotes;1;certo;100;460,6;26714;58,7;900
+VM Linux, RTX 2070 8 GB;Tiel-Coder-35B-A3B-UD-IQ3_XXS;polystrata-poly17;xhigh;c-fila-arrendada;1;certo;100;424;24784;59,3;900
+VM Linux, RTX 2070 8 GB;Tiel-Coder-35B-A3B-UD-IQ3_XXS;polystrata-poly17;xhigh;c-painel-avisos;1;errado;0;341,3;24175;71,4;900
+VM Linux, RTX 2070 8 GB;Tiel-Coder-35B-A3B-UD-IQ3_XXS;polystrata-poly17;xhigh;c-central-asyncio;2;cortado;12;501,3;30000;60,2;900
+VM Linux, RTX 2070 8 GB;Tiel-Coder-35B-A3B-UD-IQ3_XXS;polystrata-poly17;xhigh;c-estoque-lotes;2;certo;100;429,7;27217;64,1;900
+VM Linux, RTX 2070 8 GB;Tiel-Coder-35B-A3B-UD-IQ3_XXS;polystrata-poly17;xhigh;c-fila-arrendada;2;certo;100;456,1;25834;57,3;900
+VM Linux, RTX 2070 8 GB;Tiel-Coder-35B-A3B-UD-IQ3_XXS;polystrata-poly17;xhigh;c-painel-avisos;2;errado;0;338,5;23981;71,4;900

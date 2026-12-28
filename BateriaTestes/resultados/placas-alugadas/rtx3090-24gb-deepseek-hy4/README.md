@@ -1,8 +1,17 @@
-# Hy4.1 Flash e DeepSeek 4.1 Flash na RTX 3090 de 24 GB
+# DeepSeek 4.1 Flash, Hy4.1 Flash, Muse Glimmer e Qwen4 na RTX 3090 de 24 GB
 
 27/12/2026, máquina alugada (Vast.ai). Motor Strata pelo launcher 0.45.0, contexto de 72K, nível `high`.
 
 **Limite maior que o das outras máquinas:** 65.000 tokens e 5.400 s por resposta. Nas demais são 30.000 tokens e 900 s, então as notas não se comparam direto. No Hy4.1, 8 das 18 respostas passaram de um desses limites menores, e 5 delas acertaram.
+
+| Mesma placa e mesmo limite | Testes novos | Programação | Total | Minutos | Conversa curta |
+|---|---|---|---|---|---|
+| **DeepSeek 4.1 Flash** | 10/10 | 8/8 | **18/18** | 122,2 | 28,8 tok/s |
+| **Muse Glimmer 30B** | 8/10 | 7/8 | **15/18** | 27,1 | 118,3 tok/s |
+| Hy4.1 Flash | 10/10 | 5/8 | **15/18** | 292,9 | 28 tok/s |
+| Qwen4 35B | 6/10 | 3/8 | **9/18** | 19,9 | 207,2 tok/s |
+
+Muse e Qwen4 rodaram direto no motor, sem o launcher. São duas rodadas por teste, e a nota varia entre execuções.
 
 ## DeepSeek 4.1 Flash 1214 (GSQ-RCO-IQ1_S)
 
@@ -12,6 +21,7 @@
 |---|---|---|
 | Testes novos | **10/10** | 9/10 |
 | Programação | **8/8** | 8/8 |
+| Baterias v1, v2 curta e v2 longa | **52/52** (16 + 12 + 24) | – |
 | Tempo dos 18 | 122,2 min | 20,2 min |
 | Velocidade nos testes | 36,1 tok/s | – |
 
@@ -44,6 +54,21 @@ As três são um empate. A de 16 GB é uma simulação na própria RTX 3090; tex
 | Modelo | Nível | Acertos | `c-fila-arrendada` | `c-painel-avisos` | `c-central-asyncio` | `c-estoque-lotes` | Minutos |
 |---|---|---|---|---|---|---|---|
 | DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S | `high` | **8/8** | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ | 87,8 |
+
+## Muse Glimmer e Qwen4 com 65.000 tokens
+
+- **O limite maior não ajudou:** o Muse não passou de 33.099 tokens. O Qwen4 ficou com 3 de 8 em programação, contra 4 a 7 de 8 nas máquinas de 6 e 8 GB com o limite padrão; com duas rodadas, a diferença pode ser acaso.
+- **Muse:** a única falha em programação foi uma das respostas do `c-central-asyncio`.
+
+| Modelo | Nível | Acertos | `l-razao` | `l-deps-semver` | `l-mcdc` | `l-conciliacao-regras` | `l-agenda` | Minutos |
+|---|---|---|---|---|---|---|---|---|
+| Muse-Glimmer-1.5-30B-UD-Q4_K_XL | `high` | **8/10** | ✓ / 87,5 | ✓ / ✓ | ✓ / ✓ | 92,5 / ✓ | ✓ / ✓ | 10,6 |
+| Qwen4-35B-A3B-UD-IQ4_XS | `high` | **6/10** | ✓ / ✓ | 80 / 72 | ✓ / ✓ | 77,5 / ✓ | 13,6 / ✓ | 7,6 |
+
+| Modelo | Nível | Acertos | `c-fila-arrendada` | `c-painel-avisos` | `c-central-asyncio` | `c-estoque-lotes` | Minutos |
+|---|---|---|---|---|---|---|---|
+| Muse-Glimmer-1.5-30B-UD-Q4_K_XL | `high` | **7/8** | ✓ / ✓ | ✓ / ✓ | 17 / ✓ | ✓ / ✓ | 16,6 |
+| Qwen4-35B-A3B-UD-IQ4_XS | `high` | **3/8** | ✓ / 64,1 | ✓ / 0 | 86 / ✓ | 20 / 35 | 12,3 |
 
 ## Hy4.1 Flash (IQ2_CH)
 

@@ -38,3 +38,4 @@ Cada ajuste é a média das duas últimas de quatro respostas. Entre os que fica
 - `RESUMO.md`: tabelas e revisão dos erros.
 
 - `muse-coder393/`: Muse Coder393 comparado com o Muse original, com 4 testes de programação (27/12/2026).
+- `qwen38-programacao/`: Qwen 3.8 27B nos testes de programação; não passou (28/12/2026).

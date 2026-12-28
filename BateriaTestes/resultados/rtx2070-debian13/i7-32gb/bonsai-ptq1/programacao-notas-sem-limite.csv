@@ -1,0 +1,4 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+PC remoto, RTX 2070 8 GB (i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;xhigh;c-central-asyncio;1;cortado;;853,8;30000;35,3;900
+PC remoto, RTX 2070 8 GB (i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;xhigh;c-estoque-lotes;1;cortado;;880,6;30000;34,4;900
+PC remoto, RTX 2070 8 GB (i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;xhigh;c-fila-arrendada;1;cortado;;889,4;30000;34,1;900

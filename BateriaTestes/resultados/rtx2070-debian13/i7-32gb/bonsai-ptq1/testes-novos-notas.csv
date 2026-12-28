@@ -9,6 +9,16 @@ RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;xhigh;l
 RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;xhigh;l-mcdc;2;cortado;;841,7;30000;35,7;900
 RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;xhigh;l-conciliacao-regras;2;certo;100;340,7;13456;40,2;900
 RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;xhigh;l-agenda;2;certo;100;358,5;14519;40,8;900
+RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;medium;l-razao;1;certo;100;108,8;4729;44,6;900
+RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;medium;l-deps-semver;1;certo;100;202;8342;42,3;900
+RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;medium;l-mcdc;1;cortado;;841,8;30000;35,7;900
+RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;medium;l-conciliacao-regras;1;errado;87,5;184,4;7572;42,4;900
+RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;medium;l-agenda;1;certo;100;503,1;19530;39;900
+RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;medium;l-razao;2;certo;100;112,8;4882;44,6;900
+RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;medium;l-deps-semver;2;certo;100;345,2;13713;40,3;900
+RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;medium;l-mcdc;2;cortado;;841,3;30000;35,8;900
+RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;medium;l-conciliacao-regras;2;certo;100;140;5808;43,2;900
+RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;medium;l-agenda;2;cortado;;841,6;30000;35,7;900
 RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;low;l-razao;1;errado;62,5;253,6;10550;42,1;900
 RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;low;l-deps-semver;1;certo;100;327,1;13032;40,5;900
 RTX 2070 8 GB (Debian 13, i7);Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397;low;l-mcdc;1;cortado;;842,3;30000;35,7;900

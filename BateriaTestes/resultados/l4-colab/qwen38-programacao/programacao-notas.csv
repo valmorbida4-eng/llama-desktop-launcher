@@ -1,0 +1,4 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+L4 24 GB (Colab);Qwen3.8-27B-UD-Q4_K_XL;llamacpp-b13591, rascunho MTP;xhigh;c-central-asyncio;1;tempo;;900;23879;26,6;900
+L4 24 GB (Colab);Qwen3.8-27B-UD-Q4_K_XL;llamacpp-b13591, rascunho MTP;xhigh;c-estoque-lotes;1;tempo;;900;27426;30,6;900
+L4 24 GB (Colab);Qwen3.8-27B-UD-Q4_K_XL;llamacpp-b13591, rascunho MTP;xhigh;c-fila-arrendada;1;tempo;;900;25859;28,9;900

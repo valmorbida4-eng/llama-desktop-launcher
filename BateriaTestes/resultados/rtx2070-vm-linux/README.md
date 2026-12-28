@@ -48,3 +48,4 @@ Em `ajustes/Qwen4-35B-A3B-UD-IQ4_XS.jsonl`, as medidas `cache2700-r1`, `cache310
 - `loyal-6gb/`: Loyal 6GB, 43/52; não passou nos testes novos (27/12/2026).
 - `qwen4-fable5/`: Qwen4 Fable-5, 49/52, 4/10 nos testes novos e 3/8 em programação (27/12/2026).
 - `agent-venus/`: Agent-Venus 35B, 50/52, 5/10 nos testes novos e 3/8 em programação (27/12/2026).
+- `programacao/`: Mistral 5 Nano 7/8, Inkling 2 5/8 e Tiel 4/8 em programação, e a comparação em três máquinas (28/12/2026).

@@ -1,0 +1,17 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+Notebook, RTX 3060 Laptop 6 GB;Inkling-2-Mini-UD-Q4_K_M;polystrata-poly16;medium;c-central-asyncio;1;tempo;;900;21075;23,6;900
+Notebook, RTX 3060 Laptop 6 GB;Inkling-2-Mini-UD-Q4_K_M;polystrata-poly16;medium;c-estoque-lotes;1;certo;100;849,2;16809;20;900
+Notebook, RTX 3060 Laptop 6 GB;Inkling-2-Mini-UD-Q4_K_M;polystrata-poly16;medium;c-fila-arrendada;1;certo;100;367,3;8010;22,4;900
+Notebook, RTX 3060 Laptop 6 GB;Inkling-2-Mini-UD-Q4_K_M;polystrata-poly16;medium;c-painel-avisos;1;certo;100;425,1;10381;24,7;900
+Notebook, RTX 3060 Laptop 6 GB;Inkling-2-Mini-UD-Q4_K_M;polystrata-poly16;medium;c-central-asyncio;2;tempo;;900;21204;23,7;900
+Notebook, RTX 3060 Laptop 6 GB;Inkling-2-Mini-UD-Q4_K_M;polystrata-poly16;medium;c-estoque-lotes;2;certo;100;704,7;15177;21,8;900
+Notebook, RTX 3060 Laptop 6 GB;Inkling-2-Mini-UD-Q4_K_M;polystrata-poly16;medium;c-fila-arrendada;2;certo;100;397,3;8725;22,5;900
+Notebook, RTX 3060 Laptop 6 GB;Inkling-2-Mini-UD-Q4_K_M;polystrata-poly16;medium;c-painel-avisos;2;errado;75;259,4;6457;25,4;900
+Notebook, RTX 3060 Laptop 6 GB;Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL;polystrata-poly16;xhigh;c-central-asyncio;1;errado;0;533,8;24671;47;900
+Notebook, RTX 3060 Laptop 6 GB;Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL;polystrata-poly16;xhigh;c-estoque-lotes;1;certo;100;537,8;26548;49,8;900
+Notebook, RTX 3060 Laptop 6 GB;Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL;polystrata-poly16;xhigh;c-fila-arrendada;1;certo;100;525,2;24471;47;900
+Notebook, RTX 3060 Laptop 6 GB;Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL;polystrata-poly16;xhigh;c-painel-avisos;1;errado;25;481,3;24011;50,3;900
+Notebook, RTX 3060 Laptop 6 GB;Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL;polystrata-poly16;xhigh;c-central-asyncio;2;errado;36;450,1;24604;55,6;900
+Notebook, RTX 3060 Laptop 6 GB;Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL;polystrata-poly16;xhigh;c-estoque-lotes;2;errado;0;473,5;26379;56,3;900
+Notebook, RTX 3060 Laptop 6 GB;Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL;polystrata-poly16;xhigh;c-fila-arrendada;2;certo;100;457,4;24423;54;900
+Notebook, RTX 3060 Laptop 6 GB;Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL;polystrata-poly16;xhigh;c-painel-avisos;2;certo;100;415,7;23826;57,9;900
