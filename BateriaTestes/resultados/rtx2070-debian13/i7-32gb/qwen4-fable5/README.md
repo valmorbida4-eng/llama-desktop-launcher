@@ -7,7 +7,7 @@
 | Baterias, nota do corretor | 50/52 (14 + 12 + 24) | – |
 | Baterias, revisada | **52/52** | 51/52 |
 | Testes novos | 3/10 | 4/10 |
-| Programação | 2/8 | ainda não medido aqui |
+| Programação | 2/8 | [6/8](../qwen4-programacao/README.md) |
 
 - **Vai bem nas perguntas comuns e fica atrás nas difíceis.** Somando notebook, RX 6600, VM e este PC, nos testes novos o Fable-5 fez 14 de 40 e o original, 24.
 - **Revisão:** o corretor recusou duas respostas certas, a grafia "Camberra" e uma explicação que citava outro número.

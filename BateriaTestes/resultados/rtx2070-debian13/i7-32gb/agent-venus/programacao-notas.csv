@@ -1,0 +1,9 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+PC remoto, RTX 2070 8 GB (i7);Agent-Venus-35BA3B-IQ4_XS;polystrata-poly17;high;c-central-asyncio;1;errado;67;381,5;25411;67,1;900
+PC remoto, RTX 2070 8 GB (i7);Agent-Venus-35BA3B-IQ4_XS;polystrata-poly17;high;c-estoque-lotes;1;errado;0;348,1;22804;66,5;900
+PC remoto, RTX 2070 8 GB (i7);Agent-Venus-35BA3B-IQ4_XS;polystrata-poly17;high;c-fila-arrendada;1;certo;100;403,6;24563;61,8;900
+PC remoto, RTX 2070 8 GB (i7);Agent-Venus-35BA3B-IQ4_XS;polystrata-poly17;high;c-painel-avisos;1;certo;100;322;19632;61,5;900
+PC remoto, RTX 2070 8 GB (i7);Agent-Venus-35BA3B-IQ4_XS;polystrata-poly17;high;c-central-asyncio;2;errado;91;408,2;24965;61,6;900
+PC remoto, RTX 2070 8 GB (i7);Agent-Venus-35BA3B-IQ4_XS;polystrata-poly17;high;c-estoque-lotes;2;certo;100;218,7;14104;66;900
+PC remoto, RTX 2070 8 GB (i7);Agent-Venus-35BA3B-IQ4_XS;polystrata-poly17;high;c-fila-arrendada;2;certo;100;392,9;24527;63,3;900
+PC remoto, RTX 2070 8 GB (i7);Agent-Venus-35BA3B-IQ4_XS;polystrata-poly17;high;c-painel-avisos;2;errado;50;219,7;13400;61,7;900

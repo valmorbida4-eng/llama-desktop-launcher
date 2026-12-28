@@ -1,0 +1,9 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+PC remoto, RTX 2070 8 GB (i7);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly17;high;c-central-asyncio;1;certo;100;355,6;24820;70,4;900
+PC remoto, RTX 2070 8 GB (i7);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly17;high;c-estoque-lotes;1;errado;65;191,3;13475;72,4;900
+PC remoto, RTX 2070 8 GB (i7);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly17;high;c-fila-arrendada;1;certo;100;122,6;8975;76,8;900
+PC remoto, RTX 2070 8 GB (i7);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly17;high;c-painel-avisos;1;certo;100;160,6;12384;78,4;900
+PC remoto, RTX 2070 8 GB (i7);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly17;high;c-central-asyncio;2;errado;56;349,8;24687;71,2;900
+PC remoto, RTX 2070 8 GB (i7);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly17;high;c-estoque-lotes;2;certo;100;160;11531;74,5;900
+PC remoto, RTX 2070 8 GB (i7);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly17;high;c-fila-arrendada;2;certo;100;192,6;14395;77;900
+PC remoto, RTX 2070 8 GB (i7);Qwen4-35B-A3B-UD-IQ4_XS;polystrata-poly17;high;c-painel-avisos;2;certo;100;174,8;13350;77,5;900
