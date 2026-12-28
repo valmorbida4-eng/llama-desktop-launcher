@@ -25,4 +25,17 @@ RTX 2070 8 GB a 165 W (VM Linux), 27/12/2026. Motor `prism-b12397`; o arquivo PT
 
 Baixar o nível não encurtou os testes difíceis. A diferença entre os níveis ainda pode ser acaso.
 
+## Programação
+
+Com o raciocínio limitado a 22.500 tokens (`--reasoning-budget 22500`):
+
+| Modelo | Nível | Acertos | `c-fila-arrendada` | `c-painel-avisos` | `c-central-asyncio` | `c-estoque-lotes` | Minutos |
+|---|---|---|---|---|---|---|---|
+| Ternary-Bonsai-2.5-27B-PTQ1_0 | `xhigh` | **3/8** | 91,7 / 98,3 | 85 / ✓ | 0 / 0 | ✓ / ✓ | 91,1 |
+
+- **Fica bem atrás do Qwen4 original** na mesma máquina: 3 de 8 e média 71,9, contra 7 de 8 e 87,5. Também é mais lento: 36,5 tok/s contra 68,8.
+- **Sem o limite, as 8 respostas foram cortadas** em 30.000 tokens, antes de sair código. É falta de resposta, não código errado. Notas em `programacao-notas-sem-limite.csv`.
+- **As 8 respostas passaram de 22.500 tokens,** então o raciocínio deve ter sido encerrado pelo limite em todas. O motor não registra isso.
+- O limite só foi usado em programação. Os testes novos acima rodaram sem ele.
+
 Duas rodadas, limite de 900 s e 30.000 tokens. Só nota 100 é acerto (✓). Enunciados, respostas e gabaritos não são publicados.

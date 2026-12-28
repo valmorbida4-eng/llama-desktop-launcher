@@ -1,0 +1,9 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+VM Linux, RTX 2070 8 GB;Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397, raciocínio até 22.500;xhigh;c-central-asyncio;1;errado;0;665,7;24800;37,5;900
+VM Linux, RTX 2070 8 GB;Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397, raciocínio até 22.500;xhigh;c-estoque-lotes;1;certo;100;733,2;26158;36,1;900
+VM Linux, RTX 2070 8 GB;Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397, raciocínio até 22.500;xhigh;c-fila-arrendada;1;errado;91,7;688,7;24596;36,2;900
+VM Linux, RTX 2070 8 GB;Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397, raciocínio até 22.500;xhigh;c-painel-avisos;1;errado;85;635,9;23972;37,9;900
+VM Linux, RTX 2070 8 GB;Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397, raciocínio até 22.500;xhigh;c-central-asyncio;2;errado;0;672,8;25013;37,4;900
+VM Linux, RTX 2070 8 GB;Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397, raciocínio até 22.500;xhigh;c-estoque-lotes;2;certo;100;750,5;26689;35,9;900
+VM Linux, RTX 2070 8 GB;Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397, raciocínio até 22.500;xhigh;c-fila-arrendada;2;errado;98,3;684,1;24461;36,3;900
+VM Linux, RTX 2070 8 GB;Ternary-Bonsai-2.5-27B-PTQ1_0;prism-b12397, raciocínio até 22.500;xhigh;c-painel-avisos;2;certo;100;633,2;23879;37,9;900

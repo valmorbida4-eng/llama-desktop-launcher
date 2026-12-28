@@ -65,9 +65,17 @@ As três são um empate. A de 16 GB é uma simulação na própria RTX 3090; tex
 
 ## Contexto cheio, teste dos 3 códigos
 
-| Janela | Códigos | Leitura | Geração com a janela cheia |
-|---|---|---|---|
-| 64K (59.538 tokens) | 3 de 3 | 348,7 tok/s | 30,2 tok/s |
+| Janela | Texto | Códigos | Leitura | Espera até responder | Geração |
+|---|---|---|---|---|---|
+| 64K | 59.538 tokens | 3 de 3 | 348,7 tok/s | 172,1 s | 30,2 tok/s |
+| 128K | 120.771 tokens | 3 de 3 | 332,2 tok/s | 367,6 s | 28,5 tok/s |
+| 256K | 249.420 tokens | 3 de 3 | 316,2 tok/s | 792,8 s | 26,5 tok/s |
+| 512K | 506.936 tokens | 3 de 3 | 324,1 tok/s | 1572,3 s | 16,9 tok/s |
+| 1M | 1.021.831 tokens | 3 de 3 | 207,4 tok/s | 4937,2 s | 12,1 tok/s |
+
+- **Passou até 1M, mas a espera é longa:** 26 minutos com 512K e 82 com 1M. O DeepSeek respondeu em 10 e 25 na mesma placa.
+- **Placa limitada a 16 GB:** 20,1 tok/s em perguntas curtas. É uma simulação na RTX 3090; testes e texto longo não foram medidos assim.
+- **Sessões simultâneas,** com perguntas curtas: 2 sessões somam 23,4 tok/s e 4 somam 25,6, contando a espera.
 
 ## Testes novos
 
