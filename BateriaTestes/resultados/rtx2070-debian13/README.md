@@ -13,6 +13,7 @@ Parciais, salvos para revisão antes de subir para a `main`. Launcher 0.31.3, mo
 - `i7-32gb/inkling-niveis/`: Inkling 2 em `low`, `medium`, `high` e `xhigh`, com e sem o corte de raciocínio do servidor (26 e 27/12/2026).
 - `i7-32gb/bonsai-ptq1/`: Ternary Bonsai 2.5 27B PTQ1_0 no motor PrismML, 51/52 e 9/10 (27/12/2026).
 - `i7-32gb/loyal-6gb/`: Loyal 6GB, 43/52; não passou nos testes novos (27/12/2026).
+- `i7-32gb/qwen4-fable5/`: Qwen4 Fable-5, 50/52, 3/10 nos testes novos e 2/8 em programação (27/12/2026).
 - `RESUMO.md`: tabela e revisão dos erros da primeira rodada.
 
 Os erros "Camberra", "23" na conta e "100 minutos" na explicação são falsos erros do corretor da v1; a v2 corrige isso.

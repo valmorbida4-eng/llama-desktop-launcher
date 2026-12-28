@@ -1,0 +1,9 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+VM Linux, RTX 2070 8 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly17;high;c-central-asyncio;1;errado;0;440,9;25160;58,4;900
+VM Linux, RTX 2070 8 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly17;high;c-estoque-lotes;1;certo;100;168,6;10052;62;900
+VM Linux, RTX 2070 8 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly17;high;c-fila-arrendada;1;certo;100;434,6;24406;57,1;900
+VM Linux, RTX 2070 8 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly17;high;c-painel-avisos;1;errado;0;401,9;23722;59,6;900
+VM Linux, RTX 2070 8 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly17;high;c-central-asyncio;2;errado;1;424,8;25120;59,6;900
+VM Linux, RTX 2070 8 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly17;high;c-estoque-lotes;2;errado;35;279,8;16249;59,5;900
+VM Linux, RTX 2070 8 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly17;high;c-fila-arrendada;2;certo;100;432,3;24650;58;900
+VM Linux, RTX 2070 8 GB;Agent-Venus-35BA3B-IQ4_XS;polystrata-poly17;high;c-painel-avisos;2;errado;35;257;14343;56,5;900
