@@ -10,7 +10,7 @@
 | Espera até responder | 482,6 s | 1101,2 s |
 | Geração com a janela cheia | 19,1 tok/s | 15,4 tok/s |
 | VRAM com 256K | 15 GiB | 15 GiB |
-| RAM do modelo | 89 a 96 GiB | 54 a 55 GiB, contando o arquivo em cache |
+| RAM do modelo | 89 GiB | 54 a 55 GiB, contando o arquivo em cache |
 | Disco | 223 GB | 127 GB |
 
 - **256K é o máximo prático em 16 GB.** O Strata não abre o DeepSeek acima disso nesta placa. O Hy4.1 abre em 512K, mas a leitura ficou lenta demais e foi interrompida.

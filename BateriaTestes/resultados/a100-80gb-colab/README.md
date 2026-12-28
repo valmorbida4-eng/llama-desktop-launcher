@@ -37,3 +37,4 @@ Cada ajuste é a média das duas últimas de quatro respostas. Entre os que fica
 - `ajustes/`: velocidade, VRAM e parâmetros de cada ajuste, um JSON por modelo. `argumentos.jsonl` traz a linha completa do motor em cada ajuste e marca o usado nas baterias (`usado_nas_baterias`). A linha foi montada pelo código do launcher 0.44.1 a partir do perfil salvo e conferida com o log do motor; ficaram de fora só o caminho do modelo, o endereço e a porta. O contexto cheio usou o mesmo ajuste, com `-c` do tamanho da janela.
 - `ajustes/Clef-2-Q4_K_M.json`: tentativa que não se aplica. O Clef 2 é um modelo de decisão, e o launcher se recusa a ligá-lo como conversa.
 - `RESUMO.md`: tabelas e revisão dos erros.
+- `nano-programacao/`: Mistral 5 Nano 95B em 4 bits nos testes de programação; interrompido, respostas cortadas (28/12/2026).

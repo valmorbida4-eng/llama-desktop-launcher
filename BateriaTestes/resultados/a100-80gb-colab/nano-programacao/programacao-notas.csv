@@ -1,0 +1,4 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s
+A100 80 GB (Colab);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL;llamacpp-b13591;high;c-central-asyncio;1;cortado;;354;30000;84,9;900
+A100 80 GB (Colab);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL;llamacpp-b13591;high;c-estoque-lotes;1;cortado;0;348,6;30000;86,5;900
+A100 80 GB (Colab);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL;llamacpp-b13591;high;c-fila-arrendada;1;cortado;0;349,4;30000;86,3;900
