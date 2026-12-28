@@ -1,0 +1,73 @@
+teste;rodada;lote;origem_da_resposta;etapa;nota_antes;nota_depois;veredito_do_nano;segundos;tokens_saida;tok_s;fim
+l-razao;1;1;RTX 2070 (VM);revisao do Nano;100;;com erro;125,5;4981;47,4;stop
+l-razao;1;1;RTX 2070 (VM);versao final do Qwen4;100;100;com erro;49;2788;63,9;stop
+l-deps-semver;1;1;RTX 2070 (VM);revisao do Nano;100;;sem erro;144,1;6222;50,2;stop
+l-deps-semver;1;1;RTX 2070 (VM);versao final do Qwen4;100;100;sem erro;89,6;6497;76,2;stop
+l-mcdc;1;1;RTX 2070 (VM);revisao do Nano;72,46;;com erro;268,8;12914;50;stop
+l-mcdc;1;1;RTX 2070 (VM);versao final do Qwen4;72,46;43,69;com erro;361,4;22752;63,7;stop
+l-conciliacao-regras;1;1;RTX 2070 (VM);revisao do Nano;77,5;;com erro;136,6;5328;47,3;stop
+l-conciliacao-regras;1;1;RTX 2070 (VM);versao final do Qwen4;77,5;100;com erro;35,4;2393;85,1;stop
+l-agenda;1;1;RTX 2070 (VM);revisao do Nano;100;;sem erro;93,6;4045;48,8;stop
+l-agenda;1;1;RTX 2070 (VM);versao final do Qwen4;100;100;sem erro;52,8;4057;81,4;stop
+l-razao;2;1;RTX 2070 (VM);revisao do Nano;100;;sem erro;47,4;1245;47,6;stop
+l-razao;2;1;RTX 2070 (VM);versao final do Qwen4;100;100;sem erro;28,2;2244;96;stop
+l-deps-semver;2;1;RTX 2070 (VM);revisao do Nano;65;;com erro;212,9;9338;48,7;stop
+l-deps-semver;2;1;RTX 2070 (VM);versao final do Qwen4;65;100;com erro;55,8;4551;88,2;stop
+l-mcdc;2;1;RTX 2070 (VM);revisao do Nano;76;;com erro;253,5;12092;49,8;stop
+l-mcdc;2;1;RTX 2070 (VM);versao final do Qwen4;76;45,38;com erro;277,7;22764;83,1;stop
+l-conciliacao-regras;2;1;RTX 2070 (VM);revisao do Nano;100;;sem erro;71,1;2228;47,2;stop
+l-conciliacao-regras;2;1;RTX 2070 (VM);versao final do Qwen4;100;100;sem erro;32,7;2439;89,3;stop
+l-agenda;2;1;RTX 2070 (VM);revisao do Nano;23,33;;com erro;339,5;15879;48,3;stop
+l-agenda;2;1;RTX 2070 (VM);versao final do Qwen4;23,33;100;com erro;147,3;11884;82,9;stop
+c-central-asyncio;1;1;RTX 2070 (VM);revisao do Nano;0;;com erro;514,6;23117;48,4;stop
+c-central-asyncio;1;1;RTX 2070 (VM);versao final do Qwen4;0;0;com erro;347,7;25024;73,9;stop
+c-estoque-lotes;1;1;RTX 2070 (VM);revisao do Nano;100;;sem erro;542,7;22524;47;stop
+c-estoque-lotes;1;1;RTX 2070 (VM);versao final do Qwen4;100;100;sem erro;85,5;5652;77;stop
+c-fila-arrendada;1;1;RTX 2070 (VM);revisao do Nano;100;;com erro;427,9;17174;46,6;stop
+c-fila-arrendada;1;1;RTX 2070 (VM);versao final do Qwen4;100;100;com erro;61,2;3940;80;stop
+c-painel-avisos;1;1;RTX 2070 (VM);revisao do Nano;100;;sem erro;495,8;22524;47,6;stop
+c-painel-avisos;1;1;RTX 2070 (VM);versao final do Qwen4;100;100;sem erro;79,9;5516;73,9;stop
+c-central-asyncio;2;1;RTX 2070 (VM);revisao do Nano;100;;com erro;508;22919;48,5;stop
+c-central-asyncio;2;1;RTX 2070 (VM);versao final do Qwen4;100;100;com erro;365,1;24872;69,6;stop
+c-estoque-lotes;2;1;RTX 2070 (VM);revisao do Nano;100;;sem erro;535,5;22524;47,7;stop
+c-estoque-lotes;2;1;RTX 2070 (VM);versao final do Qwen4;100;100;sem erro;95,4;6454;77,6;stop
+c-fila-arrendada;2;1;RTX 2070 (VM);revisao do Nano;100;;sem erro;422,9;17169;47;stop
+c-fila-arrendada;2;1;RTX 2070 (VM);versao final do Qwen4;100;100;sem erro;88,9;5906;76,1;stop
+c-painel-avisos;2;1;RTX 2070 (VM);revisao do Nano;100;;com erro;502,8;22610;47,1;stop
+c-painel-avisos;2;1;RTX 2070 (VM);versao final do Qwen4;100;100;com erro;74,8;5056;72,8;stop
+l-razao;1;2;RTX 3060 Laptop;revisao do Nano;75;;com erro;81,4;2830;47,1;stop
+l-razao;1;2;RTX 3060 Laptop;versao final do Qwen4;75;100;com erro;33,8;2452;85,2;stop
+l-deps-semver;1;2;RTX 3060 Laptop;revisao do Nano;100;;sem erro;161,5;6864;48,9;stop
+l-deps-semver;1;2;RTX 3060 Laptop;versao final do Qwen4;100;100;sem erro;89,4;7552;88,4;stop
+l-mcdc;1;2;RTX 3060 Laptop;revisao do Nano;61,69;;com erro;306,3;14584;49,3;stop
+l-mcdc;1;2;RTX 3060 Laptop;versao final do Qwen4;61,69;75,23;com erro;246,9;20962;86,2;stop
+l-conciliacao-regras;1;2;RTX 3060 Laptop;revisao do Nano;100;;sem erro;56;1517;47,3;stop
+l-conciliacao-regras;1;2;RTX 3060 Laptop;versao final do Qwen4;100;100;sem erro;33,8;2458;85,2;stop
+l-agenda;1;2;RTX 3060 Laptop;revisao do Nano;29,17;;com erro;307,1;14735;49,7;stop
+l-agenda;1;2;RTX 3060 Laptop;versao final do Qwen4;29,17;100;com erro;46;3725;86,6;stop
+l-razao;2;2;RTX 3060 Laptop;revisao do Nano;100;;sem erro;47,7;1342;46,5;stop
+l-razao;2;2;RTX 3060 Laptop;versao final do Qwen4;100;100;sem erro;24,8;2016;96,8;stop
+l-deps-semver;2;2;RTX 3060 Laptop;revisao do Nano;100;;sem erro;142,3;6007;49,8;stop
+l-deps-semver;2;2;RTX 3060 Laptop;versao final do Qwen4;100;0;sem erro;30,7;2368;88,4;stop
+l-mcdc;2;2;RTX 3060 Laptop;revisao do Nano;93,23;;com erro;203;9614;49,9;stop
+l-mcdc;2;2;RTX 3060 Laptop;versao final do Qwen4;93,23;100;com erro;105,9;9651;94,2;stop
+l-conciliacao-regras;2;2;RTX 3060 Laptop;revisao do Nano;100;;sem erro;75,8;2479;47,6;stop
+l-conciliacao-regras;2;2;RTX 3060 Laptop;versao final do Qwen4;100;100;sem erro;31,7;2454;90,8;stop
+l-agenda;2;2;RTX 3060 Laptop;revisao do Nano;100;;sem erro;210,8;10034;50,2;stop
+l-agenda;2;2;RTX 3060 Laptop;versao final do Qwen4;100;100;sem erro;54,9;4746;90,5;stop
+c-central-asyncio;1;2;RTX 3060 Laptop;revisao do Nano;0;;com erro;505,9;22851;48,8;stop
+c-central-asyncio;1;2;RTX 3060 Laptop;versao final do Qwen4;0;68;com erro;344,7;25215;74,7;stop
+c-estoque-lotes;1;2;RTX 3060 Laptop;revisao do Nano;100;;sem erro;544,3;22524;47,4;stop
+c-estoque-lotes;1;2;RTX 3060 Laptop;versao final do Qwen4;100;100;sem erro;129;9018;77,4;stop
+c-fila-arrendada;1;2;RTX 3060 Laptop;revisao do Nano;100;;com erro;536,8;22628;46,9;stop
+c-fila-arrendada;1;2;RTX 3060 Laptop;versao final do Qwen4;100;100;com erro;59,8;3861;78,1;stop
+c-painel-avisos;1;2;RTX 3060 Laptop;revisao do Nano;100;;sem erro;499,9;22524;47,2;stop
+c-painel-avisos;1;2;RTX 3060 Laptop;versao final do Qwen4;100;100;sem erro;102,6;7553;77,3;stop
+c-central-asyncio;2;2;RTX 3060 Laptop;revisao do Nano;18;;com erro;506,1;22795;48,4;stop
+c-central-asyncio;2;2;RTX 3060 Laptop;versao final do Qwen4;18;18;com erro;305,5;23322;78,1;stop
+c-estoque-lotes;2;2;RTX 3060 Laptop;revisao do Nano;100;;sem erro;540,8;22524;47,4;stop
+c-estoque-lotes;2;2;RTX 3060 Laptop;versao final do Qwen4;100;100;sem erro;90,3;6362;81,1;stop
+c-fila-arrendada;2;2;RTX 3060 Laptop;revisao do Nano;100;;com erro;486,4;20304;47,1;stop
+c-fila-arrendada;2;2;RTX 3060 Laptop;versao final do Qwen4;100;100;com erro;86,3;5744;75,1;stop
+c-painel-avisos;2;2;RTX 3060 Laptop;revisao do Nano;100;;sem erro;499,9;22524;47,2;stop
+c-painel-avisos;2;2;RTX 3060 Laptop;versao final do Qwen4;100;100;sem erro;81,4;5698;74,1;stop

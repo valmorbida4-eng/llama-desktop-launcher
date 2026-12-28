@@ -39,3 +39,7 @@ Cada ajuste é a média das duas últimas de quatro respostas. Entre os que fica
 
 - `muse-coder393/`: Muse Coder393 comparado com o Muse original, com 4 testes de programação (27/12/2026).
 - `qwen38-programacao/`: Qwen 3.8 27B nos testes de programação; não passou (28/12/2026).
+
+## Qwen4 e Mistral 5 Nano juntos
+
+Prova curta de 28/12/2026, em `par-qwen4-nano/`: os dois couberam juntos.

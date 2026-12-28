@@ -1,0 +1,19 @@
+teste;rodada;nota_antes;nota_depois;veredito_do_nano;refeita;segundos_revisao;tokens_revisao;tok_s_revisao;segundos_final;tokens_final;tok_s_final
+l-razao;1;100;100;com erros;sim;88;6234;73,2;9,9;1881;212,7
+l-deps-semver;1;100;100;correta;nao;121,8;8630;73,8;;;
+l-mcdc;1;73,69;0;com erros;sim;273,1;19988;73,9;104,4;22722;219,2
+l-conciliacao-regras;1;90;92,5;com erros;sim;156,3;11083;72,5;11,2;2100;205,5
+l-agenda;1;11,67;100;com erros;sim;319,6;23067;72,6;64,6;13479;211,1
+l-razao;2;100;100;com erros;sim;85,6;6214;73,4;6,9;1150;189,7
+l-deps-semver;2;100;100;correta;nao;87,1;6232;73,9;;;
+l-mcdc;2;100;100;correta;nao;81,1;5957;74,9;;;
+l-conciliacao-regras;2;100;100;correta;nao;57,8;3934;72,1;;;
+l-agenda;2;100;100;correta;nao;203;15053;74,2;;;
+c-central-asyncio;1;68;68;com erros;sim;321,3;23329;73,4;160,5;24997;157
+c-estoque-lotes;1;100;100;com erros;sim;304,1;21449;71,9;25,3;4848;206
+c-fila-arrendada;1;100;100;correta;nao;306;21390;71,2;;;
+c-painel-avisos;1;100;100;correta;nao;286,3;20275;71,5;;;
+c-estoque-lotes;2;100;100;com erros;sim;322,5;22731;71,6;38,9;7095;190,6
+c-fila-arrendada;2;100;100;com erros;sim;325,5;22844;71,3;20,7;3533;185,9
+c-painel-avisos;2;100;100;correta;nao;257,8;18083;71;;;
+c-central-asyncio;2;100;80;com erros;sim;327,5;23582;72,7;136,6;24712;182,6

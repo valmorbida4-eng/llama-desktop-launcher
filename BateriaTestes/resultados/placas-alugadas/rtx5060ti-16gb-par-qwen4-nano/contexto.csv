@@ -1,0 +1,8 @@
+rotulo;alvo_tokens;prompt_tokens;codigos_achados;leitura_toks;tempo_ate_1o_token_s;geracao_janela_cheia_toks;ram_livre_min_gb
+Qwen4-junto 256K;241172;238750;3;3878,8;90,3;62;12,4
+Nano-junto 256K;241172;152837;3;909,5;207,4;51,7;12,2
+Nano-junto 256K-cheio;241172;239716;3;724,1;337,2;45,7;10
+qwen-2x128K-b 128K;118000;116684;3;4774,2;27,4;19,4;9,7
+qwen-2x128K-a 128K;118000;116696;3;4132,6;44,9;49,8;9,7
+nano-2x128K-b 128K;118000;117138;3;935,3;130,5;16,9;9,4
+nano-2x128K-a 128K;118000;117183;3;897;261,7;50,8;9,4

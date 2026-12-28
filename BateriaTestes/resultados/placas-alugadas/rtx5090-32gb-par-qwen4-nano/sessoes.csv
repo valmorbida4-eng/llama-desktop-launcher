@@ -1,0 +1,35 @@
+ajuste;modelo;sessoes;tok_s_soma_gerando;tok_s_soma_com_rede;respostas;erros
+qwen-sozinho;Qwen4 35B;1;483,5;424;16;0
+qwen-sozinho;Qwen4 35B;2;707,1;611,4;26;0
+qwen-sozinho;Qwen4 35B;4;1098,6;1029,7;42;0
+nano-sozinho;Mistral 5 Nano 95B 2 bits;1;183,8;176,6;9;0
+nano-sozinho;Mistral 5 Nano 95B 2 bits;2;208,5;205,3;10;0
+nano-sozinho;Mistral 5 Nano 95B 2 bits;4;216,6;214,7;12;0
+meio-so-qwen;Qwen4 35B;1;483,9;381,9;16;0
+meio-so-nano;Mistral 5 Nano 95B 2 bits;1;150,7;141,9;7;0
+meio-ambos;Qwen4 35B;1;330,9;283,5;12;0
+meio-ambos;Mistral 5 Nano 95B 2 bits;1;39,2;36,3;2;0
+meio-ambos;Qwen4 35B;2;482,8;405,9;17;0
+meio-ambos;Mistral 5 Nano 95B 2 bits;2;37,9;30,3;2;0
+meio-ambos;Qwen4 35B;4;628,7;602,2;25;0
+meio-ambos;Mistral 5 Nano 95B 2 bits;1;48,1;32,7;2;0
+meio-ambos;Qwen4 35B;4;595,2;547,7;24;0
+meio-ambos;Mistral 5 Nano 95B 2 bits;4;64,4;32,9;4;0
+qwen-inteiro-so-qwen;Qwen4 35B;1;510,2;427,2;17;0
+qwen-inteiro-so-nano;Mistral 5 Nano 95B 2 bits;1;88,8;90,1;5;0
+qwen-inteiro-ambos;Qwen4 35B;1;293,4;126,9;6;0
+qwen-inteiro-ambos;Mistral 5 Nano 95B 2 bits;1;90,6;26,2;2;0
+qwen-inteiro-ambos;Qwen4 35B;2;664,7;579,5;24;0
+qwen-inteiro-ambos;Mistral 5 Nano 95B 2 bits;2;33,2;20,2;2;0
+qwen-inteiro-ambos;Qwen4 35B;4;956,3;382,8;20;0
+qwen-inteiro-ambos;Mistral 5 Nano 95B 2 bits;1;59,7;38,3;2;0
+qwen-inteiro-ambos;Qwen4 35B;4;804,6;387,5;17;0
+qwen-inteiro-ambos;Mistral 5 Nano 95B 2 bits;4;59;20,6;4;0
+inteiro-repetido;Qwen4 35B;1;471,9;331,8;14;0
+inteiro-repetido;Mistral 5 Nano 95B 2 bits;1;40,5;39,4;2;0
+inteiro-repetido;Qwen4 35B;2;623,6;485,8;22;0
+inteiro-repetido;Mistral 5 Nano 95B 2 bits;2;34,7;16,3;2;0
+inteiro-repetido;Qwen4 35B;4;853,9;691;30;0
+inteiro-repetido;Mistral 5 Nano 95B 2 bits;1;24,7;23,3;1;0
+inteiro-repetido;Qwen4 35B;4;525,6;373,6;16;0
+inteiro-repetido;Mistral 5 Nano 95B 2 bits;4;43,3;24,5;4;0

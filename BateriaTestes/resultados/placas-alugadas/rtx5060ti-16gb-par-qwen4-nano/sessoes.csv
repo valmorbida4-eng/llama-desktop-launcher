@@ -1,0 +1,17 @@
+ajuste;modelo;sessoes;tok_s_soma_gerando;tok_s_soma_com_rede;respostas;erros
+qwen-sozinho;Qwen4 35B;1;178,9;139,6;6;0
+qwen-sozinho;Qwen4 35B;2;280,6;271,1;12;0
+qwen-sozinho;Qwen4 35B;4;430,4;397;18;0
+nano-sozinho;Mistral 5 Nano 95B 2 bits;1;82,1;76,1;4;0
+nano-sozinho;Mistral 5 Nano 95B 2 bits;2;85;82,9;5;0
+nano-sozinho;Mistral 5 Nano 95B 2 bits;4;98,5;83,4;5;0
+meio-so-qwen;Qwen4 35B;1;137,5;120,5;5;0
+meio-so-nano;Mistral 5 Nano 95B 2 bits;1;72,6;67,5;4;0
+meio-ambos;Qwen4 35B;1;108,3;75,7;4;0
+meio-ambos;Mistral 5 Nano 95B 2 bits;1;21;14,6;1;0
+meio-ambos;Qwen4 35B;2;156,1;128,8;6;0
+meio-ambos;Mistral 5 Nano 95B 2 bits;2;27,9;8,4;2;0
+meio-ambos;Qwen4 35B;4;130,4;101,5;6;0
+meio-ambos;Mistral 5 Nano 95B 2 bits;1;15,8;7;1;0
+meio-ambos;Qwen4 35B;4;134,7;105,7;6;0
+meio-ambos;Mistral 5 Nano 95B 2 bits;4;36,5;8,4;4;0
