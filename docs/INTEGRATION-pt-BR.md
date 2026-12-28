@@ -20,16 +20,14 @@ Não misture as credenciais: a chave permanente só vale na porta direta, e a cr
 
 ## 2. Endpoint e portas
 
-Escolha o **Endereço de acesso** antes de clicar em **Iniciar servidor**. Depois que o modelo carrega, o painel **Conectar aplicativo** mostra uma linha como esta:
-
-`API: http://192.168.1.5:8080/v1 · Modelo API: modelo-local · Interface: http://192.168.1.5:8080/`
+Escolha o **Endereço de acesso** antes de clicar em **Iniciar servidor**. Depois que o modelo carrega, o bloco **Usar em programas (API)** mostra o endereço OpenAI (`http://192.168.1.5:8080/v1`), o endereço Anthropic (`http://192.168.1.5:8080`, no llama.cpp e no Strata/PolyStrata), o modelo e a chave, cada um com o seu **Copiar**. O endereço da conversa fica no bloco **Conversar no navegador**.
 
 Logo abaixo, a linha **Em uso** mostra os valores reais do servidor, como `Em uso: contexto 32768 · camadas na GPU 25/25 · sessões 2`. Com o contexto em Auto, o motor escolhe o tamanho; use o número dessa linha (dividido pelas sessões simultâneas) como limite de contexto no cliente. Decodificação especulativa e os demais ajustes do perfil não mudam a API.
 
-- **API direta:** a porta **8080** no endereço escolhido ou, se ela estiver ocupada, a primeira livre entre **8100 e 8180**. **Copiar link da API** copia o endereço terminado em `/v1`.
+- **API direta:** a porta **8080** no endereço escolhido ou, se ela estiver ocupada, a primeira livre entre **8100 e 8180**. O **Copiar** de **Endereço OpenAI** copia o endereço terminado em `/v1`.
 - **Revisor:** a primeira porta livre entre **8081 e 8089**, em `127.0.0.1` sem chave por padrão ou no endereço LAN ou Tailscale escolhido com a chave da API do Launcher, com o modelo `modelo-revisor`. No DepTriagem, use o campo **Revisor local**.
 - **Decisor:** a primeira porta livre entre **8090 e 8098**.
-- **API compartilhada:** com LAN ou Tailscale, uma segunda porta entre **8181 e 8280**, mostrada como **API compartilhada**.
+- **API compartilhada:** com LAN ou Tailscale, uma segunda porta entre **8181 e 8280**, mostrada como **API compartilhada**. No navegador, ela abre a conversa: sem o link com acesso, pede a chave de acesso.
 - **Ponte local:** quando você clica em **Abrir no navegador** com acesso em rede, o launcher abre a interface por uma porta local de `127.0.0.1` que já autentica. Ela só serve para este computador.
 
 As portas são exemplos: elas mudam se outra estiver ocupada. Depois de reiniciar o servidor ou o computador, confira o IP e a porta e atualize os clientes. Em outro computador, `127.0.0.1` aponta para o próprio cliente, não para o servidor.
@@ -38,7 +36,7 @@ O launcher detecta como **Rede interna** os endereços `10.0.0.0/8`, `172.16.0.0
 
 ## 3. ID do modelo por motor
 
-O cliente precisa mandar o campo `model`. Use o **Modelo API** mostrado no painel:
+O cliente precisa mandar o campo `model`. Use o **Modelo** mostrado no painel:
 
 | Motor | ID do modelo | Observação |
 | --- | --- | --- |
@@ -70,7 +68,7 @@ Confira o ID com `GET /v1/models` (exemplos na seção 7).
 
 ## 5. Clientes prontos
 
-Com o servidor ativo, escolha o cliente em **Conectar aplicativo**. O launcher não instala clientes nem sobrescreve configurações: ele copia um comando ou um trecho de configuração para você colar.
+Com o servidor ativo, escolha o cliente em **Usar em programas (API)**. O launcher não instala clientes nem sobrescreve configurações: ele copia um comando ou um trecho de configuração para você colar.
 
 - **Comandos** (OpenCode e Aider): **Copiar comando Bash** (Linux/macOS) ou **Copiar comando PowerShell** (Windows). Cole no terminal, dentro da pasta do projeto. Em rede, o comando pede a chave com entrada oculta; a chave não vai no texto copiado.
 - **Configuração** (todos): **Copiar configuração**. Na rede, substitua `SUBSTITUA_PELA_CHAVE_DA_API` pela chave de **Copiar chave**. A versão **com acesso** já traz a credencial temporária e o endpoint compartilhado.

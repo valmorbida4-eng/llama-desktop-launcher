@@ -211,3 +211,7 @@ test('contexto do Strata é lido dos argumentos da configuração',()=>{
   assert.equal(engines.contextFromArgs(['--ctx','abc']),null);
   assert.equal(engines.contextFromArgs(null),null);
 });
+test('contexto do PolyStrata vem de --max-context e tem prioridade',()=>{
+  assert.equal(engines.contextFromArgs(['--model','m.gguf','--max-context','131072']),131072);
+  assert.equal(engines.contextFromArgs(['--ctx','4096','--max-context','131072']),131072);
+});

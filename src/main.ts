@@ -1459,6 +1459,11 @@ ipcMain.handle('get-key',e=>{validateSender(e);return network.ensureKey(apiKeyPa
 ipcMain.handle('copy-key',e=>{validateSender(e);clipboard.writeText(network.ensureKey(apiKeyPath()));return true;});
 ipcMain.handle('rotate-key',e=>{validateSender(e);if(serverBusy()||deciderBusy()||reviewerBusy())throw Error('Pare o servidor, o decisor e o revisor antes de gerar outra chave.');return network.rotateKey(apiKeyPath());});
 ipcMain.handle('copy-endpoint',e=>{validateSender(e);if(!active)throw Error('Inicie o servidor primeiro.');clipboard.writeText(active.endpoint);return active.endpoint;});
+// Itens avulsos do bloco "Usar em programas": modelo, endereço Anthropic e teste de conexão. Sem a chave no texto copiado.
+ipcMain.handle('copy-connection-value',async(e,kind)=>{validateSender(e);if(!active)throw Error('Inicie o servidor primeiro.');
+ const value=kind==='model'?clientCommands.modelIdOf(active):kind==='anthropic'?clientCommands.anthropicBase(active):kind==='test-bash'?clientCommands.connectionTest(active,'bash'):kind==='test-powershell'?clientCommands.connectionTest(active,'powershell'):null;
+ if(!value)throw Error('Este item não está disponível para o motor em uso.');
+ await clipboard.writeText(value);return true;});
 ipcMain.handle('copy-opencode-command',async(e,platform)=>{validateSender(e);if(!active)throw Error('Inicie o servidor primeiro.');const command=clientCommands.openCodeCommand(active,platform);await clipboard.writeText(command);return true;});
 ipcMain.handle('copy-client-setup',async(e,application,format,shared)=>{
  validateSender(e);if(!active)throw Error('Inicie o servidor primeiro.');
