@@ -256,7 +256,11 @@ O card **Modelo revisor** roda um segundo GGUF que gera texto, para revisar o qu
 2. Leia a linha de memória. **Cabe**: há folga. **No limite**: inicia, mas pode ficar lento. **Não cabe**: o botão fica desligado e o launcher recusa o início. **Sem medição**: avisa e deixa iniciar. **Medir de novo** refaz a conta depois que você fecha outros programas.
 3. Clique em **Iniciar revisor**. **Copiar link da API** copia o endereço.
 
-O revisor roda inteiro no dispositivo escolhido. Do perfil do modelo ele usa só batch, microbatch, cache KV, Flash Attention, threads e esforço. **Esforço**, no card, grava no perfil do modelo escolhido e vale também quando ele for o principal; mude com o revisor parado. No Vulkan, o microbatch fica em até 128, porque lotes maiores com o modelo inteiro na placa podem fazer o driver da AMD reiniciar.
+O revisor roda inteiro no dispositivo escolhido, a menos que você ligue o **Ajuste automático**. Com ele ligado, a linha de memória mostra a conta da divisão entre GPU e CPU que o llama.cpp faria, e não a do modelo inteiro na placa; se o llama.cpp não calcular a divisão, aparece **Sem medição** e o início continua liberado.
+
+Em **Automático**, um modelo MoE que não cabe na placa NVIDIA pode ir para ela com os especialistas na CPU e um cache deles no que sobra da VRAM, em vez de rodar só na CPU. O launcher só faz isso se **Especialistas na CPU** e **Cache de especialistas** estiverem vazios e o motor aceitar `--moe-cache-mib`. A linha de memória mostra o tamanho do cache, e os campos continuam como você deixou.
+
+Do perfil do modelo ele usa só batch, microbatch, cache KV, Flash Attention, threads e esforço. **Esforço**, no card, grava no perfil do modelo escolhido e vale também quando ele for o principal; mude com o revisor parado. No Vulkan, o microbatch fica em até 128, porque lotes maiores com o modelo inteiro na placa podem fazer o driver da AMD reiniciar.
 
 **Sugerir trio** procura, entre os modelos já baixados, um principal que cabe inteiro na GPU, um revisor e um decisor que cabem juntos. A busca pode levar um minuto e prefere famílias de modelo diferentes e, fora da placa dedicada, um revisor de até 6 GB, que responde mais rápido. **Usar este trio** só preenche os campos: não inicia nem para nada.
 

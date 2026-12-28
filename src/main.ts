@@ -122,7 +122,7 @@ async function startRole<T>(role: OriginRole,task: (signal: AbortSignal)=>Promis
     throw error;
   }
 }
-const planner=createPlanner({engineDir:()=>configuration.engineDir});
+const planner=createPlanner({engineDir:()=>configuration.engineDir,supportsMoeCache:async(dir: string)=>!!(roleEngines.samePath(dir,configuration.engineDir)?await refreshBuild():await buildFor(dir))?.moeCache});
 let win: import('electron').BrowserWindow | null,server: any=null,proxy: any=null,active: any=null,conversation: any=null,apiChat: {chat: any,target: 'principal'|'conjunto',sending: boolean}|null=null,tuneAbort: AbortController | null=null,configuration: any,configPath: string;
 let gpuProbe;
 let docker: any={daemon:false,image:false,checked:false},engineBusy=false,serverContainer: string | null=null;
@@ -295,7 +295,7 @@ function currentBuild() {const b=configuration.engineBuild;return b&&b.dir===con
 let buildProbe: Promise<any> | null=null;
 function refreshBuild(force=false) {
   const dir=configuration.engineDir;
-  if(!dir||(!force&&currentBuild()?.build&&currentBuild().reasoning!==undefined)) return Promise.resolve(currentBuild());
+  if(!dir||(!force&&currentBuild()?.build&&currentBuild().reasoning!==undefined&&currentBuild().moeCache!==undefined)) return Promise.resolve(currentBuild());
   buildProbe=engineBuild.probeBuild(dir).then((b: any)=>{if(b&&configuration.engineDir===dir){configuration.engineBuild={...b,dir};save();send('engines-changed',null);}return currentBuild();}).catch(()=>null);
   return buildProbe;
 }
@@ -886,17 +886,18 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
   const dir=roleEngineDir('reviewer'),profile=savedProfile(model,dir);
   params.validateEffort(profile,await paramContext(model,profile,dir));
   await assistant.yieldFor('reviewer');
-  const {device,result}=await admit(signal,measured=>planner.reviewer(model,opts,profile,measured,signal,dir),dir);
+  const {result,...placed}=await admit(signal,measured=>planner.reviewer(model,opts,profile,measured,signal,dir),dir);
+  const {device}=placed;
   const key=access.scope==='Local'?null:network.ensureKey(apiKeyPath());
   const port=await freePort(access.host,review.PORTS.first,review.PORTS.last);
   signal.throwIfAborted();
   const executable=roleEngines.hasServer(dir)?path.join(dir,process.platform==='win32'?'llama-server.exe':'llama-server'):'';
   if(!executable)throw Error('O motor do revisor não foi encontrado. Escolha outro em Motor, no card do revisor.');
-  const args=review.serverArgs(model,{...opts,device},port,profile,key?apiKeyPath():null);
-  // Guarda o que foi pedido: com Automático, o dispositivo é escolhido de novo a cada início.
+  const args=review.serverArgs(model,{...opts,...placed},port,profile,key?apiKeyPath():null);
+  // Guarda o que foi pedido: com Automático, o dispositivo e o cache de especialistas são escolhidos de novo a cada início.
   if(persist){configuration.reviewer={modelPath:model.path,...opts};save();}
   const child=spawn(executable,args,{cwd:dir,env:process.env,windowsHide:true,stdio:['ignore','pipe','pipe']});reviewerProcess=child;
-  reviewerLog.clear();reviewerLogText(`[launcher] Iniciando o revisor · ${model.name} · ${device} · ${access.scope} ${access.host}:${port}${roleEngineNote('reviewer')}\n${memoryLine(result)}`);
+  reviewerLog.clear();reviewerLogText(`[launcher] Iniciando o revisor · ${model.name} · ${device}${!opts.moeCacheMib&&placed.moeCacheMib?` · especialistas na CPU com cache de ${placed.moeCacheMib} MiB (escolha do launcher)`:''} · ${access.scope} ${access.host}:${port}${roleEngineNote('reviewer')}\n${memoryLine(result)}`);
   child.stdout.on('data',(d: Buffer)=>reviewerLogText(String(d).slice(-3000)));
   child.stderr.on('data',(d: Buffer)=>reviewerLogText(String(d).slice(-3000)));
   const cleanup=(code: any)=>{if(reviewerProcess===child){reviewerProcess=null;roleStopped('reviewer',code);}};
@@ -905,7 +906,7 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
   try {
     await waitReady(access.host,port,child,key);
     if(signal.aborted||reviewerProcess!==child)throw Error('O revisor encerrou antes de ficar pronto.');
-    reviewerActive={modelPath:model.path,name:model.name,host:access.host,scope:access.scope,port,device,context:opts.context,fit:opts.fit||'off',cpuMoe:opts.cpuMoe||'',moeCacheMib:opts.moeCacheMib||'',effort:profile.effort||'',modelId:review.ALIAS,resources:result,
+    reviewerActive={modelPath:model.path,name:model.name,host:access.host,scope:access.scope,port,device,context:opts.context,fit:placed.fit,cpuMoe:placed.cpuMoe,moeCacheMib:placed.moeCacheMib,requested:{fit:opts.fit,cpuMoe:opts.cpuMoe,moeCacheMib:opts.moeCacheMib},effort:profile.effort||'',modelId:review.ALIAS,resources:result,
       endpoint:`http://${access.host}:${port}/v1`,place:placeOf((await llamaDevices(dir))||[],device)};
     startGuard();
   } catch(error) {reviewerLogText(`\n[launcher] Falha ao iniciar o revisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw error;}

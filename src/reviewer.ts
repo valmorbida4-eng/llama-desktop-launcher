@@ -38,6 +38,8 @@ function requireModel(model: any) {
 function memoryArgs(options: any,profile: any={}) {
   const o=validateOptions(options);
   const a=['-c',o.context,'-fit',o.fit];
+  // Margem calculada pelo launcher quando há outro modelo na placa; o pedido do usuário não tem esse campo.
+  if(o.fit==='on'&&Number.isInteger(options?.fitTarget)&&options.fitTarget>0)a.push('-fitt',String(options.fitTarget));
   if(o.device==='cpu')a.push('-dev','none','-ngl','0');
   else {if(o.device)a.push('-dev',o.device);if(o.fit==='off')a.push('-ngl','999');}
   if(o.cpuMoe)a.push('-ncmoe',o.cpuMoe);
@@ -49,6 +51,12 @@ function memoryArgs(options: any,profile: any={}) {
   }
   return a;
 }
+// Os mesmos argumentos com o plano que o llama-fit-params achou no lugar do ajuste automático, só para estimar.
+function plannedArgs(options: any,profile: any,plan: any) {
+  const a=memoryArgs({...options,fit:'off'},profile);
+  a[a.indexOf('-c')+1]=String(plan.ctx);a[a.indexOf('-ngl')+1]=plan.ngl==='all'?'999':plan.ngl;
+  return [...a,...(plan.ts?['-ts',plan.ts]:[]),...(plan.ot?['-ot',plan.ot]:[])];
+}
 function serverArgs(model: any,options: any,port: number,profile: any={},keyPath: string | null=null) {
   requireModel(model);
   if(!Number.isInteger(port)||port<1||port>65535)throw Error('Porta do revisor inválida.');
@@ -58,4 +66,4 @@ function serverArgs(model: any,options: any,port: number,profile: any={},keyPath
   return ['-m',model.path,...memoryArgs(options,profile),...params.effortArgs(profile),'--parallel','1','--alias',ALIAS,'--host',host,'--port',String(port),...(host!==HOST?['--api-key-file',keyPath]:[])];
 }
 
-module.exports={ALIAS,PORTS,HOST,DEFAULTS,VULKAN_UBATCH,validateOptions,requireModel,memoryArgs,serverArgs};
+module.exports={ALIAS,PORTS,HOST,DEFAULTS,VULKAN_UBATCH,validateOptions,requireModel,memoryArgs,plannedArgs,serverArgs};
