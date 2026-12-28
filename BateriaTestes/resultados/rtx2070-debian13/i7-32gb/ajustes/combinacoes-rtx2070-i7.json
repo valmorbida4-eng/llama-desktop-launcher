@@ -891,120 +891,6 @@
       }
     },
     {
-      "name": "Gemma 4 26B sozinho (32K, cache q4)",
-      "note": "Usar com Sessões = 1. Divisão automática (-fit on), KV q4_0, -ub 768: 6,7 GB de VRAM, 21 tok/s. Bateria v1 15/16 em 10,1 min; v2 longa 16/24 em 18,8 min, falha nos contextos de 16K e 24K. Abaixo do Ornith e do Gemma E4B.",
-      "createdAt": "2026-12-17T22:24:39.431Z",
-      "measurements": [
-        {
-          "at": "2026-12-17T22:24:39.431Z",
-          "source": "teste",
-          "generationTps": 21.3,
-          "context": 32768,
-          "note": "ajuste, prompt curto"
-        },
-        {
-          "at": "2026-12-21T14:42:54.359Z",
-          "source": "teste",
-          "promptTps": 723.6,
-          "generationTps": 33.67,
-          "context": "32768",
-          "note": "i7-9700K · 32 GB · RTX 2070 8 GB: lote -ub 1024 -b 2048. Prompt de 22K: leitura 756, geração 30,4 tok/s (antes 604 / 30,2)."
-        }
-      ],
-      "main": {
-        "model": {
-          "file": "gemma-4-26B_q4_0-it.gguf",
-          "sizeBytes": 14439363584,
-          "engine": "llamacpp"
-        },
-        "settings": {
-          "context": "32768",
-          "cpuMoe": "",
-          "device": "CUDA0",
-          "gpuLayers": "",
-          "cacheK": "q4_0",
-          "cacheV": "q4_0",
-          "kvUnified": "",
-          "specType": "none",
-          "draftModel": "",
-          "draftMax": "",
-          "extraArgs": "-b 2048",
-          "flash": "on",
-          "moeCacheMib": "",
-          "moeCacheCpuShare": "",
-          "ubatch": "1024",
-          "version": 2
-        },
-        "family": "cuda",
-        "build": "b13023"
-      },
-      "machine": {
-        "platform": "linux",
-        "arch": "x64",
-        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
-        "physicalCores": 2,
-        "logicalCores": 4,
-        "ramBytes": 16685948928,
-        "gpu": "NVIDIA GeForce RTX 2070",
-        "vramBytes": 8589934592,
-        "family": "cuda",
-        "build": "b13023"
-      }
-    },
-    {
-      "name": "LFM2.5 8B sozinho (32K, cache f16)",
-      "note": "Usar com Sessões = 1. Inteiro na GPU, KV f16, -ub 1024: 5,6 GB de VRAM, 205 tok/s (183 com 22K de prompt). Bateria v1 12/16 em 0,8 min; v2 longa 14/24 em 2,7 min. Muito rápido, fraco em lógica, código e contexto longo.",
-      "createdAt": "2026-12-17T22:24:39.431Z",
-      "measurements": [
-        {
-          "at": "2026-12-17T22:24:39.431Z",
-          "source": "teste",
-          "generationTps": 205,
-          "context": 32768,
-          "note": "ajuste, prompt curto"
-        }
-      ],
-      "main": {
-        "model": {
-          "file": "LFM2.5-8B-A1B-Q4_K_M.gguf",
-          "sizeBytes": 5155564768,
-          "engine": "llamacpp"
-        },
-        "settings": {
-          "context": "32768",
-          "cpuMoe": "",
-          "device": "CUDA0",
-          "gpuLayers": "99",
-          "cacheK": "f16",
-          "cacheV": "f16",
-          "kvUnified": "",
-          "specType": "none",
-          "draftModel": "",
-          "draftMax": "",
-          "extraArgs": "",
-          "flash": "on",
-          "moeCacheMib": "",
-          "moeCacheCpuShare": "",
-          "ubatch": "1024",
-          "version": 2
-        },
-        "family": "cuda",
-        "build": "b13023"
-      },
-      "machine": {
-        "platform": "linux",
-        "arch": "x64",
-        "cpu": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
-        "physicalCores": 2,
-        "logicalCores": 4,
-        "ramBytes": 16685948928,
-        "gpu": "NVIDIA GeForce RTX 2070",
-        "vramBytes": 8589934592,
-        "family": "cuda",
-        "build": "b13023"
-      }
-    },
-    {
       "name": "Tiel Coder 35B sozinho (64K, cache de especialistas)",
       "note": "Usar com Sessões = 1. UD-IQ3_XXS, -ncmoe 38, cache de especialistas 3100 MiB, KV q4_0, -ub 768: 6,2 GB de VRAM, 45 tok/s (33 com 45K de prompt). Bateria v1 14/16 em 3,0 min; v2 longa 21/24 em 10,6 min. Abaixo do Ornith 1.5 (23/24), do qual é derivado.",
       "createdAt": "2026-12-17T23:20:33.311Z",
@@ -1374,6 +1260,166 @@
           "host": "IP-DA-MAQUINA-REMOTA"
         },
         "family": "cpu"
+      }
+    },
+    {
+      "name": "Mistral 5 Nano sozinho (PolyStrata, 128K)",
+      "note": "Para código difícil. UD-IQ2_XXS, PolyStrata poly.18, 1 sessão, nível high (padrão). Programação 8/8 em 63 min e difíceis 8/10, medidos com janela de 40K; baterias 51/52. Lê devagar: cerca de 90 tok/s, 22 min para encher os 128K. Para o dia a dia, use o Qwen4.",
+      "createdAt": "2026-12-28T06:57:54.030Z",
+      "measurements": [
+        {
+          "at": "2026-12-28T06:57:54.030Z",
+          "source": "teste",
+          "generationTps": 47.6,
+          "context": 40960,
+          "note": "mediana dos testes de programação, janela de 40K"
+        },
+        {
+          "at": "2026-12-28T06:57:54.030Z",
+          "source": "teste",
+          "promptTps": 89.6,
+          "generationTps": 28.4,
+          "context": 131072,
+          "note": "janela cheia, 121 mil tokens, com decisor"
+        },
+        {
+          "at": "2026-12-28T06:57:54.030Z",
+          "source": "teste",
+          "generationTps": 42.4,
+          "context": 131072,
+          "note": "perguntas curtas, aberto pelo comando do launcher"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-mistral-5-nano-95b-poly18-128k.json",
+          "engine": "strata"
+        },
+        "settings": {}
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+        "physicalCores": 8,
+        "logicalCores": 8,
+        "ramBytes": 33498689536,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592
+      }
+    },
+    {
+      "name": "Qwen4 + decisor (PolyStrata, 256K)",
+      "note": "Igual à de 128K, com o dobro da janela. PolyStrata poly.17, 1 sessão, cache q8, decisor lev na CPU. 3 códigos em 239 mil tokens: 3/3, com 6,5 min de leitura. 512K não cabe na placa.",
+      "createdAt": "2026-12-28T06:57:54.030Z",
+      "measurements": [
+        {
+          "at": "2026-12-28T06:57:54.030Z",
+          "source": "teste",
+          "generationTps": 69.5,
+          "context": 262144,
+          "note": "mediana de perguntas curtas, com decisor"
+        },
+        {
+          "at": "2026-12-28T06:57:54.030Z",
+          "source": "teste",
+          "promptTps": 617.2,
+          "generationTps": 44,
+          "context": 262144,
+          "note": "janela cheia, 239 mil tokens, com decisor"
+        },
+        {
+          "at": "2026-12-28T06:57:54.030Z",
+          "source": "teste",
+          "generationTps": 56.5,
+          "context": 262144,
+          "note": "perguntas curtas, aberto pelo comando do launcher"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "strata-qwen4-35b-a3b-poly17-256k.json",
+          "engine": "strata"
+        },
+        "settings": {}
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+        "physicalCores": 8,
+        "logicalCores": 8,
+        "ramBytes": 33498689536,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592
+      },
+      "decider": {
+        "model": {
+          "file": "lev-Q4_K_M.gguf",
+          "sizeBytes": 3032093632,
+          "engine": "llamacpp"
+        },
+        "options": {
+          "device": "cpu",
+          "context": "4096",
+          "host": "IP-DA-MAQUINA-REMOTA"
+        },
+        "family": "cpu"
+      }
+    },
+    {
+      "name": "Bonsai 2.5 27B sozinho (40K)",
+      "note": "Para problemas difíceis de raciocínio: 9/10 nos difíceis (sem limite) e 51/52 nas baterias. Programação 4/8 com raciocínio limitado a 22.500 tokens, como aqui. PTQ1_0, motor da PrismML b12397, 1 sessão, KV q8_0. Aplicar troca o motor principal; as outras combinações voltam para o CUDA ao serem aplicadas.",
+      "createdAt": "2026-12-28T06:57:54.030Z",
+      "measurements": [
+        {
+          "at": "2026-12-28T06:57:54.030Z",
+          "source": "teste",
+          "generationTps": 48,
+          "context": 40960,
+          "note": "mediana das baterias"
+        },
+        {
+          "at": "2026-12-28T06:57:54.030Z",
+          "source": "teste",
+          "generationTps": 47.9,
+          "context": 40960,
+          "note": "perguntas curtas, aberto pelo comando do launcher"
+        }
+      ],
+      "main": {
+        "model": {
+          "file": "Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+          "sizeBytes": 6232818944,
+          "engine": "llamacpp"
+        },
+        "settings": {
+          "context": "40960",
+          "cpuMoe": "",
+          "device": "CUDA0",
+          "gpuLayers": "99",
+          "cacheK": "q8_0",
+          "cacheV": "q8_0",
+          "flash": "on",
+          "ubatch": "512",
+          "batch": "512",
+          "extraArgs": "--reasoning-budget 22500",
+          "version": 2
+        },
+        "family": "prism",
+        "build": "prism-b12397"
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+        "physicalCores": 8,
+        "logicalCores": 8,
+        "ramBytes": 33498689536,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592,
+        "family": "prism",
+        "build": "prism-b12397"
       }
     }
   ]

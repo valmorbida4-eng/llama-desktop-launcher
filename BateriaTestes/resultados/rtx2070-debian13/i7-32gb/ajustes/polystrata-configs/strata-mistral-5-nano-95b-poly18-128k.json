@@ -1,0 +1,24 @@
+{
+ "exe": "~/.local/share/polystrata/novo-poly18/x/strata-poly",
+ "cwd": "~/.local/share/polystrata/novo-poly18/x",
+ "args": [
+  "--model",
+  "~/Models/GGUF/NemoChonk/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+  "--max-context",
+  "131072",
+  "--vram-pool",
+  "--vram-reserve-mib",
+  "256",
+  "--threads",
+  "8",
+  "--kv",
+  "q8_0"
+ ],
+ "tokenizer": "~/.local/share/polystrata/tok-nemochonk/tokenizer",
+ "lib_dirs": [
+  "~/.local/share/polystrata/base-0.1.83/engine"
+ ],
+ "model_name": "nemochonk-nano-95b-poly",
+ "parallel": 1,
+ "log": "~/.local/state/strata/launch/mistral-5-nano-95b-poly18-128k.engine.log"
+}

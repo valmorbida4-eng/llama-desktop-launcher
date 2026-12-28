@@ -201,7 +201,19 @@ O código foi achado em todos os perfis em que a resposta ficou registrada. As j
 
 ### Combinações salvas no launcher, i7 (`i7-32gb/ajustes/combinacoes-rtx2070-i7.json`)
 
-Exportação das 23 combinações atuais. As quatro últimas (Qwen4 128K, Tiel 64K, Ornith 64K e Qwen4 128K + decisor, no PolyStrata poly.17) só abrem com o motor instalado e com os arquivos de `i7-32gb/ajustes/polystrata-configs/` na pasta do PolyStrata do launcher, com os caminhos ajustados. Diferenças para `ajustes/combinacoes-rtx2070.json`: Qwen4 com cache de 2700 MiB nas três que usavam 3100, e os perfis novos Ornith 2 × 256K e Gemma 4 E4B 4 × 128K. O IP foi trocado por `IP-DA-MAQUINA-REMOTA`: ponha o seu antes de importar. "Sessões simultâneas" é um ajuste global do launcher; o número certo está no nome ou na nota.
+Exportação das 24 combinações atuais (28/12/2026). As do PolyStrata poly.17 (Qwen4 128K, Tiel 64K, Ornith 64K, Qwen4 128K + decisor e Qwen4 256K + decisor) e a do poly.18 (Mistral 5 Nano 128K) só abrem com o motor instalado e com os arquivos de `i7-32gb/ajustes/polystrata-configs/` na pasta do PolyStrata do launcher, com os caminhos ajustados. Diferenças para `ajustes/combinacoes-rtx2070.json`: Qwen4 com cache de 2700 MiB nas três que usavam 3100, e os perfis novos Ornith 2 × 256K e Gemma 4 E4B 4 × 128K. O IP foi trocado por `IP-DA-MAQUINA-REMOTA`: ponha o seu antes de importar. "Sessões simultâneas" é um ajuste global do launcher; o número certo está no nome ou na nota.
+
+Novas em 28/12/2026, com a placa em 165 W. Cada uma foi aberta pelo comando do launcher e respondeu a 3 perguntas curtas; nenhuma foi aplicada pela janela dele, e o decisor não foi aberto nessa conferência:
+
+| Combinação | Uso | Velocidade (mediana) | VRAM |
+|---|---|---|---|
+| Mistral 5 Nano sozinho (PolyStrata, 128K) | código difícil | 42,4 tok/s | 7.497 MiB |
+| Qwen4 + decisor (PolyStrata, 256K) | textos muito longos | 56,5 tok/s | 7.549 MiB |
+| Bonsai 2.5 27B sozinho (40K) | raciocínio difícil | 47,9 tok/s | 7.309 MiB |
+
+- **Mistral 5 Nano:** o servidor do Control 0.1.83 não conhece o modelo. `polystrata-configs/launcher-venv-bin-python.sh` fica no lugar de `.venv/bin/python` na pasta do PolyStrata do launcher e desvia as configurações com `poly18` no nome para o servidor do poly.18. As notas de programação (8/8) foram medidas com janela de 40K; encher os 128K leva cerca de 22 minutos.
+- **Bonsai:** usa o motor da PrismML (b12397). `ajustes/bonsai-ptq1-launcher-engine.json` vai na pasta do motor com o nome `launcher-engine.json`, para o launcher tratá-lo como um motor separado (`prism`) e não trocar o llama.cpp CUDA das outras combinações. As bibliotecas do CUDA 12 precisam estar na mesma pasta.
+- Saíram da lista Gemma 4 26B e LFM2.5 8B, apagados da máquina em 27/12/2026.
 
 ### Qwen3-Coder-30B Q2_K repetido no i7 (64K)
 
