@@ -1,0 +1,9 @@
+﻿maquina;modelo;motor;nivel;teste;rodada;resultado;nota;segundos;tokens_saida;tok_s;limite_s;limite_raciocinio_tokens
+A100 80 GB (Colab);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL;llamacpp-b13591;high;c-central-asyncio;1;certo;100;310,5;25283;81,6;900;22500
+A100 80 GB (Colab);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL;llamacpp-b13591;high;c-estoque-lotes;1;certo;100;307,9;26315;85,9;900;22500
+A100 80 GB (Colab);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL;llamacpp-b13591;high;c-fila-arrendada;1;certo;100;283,9;24245;86;900;22500
+A100 80 GB (Colab);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL;llamacpp-b13591;high;c-painel-avisos;1;certo;100;217,5;18841;86,9;900;22500
+A100 80 GB (Colab);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL;llamacpp-b13591;high;c-central-asyncio;2;errado;0;291,9;25096;86,2;900;22500
+A100 80 GB (Colab);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL;llamacpp-b13591;high;c-estoque-lotes;2;certo;100;306,3;26154;85,8;900;22500
+A100 80 GB (Colab);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL;llamacpp-b13591;high;c-fila-arrendada;2;certo;100;284,7;24207;85,6;900;22500
+A100 80 GB (Colab);NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL;llamacpp-b13591;high;c-painel-avisos;2;certo;100;228,5;19643;86,3;900;22500
