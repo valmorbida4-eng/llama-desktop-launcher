@@ -7,7 +7,7 @@
 | Mesma placa e mesmo limite | Testes novos | Programação | Total | Minutos | Conversa curta |
 |---|---|---|---|---|---|
 | **DeepSeek 4.1 Flash** | 10/10 | 8/8 | **18/18** | 122,2 | 28,8 tok/s |
-| **Muse Glimmer 30B** | 8/10 | 7/8 | **15/18** | 27,1 | 118,3 tok/s |
+| **Muse Glimmer 30B** | 8/10 | 7/8 | **15/18** | 27,3 | 118,3 tok/s |
 | Hy4.1 Flash | 10/10 | 5/8 | **15/18** | 292,9 | 28 tok/s |
 | Qwen4 35B | 6/10 | 3/8 | **9/18** | 19,9 | 207,2 tok/s |
 
