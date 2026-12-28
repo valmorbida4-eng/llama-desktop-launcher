@@ -90,11 +90,17 @@ function describeAnswer(response: any) {
   return {headline:`${top} (${pct(answer.confidence??rows[0]?.[1]??0)})`,rows};
 }
 
+// Arquivo novo num motor antigo: o llama.cpp recusa o tokenizador (prepend_scheme) e o erro cru não diz o que fazer.
+function loadHint(log: string,release='') {
+  if(!/metaspace\s+prepend_scheme/i.test(String(log||'')))return '';
+  return `Este arquivo pede um llama.cpp mais novo que o do Decisor${release?` (${release})`:''}. Baixe a b13435 ou mais nova, adicione a pasta em Configurações › 01 e escolha-a em Motor, no card do Decisor.`;
+}
+
 // Modelos de decisão com GGUF para o llama.cpp (blog do ggml-org e documentação da Liquid AI, out/2026).
 const MODELS=Object.freeze([
   {id:'d1Omni2b',match:String.raw`d1-?omni-?2b`,name:'d1-Omni 2B (Liquid AI)',size:'2,2B · ~2 GB em Q8',languages:'16 idiomas, inclui português',media:'texto, imagem e áudio',note:'O mais indicado para português. Precisa de llama.cpp b11960 ou mais novo.',url:'https://huggingface.co/LiquidAI/d1-Omni-2B-GGUF'},
   {id:'d1Omni600m',match:String.raw`d1-?omni-?600m`,name:'d1-Omni 600M (Liquid AI)',size:'0,6B · ~0,7 GB em Q8',languages:'mesmos idiomas do 2B',media:'texto, imagem e áudio',note:'Versão leve do d1-Omni: cabe com folga na CPU ou na GPU integrada.',url:'https://huggingface.co/LiquidAI/d1-omni-600M-GGUF'},
-  {id:'julia1',match:String.raw`julia-?1`,name:'Julia-1',size:'144M · ~0,2 GB',languages:'mais de 50 idiomas',media:'texto',note:'Minúsculo e muito rápido (milissegundos na CPU); acerta menos em casos vagos.',url:'https://huggingface.co/ggml-org/Julia-1-GGUF'},
+  {id:'julia1',match:String.raw`julia-?1`,name:'Julia-1',size:'144M · ~0,2 GB',languages:'mais de 50 idiomas',media:'texto',note:'Minúsculo e muito rápido (milissegundos na CPU); acerta menos em casos vagos. Arquivos mais recentes podem pedir um llama.cpp mais novo que o do launcher: se não carregar, escolha outro motor no card do Decisor.',url:'https://huggingface.co/ggml-org/Julia-1-GGUF'},
   {id:'kev4b',match:String.raw`kev-?4b`,name:'Kev-4B',size:'4B · ~4,3 GB em Q8',languages:'inglês',media:'texto',note:'Mais preciso que os pequenos; prefira GPU. Perguntas em inglês rendem melhor.',url:'https://huggingface.co/ggml-org/Kev-4B-GGUF'},
   {id:'laya',match:String.raw`laya`,name:'Laya',size:'421M · ~0,5 GB',languages:'inglês',media:'texto',note:'Pequeno e rápido, só inglês.',url:'https://huggingface.co/ggml-org/Laya-GGUF'},
   {id:'lev',match:String.raw`(?:^|[^a-z])lev(?:[^a-z]|$)`,name:'lev',size:'4B · ~4,3 GB em Q8',languages:'inglês',media:'texto',note:'Alternativa de 4B ao Kev-4B.',url:'https://huggingface.co/ggml-org/lev-GGUF'},
@@ -104,4 +110,4 @@ const links=Object.freeze({
   deciderAll:'https://huggingface.co/blog/ggml-org/decision-models-in-llamacpp',
 });
 
-module.exports={UBATCH_MAX,VULKAN_UBATCH,batchArgs,ALIAS,PORTS,DEFAULTS,CPU_MAX_BYTES,runsWellOnCpu,decisionType,validateOptions,memoryArgs,serverArgs,testRequest,describeAnswer,MODELS,links};
+module.exports={UBATCH_MAX,VULKAN_UBATCH,batchArgs,ALIAS,PORTS,DEFAULTS,CPU_MAX_BYTES,runsWellOnCpu,decisionType,loadHint,validateOptions,memoryArgs,serverArgs,testRequest,describeAnswer,MODELS,links};

@@ -25,3 +25,15 @@ test('Parar tudo fica vermelho com papel ligado e Iniciar tudo perde o destaque'
   assert.match(main, /'combinations-stop',async e=>\{validateSender\(e\);comboCancel=true;/);
   assert.match(main, /if\(comboCancel\)throw Error\('Partida interrompida por Parar tudo\.'\)/);
 });
+
+test('selos: amarelo carregando, vermelho em falha ou vigia, e Iniciar tudo leva o endereço da tela', () => {
+  const src = read('src/renderer.ts'), css = read('src/style.css'), main = read('src/main.ts');
+  assert.match(css, /\.badge\.loading\{background:var\(--carga-fundo\)/);
+  assert.match(css, /\.badge\.error\{background:var\(--falha-fundo\)/);
+  for (const text of ['Carregando…', 'Falhou', 'Parado pelo vigia']) assert.ok(src.includes(`'${text}'`), text);
+  for (const card of ['main', 'reviewer', 'decider']) assert.ok(src.includes(`roleBadge('${card}',s.roles?.`), card);
+  assert.match(src, /combinationsStart\(c\.name,p\.choices,p\.overwrite,\{host:/);
+  assert.match(main, /network\.pickHost\(network\.accessOptions\(\),\[options\?\.host,/);
+  assert.match(main, /if\(!options\.keepHost\)configuration\.accessHost=access\.host/, 'endereço fora do ar não apaga o gravado');
+  assert.match(main, /reviewerActive\.origin\?\{\}:\{temperature:0\}/, 'Revisor local com temperatura 0');
+});

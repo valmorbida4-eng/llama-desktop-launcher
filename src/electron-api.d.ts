@@ -91,7 +91,7 @@ interface RendererApi {
   combinationsSave(name: string,note: string,current: {mainPath: string; settings: any; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},replace?: boolean): Promise<{list: any[]; status: Record<string, any>}>;
   combinationsPlan(name: string,choices?: Record<string, string>): Promise<{ok: boolean; missing: string[]; ambiguous: {role: string; candidates: string[]}[]; warnings: string[]; conflicts: string[]; steps: any[]}>;
   combinationsApply(name: string,choices?: Record<string, string>,overwrite?: boolean): Promise<any>;
-  combinationsStart(name: string,choices?: Record<string, string>,overwrite?: boolean): Promise<any>;
+  combinationsStart(name: string,choices?: Record<string, string>,overwrite?: boolean,options?: { host?: string; parallel?: number }): Promise<any>;
   combinationsStop(): Promise<any>;
   combinationsMeasure(name: string,m: {source: string; promptTps?: number; generationTps?: number; context?: number; note?: string}): Promise<{list: any[]; status: Record<string, any>}>;
   combinationsDelete(name: string): Promise<{list: any[]; status: Record<string, any>}>;
@@ -105,7 +105,7 @@ interface RendererApi {
   cancelTune(): Promise<boolean>;
   parameterSchema(modelPath: string, settings: ModelSettings, engineDir?: string): Promise<ParameterSchema>;
   fitValues(modelPath: string, settings: ModelSettings, engineDir?: string): Promise<ParameterSchema>;
-  launch(modelPath: string, settings: ModelSettings | null, options: { host: string; parallel: number; openBrowser?: boolean }): Promise<any>;
+  launch(modelPath: string, settings: ModelSettings | null, options: { host: string; parallel: number; openBrowser?: boolean; keepHost?: boolean }): Promise<any>;
   stop(): Promise<boolean>;
   startChat(modelPath: string, settings: ModelSettings | null): Promise<boolean>;
   startApiChat(target: 'principal' | 'conjunto'): Promise<boolean>;
