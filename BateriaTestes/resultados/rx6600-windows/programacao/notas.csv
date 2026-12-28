@@ -42,3 +42,11 @@ RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;medium
 RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;medium;c-estoque-lotes;2;certo;100;709,2;16409;23,6;900;30000;nao
 RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;medium;c-fila-arrendada;2;certo;100;318,4;7341;24,1;900;30000;nao
 RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;medium;c-painel-avisos;2;tempo;;900;22324;25;900;30000;nao
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;high;c-central-asyncio;1;certo;100;965,3;24872;26,1;1500;30000;sim
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;high;c-estoque-lotes;1;certo;100;788,1;20841;27,1;1500;30000;nao
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;high;c-fila-arrendada;1;certo;100;775,1;19086;25,4;1500;30000;nao
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;high;c-painel-avisos;1;certo;100;1076;23550;22,1;1500;30000;sim
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;high;c-central-asyncio;2;certo;100;997,7;24773;25,1;1500;30000;sim
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;high;c-estoque-lotes;2;certo;100;1039,5;26314;25,8;1500;30000;sim
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;high;c-fila-arrendada;2;certo;100;694,8;16083;23,9;1500;30000;nao
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;high;c-painel-avisos;2;certo;100;884,7;21014;24;1500;30000;nao
