@@ -23,3 +23,11 @@ RX 6600 8 GB (Windows);Tiel-Coder-35B-A3B-UD-Q3_K_XL;polystrata-0.2.20-poly.15;l
 RX 6600 8 GB (Windows);Tiel-Coder-35B-A3B-UD-Q3_K_XL;polystrata-0.2.20-poly.15;low;c-painel-avisos;2;errado;85;619,8;23778;38,6;900;30000;sim
 RX 6600 8 GB (Windows);Tiel-Coder-35B-A3B-UD-Q3_K_XL;polystrata-0.2.20-poly.15;low;c-central-asyncio;2;errado;26;669,2;24325;36,6;900;30000;sim
 RX 6600 8 GB (Windows);Tiel-Coder-35B-A3B-UD-Q3_K_XL;polystrata-0.2.20-poly.15;low;c-estoque-lotes;2;certo;100;670,8;26114;39,3;900;30000;sim
+RX 6600 8 GB (Windows);Agent-Venus-35BA3B-IQ4_XS;polystrata-0.2.20-poly.15;high;c-central-asyncio;1;errado;0;836,5;24636;29,7;900;30000;sim
+RX 6600 8 GB (Windows);Agent-Venus-35BA3B-IQ4_XS;polystrata-0.2.20-poly.15;high;c-estoque-lotes;1;certo;100;693;21474;31,4;900;30000;nao
+RX 6600 8 GB (Windows);Agent-Venus-35BA3B-IQ4_XS;polystrata-0.2.20-poly.15;high;c-fila-arrendada;1;certo;100;825,7;24423;29,9;900;30000;sim
+RX 6600 8 GB (Windows);Agent-Venus-35BA3B-IQ4_XS;polystrata-0.2.20-poly.15;high;c-painel-avisos;1;errado;75;395;11532;29,6;900;30000;nao
+RX 6600 8 GB (Windows);Agent-Venus-35BA3B-IQ4_XS;polystrata-0.2.20-poly.15;high;c-central-asyncio;2;errado;66;807,7;24776;30,9;900;30000;sim
+RX 6600 8 GB (Windows);Agent-Venus-35BA3B-IQ4_XS;polystrata-0.2.20-poly.15;high;c-estoque-lotes;2;certo;100;874,2;26025;30;900;30000;sim
+RX 6600 8 GB (Windows);Agent-Venus-35BA3B-IQ4_XS;polystrata-0.2.20-poly.15;high;c-fila-arrendada;2;errado;57,9;762,5;24506;32,5;900;30000;sim
+RX 6600 8 GB (Windows);Agent-Venus-35BA3B-IQ4_XS;polystrata-0.2.20-poly.15;high;c-painel-avisos;2;errado;0;596,1;17418;29,5;900;30000;nao

@@ -86,6 +86,7 @@ Baterias sem modificação da branch `testes`. Os limites seguem o [LIMITES.md](
 | Ornith 1.5 35B-A3B | Strata 256K | 43–45 | 15/16 | 12/12 | 23/24 | ✅ |
 | Inkling 2 Mini | Strata 512K | 25–27 | 15/16 | 11/12 | 23/24 | ✅ |
 | LFM2.5-24B-A2B | Strata 128K | 30–35 | 14/16 | 11/12 | 23/24 | ✅ |
+| Agent-Venus 35B-A3B IQ4_XS | Strata 40K | 25–28 | 16/16 | 12/12 | 23/24 | ✅ Sem ganho sobre o Qwen4 |
 | Gemma 4 E4B Q4_K_M | llama.cpp Vulkan 32K, `-ngl 99` | 43 | 15/16 | 12/12 | 19/24 | ✅ Bom para respostas rápidas e como revisor; não acha a informação em 16K e 24K |
 | Gemma 4 26B-A4B QAT | llama.cpp Vulkan 32K | 19 | 15/16 | 12/12 | 20/24 | ⚠️ 3 perguntas passaram de 300 s, e a de 24K derrubou o driver (`device lost`) |
 | Qwen3-Coder 30B-A3B Q4_K_M | llama.cpp Vulkan 32K | 15–17 | 11/16 | 11/12 | 15/24 | ⚠️ Fraco na longa; leituras de 16K e 24K passaram de 300 s |
@@ -127,7 +128,7 @@ Docker, WSL e os outros programas fechados; cerca de 22,5 GB de RAM livre antes 
 - **Mistral 5 Nano** (NemoChonk Nano 95B-A7B, UD-IQ2_XXS): PolyStrata 0.2.20-poly.18, KV q8_0, 6 threads. 5 testes novos: **8/10**, a 21 a 25 tok/s.
 - **Cascade 3** (Nemotron-Labs-Cascade-3-30B-A3B, Q4_K_M): llama.cpp b13468 Vulkan. 5 testes novos: **2/10**, com 7 respostas acima de 900 s, a 17 a 18 tok/s. Com o raciocínio limitado a 10.000 tokens, errou as 3 que rodaram. **Não aprovado nesta placa.**
 
-Na mesma placa, com o PolyStrata 0.2.20-poly.15: Qwen4 IQ4_XS **9/10**, Tiel UD-Q3_K_XL 5/10 e Ornith I-Compact 1/10. Os níveis de pensamento do Qwen4 estão em [qwen4-niveis](qwen4-niveis/README.md). O Inkling 2 UD-Q4_K_M fez 6/10; os níveis dele, do Tiel e do Mistral 5 Nano estão em [tiel-inkling-nano-niveis](tiel-inkling-nano-niveis/README.md). O Ternary Bonsai PTQ1_0 fez 6/10 e o gpt-oss-20b, 4/10, no nível padrão; os níveis dos dois estão em [gpt-oss-bonsai-niveis](gpt-oss-bonsai-niveis/README.md). O Qwen4 Fable-5 fez 3/10 ([qwen4-fable5](qwen4-fable5/README.md)), o LFM2.5-24B, 2/10 e o Gemma 4 E4B, 1/10. Os 4 testes de programação estão em [programacao](programacao/README.md).
+Na mesma placa, com o PolyStrata 0.2.20-poly.15: Qwen4 IQ4_XS **9/10**, Tiel UD-Q3_K_XL 5/10 e Ornith I-Compact 1/10. Os níveis de pensamento do Qwen4 estão em [qwen4-niveis](qwen4-niveis/README.md). O Inkling 2 UD-Q4_K_M fez 6/10; os níveis dele, do Tiel e do Mistral 5 Nano estão em [tiel-inkling-nano-niveis](tiel-inkling-nano-niveis/README.md). O Ternary Bonsai PTQ1_0 fez 6/10 e o gpt-oss-20b, 4/10, no nível padrão; os níveis dos dois estão em [gpt-oss-bonsai-niveis](gpt-oss-bonsai-niveis/README.md). O Qwen4 Fable-5 fez 3/10 ([qwen4-fable5](qwen4-fable5/README.md)), o Agent-Venus, 6/10 ([agent-venus](agent-venus/README.md)), o LFM2.5-24B, 2/10 e o Gemma 4 E4B, 1/10. Os 4 testes de programação estão em [programacao](programacao/README.md).
 
 As notas por teste estão em [testes-novos-locais](../testes-novos-locais/README.md).
 

@@ -114,6 +114,7 @@ A referência na nuvem está em [nuvem-referencia](../nuvem-referencia/README.md
 | NemoChonk-Nano-95B-A7B-UD-IQ2_XXS | polystrata-0.2.20-poly.18 | 8/10 | ✓ / ✓ | ✓ / ✓ | ✓ / tempo | ✓ / 83 | ✓ / ✓ | 24 |
 | Inkling-2-Mini-UD-Q4_K_M | polystrata-0.2.20-poly.15 | 6/10 | ✓ / ✓ | tempo / ✓ | 1 / 0 | ✓ / ✓ | ✓ / 4 | 25 |
 | Ternary-Bonsai-2.5-27B-PTQ1_0 | llamacpp-prism-b12232-hip | 6/10 | ✓ / ✓ | ✓ / tempo | tempo / tempo | ✓ / ✓ | ✓ / tempo | 20 |
+| Agent-Venus-35BA3B-IQ4_XS | polystrata-0.2.20-poly.15 | 6/10 | ✓ / ✓ | ✓ / ✓ | 94 / 0 | ✓ / 90 | 31 / ✓ | 30 |
 | Tiel-Coder-35B-A3B-UD-Q3_K_XL | polystrata-0.2.20-poly.15 | 5/10 | ✓ / 75 | ✓ / ✓ | 66 / 3 | ✓ / ✓ | 14 / 10 | 37 |
 | gpt-oss-20b-MXFP4 | llamacpp-b12359-vulkan | 4/10 | ✓ / ✓ | ✓ / 0 | tempo / tempo | ✓ / 80 | 0 / 21 | 21 |
 | Qwen4-35B-A3B-Fable-5-Coding-Distilled-IQ4_XS | polystrata-0.2.20-poly.15 | 3/10 | ✓ / ✓ | 57 / 93 | 74 / 0 | 88 / 88 | ✓ / 88 | 38 |

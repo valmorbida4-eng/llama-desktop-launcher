@@ -19,4 +19,5 @@ O que tem em cada pasta:
 - `tiel-inkling-nano-niveis/`: Tiel, Inkling 2 e Mistral 5 Nano nos 5 testes novos, por nível de pensamento (26/12/2026).
 - `gpt-oss-bonsai-niveis/`: gpt-oss-20b e Ternary Bonsai nos 5 testes novos, por nível de pensamento (27/12/2026).
 - `qwen4-fable5/`: Qwen4 Fable-5 Coding Distilled nos 5 testes novos, nas baterias v1 e v2, no contexto de 32K e 64K e nos 4 testes de programação (27/12/2026).
-- `programacao/`: Qwen4 original, Qwen4 Fable-5 e Tiel-Coder nos 4 testes de programação (27/12/2026).
+- `agent-venus/`: Agent-Venus 35B nas baterias v1 e v2, nos 5 testes novos e nos 4 de programação (27/12/2026).
+- `programacao/`: Qwen4 original, Qwen4 Fable-5, Tiel-Coder e Agent-Venus nos 4 testes de programação (27/12/2026).
