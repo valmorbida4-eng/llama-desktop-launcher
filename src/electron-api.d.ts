@@ -120,6 +120,7 @@ interface RendererApi {
   revokeSharedAccess(): Promise<boolean>;
   copySharedCommand(platform: 'bash' | 'powershell'): Promise<boolean>;
   copyEndpoint(): Promise<string>;
+  copyConnectionValue(kind: 'model' | 'anthropic' | 'test-bash' | 'test-powershell'): Promise<boolean>;
   copyOpenCodeCommand(platform: 'bash' | 'powershell'): Promise<boolean>;
   copyBrowserLink(): Promise<string>;
   createFirewallRule(address: string): Promise<any>;

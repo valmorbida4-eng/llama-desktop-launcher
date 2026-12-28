@@ -235,8 +235,24 @@ function fillEngines(s){
     $(`${id}-badge`).textContent=!e.supported?'Indisponível':e.ready?'Pronto':'Pendente';$(`${id}-detail`).textContent=e.detail||'Nenhuma pasta selecionada';
     if(!e.supported)$(`${id}-hint`).textContent=e.unsupportedReason;$(`select-${id}`).hidden=!e.supported;$(`select-${id}`).disabled=busy;}
 }
+// Endereços separados por uso: conversa neste computador, conversa pela rede e API. A porta da API muda de papel conforme
+// o motor (no llama.cpp abre a conversa dele; no Strata, o monitor), por isso o aviso.
+function showAddresses(result){
+  const shared=!!result.sharingEndpoint,cloud=!result.browserUrl;
+  $('endpoint').hidden=!cloud;$('api-values').hidden=cloud;$('conn-chat').hidden=cloud;
+  $('endpoint').textContent=`API: ${result.endpoint} · Modelo API: ${result.modelId}`;
+  $('chat-local').textContent=cloud?'':new URL(result.browserUrl).origin+'/';
+  $('chat-network-row').hidden=$('chat-network-hint').hidden=$('copy-shared-link').hidden=!shared;
+  $('chat-network').textContent=shared?new URL(result.sharingEndpoint).origin+'/':'';
+  $('copy-browser-link').hidden=shared;
+  $('api-openai').textContent=result.endpoint;$('api-model').textContent=result.modelId;
+  const anthropic=['llamacpp','strata'].includes(result.engine);$('api-anthropic-row').hidden=!anthropic;$('api-anthropic').textContent=anthropic?result.endpoint.replace(/\/v1$/,''):'';
+  $('api-key-row').hidden=result.scope==='Local';
+  const port=new URL(result.endpoint).port;
+  $('api-screen-hint').hidden=cloud||result.engine==='llamacpp';$('api-screen-hint').textContent=result.engine==='strata'?`No navegador, a porta ${port} abre o monitor do motor, não a conversa. Não troque o modelo por ele: o launcher não fica sabendo.`:`A porta ${port} é só para programas. Para conversar, use os endereços acima.`;
+}
 function showConnection(result){$('sharing-controls').hidden=!result?.sharingEndpoint;$('sharing-endpoint').textContent=result?.sharingEndpoint?'API compartilhada: '+result.sharingEndpoint:'';$('connection').hidden=!result;const cloudRole=['reviewer','decider'].map(k=>snapshot?.[k]?.active).find(a=>(a?.origin==='api'||a?.origin==='cli')&&a.scope&&a.scope!=='Local'),fwSource=result&&result.scope!=='Local'?result:cloudRole;$('firewall-controls').hidden=snapshot?.platform!=='win32'||!fwSource;$('runtime-values').hidden=!result?.runtime||!Object.keys(result.runtime).length;if(result?.runtime){const r=result.runtime,parts=[r.context?`contexto ${r.context}`:'',r.gpuLayers?`camadas na GPU ${r.gpuLayers}`:'',r.slots?`sessões ${r.slots}`:'',r.ubatch?`microbatch ${r.ubatch}`:'',r.kvTokens?`cache KV ${r.kvTokens} tokens`:'',r.concurrency?`concorrência máxima ${r.concurrency}x`:''].filter(Boolean);$('runtime-values').textContent=parts.length?`Em uso: ${parts.join(' · ')}`:'';}
-  if(result){$('endpoint').textContent=`API: ${result.endpoint} · Modelo API: ${result.modelId} · Interface: ${result.remoteUrl}`;}
+  if(result)showAddresses(result);
   if(fwSource)$('firewall-range').value=fwSource.scope==='Tailscale'?'100.64.0.0/10':fwSource.host.split('.').slice(0,3).join('.')+'.0/24';}
 async function refresh(preferred?: string){snapshot=await window.llama.state();const s=snapshot;renderAudio(s);$('app-version').textContent='· v'+s.appVersion;$('update-check').checked=s.config.updateCheck!==false;showUpdate(s.update);const old=preferred||s.config.selectedModelPath||$('model').value;
   renderOnboarding(s);renderConjunto(s);
@@ -373,15 +389,32 @@ $('access-host').onchange=()=>{$('access-host').dataset.typed=$('access-host').v
 const savedHostMissing=()=>!$('access-host').dataset.typed&&!!snapshot?.config?.accessHost&&snapshot.config.accessHost!==$('access-host').value;
 $('show-key').onclick=()=>action(async()=>{if(!$('key-value').hidden){showKey('');return;}showKey(await window.llama.getKey());});
 $('copy-key').onclick=()=>action(async()=>{await window.llama.copyKey();message('Chave copiada. Evite colá-la em locais públicos.');});$('rotate-key').onclick=()=>action(async()=>{showKey(await window.llama.rotateKey());message('Nova chave criada. A anterior deixou de funcionar.');});
-for(const platform of ['bash','powershell'] as const)$('copy-opencode-'+platform).onclick=()=>action(async()=>{await window.llama.copyClientSetup($('client-application').value,platform,false);message('Comando copiado. Execute na pasta do projeto; a chave será solicitada no terminal.');});
+// Botões do painel de conexão: o resultado (copiado ou o motivo da falha) aparece no próprio bloco, junto do botão.
+function connectionAction(id: string,fn: ()=>Promise<any>,done: string){
+  $(id).onclick=async()=>{
+    for(const box of document.querySelectorAll('#connection .copy-status')){box.textContent='';box.classList.remove('error');}
+    const box=$(id).closest('.conn-block')!.querySelector('.copy-status')!;
+    try{await fn();box.textContent=done;}catch(e){box.textContent='Nada foi copiado. '+plainError(e);box.classList.add('error');}
+  };
+}
+const copySetup=(format: 'bash'|'powershell'|'config',shared: boolean)=>()=>window.llama.copyClientSetup($('client-application').value,format,shared);
   const clientHints={opencode:'Cole o comando no terminal dentro da pasta do projeto. Requer OpenCode instalado.',aider:'Cole o comando no terminal dentro da pasta do projeto. Requer Aider instalado.',pi:'Mescle a configuração em ~/.pi/agent/models.json e selecione o modelo do provider llama-local em /model.',hermes:'Mescle o bloco model no config.yaml do Hermes. Versões atuais exigem ao menos 64000 tokens por sessão para ferramentas; ajuste o servidor antes de usar.',continue:'Mescle o bloco models no config.yaml do Continue, preservando os modelos existentes.',cline:'Escolha OpenAI Compatible nas configurações do Cline e preencha os campos copiados.',codex:'Experimental: mescle em ~/.codex/config.toml e defina LLAMA_API_KEY. Requer Responses API; conexão ainda não validada com este motor.',generic:'Use os campos copiados em outro cliente OpenAI Compatible. A compatibilidade de ferramentas depende do modelo.'};
   function updateClient(){const selected=$('client-application').value,commands=['opencode','aider'].includes(selected);$('client-hint').textContent=clientHints[selected];for(const id of ['copy-opencode-bash','copy-opencode-powershell','copy-shared-bash','copy-shared-powershell'])$(id).hidden=!commands;}
   $('client-application').onchange=updateClient;updateClient();
-  for(const shared of [false,true])$(shared?'copy-shared-config':'copy-client-config').onclick=()=>action(async()=>{await window.llama.copyClientSetup($('client-application').value,'config',shared);message(shared?'Configuração com credencial temporária copiada. Compartilhe apenas com pessoas autorizadas.':'Configuração copiada. No acesso pela rede, substitua o marcador pela chave da API.');});
-$('copy-shared-link').onclick=()=>action(async()=>{await window.llama.copySharedLink();message('Link com acesso copiado. Compartilhe na rede interna ou Tailscale.');});
-$('revoke-shared-access').onclick=()=>action(async()=>{await window.llama.revokeSharedAccess();message('Links e comandos compartilhados anteriores foram revogados. Copie novos para liberar acesso novamente.');});
-for(const platform of ['bash','powershell'] as const)$('copy-shared-'+platform).onclick=()=>action(async()=>{await window.llama.copyClientSetup($('client-application').value,platform,true);message('Comando com acesso copiado. Contém credencial de sessão; compartilhe apenas com quem poderá usar o modelo.');});
-$('copy-endpoint').onclick=()=>action(async()=>{await window.llama.copyEndpoint();message('Link da API copiado.');});$('copy-browser-link').onclick=()=>action(async()=>{await window.llama.copyBrowserLink();message('Link da interface copiado. Envie também a chave de API por um canal seguro.');});
+for(const platform of ['bash','powershell'] as const){
+  connectionAction('copy-opencode-'+platform,copySetup(platform,false),'Comando copiado. Execute na pasta do projeto; pela rede, a chave é pedida no terminal.');
+  connectionAction('copy-shared-'+platform,copySetup(platform,true),'Comando com acesso copiado. Contém credencial: compartilhe apenas com quem poderá usar o modelo.');
+  connectionAction('copy-test-'+platform,()=>window.llama.copyConnectionValue(`test-${platform}`),'Teste copiado. Cole no terminal do outro computador: se aparecer o nome do modelo, a conexão está pronta.');
+}
+connectionAction('copy-client-config',copySetup('config',false),'Configuração copiada. Pela rede, troque SUBSTITUA_PELA_CHAVE_DA_API pela chave de acesso.');
+connectionAction('copy-shared-config',copySetup('config',true),'Configuração com credencial temporária copiada. Compartilhe apenas com pessoas autorizadas.');
+connectionAction('copy-shared-link',()=>window.llama.copySharedLink(),'Link com acesso copiado. Quem tiver o link pode usar o modelo.');
+connectionAction('copy-browser-link',()=>window.llama.copyBrowserLink(),'Link copiado. Ele só abre neste computador.');
+connectionAction('copy-endpoint',()=>window.llama.copyEndpoint(),'Endereço OpenAI copiado.');
+connectionAction('copy-anthropic',()=>window.llama.copyConnectionValue('anthropic'),'Endereço Anthropic copiado.');
+connectionAction('copy-model-id',()=>window.llama.copyConnectionValue('model'),'Nome do modelo copiado.');
+connectionAction('copy-api-key',()=>window.llama.copyKey(),'Chave copiada. Evite colá-la em locais públicos.');
+$('revoke-shared-access').onclick=()=>action(async()=>{const box=$('sharing-controls').querySelector('.copy-status')!;box.classList.remove('error');try{await window.llama.revokeSharedAccess();box.textContent='Links e comandos anteriores revogados. Quem tem a chave de acesso ainda entra; para bloquear também, pare o servidor e use Nova chave.';}catch(e){box.textContent=plainError(e);box.classList.add('error');}});
 $('create-firewall').onclick=()=>action(async()=>{$('create-firewall').disabled=true;try{await window.llama.createFirewallRule($('firewall-range').value.trim());message(snapshot?.active?.engine==='strata'?'Regras criadas. Atenção: no Strata a regra libera o python.exe do sistema nessa porta e faixa, e continua depois que o servidor para. Remova-a quando não precisar mais em Configurações > 07 · Firewall do Windows.':'Regras de firewall criadas para a API e o compartilhamento na faixa informada. Elas continuam no Windows depois que o servidor para; remova em Configurações > 07.');}finally{$('create-firewall').disabled=false;}});
 async function launchServer(openBrowser: boolean){
   await action(async()=>{
@@ -496,13 +529,13 @@ function fillOrigin(s: any,card: OriginCard){
     const localActive=!!active&&active.origin!=='api'&&active.origin!=='cli';// servidor local no ar (ex.: /v1/control/start): o preenchimento local vale
     if(card==='main'){
       if(!localActive)roleBadge('main',s.roles?.chat,`Ativo · ${tag} · ${active?.scope||'Local'}`);
-      if(cloudActive)$('endpoint').textContent=sum;$('copy-browser-link').hidden=true;
+      if(cloudActive)$('endpoint').textContent=sum;
       $('open-cli-terminal').disabled=true;
     }else if(!localActive){
       roleBadge(card,s.roles?.[ORIGIN_ROLE[card]],`Ativo · ${tag} · ${active?.scope||'Local'}`);
       const ep=$(`${card}-endpoint`);ep.hidden=!cloudActive;ep.textContent=cloudActive?sum:'';
     }
-  }else if(card==='main')$('copy-browser-link').hidden=false;
+  }
   if(remote)setStartState(card);else if(card==='main')$('main-start-hint').textContent='';
 }
 // Origem API: o botão de ligar precisa de chave e de modelo; o texto ao lado diz o que falta (mesma condição que o desabilita).

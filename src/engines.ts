@@ -133,11 +133,13 @@ function detectStrata(dir,platform=process.platform) {
 }
 function contextFromArgs(args) {
   if(!Array.isArray(args)) return null;
-  for(let i=0;i<args.length-1;i++) if(['-c','--ctx','--ctx-size','--context'].includes(String(args[i]))) {
-    const text=String(args[i+1]).trim(),kilo=/^(\d+)k$/i.exec(text);
-    const value=kilo?Number(kilo[1])*1024:Number(text);
-    if(Number.isSafeInteger(value)&&value>0) return value;
-  }
+  // --max-context é o que o PolyStrata grava e tem prioridade nele; as outras formas vêm do Strata original.
+  for(const flags of [['--max-context'],['-c','--ctx','--ctx-size','--context']])
+    for(let i=0;i<args.length-1;i++) if(flags.includes(String(args[i]))) {
+      const text=String(args[i+1]).trim(),kilo=/^(\d+)k$/i.exec(text);
+      const value=kilo?Number(kilo[1])*1024:Number(text);
+      if(Number.isSafeInteger(value)&&value>0) return value;
+    }
   return null;
 }
 function scanStrataConfigs(dir,platform=process.platform) {

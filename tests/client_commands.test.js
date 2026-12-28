@@ -125,3 +125,16 @@ test('conjunto (escopo não-Local, sem chave): comandos pedem a chave e configur
   assert.ok(output.includes('SUBSTITUA_PELA_CHAVE_DA_API'),name);assert.ok(output.includes('conjunto'),name);
  }
 });
+test('endereço Anthropic só nos motores que atendem /v1/messages',()=>{
+ const {anthropicBase}=require('../build/app/client_commands');
+ assert.equal(anthropicBase({...connection,engine:'strata'}),'http://192.168.1.5:8080');
+ assert.equal(anthropicBase({...connection,engine:'llamacpp'}),'http://192.168.1.5:8080');
+ assert.equal(anthropicBase({...connection,engine:'vllm'}),null);
+});
+test('teste de conexão pede a chave na rede e não a pede neste computador',()=>{
+ const {connectionTest}=require('../build/app/client_commands');
+ assert.match(connectionTest(connection,'bash'),/read -rsp[^]*curl -fsS -H @- 'http:\/\/192\.168\.1\.5:8080\/v1\/models'/);
+ assert.match(connectionTest(connection,'powershell'),/AsSecureString[^]*Invoke-RestMethod 'http:\/\/192\.168\.1\.5:8080\/v1\/models'/);
+ for(const p of ['bash','powershell'])assert.doesNotMatch(connectionTest({...connection,scope:'Local'},p),/Chave/);
+ assert.throws(()=>connectionTest(connection,'cmd'),/Bash ou PowerShell/);
+});

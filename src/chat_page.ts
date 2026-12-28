@@ -205,6 +205,8 @@ dialog .row{display:flex;gap:1rem}dialog .row>div{flex:1}
 dialog .check{display:flex;gap:.5rem;align-items:center;margin-top:1rem}
 dialog .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.3rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.copying .code-head{display:none}
+.copy-area{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0}
 @media (max-width:760px){
   body{grid-template-columns:1fr}
   aside{position:fixed;inset:0 auto 0 0;width:min(290px,86vw);z-index:5;transform:translateX(-100%);transition:transform .2s}
@@ -273,7 +275,7 @@ dialog .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.3re
     <p class="note">Os perfis ficam salvos só neste navegador.</p>
     <div class="row">
       <div><label for="temperature">Temperatura</label><input id="temperature" type="number" min="0" max="2" step="0.05"></div>
-      <div><label for="max-tokens">Máximo de tokens na resposta</label><input id="max-tokens" type="number" min="16" max="131072" step="16"></div>
+      <div><label for="max-tokens">Máximo de tokens na resposta</label><input id="max-tokens" type="number" min="16" step="1" placeholder="Automático: o que sobrar do contexto"></div>
     </div>
     <label class="check"><input id="show-thinking" type="checkbox"> Mostrar o raciocínio do modelo</label>
     <div class="actions"><button value="cancel" type="submit">Cancelar</button><button id="options-save" class="primary" value="save" type="submit">Salvar ajustes</button></div>
@@ -286,7 +288,15 @@ const CONFIG=${config};
 if(location.search||location.hash)history.replaceState(null,'',location.pathname);
 const $=id=>document.getElementById(id);
 const STORE='launcher-chat-v1',PREFS='launcher-chat-prefs-v1';
-let model=CONFIG.model,controller=null,editing=null,webCfg={enabled:false,defaultOn:false},webOn=false,brCfg={enabled:false,defaultOn:false,mode:'aprovar',allowed:false},brOn=false,brMode='aprovar',fdWork='',fdCfg={enabled:false,defaultOn:false,mode:'aprovar',allowed:false,folders:[]},fdOn=false,approvalWaiter=null,vision=false,audio=false,tools=false,reasoningCap=false,imageGen=false,maxContext=0,pdfjs=null,pending=[],state=load(),prefs=Object.assign({system:'',temperature:0.7,maxTokens:4096,showThinking:true},readJson(PREFS));
+let model=CONFIG.model,controller=null,editing=null,webCfg={enabled:false,defaultOn:false},webOn=false,brCfg={enabled:false,defaultOn:false,mode:'aprovar',allowed:false},brOn=false,brMode='aprovar',fdWork='',fdCfg={enabled:false,defaultOn:false,mode:'aprovar',allowed:false,folders:[]},fdOn=false,approvalWaiter=null,vision=false,audio=false,tools=false,reasoningCap=false,imageGen=false,maxContext=0,pdfjs=null,pending=[],state=load(),prefs=Object.assign({system:'',temperature:0.7,maxTokens:0,showThinking:true},migrateLimit(readJson(PREFS)));
+// Até a v0.45 o limite padrão era 4096 e Ajustes o gravava sem o usuário escolher: vira automático (0).
+function migrateLimit(p){if(p.maxTokens===4096&&!p.limitChosen)p.maxTokens=0;return p;}
+// Automático: sem limite no pedido, o motor usa o que sobra do contexto. Motor que não informa o contexto fica em 4096.
+function responseLimit(chosen,context){const n=Number(chosen);return n>0?n:context?undefined:4096;}
+// Vai nas instruções do sistema. Só números fixos: um valor que muda a cada mensagem faria o motor reler a conversa inteira.
+function limitPrompt(limit,context){
+  const size=limit?'Cada resposta sua tem no máximo '+limit+' tokens, contando o raciocínio: na prática, até umas '+Math.max(10,Math.round(limit*0.6/12/10)*10)+' linhas de código por resposta.':context?'O contexto desta conversa tem '+context+' tokens, somando mensagens, raciocínio e respostas.':'';
+  return size?size+' Antes de escrever, estime o tamanho. Se o conteúdo pedido, como um código longo, não couber numa resposta, não resuma nem corte no meio: escreva agora só a parte 1, termine cada parte num ponto completo (fim de função ou de arquivo), diga qual parte é e o que falta, e espere o usuário pedir a próxima. Se couber, responda de uma vez e não comente o limite.':'';}
 function readJson(key){try{return JSON.parse(localStorage.getItem(key)||'null')||{};}catch{return {};}}
 function load(){const s=readJson(STORE);return {list:Array.isArray(s.list)?s.list:[],current:s.current||null};}
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch{setStatus('Não foi possível salvar a conversa neste navegador.');}}
@@ -381,8 +391,9 @@ function renderMessage(m,live,index,isLast){
     if(m.tokens)meta.append(el('span',null,m.tokens+' tokens'));
     if(m.totalSecs)meta.append(el('span',null,m.totalSecs.toFixed(1)+' s'));
     if(m.stopped)meta.append(el('span',null,'interrompida'));
-    if(m.cut)meta.append(el('span',null,'cortada pelo limite de tokens'));
+    if(m.cut)meta.append(el('span',null,m.cutLimit===undefined?'cortada pelo limite de tokens':m.cutLimit?'cortada pelo limite de '+m.cutLimit+' tokens (mude em Ajustes)':'cortada: o contexto acabou'));
     const copy=el('button',null,'Copiar resposta');copy.type='button';copy.dataset.copyMessage='';meta.append(copy);
+    if(regen&&m.cut&&m.cutLimit!==0)meta.append(actButton('Continuar','data-continue',index));
     if(regen)meta.append(actButton('Gerar de novo','data-regen',index));
     box.append(meta);
   }else if(live&&m.tokens){
@@ -529,7 +540,7 @@ async function generate(c){
   let nodeRef=renderMessage(answer,true);$('messages').append(nodeRef);scrollDown(true);
   const useWeb=webOn&&webCfg.enabled,useBrowser=brOn&&brCfg.enabled&&brCfg.allowed,useFolders=fdOn&&fdCfg.enabled&&fdCfg.allowed;if(useWeb||useBrowser||useFolders)answer.steps=[];
   const toolList=(useWeb?WEB_TOOLS:[]).concat(useBrowser?BROWSER_TOOLS:[],useFolders?FOLDER_TOOLS:[]);const maxRounds=useBrowser||useFolders?BROWSER_ROUNDS:WEB_ROUNDS;
-  const history=[];const sys=[prefs.system.trim(),useWeb?webPrompt():'',useBrowser?browserPrompt():'',useFolders?foldersPrompt():''].filter(Boolean).join('\\n\\n');
+  const history=[];const sys=[prefs.system.trim(),useWeb?webPrompt():'',useBrowser?browserPrompt():'',useFolders?foldersPrompt():'',limitPrompt(responseLimit(prefs.maxTokens,maxContext),maxContext)].filter(Boolean).join('\\n\\n');
   if(sys)history.push({role:'system',content:sys});
   for(const m of c.messages)if(!m.error)history.push({role:m.role,content:m.role==='user'?apiContent(m):m.content});
   controller=new AbortController();busy(true);
@@ -546,7 +557,7 @@ async function generate(c){
       const tools=toolList.length>0&&round<maxRounds&&room()>4000;
       usage=null;finish=null;chunks=0;const calls=[];let said='';
       const response=await fetch('/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
-        body:JSON.stringify(Object.assign({model:model||undefined,messages:history,stream:true,stream_options:{include_usage:true},temperature:Number(prefs.temperature),max_tokens:Number(prefs.maxTokens)||undefined},tools?{tools:toolList}:{}))});
+        body:JSON.stringify(Object.assign({model:model||undefined,messages:history,stream:true,stream_options:{include_usage:true},temperature:Number(prefs.temperature),max_tokens:responseLimit(prefs.maxTokens,maxContext)},tools?{tools:toolList}:{}))});
       if(!response.ok){let detail='';try{const j=await response.json();detail=j.error?.message||'';}catch{}
         throw Error(response.status===401||response.status===403?'Acesso negado pelo servidor. Abra de novo pelo link do launcher.':'O servidor respondeu '+response.status+(detail?': '+detail:'.'));}
       setStatus('Respondendo…','busy');
@@ -596,7 +607,7 @@ async function generate(c){
     answer.approval=null;approvalWaiter=null;
     answer.tokens=done+(usage?.completion_tokens||chunks);answer.genSecs=first?(end-first)/1000:0;answer.totalSecs=(end-started)/1000;
     if(usage&&usage.prompt_tokens)answer.promptTokens=usage.prompt_tokens;
-    answer.cut=finish==='length';
+    answer.cut=finish==='length';if(answer.cut)answer.cutLimit=responseLimit(prefs.maxTokens,maxContext)||0;
     c.messages.push(answer);persist();
     nodeRef.replaceWith(renderMessage(answer,false,c.messages.length-1,true));scrollDown();
     controller=null;busy(false);updateCtx();
@@ -777,17 +788,25 @@ function showBrowser(){if(CONFIG.tools===false)brOn=false;const b=$('browser-tog
 $('browser-toggle').onclick=()=>{brOn=!brOn;showBrowser();setStatus(brOn?'Navegador ligado: o modelo abre sites numa janela do launcher, '+(brMode==='automatico'?'sem pedir aprovação.':'pedindo aprovação antes de ações finais.'):'Navegador desligado.','ok');input.focus();};
 $('browser-mode').onchange=()=>{brMode=$('browser-mode').value==='automatico'?'automatico':'aprovar';setStatus(brMode==='automatico'?'Modo automático: o modelo age sem pedir aprovação nesta conversa.':'Modo aprovar: o modelo pede aprovação antes de ações finais e de gravar arquivos.','ok');};
 $('web-toggle').onclick=()=>{webOn=!webOn;showWeb();setStatus(webOn?'Pesquisa na web ligada: o modelo pode buscar e ler páginas.':'Pesquisa na web desligada.','ok');input.focus();};
+// Fora de HTTPS e de localhost (LAN, Tailscale) o navegador não oferece navigator.clipboard: copia por um campo temporário.
+async function copyText(text){
+  try{if(navigator.clipboard){await navigator.clipboard.writeText(text);return true;}}catch{}
+  const back=document.activeElement,area=document.createElement('textarea');area.value=text;area.readOnly=true;area.className='copy-area';
+  document.body.appendChild(area);area.select();
+  let ok=false;try{ok=document.execCommand('copy');}catch{}
+  area.remove();if(back&&back.focus)back.focus({preventScroll:true});return ok;}
 $('messages').addEventListener('click',async e=>{
   const t=e.target;if(!(t instanceof HTMLElement))return;
   if(t.hasAttribute('data-edit')){if(!controller)startEdit(Number(t.getAttribute('data-edit')));return;}
+  if(t.hasAttribute('data-continue')){if(!controller)send('Continue exatamente de onde a resposta anterior parou, sem repetir o que já foi escrito.');return;}
   if(t.hasAttribute('data-regen')){if(controller)return;const c=current();if(!c)return;
     if(c.messages.length&&c.messages[c.messages.length-1].role==='assistant')c.messages.pop();
     if(c.messages.length&&c.messages[c.messages.length-1].role==='user'){persist();generate(c);}return;}
   let text=null;
   if(t.hasAttribute('data-copy'))text=t.closest('.code').querySelector('code').textContent;
-  else if(t.hasAttribute('data-copy-message')){const body=t.closest('.msg').querySelector('.body');text=body.innerText;}
+  else if(t.hasAttribute('data-copy-message')){const body=t.closest('.msg').querySelector('.body');body.classList.add('copying');text=body.innerText;body.classList.remove('copying');}
   if(text==null)return;
-  try{await navigator.clipboard.writeText(text);t.textContent='Copiado';}catch{t.textContent='Copie manualmente';}
+  t.textContent=await copyText(text)?'Copiado':'Copie manualmente';
   setTimeout(()=>{t.textContent=t.hasAttribute('data-copy')?'Copiar':'Copiar resposta';},1500);
 });
 function closeMenu(){document.body.classList.remove('menu-open');$('menu').setAttribute('aria-expanded','false');}
@@ -806,10 +825,10 @@ $('profile-save').onclick=()=>{
   $('profile-name').value='';fillProfiles(name);};
 $('profile-delete').onclick=()=>{const name=$('profile').value;if(!confirm('Excluir o perfil '+name+' deste navegador?'))return;
   prefs.profiles=(prefs.profiles||[]).filter(p=>p.name!==name);savePrefs();fillProfiles(profileFor($('system').value)||'');};
-$('settings').onclick=()=>{fillProfiles(profileFor(prefs.system)||'');$('system').value=prefs.system;$('temperature').value=prefs.temperature;$('max-tokens').value=prefs.maxTokens;$('show-thinking').checked=prefs.showThinking;$('options').showModal();};
+$('settings').onclick=()=>{fillProfiles(profileFor(prefs.system)||'');$('system').value=prefs.system;$('temperature').value=prefs.temperature;$('max-tokens').value=prefs.maxTokens||'';$('show-thinking').checked=prefs.showThinking;$('options').showModal();};
 $('options').addEventListener('close',()=>{if($('options').returnValue!=='save')return;
   const t=Number($('temperature').value),m=Number($('max-tokens').value);
-  prefs={profiles:prefs.profiles||[],system:$('system').value,temperature:Number.isFinite(t)?Math.min(2,Math.max(0,t)):0.7,maxTokens:Number.isFinite(m)&&m>=16?Math.round(m):4096,showThinking:$('show-thinking').checked};
+  prefs={profiles:prefs.profiles||[],system:$('system').value,temperature:Number.isFinite(t)?Math.min(2,Math.max(0,t)):0.7,maxTokens:Number.isFinite(m)&&m>=16?Math.round(m):0,limitChosen:true,showThinking:$('show-thinking').checked};
   try{localStorage.setItem(PREFS,JSON.stringify(prefs));}catch{}render();});
 // o monitor abre dentro da página (a conversa continua, inclusive uma resposta em andamento) e o mesmo botão volta
 if(CONFIG.monitor){const b=$('monitor'),frame=$('monitor-frame'),label=CONFIG.monitorLabel||'Monitor do '+CONFIG.engine,setLabel=s=>{b.querySelector('.label').textContent=s;b.setAttribute('aria-label',s);};setLabel(label);b.hidden=false;
@@ -840,9 +859,9 @@ async function refreshModel(){try{const r=await fetch('/_chat/model');if(!r.ok)r
 async function probe(){
   try{
     const r=await fetch('/v1/models');if(!r.ok)throw Error(String(r.status));
-    const j=await r.json();const id=j.data&&j.data[0]&&j.data[0].id;if(id&&!model)model=id;
+    const j=await r.json();const id=j.data&&j.data[0]&&j.data[0].id;if(id&&!model)model=id;maxContext=Number(j.data&&j.data[0]&&j.data[0].max_model_len)||0;
     $('model').textContent=model||'Modelo local';setStatus('Pronto','ok');refreshModel();
-    try{const h=await fetch('/health');if(h.ok){const j=await h.json();vision=!!j.images;imageGen=!!j.image_generation;maxContext=Number(j.max_context)||0;if(j.service==='strata')tools=true;}}catch{}
+    try{const h=await fetch('/health');if(h.ok){const j=await h.json();vision=!!j.images;imageGen=!!j.image_generation;maxContext=Number(j.max_context)||maxContext;if(j.service==='strata')tools=true;}}catch{}
     // llama-server informa visão, áudio, contexto e o que o modelo de conversa aceita em /props
     try{const p=await fetch('/props');if(p.ok){const j=await p.json();const mo=j.modalities||{};const ct=j.chat_template_caps||{};
       vision=vision||!!mo.vision;audio=!!mo.audio;tools=tools||!!(ct.supports_tools||ct.supports_tool_calls);reasoningCap=!!(ct.supports_reasoning||ct.supports_thinking);
