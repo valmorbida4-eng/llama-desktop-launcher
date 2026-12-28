@@ -75,7 +75,8 @@ As três são um empate. A de 16 GB é uma simulação na própria RTX 3090; tex
 
 - **Passou até 1M, mas a espera é longa:** 26 minutos com 512K e 82 com 1M. O DeepSeek respondeu em 10 e 25 na mesma placa.
 - **Placa limitada a 16 GB:** 20,1 tok/s em perguntas curtas. É uma simulação na RTX 3090; testes e texto longo não foram medidos assim.
-- **Sessões simultâneas,** com perguntas curtas: 2 sessões somam 23,4 tok/s e 4 somam 25,6, contando a espera.
+- **O de 1M foi forçado:** o Strata recusa essa janela no Hy4.1; abriu com `--expert-vram 0`.
+- **Sem sessões simultâneas:** no Strata 0.1.96, o Hy4.1 atende um pedido por vez e os outros esperam na fila.
 
 ## Testes novos
 
