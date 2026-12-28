@@ -897,7 +897,7 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
   // Guarda o que foi pedido: com Automático, o dispositivo e o cache de especialistas são escolhidos de novo a cada início.
   if(persist){configuration.reviewer={modelPath:model.path,...opts};save();}
   const child=spawn(executable,args,{cwd:dir,env:process.env,windowsHide:true,stdio:['ignore','pipe','pipe']});reviewerProcess=child;
-  reviewerLog.clear();reviewerLogText(`[launcher] Iniciando o revisor · ${model.name} · ${device}${!opts.moeCacheMib&&placed.moeCacheMib?` · especialistas na CPU com cache de ${placed.moeCacheMib} MiB (escolha do launcher)`:''} · ${access.scope} ${access.host}:${port}${roleEngineNote('reviewer')}\n${memoryLine(result)}`);
+  reviewerLog.clear();reviewerLogText(`[launcher] Iniciando o revisor · ${model.name} · ${device}${placed.choice?` · ${placed.choice}`:''} · ${access.scope} ${access.host}:${port}${roleEngineNote('reviewer')}\n${memoryLine(result)}`);
   child.stdout.on('data',(d: Buffer)=>reviewerLogText(String(d).slice(-3000)));
   child.stderr.on('data',(d: Buffer)=>reviewerLogText(String(d).slice(-3000)));
   const cleanup=(code: any)=>{if(reviewerProcess===child){reviewerProcess=null;roleStopped('reviewer',code);}};
@@ -1245,11 +1245,13 @@ ipcMain.handle('combinations-stop',async e=>{validateSender(e);comboCancel=true;
 ipcMain.handle('combinations-measure',(e,name,m)=>{validateSender(e);comboReplace(combos.addMeasurement(comboFind(name),{...m,at:new Date().toISOString()}));return comboListState();});
 ipcMain.handle('combinations-delete',(e,name)=>{validateSender(e);comboFind(name);comboStore(comboList().filter((c: any)=>c.name!==name));return comboListState();});
 ipcMain.handle('combinations-export',async(e,names)=>{validateSender(e);
-  const chosen=comboList().filter((c: any)=>Array.isArray(names)&&names.includes(c.name)).map(combos.normalize);
-  if(!chosen.length)throw Error('Marque ao menos uma combinação.');
+  const picked=comboList().filter((c: any)=>Array.isArray(names)&&names.includes(c.name));
+  if(!picked.length)throw Error('Marque ao menos uma combinação.');
+  const {combos: chosen,errors}=combos.exportSet(picked);
+  if(!chosen.length)throw Error(`Nenhuma combinação foi exportada. ${errors.join(' · ')}`);
   const res=await dialog.showSaveDialog(win,{title:'Exportar combinações',defaultPath:exportDefaultPath('combinacoes'),filters:[{name:'JSON',extensions:['json']}]});
   if(res.canceled||!res.filePath)return null;
-  fs.writeFileSync(res.filePath,combos.toFile(chosen));return res.filePath;});
+  fs.writeFileSync(res.filePath,combos.toFile(chosen));return {file:res.filePath,exported:chosen.length,errors};});
 ipcMain.handle('combinations-import-read',async e=>{validateSender(e);
   const res=await dialog.showOpenDialog(win,{title:'Importar combinações',properties:['openFile'],filters:[{name:'JSON',extensions:['json']}]});
   if(res.canceled||!res.filePaths[0])return null;

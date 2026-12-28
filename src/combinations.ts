@@ -203,8 +203,15 @@ function localizeCombo(combo: Combination,findFile: (name: string)=>string|null)
   return {combo:{...combo,main:{...combo.main,settings}},missing};
 }
 
+// O endereço de rede do Decisor e do Revisor é desta máquina: não sai no arquivo nem entra por ele (há arquivos
+// antigos com IP). Sem ele, o papel inicia em 127.0.0.1. Nas combinações salvas aqui o endereço continua.
+function withoutHosts(combo: Combination): Combination {
+  const out: any={...combo};
+  for(const role of ['decider','reviewer'])if(out[role]?.options){const {host,...options}=out[role].options;out[role]={...out[role],options};}
+  return out;
+}
 function exportable(combo: Combination) {
-  const {usage,...rest}=combo;
+  const {usage,...rest}=withoutHosts(combo);
   if(isRemote(rest.main))return rest;
   const settings={...rest.main.settings};
   if(settings.extraArgs)settings.extraArgs=transfer.portableArgs(settings.extraArgs).args;
@@ -212,6 +219,13 @@ function exportable(combo: Combination) {
   delete settings.extraEnv;
   return {...rest,main:{...rest.main,settings}};
 }
+// Uma combinação inválida não impede a exportação das outras.
+function exportSet(raws: any[]): {combos: Combination[]; errors: string[]} {
+  const combos: Combination[]=[],errors: string[]=[];
+  for(const raw of raws)try{combos.push(normalize(raw));}catch(err: any){errors.push(rejected(raw,err));}
+  return {combos,errors};
+}
+const rejected=(raw: any,err: any)=>`${isObject(raw)&&typeof raw.name==='string'&&raw.name?raw.name:'(sem nome)'}: ${err.message}`;
 function toFile(list: Combination[]): string {
   return JSON.stringify({formato:FORMAT,versao:VERSION,combinacoes:list.map(exportable)},null,2);
 }
@@ -223,8 +237,8 @@ function fromFile(text: string): {combos: Combination[]; errors: string[]} {
   if(!Array.isArray(data.combinacoes))throw Error('O arquivo não tem a lista de combinações.');
   const combos: Combination[]=[],errors: string[]=[];
   for(const raw of data.combinacoes){
-    try{const c=normalize(raw);delete c.usage;combos.push(c);}
-    catch(err: any){errors.push(`${isObject(raw)&&typeof raw.name==='string'&&raw.name?raw.name:'(sem nome)'}: ${err.message}`);}
+    try{const c=withoutHosts(normalize(raw));delete c.usage;combos.push(c);}
+    catch(err: any){errors.push(rejected(raw,err));}
   }
   return {combos,errors};
 }
@@ -283,4 +297,4 @@ function bestOf(best: any,seen: {promptTps?: number; generationTps?: number}[]) 
   return b;
 }
 
-module.exports={isApi,isCli,isRemote,FORMAT,VERSION,modelRef,scrubArgs,normalize,findModel,planApply,localizeCombo,toFile,fromFile,addMeasurement,touch,merge,capture,parseTimings,bestOf};
+module.exports={isApi,isCli,isRemote,FORMAT,VERSION,modelRef,scrubArgs,normalize,findModel,planApply,localizeCombo,exportSet,toFile,fromFile,addMeasurement,touch,merge,capture,parseTimings,bestOf};

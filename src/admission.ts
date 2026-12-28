@@ -83,7 +83,8 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
       const file=path.join(dir,process.platform==='win32'?'llama-fit-params.exe':'llama-fit-params');
       plan=params.parseFitOutput((await run(file,['-m',model.path,...review.memoryArgs(options,profile)],{timeoutMs:180000,signal})).stdout);
     }catch(error){if(signal?.aborted)throw error;}
-    return plan?need(model,review.plannedArgs(options,profile,plan),measured,{signal,dir})
+    // spilled: o plano deixa tensores na CPU (num MoE, os especialistas).
+    return plan?{...await need(model,review.plannedArgs(options,profile,plan),measured,{signal,dir}),spilled:/=CPU/i.test(plan.ot||'')}
       :resources.unknownNeed('o llama-fit-params não calculou o ajuste deste modelo');
   }
   async function reviewerOptions(model: any,options: any,profile: any,measured: any,signal?: AbortSignal,dir?: string) {
@@ -103,7 +104,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
     for(const device of choices)out.push(await estimate(device));
     return out;
   }
-  // Modelo MoE que não cabe na placa: especialistas na CPU e um cache deles no que sobra da VRAM. Só CUDA: no
+  // Modelo MoE que não cabe inteiro na placa: especialistas na CPU e um cache deles no que sobra da VRAM. Só CUDA: no
   // Vulkan da RX 6600 o cache ficou pior que deixar parte das camadas na CPU (docs/TUNING-pt-BR.md).
   async function moeCacheOption(model: any,wanted: any,profile: any,measured: any,signal?: AbortSignal,dir: string=engineDir()) {
     const card=measured.devices.filter((d: any)=>d.kind==='dedicated'&&d.free!==null&&/^CUDA/i.test(d.name)).sort((a: any,b: any)=>b.free-a.free)[0];
@@ -116,16 +117,43 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
     if(!(cache>=MOE_CACHE.min))return null;
     return {device:card.name,kind:card.kind,placed:{...placed,moeCacheMib:String(cache)},need:{...needed,vram:{...needed.vram,[card.name]:needed.vram[card.name]+cache}}};
   }
+  // O modelo inteiro cabe em alguma placa dedicada? Só consulta o --fit-print, que é rápido.
+  async function fitsWhole(model: any,wanted: any,profile: any,measured: any,signal?: AbortSignal,dir?: string) {
+    for(const card of measured.devices)if(card.kind==='dedicated') {
+      const needed=await need(model,review.memoryArgs({...wanted,device:card.name,fit:'off'},profile),measured,{signal,dir});
+      if(['ok','tight'].includes(resources.assess([needed],measured).level))return true;
+    }
+    return false;
+  }
+  // Frase da linha de memória e do registro: como o modelo será colocado.
+  function placementText(chosen: any,wanted: any) {
+    const p=chosen.placed;
+    if(chosen.device==='cpu')return '';
+    if(p.moeCacheMib&&!wanted.moeCacheMib)return `especialistas na CPU com cache de ${p.moeCacheMib} MiB na placa`;
+    if(p.fit==='on')return chosen.need.spilled?'ajuste automático, com parte do modelo na CPU':'ajuste automático';
+    return p.cpuMoe||p.moeCacheMib?'':'modelo inteiro na GPU';
+  }
   async function reviewer(model: any,options: any,profile: any,measured: any,signal?: AbortSignal,dir?: string) {
     const rate=(c: any)=>({...c,result:resources.assess([c.need],measured)}),wanted=review.validateOptions(options);
+    const done=(chosen: any)=>({...chosen.placed,choice:placementText(chosen,wanted),result:chosen.result});
+    const auto=!wanted.device&&!wanted.cpuMoe&&!wanted.moeCacheMib;
+    // Com o ajuste ligado, o plano do fit lê o modelo por mais de um minuto em arquivos grandes. Se o cache fecha a
+    // conta com folga e o modelo não cabe inteiro em nenhuma placa, a escolha já é o cache e o plano é dispensado.
+    if(auto&&wanted.fit==='on') {
+      const cached=await moeCacheOption(model,wanted,profile,measured,signal,dir),rated=cached&&rate(cached);
+      if(rated?.result.level==='ok'&&!await fitsWhole(model,wanted,profile,measured,signal,dir))return done(rated);
+    }
     const candidates=(await reviewerOptions(model,options,profile,measured,signal,dir)).map(rate);
-    if(!wanted.device&&!wanted.cpuMoe&&!wanted.moeCacheMib&&!candidates.some((c: any)=>c.kind==='dedicated'&&['ok','tight'].includes(c.result.level))) {
-      const cached=await moeCacheOption(model,wanted,profile,measured,signal,dir);
-      if(cached)candidates.unshift(rate(cached));
+    // Só o modelo inteiro numa placa dispensa o cache: na L4, com a mesma VRAM, o plano do fit com especialistas
+    // na CPU fez 15 tok/s e o cache, 31. Mas, se VRAM ou RAM ficarem justas com o cache, vale o plano que já cabe.
+    const placed=candidates.filter((c: any)=>c.kind==='dedicated'&&['ok','tight'].includes(c.result.level));
+    if(auto&&!placed.some((c: any)=>!c.need.spilled)) {
+      const cached=await moeCacheOption(model,wanted,profile,measured,signal,dir),rated=cached&&rate(cached);
+      if(rated&&(rated.result.level==='ok'||!placed.length))candidates.unshift(rated);
     }
     if(!candidates.length)throw Error('Especialistas na CPU e cache MoE exigem uma GPU para o revisor, e nenhuma foi encontrada. Limpe esses campos para usar a CPU.');
     const chosen=resources.chooseDevice(candidates);
-    return {...chosen.placed,result:chosen.result};
+    return done(chosen);
   }
 
   // Considera parados os processos do launcher e só propõe principal que o -fit põe inteiro na GPU.

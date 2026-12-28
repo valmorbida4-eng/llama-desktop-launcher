@@ -219,3 +219,34 @@ test('import de arquivo com Decisor por CLI preserva os campos',()=>{
   assert.equal(c.localizeCombo(cm,()=>null).combo,cm);
   assert.deepEqual(JSON.parse(c.toFile([cm])).combinacoes[0].main,{origin:'cli',program:'claude',model:''});
 });
+
+const withIp=()=>({name:'Rede',main:{model:{file:'Kev-4B.gguf',engine:'llamacpp'},settings:{}},
+  decider:{model:{file:'Kev-4B.gguf',engine:'llamacpp'},options:{device:'cpu',context:'4096',host:'10.0.0.7'}},
+  reviewer:{model:{file:'Kev-4B.gguf',engine:'llamacpp'},options:{device:'',context:'8192',host:'10.0.0.7',fit:'on'}}});
+test('exportar não leva o endereço de rede do Decisor nem do Revisor, e não mexe na combinação salva',()=>{
+  const saved=c.normalize(withIp()),text=c.toFile([saved]);
+  assert.ok(!/10\.0\.0\.7|"host"/.test(text));
+  assert.deepEqual(JSON.parse(text).combinacoes[0].reviewer.options,{device:'',context:'8192',fit:'on'});
+  assert.equal(saved.decider.options.host,'10.0.0.7');assert.equal(saved.reviewer.options.host,'10.0.0.7');
+});
+test('importar arquivo antigo com IP ignora o endereço; os papéis voltam a 127.0.0.1',()=>{
+  const r=c.fromFile(JSON.stringify({formato:c.FORMAT,versao:1,combinacoes:[withIp()]}));
+  assert.deepEqual(r.errors,[]);
+  const [combo]=r.combos;
+  assert.equal(combo.decider.options.host,undefined);assert.equal(combo.reviewer.options.host,undefined);
+  assert.equal(combo.reviewer.options.fit,'on');
+  assert.equal(require('../build/app/decider').validateOptions(combo.decider.options).host,'127.0.0.1');
+  assert.equal(require('../build/app/reviewer').validateOptions(combo.reviewer.options).host,'127.0.0.1');
+});
+test('aplicar combinação salva nesta máquina mantém o endereço de rede dos papéis',()=>{
+  const p=c.planApply(c.normalize(withIp()),{models,families:[],currentFamily:'vulkan',existingProfile:()=>undefined});
+  assert.equal(p.ok,true);
+  for(const role of ['decider','reviewer'])assert.equal(p.steps.find(s=>s.role===role).options.host,'10.0.0.7',role);
+});
+test('exportSet: exporta as válidas e diz o nome e o motivo das recusadas',()=>{
+  const bad={...withIp(),name:'Medição ruim',measurements:[{source:'manual',generationTps:-1}]};
+  const r=c.exportSet([withIp(),bad,{name:'Sem principal'},{}]);
+  assert.deepEqual(r.combos.map(x=>x.name),['Rede']);
+  assert.equal(r.errors.length,3);
+  assert.match(r.errors[0],/^Medição ruim: .*tok\/s/);assert.match(r.errors[1],/^Sem principal: .*Principal/);assert.match(r.errors[2],/^\(sem nome\): /);
+});

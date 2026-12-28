@@ -689,7 +689,7 @@ function scheduleReviewerCheck(){
   showVerdict('reviewer-resources',{level:'checking',text:'Medindo a memória…'});
   reviewerTimer=setTimeout(async()=>{
     try{const r=await window.llama.checkReviewer(path,options);if(reviewerCheck.key!==key)return;reviewerCheck.result=r.result;
-      showVerdict('reviewer-resources',r.result,options.device||r.result.level==='no'?'':`${deviceName(r.device)} · ${!options.moeCacheMib&&r.moeCacheMib?`cache de especialistas ${r.moeCacheMib} MiB · `:''}`);}
+      showVerdict('reviewer-resources',r.result,r.result.level==='no'?'':`${options.device?'':`${deviceName(r.device)} · `}${r.choice?`${r.choice} · `:''}`);}
     catch(e){if(reviewerCheck.key!==key)return;showVerdict('reviewer-resources',{level:'unknown',text:`Sem medição: ${plainError(e)}`});}
     updateReviewerStart();
   },400);
@@ -1420,7 +1420,7 @@ $('combo-export').onclick=()=>comboAction(async()=>{
   const current=comboSelected()?.name;
   const body=await comboDialog('Exportar combinações',b=>comboState.list.forEach(c=>checkRow(b,c.name,c.name,c.note||'',!current||c.name===current)),'Exportar');
   if(!body)return;const names=picked(body);if(!names.length)throw Error('Marque ao menos uma combinação.');
-  const file=await window.llama.combinationsExport(names);if(file)comboMessage(`${names.length} combinação(ões) exportada(s) para ${file}. O arquivo não leva caminhos nem chaves.`);});
+  const r=await window.llama.combinationsExport(names);if(r)comboMessage(`${r.exported} combinação(ões) exportada(s) para ${r.file}. O arquivo não leva caminhos, chaves nem endereços de rede.${r.errors.length?` Não exportada(s): ${r.errors.join(' · ')}`:''}`);});
 $('combo-import').onclick=()=>comboAction(async()=>{const read=await window.llama.combinationsImportRead();if(!read)return;
   if(!read.combos.length)throw Error(read.errors.length?`Nada para importar: ${read.errors.join(' ')}`:'O arquivo não tem combinações.');
   // Nome que já existe aqui: a escolha (copiar ou substituir) fica na própria linha; Cancelar desiste de tudo.

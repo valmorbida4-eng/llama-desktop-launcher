@@ -95,7 +95,7 @@ interface RendererApi {
   combinationsStop(): Promise<any>;
   combinationsMeasure(name: string,m: {source: string; promptTps?: number; generationTps?: number; context?: number; note?: string}): Promise<{list: any[]; status: Record<string, any>}>;
   combinationsDelete(name: string): Promise<{list: any[]; status: Record<string, any>}>;
-  combinationsExport(names: string[]): Promise<string|null>;
+  combinationsExport(names: string[]): Promise<{file: string; exported: number; errors: string[]}|null>;
   combinationsImportRead(): Promise<{combos: any[]; errors: string[]; status: Record<string, any>; existing: string[]}|null>;
   combinationsImport(list: any[],decisions: Record<string, 'replace'|'copy'>): Promise<{list: any[]; status: Record<string, any>; imported: number; missing: {name: string; files: string[]}[]}>;
   modelGuidance(): Promise<any>;
@@ -152,7 +152,7 @@ interface RendererApi {
   onDeciderStopped(callback: (value: number | string | null) => void): void;
   startReviewer(modelPath: string, options: { device: string; context: string; host?: string }): Promise<any>;
   stopReviewer(): Promise<boolean>;
-  checkReviewer(modelPath: string, options: { device: string; context: string }): Promise<{device: string; result: MemoryVerdict; moeCacheMib?: string}>;
+  checkReviewer(modelPath: string, options: { device: string; context: string }): Promise<{device: string; result: MemoryVerdict; moeCacheMib?: string; choice?: string}>;
   copyReviewerEndpoint(): Promise<string>;
   suggestTrio(): Promise<TrioSuggestion | null>;
   onReviewerLog(callback: (value: string) => void): void;
