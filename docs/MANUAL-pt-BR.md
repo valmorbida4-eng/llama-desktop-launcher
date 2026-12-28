@@ -336,7 +336,7 @@ Na página de conversa:
 - **Cabeçalho:** mostra o modelo que o motor está rodando. Se ele foi trocado fora do launcher, aparece também com qual modelo o launcher iniciou (`<rodando> · iniciado como <iniciado>`).
 - **Conversas:** ficam salvas no navegador. A página abre sempre no mesmo endereço local (porta 8300 em diante no llama.cpp, 8340 no Strata e 8380 no vLLM), então as conversas continuam lá depois de reiniciar o servidor ou o launcher.
 - **Anexar:** textos, código, PDF e, quando o modelo aceita, imagens.
-- **Exportar** salva a conversa em Markdown. **Ajustes** guarda temperatura, limite de resposta e perfis de instrução.
+- **Exportar** salva a conversa em Markdown. **Ajustes** guarda temperatura, limite de resposta e perfis de instrução. Com **Máximo de tokens na resposta** vazio, a resposta pode usar o que sobrar do contexto. O launcher informa o limite ao modelo e pede que ele divida em partes o que não couber numa resposta; para receber a parte seguinte, peça para continuar. Alguns modelos não seguem esse pedido: se a resposta for cortada mesmo assim, use **Continuar**, embaixo dela.
 - **Monitor do Strata** (ou **API do vLLM**) abre a tela do próprio motor dentro da página, sem a lista de modelos.
 
 #### Web, Navegador e Pastas
@@ -470,11 +470,15 @@ Em **Acesso e sessões**, o **Endereço de acesso** lista:
 - **Rede interna:** endereços privados (`10.x`, `172.16–31.x`, `192.168.x`). Exige a chave da API.
 - **Tailscale:** endereços `100.64.0.0/10` da sua tailnet. Exige a chave e é a opção preferida, porque o tráfego é cifrado.
 
-Na rede, use **Mostrar chave**, **Copiar chave** ou **Nova chave** (pare o servidor antes de gerar outra). Com o servidor ativo em LAN ou Tailscale, o painel **Conectar aplicativo** oferece:
+Na rede, use **Mostrar chave**, **Copiar chave** ou **Nova chave** (pare o servidor antes de gerar outra). Com o servidor ativo, o painel de conexão tem três blocos:
 
-- **Copiar link com acesso:** abre a interface no navegador de outro computador sem digitar a chave.
-- **Copiar Bash/PowerShell com acesso** e **Copiar configuração com acesso:** levam uma credencial temporária.
-- **Revogar acesso compartilhado:** invalida tudo o que foi compartilhado e derruba as conexões abertas. Parar o servidor ou fechar o launcher também encerra o compartilhamento.
+- **Conversar no navegador:** o endereço neste computador e o endereço pela rede (porta 8181 em diante). Em outro computador, abra o endereço da rede e cole a chave de acesso, ou use **Copiar link com acesso**, que entra sem pedir a chave.
+- **Usar em programas (API):** endereço OpenAI, endereço Anthropic (llama.cpp e Strata/PolyStrata), modelo e chave, cada um com o seu **Copiar**. Escolha o aplicativo para copiar a configuração ou o comando dele. **Copiar teste** dá um comando para conferir a conexão no outro computador.
+- **Emprestar acesso temporário:** **Copiar configuração**, **Bash** ou **PowerShell com acesso** levam uma credencial temporária. **Revogar acesso compartilhado** invalida o que foi compartilhado e derruba as conexões abertas. Quem tem a chave de acesso ainda consegue entrar. Parar o servidor ou fechar o launcher também encerra o compartilhamento.
+
+O resultado de cada botão aparece no próprio bloco: o que foi copiado ou por que não deu certo.
+
+A porta da API (8080) não é a da conversa: no Strata/PolyStrata ela abre o monitor do motor. Não troque o modelo por esse monitor, porque o launcher não fica sabendo.
 
 Quem recebe um link ou comando com acesso pode usar o modelo, mas não acessa os arquivos do seu computador, a menos que as **Pastas do modelo** estejam liberadas também pela rede (seção 9). No Windows, a seção **Firewall do Windows** cria a regra de entrada para a porta ativa. A regra continua depois que o servidor para; remova-a em **Configurações > 08 · Firewall do Windows**. Detalhes de portas, chaves, clientes e firewall estão no **Guia de integração**.
 

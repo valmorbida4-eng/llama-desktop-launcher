@@ -302,6 +302,9 @@ function handleChatModel(res,chatPage,upstream: {host: string; port: number; hea
       try{
         if(incoming.statusCode!==200)throw Error();
         const j=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        // O Strata publica o identificador (o model_name iniciado pelo launcher) e um nome de exibição que pode ser outro,
+        // até errado (vem de dentro do GGUF): com o mesmo identificador, é o mesmo modelo.
+        if(strata&&iniciado&&((j.model&&j.model.id)||j.name)===iniciado){done(iniciado);return;}
         const name=strata?(j.model&&(j.model.display_name||j.model.id))||j.name:j.data&&j.data[0]&&j.data[0].id;
         done(typeof name==='string'&&name.trim()?name.trim().slice(0,120):null);
       }catch{done(null);}

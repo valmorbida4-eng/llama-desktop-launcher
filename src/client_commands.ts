@@ -17,7 +17,7 @@ function openCodeCommand(connection, platform, accessKey: string|null=null){
   const url=new URL(connection.endpoint);
   if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.pathname!=='/v1'||url.search||url.hash)throw Error('Endpoint API inválido.');
   const context=Math.floor(Number(connection.context)/Number(connection.parallel||1));
-  if(!Number.isSafeInteger(context)||context<2)throw Error('Contexto inválido.');
+  if(!Number.isSafeInteger(context)||context<2)throw Error('O launcher não sabe o contexto deste servidor. Defina o contexto no perfil do modelo e inicie de novo.');
   const id=modelIdOf(connection);
   const configuration=JSON.stringify({model:'llama-local/'+id,provider:{'llama-local':{npm:'@ai-sdk/openai-compatible',name:'Llama no Windows',options:{baseURL:connection.endpoint,apiKey:'{env:LLAMA_API_KEY}'},models:{[id]:{name:'Modelo local',limit:{context,output:Math.min(1024,Math.floor(context/2))}}}}}});
   const remote=connection.scope!=='Local';
@@ -83,4 +83,26 @@ function clientCommand(connection,application,platform,accessKey=null){
  .replaceAll('LLAMA_API_KEY','OPENAI_API_KEY').replaceAll('Requer OpenCode','Requer Aider')
  .replaceAll('opencode --model '+quote('llama-local/'+id),'aider --model '+quote('openai/'+id));
 }
-module.exports={modelIdOf,openCodeCommand,applications,clientConfiguration,clientCommand};
+// Endereço para clientes Anthropic (/v1/messages): o mesmo servidor, sem o /v1 no fim. Só nos motores que atendem essa rota.
+const ANTHROPIC_ENGINES=['llamacpp','strata'];
+function anthropicBase(connection): string|null {
+ return ANTHROPIC_ENGINES.includes(connection?.engine)?String(connection.endpoint).replace(/\/v1$/,''):null;
+}
+// Teste de conexão para colar no terminal do outro computador: lista o modelo. A chave é digitada na hora, sem ir no texto nem na lista de processos.
+function connectionTest(connection,platform){
+ if(!['bash','powershell'].includes(platform))throw Error('Escolha Bash ou PowerShell.');
+ const url=connection.endpoint+'/models',local=connection.scope==='Local';
+ if(platform==='bash')return local?`curl -fsS ${bashQuote(url)}\n`:`(
+  read -rsp 'Chave da API: ' KEY || exit 1
+  printf '\\n'
+  printf 'Authorization: Bearer %s' "$KEY" | curl -fsS -H @- ${bashQuote(url)}
+)
+`;
+ return local?`(Invoke-RestMethod ${psQuote(url)}).data | Select-Object id\n`:`& {
+  $secureKey = Read-Host 'Chave da API' -AsSecureString
+  $key = [System.Net.NetworkCredential]::new('', $secureKey).Password
+  (Invoke-RestMethod ${psQuote(url)} -Headers @{ Authorization = "Bearer $key" }).data | Select-Object id
+}
+`;
+}
+module.exports={anthropicBase,connectionTest,modelIdOf,openCodeCommand,applications,clientConfiguration,clientCommand};

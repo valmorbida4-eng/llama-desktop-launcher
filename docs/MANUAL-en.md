@@ -336,7 +336,7 @@ On the chat page:
 - **Header:** shows the model the engine is actually running. If it was switched outside the launcher, the header also shows the model the launcher started (`<running> · iniciado como <started>`).
 - **Conversations:** saved in the browser. The page always opens at the same local address (port 8300 and up for llama.cpp, 8340 for Strata, 8380 for vLLM), so conversations are still there after restarting the server or the launcher.
 - **Anexar** (Attach): text, code, PDF and, when the model supports them, images.
-- **Exportar** saves the conversation as Markdown. **Ajustes** keeps temperature, the response limit and instruction profiles.
+- **Exportar** saves the conversation as Markdown. **Ajustes** keeps temperature, the response limit and instruction profiles. With **Máximo de tokens na resposta** (maximum response tokens) empty, the response can use whatever is left of the context. The launcher tells the model the limit and asks it to split anything that does not fit in one response into parts; ask it to continue to get the next part. Some models ignore this: if the response is still cut, use **Continuar** (continue) below it.
 - **Monitor do Strata** (or **API do vLLM**) opens the engine's own screen inside the page, without the model list.
 
 #### Web, Browser and Folders
@@ -470,11 +470,15 @@ Under **Acesso e sessões**, the **Endereço de acesso** list shows:
 - **Rede interna** (local network): private addresses (`10.x`, `172.16–31.x`, `192.168.x`). Requires the API key.
 - **Tailscale:** `100.64.0.0/10` addresses on your tailnet. Requires the key and is the preferred option, because traffic is encrypted.
 
-On the network, use **Mostrar chave** (Show key), **Copiar chave** (Copy key) or **Nova chave** (New key; stop the server first). With the server running on LAN or Tailscale, the **Conectar aplicativo** (Connect application) panel offers:
+On the network, use **Mostrar chave** (Show key), **Copiar chave** (Copy key) or **Nova chave** (New key; stop the server first). With the server running, the connection panel has three blocks:
 
-- **Copiar link com acesso:** opens the interface in another computer's browser without typing the key.
-- **Copiar Bash/PowerShell com acesso** and **Copiar configuração com acesso:** carry a temporary credential.
-- **Revogar acesso compartilhado:** invalidates everything shared and drops open connections. Stopping the server or closing the launcher also ends sharing.
+- **Conversar no navegador** (chat in the browser): the address on this computer and the network address (port 8181 and up). On another computer, open the network address and paste the access key, or use **Copiar link com acesso**, which signs in without asking for the key.
+- **Usar em programas (API)** (use in programs): OpenAI address, Anthropic address (llama.cpp and Strata/PolyStrata), model and key, each with its own **Copiar** button. Choose the application to copy its configuration or command. **Copiar teste** gives a command to check the connection from the other computer.
+- **Emprestar acesso temporário** (lend temporary access): **Copiar configuração**, **Bash** or **PowerShell com acesso** carry a temporary credential. **Revogar acesso compartilhado** invalidates everything shared and drops open connections. Anyone with the access key can still sign in. Stopping the server or closing the launcher also ends sharing.
+
+Each button's result appears in its own block: what was copied, or why it failed.
+
+The API port (8080) is not the chat: on Strata/PolyStrata it opens the engine monitor. Do not switch models there, because the launcher is not notified.
 
 Whoever receives a link or command with access can use the model, but cannot reach the files on your computer, unless **Pastas do modelo** (model folders) is also allowed over the network (section 9). On Windows, the **Firewall do Windows** section creates the inbound rule for the active port. The rule stays after the server stops; remove it in **Settings > 08 · Firewall do Windows**. Ports, keys, clients and firewall details are in the **Integration guide**.
 
