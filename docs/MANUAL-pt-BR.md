@@ -208,7 +208,7 @@ O aplicativo aceita **duas pastas de modelos** em **Configurações > 02 · Past
 
 Para GGUF:
 
-- Na tela **Modelos**, use **Explorar todos os GGUF**, **Buscar quantizados**, **Buscar MoE** ou **Buscar densos F16** para abrir o Hugging Face no navegador. Q4_K_M é um bom ponto de partida pelo equilíbrio entre memória e qualidade.
+- Na tela **Modelos**, use **Explorar todos os GGUF**, **Buscar quantizados**, **Buscar MoE** ou **Buscar densos F16** para abrir o Hugging Face no navegador. Q4_K_M é um bom ponto de partida pelo equilíbrio entre memória e qualidade. Em processadores antigos sem AVX (de antes de 2011, em geral) e sem placa de vídeo, prefira **Q4_0**: num Core i3-540, foi quase duas vezes mais rápido.
 - Confira a licença, os requisitos de memória e as instruções do autor antes de baixar.
 - Se o modelo usa projetor multimodal, deixe um único `mmproj*.gguf` na mesma pasta; ele é associado automaticamente.
 - Mantenha juntos todos os shards de um modelo dividido.
@@ -241,7 +241,8 @@ Enquanto nenhuma combinação foi salva, a faixa aberta mostra a configuração 
 
 - **Salvar atual…** pede nome e nota. Junto vão os recursos desta máquina (sistema, CPU, RAM, GPU e VRAM, motor e build) e o melhor resultado do último autotuning do Principal feito nesta sessão.
 - **Aplicar** preenche os cartões. Se o perfil do modelo seria substituído, o launcher pergunta antes. Papel que não está na combinação fica desligado.
-- **Iniciar tudo** sobe Principal, depois Decisor, depois Revisor, e para no primeiro que falhar.
+- **Iniciar tudo** sobe Principal, depois Decisor, depois Revisor, e para no primeiro que falhar. O Principal usa o **Endereço de acesso** e as sessões escolhidos no cartão dele. Se o endereço gravado estiver fora do ar (Tailscale desligado, por exemplo), ele inicia só neste computador, o launcher avisa e o endereço gravado continua o mesmo. O Decisor e o Revisor usam o endereço salvo na combinação.
+- **Selos das funções:** cinza, parado; amarelo, **Carregando…**; verde, pronto para usar; vermelho, **Falhou** ou **Parado pelo vigia**. Passe o mouse no selo vermelho para ver o motivo. Ele volta ao normal no próximo início ou ao usar **Parar tudo**.
 - **Parar tudo**, ao lado de **Iniciar tudo**, para Revisor, Decisor e Principal (locais ou remotas, por API ou CLI). Fica sempre visível e só habilita quando alguma função está ligada.
 - **Anotar medição…** registra tok/s de geração e de prompt, contexto e uma nota (até 50 por combinação).
 - **Velocidade em uso:** enquanto o Principal (llama.cpp) responde, o launcher lê os tok/s que o servidor escreve no registro e guarda na memória a maior velocidade de prompt e de geração por modelo (respostas com menos de 16 tokens ficam de fora). Ao **Salvar atual…**, elas entram na combinação como medição de teste, junto com o último autotuning. Fechar o launcher antes de salvar perde esses valores.

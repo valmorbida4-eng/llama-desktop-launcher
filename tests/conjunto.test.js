@@ -129,7 +129,17 @@ test('trio: decisor diz sim, revisor aprova', async (t) => {
   assert.deepEqual(j.x_conjunto, { conferir: true, confianca: 0.9, conferido: true, refeito: false });
   assert.equal(pri.reqs.length, 1);
   assert.equal(rev.reqs[0].body.model, 'alias-do-revisor');
+  assert.equal('temperature' in rev.reqs[0].body, false, 'sem temperatura definida, o Revisor recebe o pedido como antes');
   assert.match(rev.reqs[0].body.messages[1].content, /rascunho/);
+});
+
+test('revisor local recebe temperatura 0', async (t) => {
+  const pri = await fakeRole(t, principalTexts('rascunho'));
+  const rev = await fakeRole(t, principalTexts('APROVADO'));
+  const { base } = await start(t, { principal: target(pri, 'modelo-p'), reviewer: { ...target(rev), temperature: 0 }, useDecider: false, useReviewer: true });
+  await (await post(base, { temperature: 0.7 })).json();
+  assert.equal(rev.reqs[0].body.temperature, 0);
+  assert.equal(pri.reqs[0].body.temperature, 0.7);
 });
 
 test('revisor reprova → refaz uma vez', async (t) => {

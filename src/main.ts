@@ -67,6 +67,7 @@ const roleEngines=require('./role_engines');
 const combos=require('./combinations');
 const {createPlanner}=require('./admission');
 const {createStarts,untilAborted}=require('./starts');
+const {createRoleStatus}=require('./role_status');
 // API local de controle (DepTriagem): desligada por padrão; liga só pelas Configurações.
 let controlServer: any=null,controlError: string | null=null;
 // Decisor: segundo llama-server, independente do principal, para modelos de decisão (/v1/systemone).
@@ -111,6 +112,16 @@ const keyArea=(role: OriginRole)=>role==='decider'?'decisor':'funcoes';
 function originRole(role: any): OriginRole {if(!ORIGIN_ROLES.includes(role))throw Error('Função inválida.');return role;}
 // Papéis com início pendente (checagem de memória, fila ou carga): chat, decider, reviewer e conversation.
 const starts=createStarts(()=>send('control-changed',null));
+const roleStatus=createRoleStatus();
+// Início de uma função com a situação registrada: erro fica no selo (vermelho); cancelar não é falha.
+async function startRole<T>(role: OriginRole,task: (signal: AbortSignal)=>Promise<T>): Promise<T> {
+  if(!starts.has(role))roleStatus.starting(role);
+  try{return await starts.run(role,task);}
+  catch(error: any){
+    if(error?.message!=='Início cancelado.'&&!starts.has(role)){roleStatus.startFailed(role,String(error?.message||error));send('control-changed',null);}
+    throw error;
+  }
+}
 const planner=createPlanner({engineDir:()=>configuration.engineDir});
 let win: import('electron').BrowserWindow | null,server: any=null,proxy: any=null,active: any=null,conversation: any=null,apiChat: {chat: any,target: 'principal'|'conjunto',sending: boolean}|null=null,tuneAbort: AbortController | null=null,configuration: any,configPath: string;
 let gpuProbe;
@@ -224,7 +235,7 @@ function deciderState() {return {running:deciderBusy(),active:deciderActive,conf
 function audioState() {const voz=audio.findVoz();return {models:[...audioGguf,...audio.scanHfAudio(audio.hfCacheDir())],voz:!!voz,vozMissing:voz?'':audio.vozNotFoundMessage(),videoReady:!!resolveVideoLocal(configuration.hyperFramesDir),platform:process.platform};}
 // Um modelo de voz salvo como modelo principal (versões antigas) é ignorado aqui, sem reescrever o settings.json.
 function stateConfig(models: any[]) {return models.some((m: any)=>m.path===configuration.selectedModelPath)||!configuration.selectedModelPath?configuration:{...configuration,selectedModelPath:''};}
-function state() {const models=allModels();const s={guard:guardState(),appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),web:webState(),browser:browserState(),folders:foldersState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
+function state() {const models=allModels();const s={guard:guardState(),appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),web:webState(),browser:browserState(),folders:foldersState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),roles:Object.fromEntries(ORIGIN_ROLES.map(r=>[r,roleStatus.of(r,roleBusy(r),!!activeOf(r))])),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
 function freePort(host: string='127.0.0.1',first=0,last=0): Promise<number> {return new Promise<number>((resolve,reject)=>{let port=first;const tryNext=()=>{const s=net.createServer();s.once('error',e=>{if(e.code==='EADDRINUSE'&&port<last){port++;tryNext();}else reject(e);});s.listen(port,host,()=>{const found=s.address().port;s.close(()=>resolve(found));});};tryNext();});}
 // 8081–8089 são do revisor e 8090–8098 do decisor: com a 8080 ocupada, o principal vai para 8100–8180.
 async function mainPort(host: string) {
@@ -684,16 +695,17 @@ ipcMain.handle('tune',async(e,modelPath,settings,options: {budgetMinutes?: numbe
     if(tuned?.best)lastTune.set(model.path,tuned.best);return tuned;
   }finally{tuneAbort=null;}
 });
-ipcMain.handle('launch',async(e,modelPath,settings,options: {host?: string; parallel?: number; openBrowser?: boolean}={})=>{validateSender(e);return startServer(modelPath,settings,options);});
+ipcMain.handle('launch',async(e,modelPath,settings,options: {host?: string; parallel?: number; openBrowser?: boolean; keepHost?: boolean}={})=>{validateSender(e);return startServer(modelPath,settings,options);});
 // Sem settings, usa o perfil salvo do modelo para o tipo do motor do principal (tela Llama e API de controle).
-// persist:false (API de controle) não grava endereço nem sessões escolhidos na tela.
-async function startServer(modelPath: string,settings: any,options: {host?: string; parallel?: number; openBrowser?: boolean; persist?: boolean}={}) {
+// persist:false (API de controle) não grava endereço nem sessões escolhidos na tela. keepHost: o endereço gravado está fora do
+// ar (Tailscale desligado, por exemplo) e este início usa outro só desta vez.
+async function startServer(modelPath: string,settings: any,options: {host?: string; parallel?: number; openBrowser?: boolean; persist?: boolean; keepHost?: boolean}={}) {
   if(!(server&&active)) {
     if(serverBusy()||chatBusy()||tuneAbort||engineBusy)throw Error('Pare a execução atual antes de iniciar outra.');
     const model=selectedModel(modelPath);requireGenerative(model);
     // Troca de motor que esperava o servidor parar, ou modelo pedido pela API de controle: vale o motor salvo com ele.
     if(engineHeldFor===model.path||configuration.selectedModelPath!==model.path){const held=await useModelEngine(model);if(held)log(`\n[launcher] O motor salvo com este modelo não foi usado. ${held}\n`);}
-    await starts.run('chat',(signal: AbortSignal)=>launchMain(model,settings,options,signal));
+    await startRole('chat',(signal: AbortSignal)=>launchMain(model,settings,options,signal));
   }
   const started=active;
   if(!started)throw Error('O servidor parou logo depois de iniciar.');
@@ -703,7 +715,7 @@ async function startServer(modelPath: string,settings: any,options: {host?: stri
   const remote=options.openBrowser!==false&&!browserOpened?network.remoteBrowserHelp(started.browserUrl,started.scope==='Local'?null:apiKeyPath()):null;
   return {...started,browserOpened,remote};
 }
-async function launchMain(model: any,requested: any,options: {host?: string; parallel?: number; persist?: boolean},signal: AbortSignal) {
+async function launchMain(model: any,requested: any,options: {host?: string; parallel?: number; persist?: boolean; keepHost?: boolean},signal: AbortSignal) {
   const modelPath=model.path,settings=requested||savedProfile(model);
   try{await checkSettings(model,settings);}
   catch(error){if(requested)throw error;throw Error(`${error.message} Corrija o perfil deste modelo para ${roleEngines.familyLabel(profileKey(model))||'este motor'} em Configurações › 03.`);}
@@ -718,7 +730,7 @@ async function launchMain(model: any,requested: any,options: {host?: string; par
   const key=access.scope==='Local'?null:network.ensureKey(apiKeyPath());
   const port=await mainPort(access.host);
   signal.throwIfAborted();
-  if(options.persist!==false){configuration.firstRun=false;configuration.accessHost=access.host;configuration.parallel=parallel;save();}
+  if(options.persist!==false){configuration.firstRun=false;if(!options.keepHost)configuration.accessHost=access.host;configuration.parallel=parallel;save();}
   let command: any;
   if(model.engine==='llamacpp') {
     const executable=path.join(configuration.engineDir,process.platform==='win32'?'llama-server.exe':'llama-server');
@@ -782,7 +794,7 @@ function stopContainer(name: string | null=serverContainer) {
   if(!name)return;
   try{const command=engines.stopCommand({containerName:name});spawn(command.file,command.args,{windowsHide:true,stdio:'ignore'}).on('error',()=>{});}catch{}
 }
-function stopServer(): Promise<void> {const pending=starts.cancel('chat');shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;stopContainer();server?.kill();stopApiOrigin('chat');return pending;}
+function stopServer(): Promise<void> {if(serverBusy())roleStatus.stopRequested('chat');const pending=starts.cancel('chat');shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;stopContainer();server?.kill();stopApiOrigin('chat');return pending;}
 ipcMain.handle('stop',e=>{validateSender(e);stopServer();return true;});
 function deciderLogText(text: string) {deciderLog.append(text);send('decider-log',text);}
 ipcMain.handle('decider-devices',async(e,role='decider')=>{validateSender(e);if(!roleEngines.ROLES.includes(role))throw Error('Papel inválido.');return (await llamaDevices(roleEngineDir(role)))||[];});
@@ -807,7 +819,7 @@ async function startDecider(modelPath: string,options: any={},persist=true) {
   const opts=decisions.validateOptions(options);
   const access=network.accessOptions().find((item: any)=>item.host===opts.host);
   if(!access)throw Error('Escolha um endereço de rede disponível.');
-  await starts.run('decider',(signal: AbortSignal)=>launchDecider(model,opts,access,persist,signal));
+  await startRole('decider',(signal: AbortSignal)=>launchDecider(model,opts,access,persist,signal));
   return state();
 }
 async function launchDecider(model: any,opts: any,access: any,persist: boolean,signal: AbortSignal) {
@@ -836,9 +848,10 @@ async function launchDecider(model: any,opts: any,access: any,persist: boolean,s
     deciderActive={modelPath,resources:checked.result,name:model.name,type:model.decision,host:access.host,scope:access.scope,port,device:opts.device,context:opts.context,
       endpoint:`http://${access.host}:${port}/v1/systemone`,place:placeOf(devices,opts.device)};
     startGuard();
-  } catch(error) {deciderLogText(`\n[launcher] Falha ao iniciar o decisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw error;}
+  } catch(error) {deciderLogText(`\n[launcher] Falha ao iniciar o decisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);
+    const hint=signal.aborted?'':decisions.loadHint(deciderLog.text(),roleEngines.describe(dir).release||(roleEngines.samePath(dir,configuration.engineDir)?configuration.engineVersion:''));throw hint?Error(hint):error;}
 }
-function stopDecider(): Promise<void> {const pending=starts.cancel('decider');deciderProcess?.kill();stopApiOrigin('decider');return pending;}
+function stopDecider(): Promise<void> {if(deciderBusy())roleStatus.stopRequested('decider');const pending=starts.cancel('decider');deciderProcess?.kill();stopApiOrigin('decider');return pending;}
 ipcMain.handle('decider-stop',e=>{validateSender(e);stopDecider();return true;});
 ipcMain.handle('copy-decider-endpoint',e=>{validateSender(e);if(!deciderActive)throw Error('Inicie o decisor primeiro.');clipboard.writeText(deciderActive.endpoint);return deciderActive.endpoint;});
 // Teste da tela: o renderer não acessa a rede (CSP), então o pedido sai daqui, com a chave quando na rede.
@@ -866,7 +879,7 @@ async function startReviewer(modelPath: string,options: any={},persist=true) {
   const opts=review.validateOptions(options);
   const access=network.accessOptions().find((item: any)=>item.host===opts.host);
   if(!access)throw Error('Escolha um endereço de rede disponível.');
-  await starts.run('reviewer',(signal: AbortSignal)=>launchReviewer(model,opts,access,persist,signal));
+  await startRole('reviewer',(signal: AbortSignal)=>launchReviewer(model,opts,access,persist,signal));
   return state();
 }
 async function launchReviewer(model: any,opts: any,access: any,persist: boolean,signal: AbortSignal) {
@@ -897,7 +910,7 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
     startGuard();
   } catch(error) {reviewerLogText(`\n[launcher] Falha ao iniciar o revisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw error;}
 }
-function stopReviewer(): Promise<void> {const pending=starts.cancel('reviewer');reviewerProcess?.kill();stopApiOrigin('reviewer');return pending;}
+function stopReviewer(): Promise<void> {if(reviewerBusy())roleStatus.stopRequested('reviewer');const pending=starts.cancel('reviewer');reviewerProcess?.kill();stopApiOrigin('reviewer');return pending;}
 ipcMain.handle('reviewer-start',(e,modelPath,options: any={})=>{validateSender(e);return startReviewer(modelPath,options);});
 ipcMain.handle('reviewer-stop',e=>{validateSender(e);stopReviewer();return true;});
 
@@ -937,6 +950,7 @@ function guardLog(role: string,text: string) {(role==='reviewer'?reviewerLogText
 function guardNotify(text: string) {try{if(Notification.isSupported())new Notification({title:'Llama Desktop Launcher',body:text}).show();}catch{}}
 function guardStop(role: string,reason: string) {
   const text=`Vigia: ${GUARD_NAMES[role]||role} parado porque ${reason}.`;
+  roleStatus.guardStopped(role,text);
   guardLog(role,text);send('guard-stop',{role,text});guardNotify(text);
   (role==='reviewer'?stopReviewer():role==='decider'?stopDecider():stopServer()).catch(()=>{});
 }
@@ -972,6 +986,7 @@ function stopApiOrigin(role: OriginRole) {
 }
 // Um só caminho de parada por função (processo local ou repasse de nuvem): zera o objeto ativo, desliga o que depende dela e avisa a tela.
 function roleStopped(role: OriginRole,code: any) {
+  roleStatus.exited(role,!!activeOf(role),`${ORIGIN_LABELS[role]} encerrou sozinho${code==null?'':` (${code?.message||code})`}. Veja o registro do motor.`);
   if(role==='chat'){active=null;endApiChat('O Principal parou.');stopConjunto('O Principal parou.');send('stopped',code);}
   else if(role==='reviewer'){reviewerActive=null;if(conjuntoActive?.useReviewer)stopConjunto('O Revisor parou.');send('reviewer-stopped',code);}
   else {deciderActive=null;if(conjuntoActive?.useDecider)stopConjunto('O Decisor parou.');send('decider-stopped',code);}
@@ -1005,7 +1020,7 @@ async function startOrigin(role: OriginRole,host: any,persist=true) {
     const access=network.accessOptions().find((item: any)=>item.host===host);
     if(!access)throw Error('Escolha um endereço de rede disponível.');
     // A conferência (até 15 s) roda dentro do início pendente: a função fica ocupada e Parar a cancela.
-    await starts.run(role,async(signal: AbortSignal)=>{await untilAborted(cliRun.checkIsolation(program.id,resolved),signal);return launchCliOrigin(role,cfg,program,resolved,access,persist,signal);});
+    await startRole(role,async(signal: AbortSignal)=>{await untilAborted(cliRun.checkIsolation(program.id,resolved),signal);return launchCliOrigin(role,cfg,program,resolved,access,persist,signal);});
     return state();
   }
   if(role==='decider'&&cfg.provider!==apiProviders.DECISION_PROVIDER)throw Error('O Decisor por API usa só a OpenRouter.');
@@ -1016,7 +1031,7 @@ async function startOrigin(role: OriginRole,host: any,persist=true) {
   if(!providerKey)throw Error(apiProviders.missingKeyMessage(provider));
   const access=network.accessOptions().find((item: any)=>item.host===host);
   if(!access)throw Error('Escolha um endereço de rede disponível.');
-  await starts.run(role,(signal: AbortSignal)=>launchApiOrigin(role,cfg,provider,providerKey,access,persist,signal));
+  await startRole(role,(signal: AbortSignal)=>launchApiOrigin(role,cfg,provider,providerKey,access,persist,signal));
   return state();
 }
 // Lançamento comum do repasse remoto (API ou CLI): porta, log, persistência, servidor e objeto ativo. O que muda entre
@@ -1156,6 +1171,7 @@ async function comboApply(name: string,choices: Record<string, string>={},overwr
   if(plan.ambiguous.length)throw Error('Escolha qual modelo usar quando há mais de um com o mesmo nome.');
   if(plan.conflicts.length&&!overwrite)throw Error(`O perfil de ${plan.conflicts.join(', ')} seria substituído.`);
   if(serverBusy()||chatBusy()||tuneAbort||engineBusy||deciderBusy()||reviewerBusy())throw Error('Pare o servidor, a conversa, o decisor, o revisor e o teste antes de aplicar uma combinação.');
+  roleStatus.clear();
   const main=plan.steps.find((s: any)=>s.role==='main');
   const mainApi=isRemote(main);
   engineHeldFor='';
@@ -1202,23 +1218,25 @@ ipcMain.handle('combinations-plan',async(e,name,choices={})=>{validateSender(e);
 ipcMain.handle('combinations-apply',async(e,name,choices={},overwrite=false)=>{validateSender(e);await comboApply(name,choices,overwrite);save();return state();});
 // Parar tudo durante a partida impede que os papéis seguintes subam.
 let comboCancel=false;
-ipcMain.handle('combinations-start',async(e,name,choices={},overwrite=false)=>{validateSender(e);
+// options: endereço e sessões que estão na tela; sem endereço escolhido, vale o gravado.
+ipcMain.handle('combinations-start',async(e,name,choices={},overwrite=false,options: {host?: string; parallel?: number}={})=>{validateSender(e);
   const applied=await comboApply(name,choices,overwrite);save();
   comboCancel=false;
   const step=async(label: string,run: ()=>Promise<any>)=>{if(comboCancel)throw Error('Partida interrompida por Parar tudo.');try{await run();}catch(err: any){throw Error(`${label} não subiu: ${err.message}`);}};
-  const host=network.accessOptions().some((x: any)=>x.host===configuration.accessHost)?configuration.accessHost:'127.0.0.1';
+  const picked=network.pickHost(network.accessOptions(),[options?.host,...(isRemote(applied.main)?[configuration.origins?.chat?.host]:[]),configuration.accessHost]);
+  const parallel=Number(options?.parallel)||Number(configuration.parallel)||1;
   // Papel de API: liga o repasse no host salvo da função (ou 127.0.0.1) sem gravar o endereço.
   const apiHost=(role: OriginRole)=>{const saved=configuration.origins?.[role]?.host;return network.accessOptions().some((x: any)=>x.host===saved)?saved:'127.0.0.1';};
-  if(isRemote(applied.main))await step('Principal',()=>startOrigin('chat',apiHost('chat'),false));
-  else await step('Principal',()=>startServer(applied.main.modelPath,applied.main.settings,{host,parallel:Number(configuration.parallel)||1}));
+  if(isRemote(applied.main))await step('Principal',()=>startOrigin('chat',picked.host,false));
+  else await step('Principal',()=>startServer(applied.main.modelPath,applied.main.settings,{host:picked.host,parallel,keepHost:!!picked.missing}));
   if(isRemote(applied.decider))await step('Decisor',()=>startOrigin('decider',apiHost('decider'),false));
   else if(applied.decider)await step('Decisor',()=>startDecider(applied.decider.modelPath,applied.decider.options,true));
   if(isRemote(applied.reviewer))await step('Revisor',()=>startOrigin('reviewer',apiHost('reviewer'),false));
   else if(applied.reviewer)await step('Revisor',()=>startReviewer(applied.reviewer.modelPath,applied.reviewer.options,true));
   comboReplace(combos.touch(comboFind(name),'started',new Date().toISOString()));
-  return state();});
+  return {...state(),comboNote:picked.missing?`O endereço ${picked.missing} não está disponível agora (Tailscale ou rede desligados?): o Principal iniciou em ${picked.host}.`:''};});
 // Parar tudo: Revisor, Decisor e Principal (ordem inversa da partida), cada um só se estiver ligado ou subindo; local ou nuvem.
-ipcMain.handle('combinations-stop',async e=>{validateSender(e);comboCancel=true;
+ipcMain.handle('combinations-stop',async e=>{validateSender(e);comboCancel=true;roleStatus.clear();
   if(reviewerBusy())await stopReviewer();
   if(deciderBusy())await stopDecider();
   if(serverBusy())await stopServer();
@@ -1714,7 +1732,8 @@ ipcMain.handle('conjunto-start',async(e,opts)=>{
     const host=active.host,scope=active.scope;
     const principal={host,port:active.port,model:active.modelId,limit:active.parallel||1};
     const target=(a: any)=>({host:a.host,port:a.port,model:a.modelId,limit:1});
-    const reviewer=useReviewer?target(reviewerActive):undefined,decider=useDecider?target(deciderActive):undefined;
+    // Revisor local responde sem sorteio (temperatura 0). Por API ou CLI não vai: há modelos de nuvem que recusam o campo.
+    const reviewer=useReviewer?{...target(reviewerActive),...(reviewerActive.origin?{}:{temperature:0})}:undefined,decider=useDecider?target(deciderActive):undefined;
     const port=await freePort(host,conjuntoMod.PORTS.first,conjuntoMod.PORTS.last);
     const mode=useDecider&&useReviewer?'trio':useReviewer?'revisor':'juiz';
     created=conjuntoMod.createConjunto({key:network.ensureKey(apiKeyPath()),principal,reviewer,decider,useDecider,useReviewer,

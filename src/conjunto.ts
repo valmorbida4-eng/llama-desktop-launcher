@@ -98,7 +98,7 @@ const MAX_BODY=4*1024*1024;
 const MAX_QUEUE=32;
 const DEFAULT_TIMEOUT=10*60*1000;
 
-type RoleTarget={host: string; port: number; model?: string; limit: number};
+type RoleTarget={host: string; port: number; model?: string; limit: number; temperature?: number};
 type Stage='fila'|'decisor'|'principal'|'revisor'|'juiz'|'refazendo'|'pronto'|'erro';
 type Info={conferir: boolean|null; confianca: number|null; conferido: boolean; refeito: boolean; aviso?: string};
 
@@ -173,7 +173,7 @@ function createConjunto(o: {key: string; principal: RoleTarget; reviewer?: RoleT
   const askDecider=(job: any,stage: Stage,body: any,name: string,option: string)=>step(job,'decisor',stage,'Decisor',
     async s=>probOf(await readJson(await postTo(o.decider,'/v1/systemone',body,s),'Decisor'),name,option));
   const askReviewer=(job: any,messages: any[])=>step(job,'revisor','revisor','Revisor',
-    async s=>contentText((await readJson(await postTo(o.reviewer,'/v1/chat/completions',{model:o.reviewer.model,messages,stream:false},s),'Revisor'))?.choices?.[0]?.message?.content));
+    async s=>contentText((await readJson(await postTo(o.reviewer,'/v1/chat/completions',{model:o.reviewer.model,messages,stream:false,...(o.reviewer.temperature===undefined?{}:{temperature:o.reviewer.temperature})},s),'Revisor'))?.choices?.[0]?.message?.content));
 
   function send(res: any,status: number,payload: any){if(res.headersSent){res.end();return;}res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(JSON.stringify(payload));}
   const fail=(res: any,status: number,message: string,type='invalid_request_error')=>send(res,status,{error:{message,type}});

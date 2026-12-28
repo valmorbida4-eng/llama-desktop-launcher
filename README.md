@@ -106,6 +106,7 @@ As versões oficiais de Linux são construídas em Ubuntu; a compatibilidade com
 
 ## Histórico de versões
 
+- **v0.45.2:** o selo de cada função fica amarelo com **Carregando…** até o modelo responder, e vermelho quando o início falha, o motor cai ou o vigia o para. **Iniciar tudo**, nas Combinações, passa a usar o endereço escolhido no cartão do Principal, sem precisar iniciar por ele antes. O Revisor local do modo conjunto responde com temperatura 0. Se um arquivo do Julia-1 pedir um llama.cpp mais novo, o launcher diz o que fazer.
 - **v0.45.1:** o campo **Esforço** passa a mostrar os níveis certos em mais modelos. No NemoChonk Nano 95B, sai **Médio** (`medium`), que fazia o modelo recusar todos os pedidos, e entra **Máximo** (`max`). O Muse Glimmer 1.5 ganha **Muito alto** (`xhigh`); o Inkling 2 Mini e o DeepSeek V4.1 Flash ganham os níveis que faltavam.
 - **v0.45.0:** cada modelo guarda também o motor. **Salvar perfil e motor**, em **Configurações › 03**, grava os ajustes e a build do llama.cpp escolhida; ao escolher o modelo, o launcher passa para ela. Duas builds do mesmo tipo (dois Vulkan, por exemplo) dividem os ajustes, e o motor salvo diz qual usar.
 - **v0.44.2:** orientação do PolyStrata atualizada no cartão de outros motores: mais modelos e placas AMD no Windows, com a RX 6600 já testada.

@@ -208,7 +208,7 @@ The app accepts **two model folders** in **Settings > 02 · Pastas**. Use **Alte
 
 For GGUF:
 
-- On the **Models** screen, use **Explorar todos os GGUF**, **Buscar quantizados**, **Buscar MoE** or **Buscar densos F16** to open Hugging Face in the browser. Q4_K_M is a good starting point for the balance between memory and quality.
+- On the **Models** screen, use **Explorar todos os GGUF**, **Buscar quantizados**, **Buscar MoE** or **Buscar densos F16** to open Hugging Face in the browser. Q4_K_M is a good starting point for the balance between memory and quality. On old processors without AVX (generally from before 2011) and with no graphics card, prefer **Q4_0**: on a Core i3-540 it was almost twice as fast.
 - Check the license, memory requirements and the author's instructions before downloading.
 - If the model uses a multimodal projector, keep a single `mmproj*.gguf` in the same folder; it is attached automatically.
 - Keep all shards of a split model together.
@@ -241,7 +241,8 @@ Until a combination is saved, the open strip shows the current setup: the models
 
 - **Save current…** asks for a name and a note. It also stores this machine's resources (OS, CPU, RAM, GPU and VRAM, engine and build) and the best result of the Main model's last autotuning in this session.
 - **Apply** fills the cards. If the model's profile would be replaced, the launcher asks first. A role not in the combination is turned off.
-- **Start all** starts Main, then Decider, then Reviewer, and stops at the first one that fails.
+- **Start all** starts Main, then Decider, then Reviewer, and stops at the first one that fails. Main uses the access address and sessions chosen on its card. If the saved address is unavailable (Tailscale off, for example), it starts on this computer only, the launcher warns you and the saved address is kept. Decider and Reviewer use the address saved in the combination.
+- **Role badges:** grey, stopped; yellow, **Carregando…** (loading); green, ready; red, **Falhou** (failed) or **Parado pelo vigia** (stopped by the guard). Hover over a red badge to see why. It clears on the next start or with **Stop all**.
 - **Stop all**, next to **Start all**, stops Reviewer, Decider and Main (local or remote, by API or CLI). It is always visible and enabled only when some role is running.
 - **Record measurement…** stores generation and prompt tok/s, context and a note (up to 50 per combination).
 - **Speed in use:** while the Main model (llama.cpp) answers, the launcher reads the tok/s the server writes to its log and keeps in memory the highest prompt and generation speed per model (replies under 16 tokens are ignored). **Save current…** stores them in the combination as a test measurement, together with the last autotuning. Closing the launcher before saving loses them.
