@@ -31,3 +31,14 @@ RX 6600 8 GB (Windows);Agent-Venus-35BA3B-IQ4_XS;polystrata-0.2.20-poly.15;high;
 RX 6600 8 GB (Windows);Agent-Venus-35BA3B-IQ4_XS;polystrata-0.2.20-poly.15;high;c-estoque-lotes;2;certo;100;874,2;26025;30;900;30000;sim
 RX 6600 8 GB (Windows);Agent-Venus-35BA3B-IQ4_XS;polystrata-0.2.20-poly.15;high;c-fila-arrendada;2;errado;57,9;762,5;24506;32,5;900;30000;sim
 RX 6600 8 GB (Windows);Agent-Venus-35BA3B-IQ4_XS;polystrata-0.2.20-poly.15;high;c-painel-avisos;2;errado;0;596,1;17418;29,5;900;30000;nao
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;high;c-central-asyncio;1;tempo;;900;22419;25,3;900;30000;nao
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;high;c-estoque-lotes;1;tempo;;900;21126;24,1;900;30000;nao
+RX 6600 8 GB (Windows);NemoChonk-Nano-95B-A7B-UD-IQ2_XXS;polystrata-0.2.20-poly.18;high;c-fila-arrendada;1;tempo;;900;21600;24,7;900;30000;nao
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;medium;c-central-asyncio;1;tempo;;900;22605;25,3;900;30000;sim
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;medium;c-estoque-lotes;1;certo;100;523,2;12080;23,7;900;30000;nao
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;medium;c-fila-arrendada;1;certo;100;392,1;9157;24,2;900;30000;nao
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;medium;c-painel-avisos;1;tempo;;900;22315;25;900;30000;nao
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;medium;c-central-asyncio;2;tempo;;900;21414;24;900;30000;nao
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;medium;c-estoque-lotes;2;certo;100;709,2;16409;23,6;900;30000;nao
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;medium;c-fila-arrendada;2;certo;100;318,4;7341;24,1;900;30000;nao
+RX 6600 8 GB (Windows);Inkling-2-Mini-UD-Q4_K_M;polystrata-0.2.20-poly.15;medium;c-painel-avisos;2;tempo;;900;22324;25;900;30000;nao
