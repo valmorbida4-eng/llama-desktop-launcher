@@ -33,6 +33,7 @@ const profileTransfer=require('./profile_transfer');
 const params=require('./params');
 const profileStore=require('./profiles');
 const modelInfo=require('./model_info');
+const {createModelCatalog}=require('./model_catalog');
 const decisions=require('./decider');
 const control=require('./control_api');
 const monitor=require('./monitor');
@@ -193,13 +194,16 @@ function engineStatus() {
     return {...info,ready:info.supported&&engineReady(info.id),detail,version:info.id==='vllm'?engines.VLLM_VERSION:info.id==='llamacpp'?(engineBuild.describeBuild(currentBuild(),engine.ENGINE_TAG)||configuration.engineVersion||engine.ENGINE_TAG):null,build:info.id==='llamacpp'?currentBuild():null};
   });
 }
-function allModels() {
-  const supported=new Set(engines.engineCatalog().filter((e: any)=>e.supported).map((e: any)=>e.id));
-  // Uma única varredura das pastas para GGUF e pastas Hugging Face.
-  const found=core.walkModels(configuration.modelDirs,{hf:supported.has('vllm')});
+function supportedEngines() {return new Set(engines.engineCatalog().filter((e: any)=>e.supported).map((e: any)=>e.id));}
+const catalog=createModelCatalog({options:()=>({roots:configuration.modelDirs.filter(Boolean),hf:supportedEngines().has('vllm'),cacheFile:path.join(app.getPath('userData'),'model-info-cache.json'),version:app.getVersion()}),onLate:()=>send('engines-changed',null)});
+// Pedidos que usam a lista de modelos esperam a primeira leitura das pastas; a janela continua respondendo.
+function handleWithModels(channel: string,run: (e: any,...args: any[])=>any) {ipcMain.handle(channel,async(e,...args)=>{validateSender(e);await catalog.ready();return run(e,...args);});}
+// Lista pronta, sem ler o disco dos modelos. Antes da primeira leitura terminar, lê na hora.
+function allModels() {return modelList(catalog.current()||catalog.now());}
+function modelList(found: any) {
+  const supported=supportedEngines(),all=found.gguf;
   // Modelos de decisão (metadados <arquitetura>.decision.*) só rodam no decisor, não no servidor principal.
   // Modelos de voz (arquitetura *tts*, como o Higgs) não rodam no llama-server: vão para o cartão Áudio.
-  const all=found.gguf.map((m: any)=>{const model={...m,engine:'llamacpp'};const info=modelInfo.modelInfo(model);const ok=info&&!info.error;return {...model,architecture:ok?info.architecture||'':'',decision:ok?info.decision||null:null};});
   audioGguf=audio.ggufAudio(all);
   const gguf=all.filter((m: any)=>!audio.isAudioArchitecture(m.architecture)),hf=found.hf;
   const strata=supported.has('strata')&&configuration.strataDir?engines.scanStrataConfigs(configuration.strataDir):[];
@@ -234,8 +238,8 @@ function reviewerState() {return {running:reviewerBusy(),active:reviewerActive,c
 function deciderState() {return {running:deciderBusy(),active:deciderActive,config:{...decisions.DEFAULTS,...(configuration.decider||{})},models:decisions.MODELS,cpuMaxBytes:decisions.CPU_MAX_BYTES};}
 function audioState() {const voz=audio.findVoz();return {models:[...audioGguf,...audio.scanHfAudio(audio.hfCacheDir())],voz:!!voz,vozMissing:voz?'':audio.vozNotFoundMessage(),videoReady:!!resolveVideoLocal(configuration.hyperFramesDir),platform:process.platform};}
 // Um modelo de voz salvo como modelo principal (versões antigas) é ignorado aqui, sem reescrever o settings.json.
-function stateConfig(models: any[]) {return models.some((m: any)=>m.path===configuration.selectedModelPath)||!configuration.selectedModelPath?configuration:{...configuration,selectedModelPath:''};}
-function state() {const models=allModels();const s={guard:guardState(),appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),web:webState(),browser:browserState(),folders:foldersState(),config:stateConfig(models),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),roles:Object.fromEntries(ORIGIN_ROLES.map(r=>[r,roleStatus.of(r,roleBusy(r),!!activeOf(r))])),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
+function stateConfig(models: any[],loading=false) {return loading||models.some((m: any)=>m.path===configuration.selectedModelPath)||!configuration.selectedModelPath?configuration:{...configuration,selectedModelPath:''};}
+function state() {const found=catalog.current(),modelsLoading=!found,models=modelList(found||{gguf:[],hf:[],basalt:[],ninfer:[]});const s={modelsLoading,guard:guardState(),appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),web:webState(),browser:browserState(),folders:foldersState(),config:stateConfig(models,modelsLoading),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),roles:Object.fromEntries(ORIGIN_ROLES.map(r=>[r,roleStatus.of(r,roleBusy(r),!!activeOf(r))])),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
 function freePort(host: string='127.0.0.1',first=0,last=0): Promise<number> {return new Promise<number>((resolve,reject)=>{let port=first;const tryNext=()=>{const s=net.createServer();s.once('error',e=>{if(e.code==='EADDRINUSE'&&port<last){port++;tryNext();}else reject(e);});s.listen(port,host,()=>{const found=s.address().port;s.close(()=>resolve(found));});};tryNext();});}
 // 8081–8089 são do revisor e 8090–8098 do decisor: com a 8080 ocupada, o principal vai para 8100–8180.
 async function mainPort(host: string) {
@@ -264,7 +268,10 @@ async function admitMain(model: any,settings: any,signal: AbortSignal,mode='serv
 function memoryLine(result: any) {return result?`[launcher] Memória · ${result.text}\n`:'';}
 function apiKeyPath(){return path.join(app.getPath('userData'),'server-api-key.txt');}
 function addressInRange(address: string,range: string){const [networkAddress,prefixText]=range.split('/');const prefix=prefixText===undefined?32:Number(prefixText);const toInt=(value: string)=>value.split('.').reduce((number,octet)=>(number*256+Number(octet))>>>0,0);const mask=prefix===0?0:(0xffffffff<<(32-prefix))>>>0;return (toInt(address)&mask)===(toInt(networkAddress)&mask);}
-function selectedModel(modelPath) {const model=allModels().find(m=>m.path===modelPath);if(!model) throw Error('Modelo não encontrado nas pastas configuradas.');return model;}
+function selectedModel(modelPath) {
+  // Fora da lista ou apagado depois da última leitura: confere no disco antes de recusar.
+  let model=allModels().find(m=>m.path===modelPath);if(!model||!fs.existsSync(model.path)){catalog.now();model=allModels().find(m=>m.path===modelPath);}
+  if(!model) throw Error('Modelo não encontrado nas pastas configuradas.');return model;}
 function availableModelDiskBytes() {for(const configured of configuration.modelDirs){if(!configured)continue;let dir=configured;while(!fs.existsSync(dir)){const parent=path.dirname(dir);if(parent===dir)break;dir=parent;}try{const stat=fs.statfsSync(dir);return Number(stat.bavail)*Number(stat.bsize);}catch{}}return null;}
 let nvidiaProbe: Promise<any[]> | null=null;
 const devicesProbes=new Map<string, Promise<any>>();
@@ -414,7 +421,7 @@ if(!singleInstance)app.quit();
 else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();if(!win.isVisible())win.show();win.focus();}});
 {const libs=core.nvidiaLibraryPath();if(libs)process.env.LD_LIBRARY_PATH=libs;}
 require('./system_ca').trustSystem();
-app.whenReady().then(()=>{if(!singleInstance)return;cliRun.sweepOldTempDirs();load();keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});webKeys=webTools.createWebKeyStore(path.join(app.getPath('userData'),'web-search-key.json'),keyCipher());modelBrowser=modelBrowserModule.createModelBrowser(browserConfig);modelFolders=modelFoldersModule.createModelFolders(foldersConfig);launcherMcp=require('./launcher_mcp').createLauncherMcp({web:webApi,browser:modelBrowser,folders:modelFolders,version:app.getVersion()});createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
+app.whenReady().then(()=>{if(!singleInstance)return;cliRun.sweepOldTempDirs();load();catalog.refresh().catch(()=>{});keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});webKeys=webTools.createWebKeyStore(path.join(app.getPath('userData'),'web-search-key.json'),keyCipher());modelBrowser=modelBrowserModule.createModelBrowser(browserConfig);modelFolders=modelFoldersModule.createModelFolders(foldersConfig);launcherMcp=require('./launcher_mcp').createLauncherMcp({web:webApi,browser:modelBrowser,folders:modelFolders,version:app.getVersion()});createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin') app.quit();});
 app.on('before-quit',()=>{stopGuard();modelBrowser?.close();conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}cliRun.cleanupLeftovers();});
 
@@ -441,17 +448,17 @@ ipcMain.handle('abrir-video-local',async e=>{
     filho.once('spawn',()=>{filho.unref();resolve();});
   });
 });
-ipcMain.handle('state',e=>{validateSender(e);return state();});
+ipcMain.handle('state',async e=>{validateSender(e);await catalog.refresh();return state();});
 ipcMain.handle('check-update',e=>{validateSender(e);return checkUpdates();});
 ipcMain.handle('install-update',e=>{validateSender(e);return installUpdate();});
 ipcMain.handle('copy-update-command',async e=>{validateSender(e);if(!updateCommand)throw Error('Nenhum comando de instalação para copiar.');await clipboard.writeText(updateCommand);return true;});
 ipcMain.handle('zoom-get',e=>{validateSender(e);return zoomMod.clampZoom(configuration.zoom);});
 ipcMain.handle('zoom-step',(e,direction)=>{validateSender(e);if(!['in','out','reset'].includes(direction))throw Error('Valor inválido.');return setZoom(zoomMod.stepZoom(configuration.zoom,direction));});
 ipcMain.handle('set-update-check',(e,enabled)=>{validateSender(e);if(typeof enabled!=='boolean')throw Error('Valor inválido.');configuration.updateCheck=enabled;save();return state();});
-ipcMain.handle('select-model',async(e,modelPath)=>{validateSender(e);const model=selectedModel(modelPath);configuration.selectedModelPath=modelPath;const engineHeld=await useModelEngine(model);save();return {...state(),engineHeld};});
+handleWithModels('select-model',async(e,modelPath)=>{validateSender(e);const model=selectedModel(modelPath);configuration.selectedModelPath=modelPath;const engineHeld=await useModelEngine(model);save();return {...state(),engineHeld};});
 ipcMain.handle('complete-setup',e=>{validateSender(e);configuration.firstRun=false;save();return state();});
-ipcMain.handle('choose-dir',async(e,kind,index)=>{validateSender(e);if(kind==='engine'&&(anythingRunning()||tuneAbort))throw Error('Pare a execução atual antes de trocar o motor.');if(!['engine','models','strata','vllm','basalt','ninfer'].includes(kind))throw Error('Tipo de pasta inválido.');if(['strata','vllm','basalt','ninfer'].includes(kind)&&(serverBusy()||engineBusy))throw Error('Pare o servidor antes de trocar o motor.');if(kind==='vllm'&&engines.vllmMode()!=='venv')throw Error('No Windows o vLLM roda pelo Docker Desktop; não há pasta para escolher.');if(['strata','basalt','ninfer'].includes(kind)&&!engines.engineInfo(kind).supported)throw Error(engines.engineInfo(kind).unsupportedReason);const titles={engine:'Pasta dos binários llama.cpp',models:'Pasta de modelos (GGUF ou Hugging Face)',strata:'Pasta do Strata ou do PolyStrata',vllm:'Ambiente Python com vLLM (contém bin/vllm)',basalt:'Pasta do Basalt (contém bin/basalt)',ninfer:'Pasta do NInfer (com o ninfer-serve compilado)'};const result=await dialog.showOpenDialog(win,{properties:['openDirectory','createDirectory'],title:titles[kind]});if(result.canceled)return state();const dir=result.filePaths[0];const installRoot=app.isPackaged?path.dirname(process.execPath):null;if(installRoot&&core.isWithin(installRoot,dir))throw Error('Escolha uma pasta fora da instalação do aplicativo; ela será removida na desinstalação.');if(kind==='engine'){const executable=path.join(dir,process.platform==='win32'?'llama-server.exe':'llama-server');if(!fs.existsSync(executable))throw Error('A pasta precisa conter llama-server.');useMainEngine(dir);rememberExternal(dir);configuration.engineBackend='external';configuration.engineVersion='';refreshBuild(true);devicesProbes.delete(dir);otherBuilds.delete(dir);}else if(kind==='strata'){if(!engines.detectStrata(dir))throw Error('A pasta precisa ser uma instalação do Strata ou do PolyStrata já configurada (serve/server.py e .venv). Rode o instalador deles primeiro.');configuration.strataDir=dir;}else if(kind==='basalt'){if(!engines.detectBasalt(dir))throw Error('A pasta precisa conter bin/basalt (no Windows, bin\\basalt.exe). Descompacte o pacote do Basalt e escolha a pasta dele.');configuration.basaltDir=dir;}else if(kind==='ninfer'){if(!engines.detectNinfer(dir))throw Error('Não há ninfer-serve nessa pasta. Compile o NInfer primeiro e escolha a pasta do projeto.');configuration.ninferDir=dir;}else if(kind==='vllm'){if(!engines.vllmVenvReady(dir))throw Error('A pasta precisa conter bin/vllm.');configuration.vllmDir=dir;}else {if(index!==0&&index!==1)throw Error('Local de modelos inválido.');if(core.isWithin(app.getPath('userData'),dir))throw Error('Escolha uma pasta de modelos fora dos dados internos do aplicativo.');configuration.modelDirs[index]=dir;}save();return state();});
-ipcMain.handle('clear-dir',(e,index)=>{validateSender(e);if(index!==1)throw Error('A primeira localização é obrigatória.');configuration.modelDirs[1]='';save();return state();});
+ipcMain.handle('choose-dir',async(e,kind,index)=>{validateSender(e);if(kind==='engine'&&(anythingRunning()||tuneAbort))throw Error('Pare a execução atual antes de trocar o motor.');if(!['engine','models','strata','vllm','basalt','ninfer'].includes(kind))throw Error('Tipo de pasta inválido.');if(['strata','vllm','basalt','ninfer'].includes(kind)&&(serverBusy()||engineBusy))throw Error('Pare o servidor antes de trocar o motor.');if(kind==='vllm'&&engines.vllmMode()!=='venv')throw Error('No Windows o vLLM roda pelo Docker Desktop; não há pasta para escolher.');if(['strata','basalt','ninfer'].includes(kind)&&!engines.engineInfo(kind).supported)throw Error(engines.engineInfo(kind).unsupportedReason);const titles={engine:'Pasta dos binários llama.cpp',models:'Pasta de modelos (GGUF ou Hugging Face)',strata:'Pasta do Strata ou do PolyStrata',vllm:'Ambiente Python com vLLM (contém bin/vllm)',basalt:'Pasta do Basalt (contém bin/basalt)',ninfer:'Pasta do NInfer (com o ninfer-serve compilado)'};const result=await dialog.showOpenDialog(win,{properties:['openDirectory','createDirectory'],title:titles[kind]});if(result.canceled)return state();const dir=result.filePaths[0];const installRoot=app.isPackaged?path.dirname(process.execPath):null;if(installRoot&&core.isWithin(installRoot,dir))throw Error('Escolha uma pasta fora da instalação do aplicativo; ela será removida na desinstalação.');if(kind==='engine'){const executable=path.join(dir,process.platform==='win32'?'llama-server.exe':'llama-server');if(!fs.existsSync(executable))throw Error('A pasta precisa conter llama-server.');useMainEngine(dir);rememberExternal(dir);configuration.engineBackend='external';configuration.engineVersion='';refreshBuild(true);devicesProbes.delete(dir);otherBuilds.delete(dir);}else if(kind==='strata'){if(!engines.detectStrata(dir))throw Error('A pasta precisa ser uma instalação do Strata ou do PolyStrata já configurada (serve/server.py e .venv). Rode o instalador deles primeiro.');configuration.strataDir=dir;}else if(kind==='basalt'){if(!engines.detectBasalt(dir))throw Error('A pasta precisa conter bin/basalt (no Windows, bin\\basalt.exe). Descompacte o pacote do Basalt e escolha a pasta dele.');configuration.basaltDir=dir;}else if(kind==='ninfer'){if(!engines.detectNinfer(dir))throw Error('Não há ninfer-serve nessa pasta. Compile o NInfer primeiro e escolha a pasta do projeto.');configuration.ninferDir=dir;}else if(kind==='vllm'){if(!engines.vllmVenvReady(dir))throw Error('A pasta precisa conter bin/vllm.');configuration.vllmDir=dir;}else {if(index!==0&&index!==1)throw Error('Local de modelos inválido.');if(core.isWithin(app.getPath('userData'),dir))throw Error('Escolha uma pasta de modelos fora dos dados internos do aplicativo.');configuration.modelDirs[index]=dir;}save();if(kind==='models')await catalog.refresh();return state();});
+ipcMain.handle('clear-dir',async(e,index)=>{validateSender(e);if(index!==1)throw Error('A primeira localização é obrigatória.');configuration.modelDirs[1]='';save();await catalog.refresh();return state();});
 ipcMain.handle('install-engine',async(e,backend)=>{validateSender(e);if(anythingRunning()||tuneAbort)throw Error('Pare a execução atual antes de trocar o motor.');if(!engine.backendOptions().some(item=>item.id===backend))throw Error('Backend inválido para este sistema.');const dir=path.join(enginesRoot(),Date.now().toString());let result;try{result=await engine.installEngine(dir,backend,(percent,label)=>send('progress',{percent,label}));}catch(error){log(`
 [launcher] Falha ao instalar o llama.cpp (${backend}): ${error.message}
 `);throw error;}try{roleEngines.writeManifest(result.path,result);}catch{}
@@ -545,18 +552,18 @@ ipcMain.handle('install-vllm',async e=>{
 [launcher] Falha ao preparar o vLLM: ${error.message}
 `);throw error;} finally {engineBusy=false;}
 });
-ipcMain.handle('engine-recipe',async(e,modelPath,dir)=>{validateSender(e);const model=selectedModel(modelPath);if(model.engine!=='llamacpp')return null;const target=engineDirFor(dir);
+handleWithModels('engine-recipe',async(e,modelPath,dir)=>{validateSender(e);const model=selectedModel(modelPath);if(model.engine!=='llamacpp')return null;const target=engineDirFor(dir);
   const build=roleEngines.samePath(target,configuration.engineDir)?currentBuild()||await refreshBuild():await buildFor(target);return engineBuild.recipeFor(build,model,draftModelsFor(model));});
 ipcMain.handle('open-engine-link',async(e,kind)=>{validateSender(e);const url=Object.hasOwn(engineBuild.links,kind)?engineBuild.links[kind]:Object.hasOwn(engines.links,kind)?engines.links[kind]:Object.hasOwn(guidance.engineLinks,kind)?guidance.engineLinks[kind]:Object.hasOwn(decisions.links,kind)?decisions.links[kind]:Object.hasOwn(audio.APP_LINKS,kind)?audio.APP_LINKS[kind]:null;if(!url)throw Error('Link inválido.');await shell.openExternal(url);return url;});
 // dir: motor do perfil editado em Configurações (vazio = o do principal). Salvar no mesmo tipo substitui o perfil desse tipo.
 // keepEngine: guarda também o motor com o modelo (botão de Configurações › 03); o esforço do revisor salva só os ajustes.
-ipcMain.handle('save-profile',async(e,modelPath,settings,dir,keepEngine=false)=>{validateSender(e);const model=selectedModel(modelPath);const target=engineDirFor(dir);await checkSettings(model,settings,target);storeProfile(model,settings,target);
+handleWithModels('save-profile',async(e,modelPath,settings,dir,keepEngine=false)=>{validateSender(e);const model=selectedModel(modelPath);const target=engineDirFor(dir);await checkSettings(model,settings,target);storeProfile(model,settings,target);
   let engineHeld='';
   if(keepEngine===true&&model.engine==='llamacpp'&&target){configuration.modelEngines={...configuration.modelEngines,[model.path]:target};if(configuration.selectedModelPath===model.path)engineHeld=await useModelEngine(model);}
   save();return {...state(),engineHeld};});
-ipcMain.handle('parameter-schema',async(e,modelPath,settings,dir)=>{validateSender(e);const model=selectedModel(modelPath);const target=engineDirFor(dir);const ctx=await paramContext(model,settings||{},target);
+handleWithModels('parameter-schema',async(e,modelPath,settings,dir)=>{validateSender(e);const model=selectedModel(modelPath);const target=engineDirFor(dir);const ctx=await paramContext(model,settings||{},target);
   const fit=ctx.engine==='llamacpp'&&!params.manualPlacement(settings||{})?fitCache.get(fitKey(model,settings||{},target))||null:null;return params.schemaFor(ctx,fit);});
-ipcMain.handle('fit-values',async(e,modelPath,settings,dir)=>{validateSender(e);const model=selectedModel(modelPath);requireLlama(model,'O cálculo dos valores automáticos');
+handleWithModels('fit-values',async(e,modelPath,settings,dir)=>{validateSender(e);const model=selectedModel(modelPath);requireLlama(model,'O cálculo dos valores automáticos');
   if(tuneAbort)throw Error('Aguarde o fim do teste de desempenho.');const target=engineDirFor(dir);if(!roleEngines.hasServer(target))throw Error('Instale o llama.cpp primeiro.');
   const ctx=await checkSettings(model,settings,target);if(params.manualPlacement(settings))throw Error('Com camadas na GPU, -cmoe ou --lazy-mode definidos, o ajuste automático (-fit) fica desligado e não há valores a calcular.');if(core.tensorPlacementSet(settings))return {...params.schemaFor(ctx,null),notice:'Valores automáticos não calculados: este perfil define a colocação dos tensores (Especialistas na CPU, -ncmoe ou -ot).'};
   const fit=await benchmark.fitParams(target,model,settings,{info:ctx.info});
@@ -601,7 +608,7 @@ function strataConfigOf(modelPath: string) {
     return JSON.parse(fs.readFileSync(modelPath,'utf8'));
   }catch{return null;}
 }
-ipcMain.handle('profiles-export',async(e)=>{validateSender(e);
+handleWithModels('profiles-export',async(e)=>{validateSender(e);
   const store=profileStore.normalize(configuration.engineProfiles);
   if(!Object.keys(store).length)throw Error('Nenhum perfil salvo para exportar.');
   const res=await dialog.showSaveDialog(win,{title:'Exportar perfis de ajuste',defaultPath:exportDefaultPath('perfis-ajuste'),filters:[{name:'JSON',extensions:['json']}]});
@@ -611,7 +618,7 @@ ipcMain.handle('profiles-export',async(e)=>{validateSender(e);
     sessions:Number(configuration.parallel)||1,strataConfig:strataConfigOf,exportedAt:new Date().toISOString()});
   fs.writeFileSync(res.filePath,text);return res.filePath;});
 let pendingProfileImport: {rows: any[]} | null=null;
-ipcMain.handle('profiles-import-read',async(e)=>{validateSender(e);
+handleWithModels('profiles-import-read',async(e)=>{validateSender(e);
   const res=await dialog.showOpenDialog(win,{title:'Importar perfis de ajuste',properties:['openFile'],filters:[{name:'Perfis (*.json, *.tsv)',extensions:['json','tsv']}]});
   if(res.canceled||!res.filePaths[0])return null;
   const file=res.filePaths[0];
@@ -643,7 +650,7 @@ ipcMain.handle('profiles-import',(e,ids)=>{validateSender(e);
   if(rows.length)save();
   pendingProfileImport=null;
   return {imported:rows.length,replaced,missingFiles,state:state()};});
-ipcMain.handle('recommend',async(e,modelPath,current)=>{validateSender(e);const model=selectedModel(modelPath);
+handleWithModels('recommend',async(e,modelPath,current)=>{validateSender(e);const model=selectedModel(modelPath);
   const info=modelInfo.modelInfo(model,{strataDir:configuration.strataDir});
   if(model.engine==='vllm')return core.recommendVllm(model,info,await nvidiaGpus());
   requireLlama(model,'A sugestão de ajustes');const gpu=await gpuDetails();const suggested=core.recommend(model,{...core.detectHardware(),gpuMemoryBytes:gpu.memoryBytes},info);
@@ -651,7 +658,7 @@ ipcMain.handle('recommend',async(e,modelPath,current)=>{validateSender(e);const 
   return core.keepContextIfManual(suggested,current);});
 ipcMain.handle('model-guidance',e=>{validateSender(e);return modelGuidance();});
 ipcMain.handle('copy-guidance-prompt',async(e)=>{validateSender(e);const result=await modelGuidance();clipboard.writeText(result.prompt);return result.prompt;});
-ipcMain.handle('analyze-with-model',async(e,modelPath,settings)=>{
+handleWithModels('analyze-with-model',async(e,modelPath,settings)=>{
   validateSender(e);
   if(serverBusy()||chatBusy()||tuneAbort)throw Error('Pare o servidor, a conversa ou o teste antes da análise.');
   const model=selectedModel(modelPath);requireLlama(model,'A análise pelo modelo');requireGenerative(model);
@@ -666,7 +673,7 @@ ipcMain.handle('analyze-with-model',async(e,modelPath,settings)=>{
   configuration.firstRun=false;save();
   return {prompt};
 });
-ipcMain.handle('tune',async(e,modelPath,settings,options: {budgetMinutes?: number; priority?: string; engineDir?: string}={})=>{
+handleWithModels('tune',async(e,modelPath,settings,options: {budgetMinutes?: number; priority?: string; engineDir?: string}={})=>{
   validateSender(e);
   // O teste procura o teto da máquina: qualquer modelo ao lado falsearia os números e pode derrubar os dois.
   const requireIdle=()=>{if(anythingRunning()||engineBusy)throw Error('Pare o servidor, a conversa, o revisor e o decisor antes do teste.');if(tuneAbort)throw Error('Já existe um teste em execução.');};
@@ -697,7 +704,7 @@ ipcMain.handle('tune',async(e,modelPath,settings,options: {budgetMinutes?: numbe
     if(tuned?.best)lastTune.set(model.path,tuned.best);return tuned;
   }finally{tuneAbort=null;}
 });
-ipcMain.handle('launch',async(e,modelPath,settings,options: {host?: string; parallel?: number; openBrowser?: boolean; keepHost?: boolean}={})=>{validateSender(e);return startServer(modelPath,settings,options);});
+handleWithModels('launch',async(e,modelPath,settings,options: {host?: string; parallel?: number; openBrowser?: boolean; keepHost?: boolean}={})=>{validateSender(e);return startServer(modelPath,settings,options);});
 // Sem settings, usa o perfil salvo do modelo para o tipo do motor do principal (tela Llama e API de controle).
 // persist:false (API de controle) não grava endereço nem sessões escolhidos na tela. keepHost: o endereço gravado está fora do
 // ar (Tailscale desligado, por exemplo) e este início usa outro só desta vez.
@@ -811,7 +818,7 @@ ipcMain.handle('set-role-engine',(e,role,dir)=>{
   configuration.roleEngines={...roleEngines.normalizeRoles(configuration.roleEngines),[role]:next};
   save();return state();
 });
-ipcMain.handle('decider-start',async(e,modelPath,options: any={})=>{validateSender(e);return startDecider(modelPath,options);});
+handleWithModels('decider-start',async(e,modelPath,options: any={})=>{validateSender(e);return startDecider(modelPath,options);});
 async function startDecider(modelPath: string,options: any={},persist=true) {
   if(deciderBusy())throw Error('O decisor já está em execução.');
   if(tuneAbort)throw Error('Aguarde o fim do teste de desempenho.');
@@ -914,7 +921,7 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
   } catch(error) {reviewerLogText(`\n[launcher] Falha ao iniciar o revisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw error;}
 }
 function stopReviewer(): Promise<void> {if(reviewerBusy())roleStatus.stopRequested('reviewer');const pending=starts.cancel('reviewer');reviewerProcess?.kill();stopApiOrigin('reviewer');return pending;}
-ipcMain.handle('reviewer-start',(e,modelPath,options: any={})=>{validateSender(e);return startReviewer(modelPath,options);});
+handleWithModels('reviewer-start',(e,modelPath,options: any={})=>{validateSender(e);return startReviewer(modelPath,options);});
 ipcMain.handle('reviewer-stop',e=>{validateSender(e);stopReviewer();return true;});
 
 // ---- Vigia dos modelos locais (regras em monitor.guardCheck, relógio em monitor.createGuard) ----
@@ -1203,8 +1210,8 @@ async function comboApply(name: string,choices: Record<string, string>={},overwr
   comboReplace(combos.touch(combo,'applied',new Date().toISOString()));
   return {plan,main,decider:d,reviewer:r};
 }
-ipcMain.handle('combinations-list',e=>{validateSender(e);return comboListState();});
-ipcMain.handle('combinations-save',async(e,name,note,current,replace=false)=>{validateSender(e);
+handleWithModels('combinations-list',e=>{validateSender(e);return comboListState();});
+handleWithModels('combinations-save',async(e,name,note,current,replace=false)=>{validateSender(e);
   const exists=comboList().some((c: any)=>c.name===String(name||'').trim());
   if(exists&&!replace)throw Error('Já existe uma combinação com esse nome.');
   const mainApi=isRemote(originConfig('chat'));
@@ -1218,12 +1225,12 @@ ipcMain.handle('combinations-save',async(e,name,note,current,replace=false)=>{va
   if(old){combo.usage=old.usage;combo.measurements=[...(old.measurements||[]),...combo.measurements].slice(-50);}
   comboStore(old?comboList().map((c: any)=>c.name===combo.name?combo:c):[...comboList(),combo]);
   return comboListState();});
-ipcMain.handle('combinations-plan',async(e,name,choices={})=>{validateSender(e);return comboPlan(comboFind(name),choices);});
-ipcMain.handle('combinations-apply',async(e,name,choices={},overwrite=false)=>{validateSender(e);await comboApply(name,choices,overwrite);save();return state();});
+handleWithModels('combinations-plan',async(e,name,choices={})=>{validateSender(e);return comboPlan(comboFind(name),choices);});
+handleWithModels('combinations-apply',async(e,name,choices={},overwrite=false)=>{validateSender(e);await comboApply(name,choices,overwrite);save();return state();});
 // Parar tudo durante a partida impede que os papéis seguintes subam.
 let comboCancel=false;
 // options: endereço e sessões que estão na tela; sem endereço escolhido, vale o gravado. As sessões gravadas na combinação valem mais.
-ipcMain.handle('combinations-start',async(e,name,choices={},overwrite=false,options: {host?: string; parallel?: number}={})=>{validateSender(e);
+handleWithModels('combinations-start',async(e,name,choices={},overwrite=false,options: {host?: string; parallel?: number}={})=>{validateSender(e);
   const applied=await comboApply(name,choices,overwrite);save();
   comboCancel=false;
   const step=async(label: string,run: ()=>Promise<any>)=>{if(comboCancel)throw Error('Partida interrompida por Parar tudo.');try{await run();}catch(err: any){throw Error(`${label} não subiu: ${err.message}`);}};
@@ -1245,8 +1252,8 @@ ipcMain.handle('combinations-stop',async e=>{validateSender(e);comboCancel=true;
   if(deciderBusy())await stopDecider();
   if(serverBusy())await stopServer();
   return state();});
-ipcMain.handle('combinations-measure',(e,name,m)=>{validateSender(e);comboReplace(combos.addMeasurement(comboFind(name),{...m,at:new Date().toISOString()}));return comboListState();});
-ipcMain.handle('combinations-delete',(e,name)=>{validateSender(e);comboFind(name);comboStore(comboList().filter((c: any)=>c.name!==name));return comboListState();});
+handleWithModels('combinations-measure',(e,name,m)=>{validateSender(e);comboReplace(combos.addMeasurement(comboFind(name),{...m,at:new Date().toISOString()}));return comboListState();});
+handleWithModels('combinations-delete',(e,name)=>{validateSender(e);comboFind(name);comboStore(comboList().filter((c: any)=>c.name!==name));return comboListState();});
 ipcMain.handle('combinations-export',async(e,names)=>{validateSender(e);
   const picked=comboList().filter((c: any)=>Array.isArray(names)&&names.includes(c.name));
   if(!picked.length)throw Error('Marque ao menos uma combinação.');
@@ -1255,13 +1262,13 @@ ipcMain.handle('combinations-export',async(e,names)=>{validateSender(e);
   const res=await dialog.showSaveDialog(win,{title:'Exportar combinações',defaultPath:exportDefaultPath('combinacoes'),filters:[{name:'JSON',extensions:['json']}]});
   if(res.canceled||!res.filePath)return null;
   fs.writeFileSync(res.filePath,combos.toFile(chosen));return {file:res.filePath,exported:chosen.length,errors};});
-ipcMain.handle('combinations-import-read',async e=>{validateSender(e);
+handleWithModels('combinations-import-read',async e=>{validateSender(e);
   const res=await dialog.showOpenDialog(win,{title:'Importar combinações',properties:['openFile'],filters:[{name:'JSON',extensions:['json']}]});
   if(res.canceled||!res.filePaths[0])return null;
   const stat=fs.statSync(res.filePaths[0]);if(stat.size>5*1024*1024)throw Error('Arquivo grande demais para ser de combinações.');
   const read=combos.fromFile(fs.readFileSync(res.filePaths[0],'utf8'));
   return {...read,status:comboStatus(read.combos),existing:comboList().map((c: any)=>c.name)};});
-ipcMain.handle('combinations-import',(e,list,decisions={})=>{validateSender(e);
+handleWithModels('combinations-import',(e,list,decisions={})=>{validateSender(e);
   // Nomes de arquivo viram caminhos desta máquina já aqui: aplicar a combinação salva (versões antigas) não resolve nada.
   const find=localFileFinder(profileModels()),notFound: {name: string; files: string[]}[]=[];
   const incoming=(Array.isArray(list)?list:[]).map((c: any)=>{const n=combos.normalize(c);delete n.usage;
@@ -1353,14 +1360,14 @@ ipcMain.handle('assistant-download',async(e,id)=>{
   return assistantState();
 });
 // A conta do card: não inicia nada.
-ipcMain.handle('reviewer-check',async(e,modelPath,options: any={})=>{
+handleWithModels('reviewer-check',async(e,modelPath,options: any={})=>{
   validateSender(e);requireLlamaReady();
   const model=selectedModel(modelPath);review.requireModel(model);
   const dir=roleEngineDir('reviewer');
   return planner.reviewer(model,options,savedProfile(model,dir),await planner.snapshot([],dir),undefined,dir);
 });
 ipcMain.handle('copy-reviewer-endpoint',e=>{validateSender(e);if(!reviewerActive)throw Error('Inicie o revisor primeiro.');clipboard.writeText(reviewerActive.endpoint);return reviewerActive.endpoint;});
-ipcMain.handle('suggest-trio',async e=>{
+handleWithModels('suggest-trio',async e=>{
   validateSender(e);requireLlamaReady();
   if(tuneAbort||starts.any())throw Error('Aguarde o início ou o teste em andamento.');
   if(conversation||serverContainer)throw Error('Pare a conversa integrada e o vLLM antes de pedir a sugestão: o launcher não mede a memória deles.');
@@ -1379,7 +1386,7 @@ function openConversation(model: any,admitted: any) {
   if(admitted.result)send('chat-output',{stream:'stderr',text:memoryLine(admitted.result)});
   return session;
 }
-ipcMain.handle('start-chat',async(e,modelPath,settings)=>{
+handleWithModels('start-chat',async(e,modelPath,settings)=>{
   validateSender(e);
   if(serverBusy()||chatBusy())throw Error('Pare a execução atual antes de iniciar outra.');
   if(tuneAbort)throw Error('Aguarde o fim do teste de desempenho.');
@@ -1394,7 +1401,7 @@ ipcMain.handle('start-chat',async(e,modelPath,settings)=>{
   configuration.firstRun=false;save();return true;
 });
 const CLOUD_MAIN_NO_CLI='O Principal remoto (API ou CLI) não tem terminal CLI nem interface de navegador.';
-ipcMain.handle('open-cli-terminal',async(e,modelPath,settings)=>{
+handleWithModels('open-cli-terminal',async(e,modelPath,settings)=>{
   validateSender(e);
   if(apiOrigins.chat||isRemote(originConfig('chat')))throw Error(CLOUD_MAIN_NO_CLI);
   if(serverBusy()||chatBusy()||tuneAbort)throw Error('Pare o servidor, a conversa ou o teste antes de abrir o terminal.');
@@ -1583,7 +1590,7 @@ async function refreshControlApi() {
   if(controlServer){controlError=null;return;}
   try {
     controlServer=await control.createControlServer({token:()=>control.resolveToken(controlTokenPath()).token,
-      handlers:{models:()=>control.catalog(allModels()),servers:controlServers,start:controlStart,stop:controlStop,quit:()=>app.quit()}});
+      handlers:{models:async()=>{await catalog.refresh();await catalog.ready();return control.catalog(allModels());},servers:controlServers,start:controlStart,stop:controlStop,quit:()=>app.quit()}});
     sockets.watch(controlServer,'control');
     controlError=null;
   } catch(error) {controlError=error.code==='EADDRINUSE'?`A porta ${control.PORT} já está em uso por outro programa.`:String(error.message||error);}
