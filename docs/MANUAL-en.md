@@ -514,6 +514,17 @@ Whoever receives a link or command with access can use the model, but cannot rea
 
 In **Settings > 07 · API de controle**, the **Ativar a API de controle local** box lets another program on this computer (such as DepTriagem, formerly DevTools) list models, start and stop the main server, the reviewer and the decider, and close the launcher through `http://127.0.0.1:8787`. Requests need the control token: copy it with **Copiar token** or set the `DEPTRIAGEM_LAUNCHER_TOKEN` variable (the old name, `DEVTOOLS_LAUNCHER_TOKEN`, is still accepted). Services started this way listen only on `127.0.0.1` and use the saved profile unless the request sets another device, context or memory split. The full contract is in section 11 of the **Integration guide**.
 
+### Fragmented memory (Linux)
+
+After hours of uptime, Linux can end up with its free memory split into small pieces. On one measured machine, the same model dropped from 74 to 66 tok/s and went back to 78 after the memory was reorganized. That is a single case: on other machines and models the effect may be smaller or absent.
+
+- **Warning:** the **Llama** screen warns when less than 50% of free memory is in large blocks (2 MB or more). The warning does not stop you from starting the model. It does not appear when almost all available memory is file cache, because the number means little then. The 50% limit is provisional.
+- **Monitor:** the **Memória e CPU** (Memory and CPU) card shows this number and the **Reorganizar memória** (Reorganize memory) button.
+- **Reorganizar memória:** stop the models first. The system asks for the administrator password in its own window; the launcher never sees it. The first step keeps the file cache. If memory is still fragmented, **Limpar o cache e reorganizar** (Clear the cache and reorganize) appears; it is what was tested in the measurement above, but makes the next model load slower, especially from a hard disk.
+- **Without the password window** (common in remote access), use **Copiar comando** (Copy command) and paste it in a terminal.
+
+Memory fragments again with use. The feature does not exist on Windows, macOS or in containers. With `--no-window`, the warning goes only to the log.
+
 ### Run without a window (server, VPS or container)
 
 Start it from a terminal with `--sem-tela` (or `--no-window`): no window opens, and the control API is on for that run only.

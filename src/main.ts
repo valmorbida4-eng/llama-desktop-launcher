@@ -11,6 +11,7 @@ const crypto=require('node:crypto');
 const {spawn}=require('node:child_process');
 import {resolveVideoLocal} from './video_local';
 const hostMemory=require('./host_memory');
+const fragmentation=require('./memory_fragmentation');
 const runHints=require('./run_hints');
 const engineDevices=require('./engine_devices');
 const strataLaunch=require('./strata_launch');
@@ -123,11 +124,13 @@ const roleStatus=createRoleStatus();
 // Início de uma função com a situação registrada: erro fica no selo (vermelho); cancelar não é falha.
 async function startRole<T>(role: OriginRole,task: (signal: AbortSignal)=>Promise<T>): Promise<T> {
   if(!starts.has(role))roleStatus.starting(role);
+  // Lida antes da carga e escrita no log depois: iniciar limpa o log. Sem tela, sai também no terminal, já no início.
+  const fragmented=isRemote(originConfig(role))?'':fragmentation.warning(fragmentation.state());if(fragmented&&headless)console.log(`[launcher] ${fragmented}`);
   try{return await starts.run(role,task);}
   catch(error: any){
     if(error?.message!=='Início cancelado.'&&!starts.has(role)){roleStatus.startFailed(role,String(error?.message||error));send('control-changed',null);}
     throw error;
-  }
+  } finally {if(fragmented)guardLog(role,fragmented);}
 }
 const planner=createPlanner({engineDir:()=>configuration.engineDir,supportsMoeCache:async(dir: string)=>!!(roleEngines.samePath(dir,configuration.engineDir)?await refreshBuild():await buildFor(dir))?.moeCache});
 let win: import('electron').BrowserWindow | null,server: any=null,proxy: any=null,active: any=null,conversation: any=null,apiChat: {chat: any,target: 'principal'|'conjunto',sending: boolean}|null=null,tuneAbort: AbortController | null=null,configuration: any,configPath: string;
@@ -1815,10 +1818,24 @@ ipcMain.handle('monitor-snapshot',async e=>{
   const byPort=new Map(servers.map(s=>[s.port,s]));
   const connections=sample.connections.map((c: any)=>({...c,role:byPort.get(c.localPort)?.role||null,label:byPort.get(c.localPort)?.label||`porta ${c.localPort}`}));
   const processes=sample.processes.map((p: any)=>({...p,role:(owned.get(p.pid) as any)?.role||null,label:(owned.get(p.pid) as any)?.label||'Externo ao launcher'}));
-  return {at:new Date(at).toISOString(),platform:process.platform,note,ram:sample.ram,cpu:sample.cpu,adapters:sample.adapters,processes,connections,slots,slotErrors,
+  return {at:new Date(at).toISOString(),platform:process.platform,note,fragmentation:fragmentation.state(),ram:sample.ram,cpu:sample.cpu,adapters:sample.adapters,processes,connections,slots,slotErrors,
     servers:servers.map(({key,...rest})=>rest),conjunto:conjunto?{endpoint:conjuntoActive.endpoint,jobs:conjunto.jobs()}:null,
     origins:ORIGIN_ROLES.filter(role=>apiOrigins[role]&&activeOf(role)).map(role=>({role,label:ORIGIN_LABELS[role],provider:activeOf(role).sourceLabel,model:activeOf(role).sourceModel,jobs:apiOrigins[role].jobs(),lastUsage:originUsage[role]})),proxied:sockets.list(),control:controlServer?{address:`http://${control.HOST}:${control.PORT}`}:null};
 });
+// Memória fragmentada (Linux): o índice é lido sem root; reorganizar pede a senha pela janela do sistema.
+ipcMain.handle('memory-fragmentation',e=>{validateSender(e);const now=fragmentation.state();return {...now,warning:anythingRunning()?'':fragmentation.warning(now)};});
+let memoryCommand: string|null=null;
+ipcMain.handle('memory-reorganize',async(e,mode)=>{
+  validateSender(e);
+  if(anythingRunning()||tuneAbort||engineBusy||updateBusy)throw Error('Pare os modelos em execução antes de reorganizar a memória.');
+  const external=fragmentation.externalEngine();if(external)throw Error(`Feche antes o motor aberto fora do launcher: ${external}.`);
+  // Na fila dos inícios: nenhum modelo começa a carregar no meio da reorganização.
+  const result=await starts.run('memory',()=>fragmentation.reorganize(mode));
+  memoryCommand=result.command||null;
+  if(result.action==='done')log(`\n[launcher] Memória reorganizada: de ${Math.round(result.before.index*100)}% para ${Math.round((result.after.index??0)*100)}% em blocos grandes.\n`);
+  return result;
+});
+ipcMain.handle('copy-memory-command',e=>{validateSender(e);if(!memoryCommand)return false;clipboard.writeText(memoryCommand);return true;});
 ipcMain.handle('monitor-drop-connection',(e,id)=>{validateSender(e);if(!Number.isSafeInteger(id))throw Error('Conexão inválida.');if(!sockets.drop(id))throw Error('A conexão já foi encerrada.');return true;});
 ipcMain.handle('monitor-erase-slot',async(e,role,id)=>{
   validateSender(e);const target=launcherServers().find(s=>s.role===role&&s.slots);

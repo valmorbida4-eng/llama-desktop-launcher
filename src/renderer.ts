@@ -12,7 +12,7 @@ function showView(view){
   $('nav-models').classList.toggle('active',view==='models');
   $('nav-settings').classList.toggle('active',view==='settings');
   $('nav-monitor').classList.toggle('active',view==='monitor');
-  monitorTick();
+  monitorTick();if(view==='llama')showMemoryWarning();
 }
 function message(text,error=false){const box=currentView==='onboarding'?$('onboarding-message'):currentView==='settings'?$('settings-message'):currentView==='monitor'?$('monitor-message'):$('message');box.textContent=text;box.classList.toggle('error',error);}
 async function action(fn){try{await fn();}catch(e){message(plainError(e),true);}}
@@ -273,7 +273,7 @@ function showAddresses(result){
 function showConnection(result){$('sharing-controls').hidden=!result?.sharingEndpoint;$('sharing-endpoint').textContent=result?.sharingEndpoint?'API compartilhada: '+result.sharingEndpoint:'';$('connection').hidden=!result;const cloudRole=['reviewer','decider'].map(k=>snapshot?.[k]?.active).find(a=>(a?.origin==='api'||a?.origin==='cli')&&a.scope&&a.scope!=='Local'),fwSource=result&&result.scope!=='Local'?result:cloudRole;$('firewall-controls').hidden=snapshot?.platform!=='win32'||!fwSource;$('runtime-values').hidden=!result?.runtime||!Object.keys(result.runtime).length;if(result?.runtime){const r=result.runtime,parts=[r.context?`contexto ${r.context}`:'',r.gpuLayers?`camadas na GPU ${r.gpuLayers}`:'',r.slots?`sessões ${r.slots}`:'',r.ubatch?`microbatch ${r.ubatch}`:'',r.kvTokens?`cache KV ${r.kvTokens} tokens`:'',r.concurrency?`concorrência máxima ${r.concurrency}x`:''].filter(Boolean);$('runtime-values').textContent=parts.length?`Em uso: ${parts.join(' · ')}`:'';}
   if(result)showAddresses(result);
   if(fwSource)$('firewall-range').value=fwSource.scope==='Tailscale'?'100.64.0.0/10':fwSource.host.split('.').slice(0,3).join('.')+'.0/24';}
-async function refresh(preferred?: string){snapshot=await window.llama.state();const s=snapshot;renderAudio(s);$('app-version').textContent='· v'+s.appVersion;$('update-check').checked=s.config.updateCheck!==false;showUpdate(s.update);const old=preferred||s.config.selectedModelPath||$('model').value;
+async function refresh(preferred?: string){snapshot=await window.llama.state();const s=snapshot;showMemoryWarning();renderAudio(s);$('app-version').textContent='· v'+s.appVersion;$('update-check').checked=s.config.updateCheck!==false;showUpdate(s.update);const old=preferred||s.config.selectedModelPath||$('model').value;
   renderOnboarding(s);renderConjunto(s);
   if(currentView===null)showView(s.config.firstRun?'onboarding':(!anyEngineReady(s)||(!s.models.length&&!s.modelsLoading)||!s.config.selectedModelPath)?'settings':'llama');
   $('memory').textContent=bytes(s.hardware.memoryBytes);$('cpu').textContent=`${s.hardware.logicalCores} threads`;$('models-memory').textContent=bytes(s.hardware.memoryBytes);$('models-cpu').textContent=`${s.hardware.logicalCores} threads`;$('local-count').textContent=String(s.models.length);
@@ -507,6 +507,30 @@ $('main-device-auto').onclick=async()=>{
     fillEngineSelects();message('Dispositivo em Automático no perfil deste modelo.');
   }catch(e){message(e.message,true);}finally{$('main-device-auto').disabled=false;}
 };
+// Memória fragmentada (Linux). O aviso não bloqueia nada; a leitura é só de /proc, barata.
+let memoryBusy=false;
+const percentText=(v: number|null)=>v==null?'—':`${Math.round(v*100)}%`;
+async function showMemoryWarning(){
+  if(snapshot?.platform!=='linux')return;
+  try{const f=await window.llama.memoryFragmentation();$('memory-warning').hidden=!f.warning;$('memory-warning-text').textContent=f.warning;}catch{$('memory-warning').hidden=true;}
+}
+const MEMORY_BUTTONS=['memory-warning-fix','monitor-memory-fix','memory-full'];
+async function reorganizeMemory(mode: 'compact'|'full'){
+  if(memoryBusy)return;memoryBusy=true;for(const id of MEMORY_BUTTONS)$(id).disabled=true;
+  message('Aguardando a senha do sistema para reorganizar a memória…');
+  try{
+    const r=await window.llama.memoryReorganize(mode),still=r.action==='done'&&r.after.low;
+    const text=r.action==='done'?`Memória reorganizada: de ${percentText(r.before.index)} para ${percentText(r.after.index)} em blocos grandes.`:r.message;
+    const more=still&&mode==='compact';
+    $('memory-result').hidden=r.action==='cancelled';$('memory-result').className=`resources ${r.action==='failed'?'no':still?'tight':'ok'}`;
+    $('memory-result-text').textContent=text+(more?' Ainda está fragmentada. Limpar o cache de arquivos pode ajudar, mas a próxima carga de modelo pode demorar.':'');
+    $('memory-full').hidden=!more;$('memory-copy').hidden=!r.command;
+    if(more||r.command)showView('monitor');message(text,r.action==='failed');
+  }catch(e){message(e.message,true);}
+  finally{memoryBusy=false;for(const id of MEMORY_BUTTONS)$(id).disabled=false;showMemoryWarning();if(currentView==='monitor')monitorTick(true);}
+}
+$('memory-warning-fix').onclick=$('monitor-memory-fix').onclick=()=>reorganizeMemory('compact');$('memory-full').onclick=()=>reorganizeMemory('full');
+$('memory-copy').onclick=async()=>{if(await window.llama.copyMemoryCommand())message('Comando copiado. Cole no terminal; ele pede a senha de administrador.');};
 function loadRoleDevices(s: any,role: Role|'main'){
   const dir=role==='main'?String(s.config?.engineDir||''):roleEngineDir(s,role),entry=roleDevices[role];
   if(entry.dir!==dir){entry.dir=dir;entry.list=null;}
@@ -981,7 +1005,8 @@ function tile(title,value,detail,ratio){const box=document.createElement('div');
 function emptyRow(body,cols,text){const r=document.createElement('tr');const td=cell(r,text);td.colSpan=cols;td.style.textAlign='left';body.appendChild(r);}
 function renderMonitor(m){
   $('monitor-time').textContent=`Lido às ${new Date(m.at).toLocaleTimeString()}`;$('monitor-note').textContent=m.note||'';
-  const res=$('monitor-resources');res.replaceChildren();
+  const res=$('monitor-resources'),frag=m.fragmentation;res.replaceChildren();
+  $('monitor-memory').hidden=!frag?.supported;if(frag?.supported)$('monitor-memory-text').textContent=`Memória livre em blocos grandes: ${percentText(frag.index)} de ${mb(frag.freeMiB)} livres.${frag.low&&!frag.warn?' Quase tudo está em cache de arquivos; este número diz pouco agora.':frag.warn?' Está fragmentada.':''}`;
   if(m.ram)res.appendChild(tile('RAM',`${mb(m.ram.used)} de ${mb(m.ram.total)}`,null,m.ram.used/m.ram.total));
   if(m.cpu!=null)res.appendChild(tile('CPU',`${Math.round(m.cpu)}%`,null,m.cpu/100));
   for(const a of m.adapters){const parts=[a.total>0?`de ${mb(a.total)}`:null,a.shared!=null?`compartilhada em uso ${mb(a.shared)}`:null,a.util!=null?`uso ${Math.round(a.util)}%`:null].filter(Boolean);res.appendChild(tile(a.name,a.dedicated!=null?`${mb(a.dedicated)} dedicada`:a.util!=null?`${Math.round(a.util)}% em uso`:'—',parts.join(' · ')||null,a.total>0&&a.dedicated!=null?a.dedicated/a.total:a.util!=null?a.util/100:null));}
