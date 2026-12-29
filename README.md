@@ -106,6 +106,7 @@ As versões oficiais de Linux são construídas em Ubuntu; a compatibilidade com
 
 ## Histórico de versões
 
+- **v0.53.0:** novo **Revezamento**: o Principal e o Revisor se alternam na mesma conversa. O Revisor confere a resposta, o Principal corrige e, se os dois não couberem juntos na placa, o launcher descarrega um para carregar o outro. Dá para passar a vez por botão ou ligar a revisão automática, com até 3 voltas. Os manuais ganham as seções do revezamento, do Monitor e do vigia.
 - **v0.52.0:** novo campo **Leitura de imagens** no perfil de cada modelo: ligada na GPU, na CPU ou desligada, para liberar memória da placa. Vale no llama.cpp, no Strata e no PolyStrata, para o Principal e o Revisor.
 - **v0.51.0:** no Linux, o launcher avisa quando a memória RAM livre está fragmentada, o que pode deixar o modelo mais lento, e o botão **Reorganizar memória** corrige pedindo a senha pela janela do sistema. O aviso não impede de iniciar o modelo, e o **Monitor** mostra o número a qualquer momento.
 - **v0.50.1:** quando o perfil do Principal ou o ajuste do Decisor aponta para uma placa que o motor não tem, o launcher diz qual é e oferece **Usar Automático**, em vez de falhar sem motivo. Se o motor fecha ao iniciar, a mensagem traz a linha de erro dele. Na conversa do Strata, do PolyStrata e dos outros motores que usam a página do launcher, cada mensagem mostra o horário, a duração aparece em minutos e o tempo vai contando durante a resposta.

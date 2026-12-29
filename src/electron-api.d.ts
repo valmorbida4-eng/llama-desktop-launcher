@@ -64,6 +64,9 @@ interface RendererApi {
   openInVoz(key: string): Promise<{ engine: string; label: string }>;
   conjuntoStart(opts: { useDecider: boolean; useReviewer: boolean }): Promise<any>;
   conjuntoStop(): Promise<any>;
+  relayStart(opts: { main: { modelPath: string; host: string; parallel: number; keepHost: boolean }; reviewer: { modelPath: string; options: any } }): Promise<any>;
+  relayOpen(): Promise<any>;
+  relayStop(): Promise<any>;
   conjuntoCopyEndpoint(): Promise<string>;
   copyConjuntoSetup(application: string, format: 'bash' | 'powershell' | 'config'): Promise<boolean>;
   monitorCancelConjunto(id: number): Promise<boolean>;

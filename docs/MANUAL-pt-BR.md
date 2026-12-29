@@ -1,25 +1,27 @@
 # Manual de uso — Llama Desktop Launcher
 
-Versão 0.9.0 · Português (Brasil)
+Versão 0.53.0 · Português (Brasil)
 
 Este é o primeiro de três guias. O **Guia de integração** (`INTEGRATION-pt-BR`) explica como conectar OpenCode, outros clientes e seus próprios aplicativos à API. O **Guia de diagnóstico** (`DIAGNOSTICS-pt-BR`) reúne problemas comuns, mensagens do aplicativo e o relatório para suporte. Os três estão no rodapé do aplicativo e na pasta `docs/` do repositório.
 
 ## 1. O que o aplicativo faz
 
-O Llama Desktop Launcher prepara e inicia um servidor de modelos de linguagem no seu computador e o expõe como uma API compatível com OpenAI. Ele trabalha com três motores:
+O Llama Desktop Launcher prepara e inicia um servidor de modelos de linguagem no seu computador e o expõe como uma API compatível com OpenAI. Ele trabalha com estes motores:
 
 - **[llama.cpp](https://github.com/ggml-org/llama.cpp)** (versão testada `b12359`) para arquivos **GGUF**. É o motor principal: tem conversa integrada, CLI no terminal, sugestão de ajustes e benchmark.
 - **[vLLM](https://github.com/vllm-project/vllm)** `0.34.0` para **pastas Hugging Face** (`config.json` e pesos `.safetensors`, incluindo AWQ e GPTQ). Roda no Linux por um ambiente Python do launcher e no Windows pelo Docker Desktop.
 - **[Strata](https://github.com/Niko1221/Strata) e [PolyStrata](https://github.com/simplexai-labs/PolyStrata)** para os modelos que esses projetos instalam. Você instala com o instalador oficial deles, e o launcher só inicia o servidor.
+- **Basalt e NInfer**, só em placas NVIDIA Blackwell, compilados ou baixados por você (seção 7).
 
 Você escolhe o acesso: somente este computador, rede interna (LAN) ou Tailscale. Fora do próprio computador, a API exige uma chave, e você pode compartilhar o modelo com links e comandos que podem ser revogados.
 
 O instalador do aplicativo **não inclui modelos nem motores**. O llama.cpp é baixado pelo próprio aplicativo; o vLLM e o Strata têm preparação própria (seções 6 e 7).
 
-A interface tem três telas, acessíveis pela navegação no topo:
+A interface tem quatro telas, acessíveis pela navegação no topo:
 
 - **Llama:** escolher o modelo, iniciar o servidor, o revisor e o decisor, conversar e copiar as configurações dos clientes.
 - **Modelos:** recomendações pelo seu hardware e links para encontrar modelos de cada motor.
+- **Monitor:** memória, processos, pedidos e conexões dos modelos no ar.
 - **Configurações:** motores, pastas de modelos, perfis (exportar e importar), atualizações, diagnóstico e, no Windows, as regras de firewall criadas pelo launcher.
 
 A versão do launcher aparece no cabeçalho, ao lado de “llama.cpp no seu computador”. A versão de cada motor é independente.
@@ -76,7 +78,7 @@ Roteiro sugerido:
 3. **Obtenha um modelo.** A tela **Modelos** mostra o que cabe no seu hardware e abre a busca no Hugging Face. Baixe pelo navegador para uma das pastas e clique em **Atualizar lista**.
 4. **Selecione o modelo** na tela **Llama** e clique em **Conversar aqui** (GGUF) ou **Iniciar servidor**.
 
-A janela não tem menu nativo (Arquivo, Editar…): tudo fica nas abas **Llama**, **Modelos** e **Configurações**. O botão de tema no canto superior direito alterna entre **Sistema** (segue o Windows), **Claro** e **Escuro**; a escolha fica salva neste computador. Ao lado dele, os botões **−**, **100%** e **+** mudam o zoom da interface entre 50% e 200% (também com Ctrl + +, Ctrl + -, Ctrl + 0 ou Ctrl + roda do mouse); o zoom fica salvo nas configurações e volta igual ao reabrir. Em cada card, a seta ▸ ao lado do título abre a descrição.
+A janela não tem menu nativo (Arquivo, Editar…): tudo fica nas abas **Llama**, **Modelos**, **Monitor** e **Configurações**. O botão de tema no canto superior direito alterna entre **Sistema** (segue o Windows), **Claro** e **Escuro**; a escolha fica salva neste computador. Ao lado dele, os botões **−**, **100%** e **+** mudam o zoom da interface entre 50% e 200% (também com Ctrl + +, Ctrl + -, Ctrl + 0 ou Ctrl + roda do mouse); o zoom fica salvo nas configurações e volta igual ao reabrir. Em cada card, a seta ▸ ao lado do título abre a descrição.
 
 **Cartões recolhíveis.** Em **Configurações**, **Modelos** e **Monitor**, clique no título de um cartão para abrir ou recolher. Em Configurações todos começam recolhidos; **Abrir tudo** e **Recolher tudo**, no alto da tela, mudam todos de uma vez. Em Modelos, só **Comece por aqui** começa aberto, e a lista **Modelos encontrados nestas pastas** fica recolhida, com o número de modelos no título. O cartão de áudio fica no fim da tela, depois de **Prompt pronto**, e sempre abre recolhido. No Monitor todos começam abertos e também têm **Abrir tudo** e **Recolher tudo**. O launcher lembra o que você abriu ou recolheu (menos o áudio). Atalhos que levam a um cartão, como **Abrir motor** nos Primeiros passos, abrem o cartão antes de rolar até ele.
 
@@ -287,6 +289,39 @@ Um decisor muito pequeno (arquivo de até 256 MiB, como o Julia-1) é sugerido s
 
 Com outro modelo do launcher carregado, o principal, a conversa, a CLI e o decisor também passam pela checagem. Nesse caso o principal pode iniciar com menos camadas na GPU para caber ao lado dos outros; o perfil salvo não muda. Os inícios acontecem um de cada vez: o seguinte espera o anterior terminar de carregar, e **Parar** cancela um início que está na fila. A checagem é uma foto do momento: não conta programas abertos depois, nem modelos na CLI do terminal separado.
 
+### Revezamento: Principal e Revisor na mesma conversa
+
+Para quem tem pouca memória na placa: o card **Principal e Revisor, um de cada vez** abre uma conversa em que os dois modelos se revezam. O Principal responde, o Revisor confere e o Principal corrige. Se os dois não couberem juntos, o launcher descarrega um para carregar o outro, e cada modelo usa a placa inteira na sua vez.
+
+1. Escolha o modelo do Principal e, no card **Modelo revisor**, o modelo e o contexto do Revisor. Não é preciso iniciar nenhum dos dois.
+2. No card do revezamento, clique em **Abrir conversa em revezamento**. A página abre no navegador e acompanha a carga do Principal.
+3. Faça a pergunta. Quando a resposta terminar, clique em **Passar para o Revisor**: ele lê a conversa, lista os problemas e termina com **VEREDITO: APROVADO** ou **VEREDITO: CORRIGIR**.
+4. Clique em **Corrigir com o Principal** para ele voltar e escrever a resposta final.
+
+Acima da caixa de mensagem ficam os controles:
+
+- **Principal** e **Revisor:** mostram quem está na vez. Clique no outro para passar a vez sem pedir revisão; as próximas mensagens vão para ele.
+- **Revisão automática:** com 1, 2 ou 3 voltas, cada resposta do Principal passa sozinha pelo Revisor e volta para correção. Para antes se o Revisor aprovar, e o Principal fica na vez no fim.
+- **Parar** interrompe a resposta ou a troca em andamento. Se a troca parar depois de um modelo ter saído da placa, clique em quem deve voltar.
+
+Cada resposta mostra a função e o nome do modelo que a escreveu.
+
+**Tempo:** cada troca recarrega o modelo e relê a conversa. Vai de segundos, em modelos pequenos, a mais de um minuto em arquivos de 20 GB ou mais; com uma volta automática são pelo menos duas trocas. Quando os dois cabem com folga na placa, ninguém é descarregado e a troca é imediata. No Strata e no PolyStrata a conta de memória não existe, então é sempre um de cada vez, a menos que você já tenha iniciado os dois.
+
+**Cuidados:**
+
+- A conversa precisa caber no contexto de quem vai ler. Se não couber, a página avisa antes de trocar: use **Compactar** ou aumente o contexto do Revisor.
+- Um modelo que não lê imagens recebe só o nome da imagem anexada. No llama.cpp, o Revisor só lê imagens com **Leitura de imagens** ligada no perfil dele.
+- Se um modelo parar no meio (pelo vigia, por falta de memória, ou por falha), a conversa mostra o motivo. Feche outros programas e clique na função para carregá-la de novo.
+- O Revisor também erra. Confira a correção quando o assunto for importante.
+- Ao trocar, quem estiver usando o Principal ou o Revisor por outro programa perde a conexão.
+- Um modelo por **API** ou **CLI** pode entrar no revezamento: inicie-o antes. Ele não ocupa a placa.
+- A página funciona só neste computador, e as conversas ficam salvas no navegador (porta 8420 em diante). O modo conjunto precisa estar desligado.
+
+**Desligar** encerra a página e deixa carregado o modelo que estava na vez. **Parar tudo**, nas Combinações, encerra também o revezamento.
+
+**Revezamento ou modo conjunto?** O revezamento é uma conversa no navegador, com um modelo de cada vez, em que você acompanha cada etapa. O modo conjunto dá um endereço para outros programas e exige os modelos carregados ao mesmo tempo.
+
 ### Modo conjunto: um endereço para as três funções
 
 O card **Decisor, Principal e Revisor juntos** liga um quarto servidor, sem modelo, que dá a clientes como OpenCode e Aider um endereço só. Cada pedido passa pelas funções já iniciadas e volta como uma resposta única, conferida quando preciso. O modelo publicado é `conjunto`, na primeira porta livre entre 8200 e 8209. O Principal e as funções marcadas precisam estar rodando; se faltar alguma, a mensagem diz qual iniciar (a faixa **Combinações** tem **Iniciar tudo**).
@@ -348,12 +383,12 @@ Cada card de função (Principal, Revisor e Decisor) tem o seletor **Origem**: *
 
 ### Página de conversa e ferramentas do modelo
 
-Strata, PolyStrata e vLLM não têm interface própria de conversa. Para eles, **Abrir no navegador** abre a página de conversa do launcher. O llama.cpp continua com a interface dele.
+Strata, PolyStrata e vLLM não têm interface própria de conversa. Para eles, **Abrir no navegador** abre a página de conversa do launcher. O llama.cpp continua com a interface dele, menos no **Revezamento**, que usa a página do launcher com qualquer motor.
 
 Na página de conversa:
 
 - **Cabeçalho:** mostra o modelo que o motor está rodando. Se ele foi trocado fora do launcher, aparece também com qual modelo o launcher iniciou (`<rodando> · iniciado como <iniciado>`).
-- **Conversas:** ficam salvas no navegador. A página abre sempre no mesmo endereço local (porta 8300 em diante no llama.cpp, 8340 no Strata e 8380 no vLLM), então as conversas continuam lá depois de reiniciar o servidor ou o launcher.
+- **Conversas:** ficam salvas no navegador. A página abre sempre no mesmo endereço local (porta 8300 em diante no llama.cpp, 8340 no Strata, 8380 no vLLM e 8420 no revezamento), então as conversas continuam lá depois de reiniciar o servidor ou o launcher.
 - **Anexar:** textos, código, PDF e, quando o modelo aceita, imagens.
 - **Compactar** pede ao modelo um resumo da conversa. Dali em diante ele recebe o resumo e a última troca, e sobra contexto. **Limpar contexto** faz o modelo esquecer o que veio antes, sem resumo. Nos dois casos, a conversa inteira continua na tela, com uma linha no ponto da mudança; **Desfazer** devolve ao modelo o que estava acima. O resumo pode perder detalhes: confira em **Ver o resumo**.
 - **Exportar** salva a conversa em Markdown. **Ajustes** guarda temperatura, limite de resposta e perfis de instrução. Com **Máximo de tokens na resposta** vazio, a resposta pode usar o que sobrar do contexto. O launcher informa o limite ao modelo e pede que ele divida em partes o que não couber numa resposta; para receber a parte seguinte, peça para continuar. Alguns modelos não seguem esse pedido: se a resposta for cortada mesmo assim, use **Continuar**, embaixo dela.
@@ -515,6 +550,12 @@ Quem recebe um link ou comando com acesso pode usar o modelo, mas não acessa os
 ### API de controle local
 
 Em **Configurações > 07 · API de controle**, a caixa **Ativar a API de controle local** deixa outro programa deste computador (como o DepTriagem, antigo DevTools) listar os modelos, iniciar e parar o servidor principal, o revisor e o decisor e fechar o launcher, por `http://127.0.0.1:8787`. Os pedidos precisam do token de controle: copie-o com **Copiar token** ou defina a variável `DEPTRIAGEM_LAUNCHER_TOKEN` (o nome antigo, `DEVTOOLS_LAUNCHER_TOKEN`, ainda é aceito). Os serviços iniciados assim escutam só em `127.0.0.1` e usam o perfil salvo, a menos que o pedido traga outro dispositivo, contexto ou divisão de memória. O contrato completo está na seção 11 do **Guia de integração**.
+
+### Monitor e vigia
+
+A tela **Monitor** mostra memória e CPU, cada processo com a RAM e a VRAM que ocupa, os pedidos em andamento com os tokens por segundo, os clientes conectados, as funções de nuvem e o modo conjunto. Dela dá para cancelar pedidos, derrubar conexões e encerrar um servidor.
+
+O **vigia** (**Configurações > 12 · Vigia**) vem ligado. Enquanto há modelo local no ar, ele confere a cada poucos segundos a RAM, a VRAM, a temperatura da placa e o driver de vídeo. No limite, para primeiro o Revisor, depois o Decisor e, se continuar crítico, o Principal. A função parada por ele fica com o selo **Parado pelo vigia**. Os limites podem ser mudados no mesmo cartão; 0 desliga aquela checagem.
 
 ### Memória fragmentada (Linux)
 
