@@ -5,6 +5,7 @@
 // combinations também usa portableArgs/resolveArgs: por isso o require dela é feito sob demanda (evita ciclo).
 const combos=()=>require('./combinations');
 
+const strataRun=require('./strata_run');
 const FORMAT='llama-launcher-perfis',VERSION=1;
 const SECRET_FLAGS=['--api-key','--api-key-file','--hf-token'];
 const ABSOLUTE=/^(?:[A-Za-z]:[\\/]|\\\\|\/)/;
@@ -127,7 +128,7 @@ function portableList(list: any): string[] {
   return out;
 }
 
-const engineOf=(modelPath: string,motor: string)=>STRATA_FILE.test(baseName(modelPath))?'strata':motor==='vllm'?'vllm':'llamacpp';
+const engineOf=(modelPath: string,motor: string)=>STRATA_FILE.test(baseName(modelPath))?'strata':['vllm','basalt','ninfer'].includes(motor)?motor:'llamacpp';
 
 function toFile(input: {store: any; models: any[]; machine: any; sessions: number; strataConfig: (modelPath: string)=>any; exportedAt: string}): string {
   const {modelRef}=combos();
@@ -147,6 +148,7 @@ function toFile(input: {store: any; models: any[]; machine: any; sessions: numbe
       if(ajustes.draftModel){ajustes.draftModel=baseName(ajustes.draftModel);add(ajustes.draftModel);}
       if(ajustes.extraArgs){const r=portableArgs(ajustes.extraArgs);ajustes.extraArgs=r.args;r.files.forEach(add);if(!r.args)delete ajustes.extraArgs;}
       if(ajustes.extraEnv){ajustes.extraEnv=portableEnv(ajustes.extraEnv);if(!ajustes.extraEnv)delete ajustes.extraEnv;}
+      if(ajustes.strataEnv){ajustes.strataEnv=strataRun.portableEnv(strataRun.parseEnv(ajustes.strataEnv));if(!ajustes.strataEnv)delete ajustes.strataEnv;}
       const entry: any={modelo,motor,ajustes,arquivos};
       if(engine==='strata'){
         const cfg=input.strataConfig?.(modelPath);
@@ -194,7 +196,7 @@ function fromFile(text: string): {origem: any; perfis: any[]; errors: string[]} 
     if(typeof raw.motor!=='string'||!MOTOR.test(raw.motor)){fail('tipo de motor inválido');continue;}
     if(!isObject(raw.ajustes)){fail('ajustes inválidos');continue;}
     const {version: _version,...ajustes}=raw.ajustes;
-    perfis.push({modelo:{file:file.trim(),...(positive(raw.modelo.sizeBytes)?{sizeBytes:raw.modelo.sizeBytes}:{}),engine:['llamacpp','vllm','strata'].includes(raw.modelo.engine)?raw.modelo.engine:'llamacpp'},
+    perfis.push({modelo:{file:file.trim(),...(positive(raw.modelo.sizeBytes)?{sizeBytes:raw.modelo.sizeBytes}:{}),engine:['llamacpp','vllm','strata','basalt','ninfer'].includes(raw.modelo.engine)?raw.modelo.engine:'llamacpp'},
       motor:raw.motor,ajustes,arquivos:Array.isArray(raw.arquivos)?raw.arquivos.filter((n: any)=>typeof n==='string'):[],
       ...(isObject(raw.strata)?{strata:raw.strata}:{})});
   }

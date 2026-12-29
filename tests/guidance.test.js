@@ -51,6 +51,8 @@ test('orientação por motor considera a GPU detectada e oferece os links de mod
   assert.ok(amd.polystrata.links.some(link => link.kind === 'polystrataAmd'));
   assert.ok(amd.strata.links.some(link => link.kind === 'strataModels'));
 
+  assert.match(amd.polystrata.detail, /RX 6600.*Windows/);
+  assert.doesNotMatch(amd.polystrata.detail, /pode não incluir/);
   const nvidia = Object.fromEntries(engineAdvice({ gpu: { name: 'NVIDIA GeForce RTX 4090', memoryBytes: 24 * GB }, platform: 'linux' }).map(item => [item.id, item]));
   assert.match(nvidia.vllm.detail, /Compatível.*até cerca de 16 GB/);
   assert.doesNotMatch(nvidia.strata.detail, /fica abaixo/);

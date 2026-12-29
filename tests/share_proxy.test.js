@@ -40,3 +40,19 @@ test('revogar desconecta sessões e websocket sem credencial é rejeitado',async
   const result=await new Promise((resolve,reject)=>{const client=net.connect(f.share.port,'127.0.0.1',()=>client.write(`GET /socket HTTP/1.1\r\nHost: 127.0.0.1:${f.share.port}\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n`));let data='';client.on('data',c=>data+=c);client.on('end',()=>{client.destroy();resolve(data);});client.on('error',reject);});assert.match(result,/403 Forbidden/);
  }finally{await f.close();}
 });
+test('sem link, a página da rede pede a chave de acesso e a chave certa entra',async()=>{
+ const f=await setup();try{
+  const page=await f.request('/');
+  assert.match(page.body,/id="key"/);assert.match(page.body,/Copiar chave/);assert.doesNotMatch(page.body,/permanent-test-key/);
+  const nonce=/script-src 'nonce-([^']+)'/.exec(page.headers['content-security-policy'])[1];
+  assert.ok(page.body.includes(`<script nonce="${nonce}">`)&&page.body.includes(`<style nonce="${nonce}">`));
+  const post=(body,origin=f.origin)=>f.request('/_share/login',{origin,'content-type':'application/json'},JSON.stringify(body));
+  for(const body of [{key:'errada'},{key:''},{key:null},{},{key:['permanent-test-key']}])assert.equal((await post(body)).status,403);
+  assert.equal((await f.request('/_share/login',{origin:f.origin,'content-type':'application/json'},'null')).status,403);
+  assert.equal((await post({key:'permanent-test-key'},'https://other.invalid')).status,403,'outro site não usa a chave');
+  const ok=await post({key:' permanent-test-key '});assert.equal(ok.status,204);
+  const cookie=ok.headers['set-cookie'][0].split(';')[0];assert.doesNotMatch(cookie,/permanent-test-key/,'o cookie leva a credencial temporária');
+  assert.equal((await f.request('/v1/models',{cookie})).status,200);
+  f.share.revoke();assert.equal((await f.request('/v1/models',{cookie})).status,403);
+ }finally{await f.close();}
+});

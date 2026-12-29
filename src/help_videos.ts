@@ -1,21 +1,31 @@
 'use strict';
-// Vídeos de ajuda: a lista (videos.json) e os vídeos ficam na release fixa "videos-ajuda" do GitHub. Cada vídeo diz
+// Vídeos de ajuda: a lista (docs/help-videos.json) fica no main do repositório e os vídeos, em releases "videos-ajuda*".
+// As releases são imutáveis: vídeos novos vão numa release nova, citada no campo release de cada vídeo. Cada vídeo diz
 // a versão do launcher que mostra; de cada id fica a maior versão que não passe da instalada (ou, se todas forem mais
 // novas, a mais nova, marcada como newer). O endereço de cada vídeo é montado aqui, nunca vem pronto da lista.
 
 type Lang='pt-BR'|'en';
 type HelpVideo={id: string; title: string; duration: number; version: string; url: string; newer: boolean};
 
-const VIDEOS_BASE='https://github.com/valmorbida4-eng/llama-desktop-launcher/releases/download/videos-ajuda/';
-const VIDEOS_LIST_URL=VIDEOS_BASE+'videos.json';
+const VIDEOS_BASE='https://github.com/valmorbida4-eng/llama-desktop-launcher/releases/download/';
+const VIDEOS_LIST_URL='https://raw.githubusercontent.com/valmorbida4-eng/llama-desktop-launcher/main/docs/help-videos.json';
+const DEFAULT_RELEASE='videos-ajuda';
+const RELEASE_RE=/^videos-ajuda(-\d+(\.\d+){1,2}(-\d+)?)?$/;
 const LIST_LIMIT=262144;
 const LIST_TIMEOUT=10000;
 const FILE_RE=/^[A-Za-z0-9._-]+\.mp4$/;
 const VERSION_RE=/^\d+\.\d+\.\d+$/;
 
-function helpVideoUrl(file: unknown): string|null {
+function helpVideoUrl(file: unknown,release: unknown=DEFAULT_RELEASE): string|null {
   if(typeof file!=='string'||!FILE_RE.test(file)||file.startsWith('.'))return null;
-  return VIDEOS_BASE+file;
+  if(typeof release!=='string'||!RELEASE_RE.test(release))return null;
+  return VIDEOS_BASE+release+'/'+file;
+}
+// Só endereços que o launcher mesmo montaria (usado ao abrir no navegador).
+function isHelpVideoUrl(url: unknown): boolean {
+  if(typeof url!=='string'||!url.startsWith(VIDEOS_BASE))return false;
+  const [release,file,...rest]=url.slice(VIDEOS_BASE.length).split('/');
+  return !rest.length&&helpVideoUrl(file,release)===url;
 }
 
 // Só X.Y.Z conta: um sufixo como -beta.1 na versão instalada não pode estragar a comparação.
@@ -42,8 +52,8 @@ function parseHelpVideos(text: string,lang: Lang,appVersion: string): HelpVideo[
     const id=typeof v.id==='string'?v.id.trim():'';
     const title=pick(v.title,lang);
     const fileMap=v.files&&typeof v.files==='object'?v.files:null;
-    const file=fileMap?(helpVideoUrl(fileMap[lang])?fileMap[lang]:fileMap['pt-BR']):undefined;
-    const url=helpVideoUrl(file);
+    const file=fileMap?(helpVideoUrl(fileMap[lang],v.release)?fileMap[lang]:fileMap['pt-BR']):undefined;
+    const url=helpVideoUrl(file,v.release);
     if(!id||typeof title!=='string'||!title.trim()||!url)return;
     if(typeof v.duration!=='number'||!Number.isFinite(v.duration)||v.duration<=0)return;
     if(typeof v.version!=='string'||!VERSION_RE.test(v.version))return;
@@ -93,4 +103,4 @@ async function fetchHelpVideos(lang: Lang,appVersion: string,read: (url: string,
   catch{return {ok:false,error:'Não foi possível carregar a lista de vídeos.'};}
 }
 
-module.exports={VIDEOS_BASE,VIDEOS_LIST_URL,helpVideoUrl,parseHelpVideos,fetchHelpVideos,compareVersions,readLimited};
+module.exports={VIDEOS_BASE,VIDEOS_LIST_URL,helpVideoUrl,isHelpVideoUrl,parseHelpVideos,fetchHelpVideos,compareVersions,readLimited};

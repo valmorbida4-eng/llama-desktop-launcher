@@ -5,7 +5,7 @@ interface ProgressUpdate { percent: number; label: string; message?: string }
 interface ChatOutput { stream: 'stdout' | 'stderr'; text: string }
 interface ProcessExit { code: number | null; signal: string | null }
 interface UpdateInfo { currentVersion: string; version: string; available: boolean; notes: string; url: string; publishedAt: string | null; asset: { name: string; size: number } | null }
-interface UpdateResult { action: 'installer' | 'opened' | 'appimage' | 'package' | 'cancelled'; file: string; command?: string | null }
+interface UpdateResult { action: 'installer' | 'opened' | 'appimage' | 'package' | 'cancelled' | 'failed' | 'restarting'; file: string; command?: string | null; message?: string }
 interface ParameterField { key: string; group: string; label: string; flag: string; kind: 'int' | 'float' | 'select' | 'toggle' | 'text' | 'model' | 'info'; min?: number; max?: number; step?: number; options: string[] | null; hint: string | null; applicable: boolean; reason: string | null; auto: { value: string; source: string } | null; serverOnly: boolean }
 interface ParameterSchema { engine: string; version: number; fields: ParameterField[]; info: any; readOnly: { label: string; value: string }[]; notice?: string }
 interface TuneOptions { budgetMinutes: number; priority: 'generation' | 'prompt' | 'balanced'; engineDir?: string }
@@ -68,34 +68,38 @@ interface RendererApi {
   onConjuntoStage(callback: (event: { id: number; stage: string; info?: any; tag?: string }) => void): void;
   checkUpdate(): Promise<UpdateInfo>;
   installUpdate(): Promise<UpdateResult>;
+  copyUpdateCommand(): Promise<boolean>;
   setUpdateCheck(enabled: boolean): Promise<any>;
   onUpdateAvailable(callback: (value: UpdateInfo) => void): void;
   onUpdateProgress(callback: (value: ProgressUpdate) => void): void;
   selectModel(modelPath: string): Promise<any>;
   completeSetup(): Promise<any>;
-  chooseDir(kind: 'engine' | 'models' | 'strata' | 'vllm', index?: number): Promise<any>;
+  chooseDir(kind: 'engine' | 'models' | 'strata' | 'vllm' | 'basalt' | 'ninfer', index?: number): Promise<any>;
   clearDir(index: number): Promise<any>;
   installEngine(backend: string): Promise<any>;
   installVllm(): Promise<any>;
   refreshEngines(): Promise<any>;
   openEngineLink(kind: string): Promise<string>;
   engineRecipe(modelPath: string, engineDir?: string): Promise<{title: string; note: string; settings: Record<string, string>} | null>;
+  importStrataLaunch(): Promise<{imported: string[]; existing: string[]}>;
+  setEngineName(dir: string,name: string,url: string): Promise<any>;
+  removeStrataDir(dir: string): Promise<any>;
   onEnginesChanged(callback: () => void): void;
-  saveProfile(modelPath: string, settings: ModelSettings, engineDir?: string): Promise<any>;
+  saveProfile(modelPath: string, settings: ModelSettings, engineDir?: string, keepEngine?: boolean): Promise<any>;
   importLegacyProfiles(): Promise<ImportedProfiles | null>;
   profilesExport(): Promise<string | null>;
   profilesImportRead(): Promise<ProfileImportRead | null>;
   profilesImport(ids: string[]): Promise<ProfileImportResult>;
   recommend(modelPath: string,current?: ModelSettings): Promise<ModelSettings>;
   combinationsList(): Promise<{list: any[]; status: Record<string, {ok: boolean; missing: string[]; sources: string[]}>}>;
-  combinationsSave(name: string,note: string,current: {mainPath: string; settings: any; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},replace?: boolean): Promise<{list: any[]; status: Record<string, any>}>;
+  combinationsSave(name: string,note: string,current: {mainPath: string; settings: any; parallel?: number; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},replace?: boolean): Promise<{list: any[]; status: Record<string, any>}>;
   combinationsPlan(name: string,choices?: Record<string, string>): Promise<{ok: boolean; missing: string[]; ambiguous: {role: string; candidates: string[]}[]; warnings: string[]; conflicts: string[]; steps: any[]}>;
   combinationsApply(name: string,choices?: Record<string, string>,overwrite?: boolean): Promise<any>;
-  combinationsStart(name: string,choices?: Record<string, string>,overwrite?: boolean): Promise<any>;
+  combinationsStart(name: string,choices?: Record<string, string>,overwrite?: boolean,options?: { host?: string; parallel?: number }): Promise<any>;
   combinationsStop(): Promise<any>;
   combinationsMeasure(name: string,m: {source: string; promptTps?: number; generationTps?: number; context?: number; note?: string}): Promise<{list: any[]; status: Record<string, any>}>;
   combinationsDelete(name: string): Promise<{list: any[]; status: Record<string, any>}>;
-  combinationsExport(names: string[]): Promise<string|null>;
+  combinationsExport(names: string[]): Promise<{file: string; exported: number; errors: string[]}|null>;
   combinationsImportRead(): Promise<{combos: any[]; errors: string[]; status: Record<string, any>; existing: string[]}|null>;
   combinationsImport(list: any[],decisions: Record<string, 'replace'|'copy'>): Promise<{list: any[]; status: Record<string, any>; imported: number; missing: {name: string; files: string[]}[]}>;
   modelGuidance(): Promise<any>;
@@ -105,7 +109,7 @@ interface RendererApi {
   cancelTune(): Promise<boolean>;
   parameterSchema(modelPath: string, settings: ModelSettings, engineDir?: string): Promise<ParameterSchema>;
   fitValues(modelPath: string, settings: ModelSettings, engineDir?: string): Promise<ParameterSchema>;
-  launch(modelPath: string, settings: ModelSettings | null, options: { host: string; parallel: number; openBrowser?: boolean }): Promise<any>;
+  launch(modelPath: string, settings: ModelSettings | null, options: { host: string; parallel: number; openBrowser?: boolean; keepHost?: boolean }): Promise<any>;
   stop(): Promise<boolean>;
   startChat(modelPath: string, settings: ModelSettings | null): Promise<boolean>;
   startApiChat(target: 'principal' | 'conjunto'): Promise<boolean>;
@@ -120,6 +124,7 @@ interface RendererApi {
   revokeSharedAccess(): Promise<boolean>;
   copySharedCommand(platform: 'bash' | 'powershell'): Promise<boolean>;
   copyEndpoint(): Promise<string>;
+  copyConnectionValue(kind: 'model' | 'anthropic' | 'test-bash' | 'test-powershell'): Promise<boolean>;
   copyOpenCodeCommand(platform: 'bash' | 'powershell'): Promise<boolean>;
   copyBrowserLink(): Promise<string>;
   createFirewallRule(address: string): Promise<any>;
@@ -142,7 +147,7 @@ interface RendererApi {
   setRoleEngine(role: 'reviewer' | 'decider', dir: string): Promise<any>;
   setMainEngine(dir: string): Promise<any>;
   openEngineDir(dir?: string): Promise<boolean>;
-  deciderDevices(role?: 'reviewer' | 'decider'): Promise<{ name: string; description: string; totalMiB: number; freeMiB: number; integrated?: boolean }[]>;
+  deciderDevices(role?: 'reviewer' | 'decider' | 'main'): Promise<{ name: string; description: string; totalMiB: number; freeMiB: number; integrated?: boolean }[]>;
   startDecider(modelPath: string, options: { device: string; context: string; host: string }): Promise<any>;
   stopDecider(): Promise<boolean>;
   copyDeciderEndpoint(): Promise<string>;
@@ -151,7 +156,7 @@ interface RendererApi {
   onDeciderStopped(callback: (value: number | string | null) => void): void;
   startReviewer(modelPath: string, options: { device: string; context: string; host?: string }): Promise<any>;
   stopReviewer(): Promise<boolean>;
-  checkReviewer(modelPath: string, options: { device: string; context: string }): Promise<{ device: string; result: MemoryVerdict }>;
+  checkReviewer(modelPath: string, options: { device: string; context: string }): Promise<{device: string; result: MemoryVerdict; moeCacheMib?: string; choice?: string}>;
   copyReviewerEndpoint(): Promise<string>;
   suggestTrio(): Promise<TrioSuggestion | null>;
   onReviewerLog(callback: (value: string) => void): void;

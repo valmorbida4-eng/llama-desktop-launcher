@@ -110,6 +110,10 @@ The download is extracted into a temporary folder next to its final destination;
 | Memory | 16 GB of RAM or more | Depends on the model; with less RAM than the model, use the automatic load mode |
 | Tools | git, CMake, a C++ compiler and the ROCm or CUDA SDK | git, CMake, a C++ compiler and the CUDA or ROCm SDK |
 
+#### Name an engine from another project
+
+In **Motores instalados** (installed engines), **Nomear** (name) stores a name and the project page (for example, PrismML's llama.cpp for Bonsai). The name appears in the engine lists and travels with the combination. Whoever opens it without that engine gets a warning with the page; an engine with the same name is used if present.
+
 #### Build a fork
 
 1. Install git, CMake, a C++ compiler and your GPU SDK (CUDA Toolkit for NVIDIA; ROCm for AMD).
@@ -175,12 +179,29 @@ The pip package only supports NVIDIA CUDA. For AMD (ROCm), install vLLM followin
 Strata and PolyStrata serve specific model families with their own quantization and GPU usage. They work on Windows and Linux.
 
 1. Install with the project's official installer ([Strata](https://github.com/Niko1221/Strata) or [PolyStrata](https://github.com/simplexai-labs/PolyStrata)), using `START-HERE.bat` (Windows) or `setup.sh` (Linux), and configure at least one model. Their installer downloads the weights and creates the `.venv` folder.
-2. In **01B · Outros motores**, click **Escolher pasta instalada** and select the folder that contains `serve/server.py` and `.venv`.
-3. Each `strata-<model>.json` file in that folder becomes a list item, with the `· Strata` or `· PolyStrata` suffix.
+2. In **01B · Outros motores**, click **Adicionar pasta instalada** (add installed folder) and select the folder that contains `serve/server.py` and `.venv`. You can add several, such as two PolyStrata versions; a folder without `.venv` uses the Python of another one from the same project. **Tirar da lista** (remove from list) deletes nothing from disk.
+3. Each `strata-<model>.json` file in those folders becomes a list item, with the project and version next to the name, such as `· PolyStrata poly.18`.
+4. If you set the model up with `strata launch`, click **Importar do strata launch**. The launcher copies the configuration to the first folder of that project, without API key, address or port, and never replaces an existing file.
 
-The launcher does not download or run these projects' installers. Context, quantization and GPU come from the `strata-*.json` configuration; the launcher sets the address, port and API key. Extra server options (GPU, queue, unload when idle, minimum VRAM) appear in the profile when the installed version accepts them (section 10). The launcher's **Simultaneous sessions** apply to Strata only; PolyStrata uses the value from its own configuration.
+The launcher does not download or run these projects' installers. Quantization and GPU come from the `strata-*.json` configuration; the launcher sets the address, port and API key. Context, VRAM reserve, KV and other settings can be changed in the profile without touching that file (section 10). Extra server options (GPU, queue, unload when idle, minimum VRAM) appear in the profile when the installed version accepts them (section 10). The launcher's **Simultaneous sessions** apply to Strata only; PolyStrata uses the value from its own configuration.
+
+With a cold disk, the first replies are much slower because the model is still being read. The screen says the engine is warming up, and the speed stored in the combination only counts after the third reply.
 
 To discover models, use the **Outros motores** card on the **Models** screen. It links to the Strata, PolyStrata and vLLM model lists and says whether the detected GPU meets each one's requirements.
+
+### Basalt and NInfer
+
+They only run on NVIDIA Blackwell GPUs (RTX 50 or RTX PRO 6000), on Windows and Linux x64. The launcher does not download or build these engines.
+
+1. **Basalt:** unpack the [project](https://github.com/jesdga95/basalt) archive and, in **01B · Outros motores**, click **Escolher pasta do Basalt** and select the folder that contains `bin/basalt`. It needs driver R580 or newer and the CUDA 13 cuBLAS libraries.
+2. **NInfer:** build the [igorls fork](https://github.com/igorls/ninfer) and click **Escolher pasta do NInfer**. It may need a driver newer than R580.
+3. Put the `.basalt` and `.ninfer` files in the model folders (section 8). They appear in the list on the **Llama** screen.
+
+The profile starts with a 32,768-token context and has each engine's KV cache and speculative decoding options. Autotuning, CLI and benchmark are only available for llama.cpp and vLLM. In Basalt, **Reserva de VRAM** (VRAM reserve) sets how much of the card stays free: raise it so another model fits beside it.
+
+### Full context test
+
+With the main server running, open **Teste de contexto cheio** on the **Llama** screen, choose 25%, 50% or the whole context and click **Testar contexto**. The launcher hides 3 codes in a long text and checks that the model returns all 3. It also shows prompt speed, time to first token and generation speed.
 
 ## 8. Folders and models
 
@@ -194,7 +215,7 @@ The app accepts **two model folders** in **Settings > 02 · Pastas**. Use **Alte
 
 For GGUF:
 
-- On the **Models** screen, use **Explorar todos os GGUF**, **Buscar quantizados**, **Buscar MoE** or **Buscar densos F16** to open Hugging Face in the browser. Q4_K_M is a good starting point for the balance between memory and quality.
+- On the **Models** screen, use **Explorar todos os GGUF**, **Buscar quantizados**, **Buscar MoE** or **Buscar densos F16** to open Hugging Face in the browser. Q4_K_M is a good starting point for the balance between memory and quality. On old processors without AVX (generally from before 2011) and with no graphics card, prefer **Q4_0**: on a Core i3-540 it was almost twice as fast.
 - Check the license, memory requirements and the author's instructions before downloading.
 - If the model uses a multimodal projector, keep a single `mmproj*.gguf` in the same folder; it is attached automatically.
 - Keep all shards of a split model together.
@@ -225,13 +246,14 @@ The **Combinations** strip at the top of the Llama screen keeps what worked: the
 
 Until a combination is saved, the open strip shows the current setup: the models chosen in the cards (Main, Decider and Reviewer) and this machine's resources (GPU and VRAM, CPU and cores, RAM and system). Measurements and usage start being recorded after saving.
 
-- **Save current…** asks for a name and a note. It also stores this machine's resources (OS, CPU, RAM, GPU and VRAM, engine and build) and the best result of the Main model's last autotuning in this session.
+- **Save current…** asks for a name and a note. It also stores this machine's resources (OS, CPU, RAM, GPU and VRAM, engine and build) and the best result of the Main model's last autotuning in this session. The Main model's **Sessões simultâneas** (simultaneous sessions) are stored with the combination, shown next to the model and exported; for PolyStrata, the number shown is the one in its JSON.
 - **Apply** fills the cards. If the model's profile would be replaced, the launcher asks first. A role not in the combination is turned off.
-- **Start all** starts Main, then Decider, then Reviewer, and stops at the first one that fails.
+- **Start all** starts Main, then Decider, then Reviewer, and stops at the first one that fails. Main uses the access address chosen on its card and the sessions stored in the combination (for those saved before v0.47.0, the ones on the card; save again to store the number). If the saved address is unavailable (Tailscale off, for example), it starts on this computer only, the launcher warns you and the saved address is kept. Decider and Reviewer use the address saved in the combination.
+- **Role badges:** grey, stopped; yellow, **Carregando…** (loading); green, ready; red, **Falhou** (failed) or **Parado pelo vigia** (stopped by the guard). Hover over a red badge to see why. It clears on the next start or with **Stop all**.
 - **Stop all**, next to **Start all**, stops Reviewer, Decider and Main (local or remote, by API or CLI). It is always visible and enabled only when some role is running.
 - **Record measurement…** stores generation and prompt tok/s, context and a note (up to 50 per combination).
 - **Speed in use:** while the Main model (llama.cpp) answers, the launcher reads the tok/s the server writes to its log and keeps in memory the highest prompt and generation speed per model (replies under 16 tokens are ignored). **Save current…** stores them in the combination as a test measurement, together with the last autotuning. Closing the launcher before saving loses them.
-- **Export…** and **Import…** move combinations to another machine in a `.json` file (export starts with the selected combination ticked; the suggested file goes to Documents, with the machine and the date). The file carries no paths, keys or this machine's usage; models are matched by file name. On import, files named in it (draft model, LoRA) are replaced with this machine's paths when it is saved, and a combination whose name is already taken gets, right in the list, the choice **Salvar como cópia** (Save as copy, the default) or **Substituir** (Replace). If a model is missing, the combination says which and cannot be applied. Made on CUDA and applied on Vulkan (or another family), the device is cleared with a warning; with less VRAM or RAM than the source, it also warns.
+- **Export…** and **Import…** move combinations to another machine in a `.json` file (export starts with the selected combination ticked; the suggested file goes to Documents, with the machine and the date). The file carries no paths, keys, network addresses or this machine's usage; on import, the Decisor and Revisor go back to 127.0.0.1 (to use them over the network, pick the address on their cards and save the combination again). If a ticked combination is invalid, the others are exported and the message gives its name and the reason; models are matched by file name. On import, files named in it (draft model, LoRA) are replaced with this machine's paths when it is saved, and a combination whose name is already taken gets, right in the list, the choice **Salvar como cópia** (Save as copy, the default) or **Substituir** (Replace). If a model is missing, the combination says which and cannot be applied. Made on CUDA and applied on Vulkan (or another family), the device is cleared with a warning; with less VRAM or RAM than the source, it also warns.
 
 ### Reviewer: a second model
 
@@ -241,7 +263,21 @@ The **Modelo revisor** (reviewer model) card runs a second text-generating GGUF 
 2. Read the memory line. **Cabe** (fits): there is headroom. **No limite** (tight): it starts but may be slow. **Não cabe** (does not fit): the button is disabled and the launcher refuses to start it. **Sem medição** (not measured): it warns and lets you start. **Medir de novo** (measure again) repeats the check after you close other programs.
 3. Click **Iniciar revisor** (start reviewer). **Copiar link da API** copies the address.
 
-The reviewer runs entirely on the chosen device. From the model's profile it only uses batch, microbatch, KV cache, Flash Attention, threads and effort. **Esforço** (effort), on the card, is saved to the chosen model's profile and also applies when it is the main model; change it while the reviewer is stopped. On Vulkan the microbatch is capped at 128, because larger batches with the whole model on the card can make the AMD driver reset.
+The reviewer runs entirely on the chosen device, unless you turn on **Ajuste automático** (automatic fit). With it on, the memory line shows the GPU/CPU split llama.cpp would make, not the whole model on the card; if llama.cpp cannot work out the split, it shows **Sem medição** and you can still start.
+
+With **Automático**, a MoE model that does not fit entirely on the NVIDIA card still uses it, with the experts on the CPU and a cache of them in the remaining VRAM, instead of running on the CPU only or with the automatic fit plan, which was slower and took longer to open in our tests. If the cache does not fit in VRAM and RAM, automatic fit is used. The launcher uses the cache only if **Especialistas na CPU** (experts on CPU) and **Cache de especialistas** (expert cache) are empty and the engine accepts `--moe-cache-mib`. The memory line says which option was chosen (whole model on the GPU, automatic fit, or cache with its size), and the fields stay as you left them.
+
+From the model's profile it only uses batch, microbatch, KV cache, Flash Attention, threads, effort and reasoning limit. **Esforço** (effort) and **Limite do raciocínio** (reasoning limit), on the card, are saved to the chosen model's profile and also apply when it is the main model; change it while the reviewer is stopped. On Vulkan the microbatch is capped at 128, because larger batches with the whole model on the card can make the AMD driver reset.
+
+**Argumentos extras** (extra arguments), on the card, applies only to the reviewer and is empty by default: the extra arguments in the model's profile are not passed to it. Whatever changes memory (LoRA, KV cache, draft model) counts in the memory line; for the draft model, its file size is counted. The launcher refuses options that have their own field, such as context, device and microbatch, and those it controls, such as network, port and key.
+
+The reviewer also accepts **Strata and PolyStrata** models. The context is the one on the card; VRAM reserve, KV and threads come from the model's profile. These engines adapt to the free VRAM while loading, so the memory line shows **Sem medição** (not measured): if the main model fills the card, raise its VRAM reserve first. The API model name is the model's own, not `modelo-revisor`.
+
+The reviewer context goes up to 1,048,576 tokens; the real limit is the model's and the memory's.
+
+If no layer fits on an NVIDIA card with automatic fit on, the memory line says whether layers would fit with `--no-op-offload` in the extra arguments. It is a suggestion to test: the launcher does not switch by itself.
+
+When two or more models use the CPU and their threads add up to more than the cores, the screen warns and suggests a number for each. On an 8-core machine with three models, going from 8 to 4 threads took the main model from 3.6 to 13.4 tok/s.
 
 **Sugerir trio** (suggest a trio) searches the downloaded models for a main model that fits entirely on the GPU, a reviewer and a decider that fit together. The search can take a minute and prefers different model families and, off the dedicated card, a reviewer of up to 6 GB, which answers faster. **Usar este trio** (use this trio) only fills in the fields: it starts and stops nothing.
 
@@ -317,7 +353,8 @@ On the chat page:
 - **Header:** shows the model the engine is actually running. If it was switched outside the launcher, the header also shows the model the launcher started (`<running> · iniciado como <started>`).
 - **Conversations:** saved in the browser. The page always opens at the same local address (port 8300 and up for llama.cpp, 8340 for Strata, 8380 for vLLM), so conversations are still there after restarting the server or the launcher.
 - **Anexar** (Attach): text, code, PDF and, when the model supports them, images.
-- **Exportar** saves the conversation as Markdown. **Ajustes** keeps temperature, the response limit and instruction profiles.
+- **Compactar** (compact) asks the model to summarize the conversation. From then on it receives the summary and the last exchange, which frees context. **Limpar contexto** (clear context) makes the model forget what came before, with no summary. In both cases the whole conversation stays on screen, with a line where the change happened; **Desfazer** (undo) gives the model back what was above. The summary may lose details: check it in **Ver o resumo** (view summary).
+- **Exportar** saves the conversation as Markdown. **Ajustes** keeps temperature, the response limit and instruction profiles. With **Máximo de tokens na resposta** (maximum response tokens) empty, the response can use whatever is left of the context. The launcher tells the model the limit and asks it to split anything that does not fit in one response into parts; ask it to continue to get the next part. Some models ignore this: if the response is still cut, use **Continuar** (continue) below it.
 - **Monitor do Strata** (or **API do vLLM**) opens the engine's own screen inside the page, without the model list.
 
 #### Web, Browser and Folders
@@ -357,9 +394,9 @@ Differences from the launcher's page:
 
 ## 10. Per-model profiles
 
-Each model has its own profile, saved by its file or folder path. The profile is saved when you click **Salvar ajustes deste modelo** (Save this model's settings) and also when you start a server or chat with that model.
+Each model has one profile per engine type (Vulkan, CUDA, CPU…), saved by its file or folder path. The settings are in **Settings > 03 · Perfil do modelo** (Model profile), with **Modelo** (Model) and **Motor** (Engine) selectors, and are stored when you click **Salvar perfil e motor** (Save profile and engine). The **Llama** screen shows which profile will apply.
 
-On the **Llama** screen, the settings are in the **Ajustes avançados deste modelo** accordion, closed at first. In **Settings > 03 · Perfil do modelo**, the same fields are shown open, with a model selector.
+**Engine for each model:** saving also stores the chosen llama.cpp engine, marked in the list as **motor do modelo** (model's engine). When you pick that model, the launcher switches the main model to that engine. Two builds of the same type (two Vulkan builds, for example) share the same settings; the stored engine says which one to use. While the server, the chat or a role that follows the main engine is running, the engine does not change right away: the launcher tells you and uses the saved engine the next time the model starts. You can still switch the engine on the Llama screen for a test: that does not change what was saved.
 
 ### How the panel works
 
@@ -396,8 +433,9 @@ The launcher finds out what the model supports without loading the weights: it r
 | | Cache reuse by shifting | `--cache-reuse` | Server only. |
 | | Unified KV cache across sessions | `-kvu` | Server with 2 or more simultaneous sessions. |
 | Reasoning | Effort (**Esforço**) | `--reasoning-effort` / `--reasoning off` | The model's template has the setting and the engine accepts the option. Only what the template accepts is listed: for some models just **Desligado** (off), for others just the levels. Used by the server, chat and reviewer. A client request can change it, and the same option in the extra arguments wins on the main server. |
-| Speculative decoding | Type | `--spec-type` | Always: `none`, `ngram-mod`, `ngram-simple`, `ngram-map-k`; `draft-mtp` only if the GGUF has MTP layers; `draft-simple`/`draft-eagle3` with a draft model. |
-| | Draft model | `-md` | Types `draft-simple`, `draft-eagle3`, and `draft-mtp` with a separate MTP head. Lists the smaller GGUFs in your folders. |
+| | Reasoning limit (**Limite do raciocínio**) | `--reasoning-budget` | The engine accepts a limit in tokens. Empty: no limit. When it is reached, the engine ends the reasoning and the model answers; `0` ends it right away. Used by the server, chat and reviewer. |
+| Speculative decoding | Type | `--spec-type` | Always: `none`, `ngram-mod`, `ngram-simple`, `ngram-map-k`; `draft-mtp` only if the GGUF has MTP layers; `draft-simple`/`draft-eagle3` with a draft model; `draft-dflash`/`draft-dflash2` with the DFlash draft made for the model. Only the types the installed engine accepts are listed. |
+| | Draft model | `-md` | Types `draft-simple`, `draft-eagle3`, `draft-dflash`, `draft-dflash2`, and `draft-mtp` with a separate MTP head. Lists the smaller GGUFs in your folders. |
 | | Tokens per draft | `--spec-draft-n-max` | `draft-*` types. |
 | | Extra llama-server arguments | (extra) | Advanced group. Space-separated, at the end of the command. Network, port, key, model, sessions, tools and CORS stay with the launcher. |
 | | Environment variables | (env) | `NAME=value` separated by `;`, only with the `GGML_`, `LLAMA_`, `AVALON_`, `TANDEM_`, `CUDA_`, `HIP_`, `HSA_` or `ROCR_` prefix. Used by the server, chat, fit and autotuning. |
@@ -422,13 +460,22 @@ The launcher always passes `-fit on`: with fields on Auto, llama.cpp fits layers
 
 ### Strata and PolyStrata
 
-Context, quantization and GPU come from the `strata-*.json` configuration and are shown read-only. The editable fields (**GPU(s)** `--gpu`, **Max queue** `--max-queue`, **Unload when idle** `--idle-unload` and **Minimum free VRAM** `--min-free-vram-mib`) are enabled only if the installed `serve/server.py` accepts the option; the launcher checks the file itself, because these projects change quickly.
+The model and quantization come from the `strata-*.json` configuration. These settings live in the launcher profile, which starts the engine with a copy of the configuration; the original file does not change:
+
+- **Versão do motor** (engine version): which installed version runs this model.
+- **Contexto máximo**, **Reserva de VRAM**, **Formato do cache KV**, **Threads da CPU** and **Tokens por passada** (maximum context, VRAM reserve, KV cache format, CPU threads and tokens per pass). In the original Strata, only options already present in the configuration can change.
+- **Limite do raciocínio** (thinking limit): how many tokens the model may spend thinking.
+- **Variáveis de ambiente** (environment variables): `NAME=value` separated by `;`, with the prefix `STRATA_`, `CUDA_`, `HIP_`, `HSA_`, `ROCR_` or `OMP_`. Example: `STRATA_POLY_MIRROR=0`, which helps when the model is almost as large as the RAM.
+
+The **GPU(s)** `--gpu`, **Max queue** `--max-queue`, **Unload when idle** `--idle-unload` and **Minimum free VRAM** `--min-free-vram-mib` fields are enabled only if the installed `serve/server.py` accepts the option.
+
+An exported combination carries these settings, the engine version and the GGUF name, without paths. On another machine it finds the configuration by name or by the same GGUF.
 
 ### Suggestion, automatic values and autotuning
 
 - **Aplicar sugestão inicial** (Apply initial suggestion) fills the fields from RAM, CPU, GPU/VRAM and the model data. For a GGUF, it turns on `draft-mtp` when the model has MTP layers. For vLLM, it computes context, memory utilization and tensor parallelism from `config.json` and the VRAM, then asks whether you want to run autotuning. Not available for Strata.
 - **Calcular valores automáticos** (Compute automatic values, GGUF only) runs `llama-fit-params`, which ships with the official package, and shows in the Auto fields what `-fit` would choose: GPU layers, context, share per GPU and how many expert layers would stay on the CPU. It runs by itself when you open a GGUF profile and takes a few seconds.
-- **Otimizar automaticamente** (Optimize automatically) only runs with the server, chat, reviewer and decider stopped. It searches for the fastest values within the chosen **Tempo** (time: 5, 10, 20 or 30 minutes) and **Prioridade** (priority): **Geração** (generation, the default; generation tokens/s), **Prompt longo** (long prompt; prompt tokens/s) or **Equilíbrio** (balance). **Cancelar** stops the test and applies the best so far. The result goes into the fields, but the profile is saved only when you click **Save**. **Medições do autotuning** lists every attempt, including failures and their reasons.
+- **Otimizar automaticamente** (Optimize automatically) only runs with the server, chat, reviewer and decider stopped. It searches for the fastest values within the chosen **Tempo** (time: 5, 10, 20 or 30 minutes) and **Prioridade** (priority): **Geração** (generation, the default; generation tokens/s), **Prompt longo** (long prompt; prompt tokens/s) or **Equilíbrio** (balance). **Cancelar** stops the test and applies the best so far. The result goes into the fields, but the profile is saved only when you click **Save**. **Medições do autotuning** lists every attempt, including failures and their reasons. With a `draft-*` type it tests 2 to 4 tokens and, if 4 is best, 5 and 7; with DFlash, 3, 5 and 7. DFlash is measured only if it is already chosen in the profile, with its draft model.
   - **llama.cpp:** first `llama-fit-params` sets the memory ceiling. Then `llama-bench` tests, one at a time, experts on CPU (MoE), Flash Attention, K/V cache (`f16`, `q8_0`, `q4_0`), microbatch, threads (when the CPU does work) and GPU split. If time is left, a short `llama-server` run measures what `llama-bench` cannot: speculative decoding (with the draft acceptance rate) and prompt threads. For MoE models with experts on the CPU, it then measures the expert cache the same way as llama.cpp's `moe-cache-tune.py`: no cache, two sizes × CPU shares 0, 0.5 and 0.95 (1024 generated tokens each, so the cache fills), then the `dio` load mode with the winning size. It keeps the lowest share within 5% of the fastest run, because a small cache with share 0 can be slower than no cache and the best share depends on the machine. What does not fit in memory or is not supported (a quantized V cache without Flash Attention, for example) is dropped. A value replaces the current one only with a gain of at least 2%.
   - **vLLM:** each attempt starts the server again (on Windows, a container) and reloads the model, so each attempt takes several minutes: prefer 20 or 30 minutes. It tests GPU memory utilization, KV cache type, tokens per batch and speculative decoding.
   - **Strata/PolyStrata:** there is no autotuning.
@@ -451,21 +498,37 @@ Under **Acesso e sessões**, the **Endereço de acesso** list shows:
 - **Rede interna** (local network): private addresses (`10.x`, `172.16–31.x`, `192.168.x`). Requires the API key.
 - **Tailscale:** `100.64.0.0/10` addresses on your tailnet. Requires the key and is the preferred option, because traffic is encrypted.
 
-On the network, use **Mostrar chave** (Show key), **Copiar chave** (Copy key) or **Nova chave** (New key; stop the server first). With the server running on LAN or Tailscale, the **Conectar aplicativo** (Connect application) panel offers:
+On the network, use **Mostrar chave** (Show key), **Copiar chave** (Copy key) or **Nova chave** (New key; stop the server first). With the server running, the connection panel has three blocks:
 
-- **Copiar link com acesso:** opens the interface in another computer's browser without typing the key.
-- **Copiar Bash/PowerShell com acesso** and **Copiar configuração com acesso:** carry a temporary credential.
-- **Revogar acesso compartilhado:** invalidates everything shared and drops open connections. Stopping the server or closing the launcher also ends sharing.
+- **Conversar no navegador** (chat in the browser): the address on this computer and the network address (port 8181 and up). On another computer, open the network address and paste the access key, or use **Copiar link com acesso**, which signs in without asking for the key.
+- **Usar em programas (API)** (use in programs): OpenAI address, Anthropic address (llama.cpp and Strata/PolyStrata), model and key, each with its own **Copiar** button. Choose the application to copy its configuration or command. **Copiar teste** gives a command to check the connection from the other computer.
+- **Emprestar acesso temporário** (lend temporary access): **Copiar configuração**, **Bash** or **PowerShell com acesso** carry a temporary credential. **Revogar acesso compartilhado** invalidates everything shared and drops open connections. Anyone with the access key can still sign in. Stopping the server or closing the launcher also ends sharing.
+
+Each button's result appears in its own block: what was copied, or why it failed.
+
+The API port (8080) is not the chat: on Strata/PolyStrata it opens the engine monitor. Do not switch models there, because the launcher is not notified.
 
 Whoever receives a link or command with access can use the model, but cannot reach the files on your computer, unless **Pastas do modelo** (model folders) is also allowed over the network (section 9). On Windows, the **Firewall do Windows** section creates the inbound rule for the active port. The rule stays after the server stops; remove it in **Settings > 08 · Firewall do Windows**. Ports, keys, clients and firewall details are in the **Integration guide**.
 
 ### Local control API
 
-In **Settings > 07 · API de controle**, the **Ativar a API de controle local** box lets another program on this computer (such as DepTriagem, formerly DevTools) list models, start and stop the main server, the reviewer and the decider, and close the launcher through `http://127.0.0.1:8787`. Requests need the control token: copy it with **Copiar token** or set the `DEPTRIAGEM_LAUNCHER_TOKEN` variable (the old name, `DEVTOOLS_LAUNCHER_TOKEN`, is still accepted). Services started this way listen only on `127.0.0.1` and use the saved profile. The full contract is in section 11 of the **Integration guide**.
+In **Settings > 07 · API de controle**, the **Ativar a API de controle local** box lets another program on this computer (such as DepTriagem, formerly DevTools) list models, start and stop the main server, the reviewer and the decider, and close the launcher through `http://127.0.0.1:8787`. Requests need the control token: copy it with **Copiar token** or set the `DEPTRIAGEM_LAUNCHER_TOKEN` variable (the old name, `DEVTOOLS_LAUNCHER_TOKEN`, is still accepted). Services started this way listen only on `127.0.0.1` and use the saved profile unless the request sets another device, context or memory split. The full contract is in section 11 of the **Integration guide**.
+
+### Run without a window (server, VPS or container)
+
+Start it from a terminal with `--sem-tela` (or `--no-window`): no window opens, and the control API is on for that run only.
+
+```
+llama-desktop-launcher --no-window
+```
+
+On Linux without a display, add `--ozone-platform=headless`. In a container running as root, Electron also requires `--no-sandbox`; prefer a regular user. Set `DEPTRIAGEM_LAUNCHER_TOKEN` before starting or use the token in `control-api-token.txt`. The engine, folders and profiles are those in `settings.json`: set them up once with a window or copy the file from another machine. The control API listens only on `127.0.0.1`; from outside, use an SSH tunnel. Stop it with Ctrl+C or `POST /v1/control/quit`. If a display is available, opening the launcher again shows the window.
+
+In a container or VPS, the memory shown and used in the estimates is the container limit, not the host total.
 
 ## 12. Data, updates and uninstalling
 
-Preferences and profiles are stored in `settings.json`, in the app data folder. The same folder holds the API key (`server-api-key.txt`), the control API token (`control-api-token.txt`), the downloaded engines (`engines/`) and update packages (`updates/`). The Diagnostics guide lists the path on each system. Models stay in the folders you chose.
+Preferences and profiles are stored in `settings.json`, in the app data folder. The same folder holds the API key (`server-api-key.txt`), the control API token (`control-api-token.txt`), the downloaded engines (`engines/`), update packages (`updates/`) and the model header data already read (`model-info-cache.json`; safe to delete, the app reads it again). Models are read in the background: on a slow disk the screen shows **Lendo os modelos…** (reading models) and updates itself when done. The Diagnostics guide lists the path on each system. Models stay in the folders you chose.
 
 ### Update the application
 
@@ -474,10 +537,11 @@ At startup and once a day, the app checks the latest release on GitHub. When a n
 **Baixar e instalar** (or **Baixar atualização** on macOS) downloads your system's package and checks it against the release's `SHA256SUMS.txt` before using it.
 
 - **Windows and Linux:** if models are running, the app warns that it will stop them.
+- **Antivirus, proxy or company network:** if they inspect the connection, the launcher accepts the certificates the system already trusts. If it reports that GitHub's certificate is not trusted (**não é confiável**), download with the browser or ask the network administrator to install its certificate on the system.
 - **Windows:** the app opens the installer and quits.
 - **macOS:** the disk image opens; drag the app to **Applications** and replace the current version.
 - **Linux AppImage:** the current AppImage is replaced by the new one in the same file (shortcuts keep working) and the app reopens on the new version. If the folder is not writable, the new AppImage is saved next to the current one, already executable.
-- **Linux DEB/RPM:** the app asks for confirmation, the system opens its administrator password window (pkexec), the package is installed with `apt-get`, `dnf`, `zypper` or `rpm`, and the app reopens on the new version. The card shows each step ("Pacote conferido. Confirme a instalação na janela aberta." and then "Instalando (aguardando a senha do sistema)…"). The launcher never sees the password. Closing the password window cancels. If the password is not answered within 5 minutes (for example, when the window opens in a remote session nobody is watching), the install is cancelled; if the password window stays open, click Cancel in it. Without pkexec, or if the install fails, the verified package stays in its folder with the `sudo apt install` or `sudo dnf install` command to install by hand.
+- **Linux DEB/RPM:** the app asks for confirmation, the system opens its administrator password window (pkexec), the package is installed with `apt-get`, `dnf`, `zypper` or `rpm`, and the app reopens on the new version. The card shows each step ("Pacote conferido. Confirme a instalação na janela aberta." and then "Instalando (aguardando a senha do sistema)…"). The launcher never sees the password. Closing the password window cancels. If the password is not answered within 5 minutes (for example, when the window opens in a remote session nobody is watching), the install is interrupted; if the password window stays open, click Cancel in it. Over remote access (RDP, SSH) or in a container, the system may not have that window: the card explains why. Whenever the install cannot be done or fails, the verified package stays in its folder and the card shows the `sudo apt install` or `sudo dnf install` command with a **Copiar comando** (copy command) button. Run it in a terminal, where the password is asked, then close and reopen the launcher.
 
 Engines, models, profiles and the API key are kept. The installers are not yet code-signed: the check protects against corrupted downloads, not against a tampered release.
 

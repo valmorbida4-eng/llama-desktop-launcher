@@ -130,3 +130,70 @@ test('cabeçalho e barra da mensagem cabem com a pasta de trabalho visível',()=
   assert.match(html,/header nav\{[^}]*flex:none/);
   assert.match(html,/header nav button\{white-space:nowrap\}/);
 });
+
+test('copiar funciona por http na rede, onde o navegador não oferece navigator.clipboard',async()=>{
+  const script=page.chatPage('n',{model:'m',engine:'Strata'}).match(/<script nonce="n">([\s\S]*)<\/script>/)[1];
+  const source=script.match(/async function copyText\(text\)\{[\s\S]*?return ok;\}/)[0];
+  const run=async(navigator,accepts)=>{let area=null,copied=null;
+    const document={activeElement:null,createElement:()=>({select(){},remove(){area=null;}}),body:{appendChild:a=>{area=a;}},execCommand:()=>{if(accepts)copied=area.value;return accepts;}};
+    const ok=await new Function('navigator','document',source+';return copyText;')(navigator,document)('a\nb');
+    return{ok,copied,left:area};};
+  assert.deepEqual(await run({},true),{ok:true,copied:'a\nb',left:null});
+  assert.deepEqual(await run({clipboard:{writeText:async()=>{throw Error('negado');}}},true),{ok:true,copied:'a\nb',left:null});
+  assert.deepEqual(await run({},false),{ok:false,copied:null,left:null},'sem cópia, o botão avisa');
+  let direct=null;assert.equal((await run({clipboard:{writeText:async v=>{direct=v;}}},true)).copied,null);assert.equal(direct,'a\nb');
+});
+
+test('a resposta não é mais cortada em 4096 quando o usuário não escolheu um limite',()=>{
+  const script=page.chatPage('n',{model:'m',engine:'Strata'}).match(/<script nonce="n">([\s\S]*)<\/script>/)[1];
+  const pick=name=>new Function(script.match(new RegExp('function '+name+'\\(.*'))[0]+';return '+name+';')();
+  const limit=pick('responseLimit'),migrate=pick('migrateLimit');
+  assert.equal(limit(0,131072),undefined,'o motor usa o que sobra do contexto');
+  assert.equal(limit(0,0),4096,'motor sem contexto informado');
+  assert.equal(limit(8000,131072),8000);
+  assert.equal(migrate({maxTokens:4096}).maxTokens,0,'o 4096 gravado era o padrão antigo');
+  assert.equal(migrate({maxTokens:4096,limitChosen:true}).maxTokens,4096);
+  assert.equal(migrate({maxTokens:2000}).maxTokens,2000);
+  assert.deepEqual(migrate({}),{});
+  const tell=new Function(script.match(/function limitPrompt\([\s\S]*?espere o usuário[^\n]*/)[0]+';return limitPrompt;')();
+  assert.match(tell(8000,131072),/no máximo 8000 tokens.*400 linhas.*parte 1/);
+  assert.match(script,/m\.cut&&m\.cutLimit!==0\)meta\.append\(actButton\('Continuar'/);
+  assert.match(tell(undefined,131072),/contexto desta conversa tem 131072 tokens.*parte 1/);
+  assert.equal(tell(undefined,0),'');
+  assert.match(script,/limitPrompt\(responseLimit\(prefs\.maxTokens,maxContext\),maxContext\)/);
+  assert.match(script,/max_tokens:responseLimit\(prefs\.maxTokens,maxContext\)/);
+});
+
+test('compactar e limpar contexto: o modelo recebe só o que vem depois da marca, com o resumo nas instruções',()=>{
+  const html=page.chatPage('n',{model:'m',engine:'Strata'}),script=html.match(/<script nonce="n">([\s\S]*)<\/script>/)[1];
+  const part=script.slice(script.indexOf('function lastMark('),script.indexOf('function renderMark('));
+  const f=new Function(part+';return {lastMark,summaryPrompt,sentMessages,compactPoint};')();
+  const u=content=>({role:'user',content}),a=content=>({role:'assistant',content}),size=m=>m.content.length;
+  const plain=[u('1'),a('2'),u('3'),a('4')];
+  assert.deepEqual(f.sentMessages(plain),plain);assert.equal(f.summaryPrompt(plain),'');
+  assert.equal(f.compactPoint(plain,1000,size),2,'a última troca fica inteira');
+  assert.equal(f.compactPoint([u('1'),a('2'),u('3'),a('4'.repeat(500))],1000,size),4,'troca enorme entra no resumo');
+  assert.equal(f.compactPoint(plain.slice(0,2),1000,size),2,'uma troca só: resume tudo');
+  const packed=[u('1'),a('2'),{role:'mark',kind:'compact',content:'RESUMO'},u('3'),{role:'assistant',content:'',error:'x'},a('4')];
+  assert.deepEqual(f.sentMessages(packed).map(m=>m.content),['3','4']);assert.match(f.summaryPrompt(packed),/RESUMO/);
+  assert.equal(f.compactPoint(packed,1000,size),6,'não repete a marca no mesmo ponto');
+  const cleared=[...packed,{role:'mark',kind:'clear',content:''}];
+  assert.deepEqual(f.sentMessages(cleared),[]);assert.equal(f.summaryPrompt(cleared),'','limpar também esquece o resumo');
+  const words=new Function(script.match(/function summaryWords.*/)[0]+';return summaryWords;')();
+  assert.deepEqual([words(1000),words(8000),words(120000)],[150,1200,2500],'o resumo tem tamanho pedido');
+  assert.match(script,/tokensOf\(text\)>before\*0\.7/);
+  assert.match(html,/id="compact"/);assert.match(html,/id="clear-context"/);
+  assert.match(script,/for\(const m of sentMessages\(c\.messages\)\)history\.push/);
+  assert.match(script,/data-unmark/);
+});
+
+test('a conversa mostra a duração em minutos e o horário, com a data quando não é hoje',()=>{
+  const script=page.chatPage('n',{model:'m',engine:'Strata'}).match(/<script nonce="n">([\s\S]*)<\/script>/)[1];
+  const f=new Function(script.match(/function durationText[\s\S]*?(?=function whenEl)/)[0]+';return {durationText,whenText};')();
+  assert.equal(f.durationText(1328.3),'22 min 8 s');assert.equal(f.durationText(3.14),'3,1 s');
+  assert.equal(f.durationText(59.97),'1 min');assert.equal(f.durationText(3725),'1 h 2 min');assert.equal(f.durationText(0),'');
+  const at=new Date(2026,11,29,14,5).getTime();
+  assert.equal(f.whenText(at,new Date(2026,11,29,20,0).getTime()),'14:05');
+  assert.match(f.whenText(at,new Date(2026,11,30,1,0).getTime()),/^29\/12\/2026 14:05$/);
+  assert.equal(f.whenText(undefined),'','conversa antiga não tem horário');
+});

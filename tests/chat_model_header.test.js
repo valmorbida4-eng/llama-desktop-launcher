@@ -43,3 +43,8 @@ test('cabeçalho na página e nome fora do meio da tela',()=>{
   assert.ok(html.includes("replace(/[^a-z0-9]/g,'')"),'a página compara os nomes sem espaços, hífens e caixa');
   assert.ok(!html.includes("el('h1',null,model"),'o nome do modelo sai do estado vazio');
 });
+test('mesmo identificador com outro nome de exibição não conta como troca de modelo',async()=>{
+  const up=http.createServer((req,res)=>{res.setHeader('content-type','application/json');res.end(JSON.stringify({model:{id:'Qwen4',display_name:'Hf'},name:'Qwen4'}));});
+  const upPort=await listen(up);
+  try{assert.deepEqual(await ask(upPort,'strata'),{rodando:'Qwen4',iniciado:'Qwen4'});}finally{up.close();}
+});

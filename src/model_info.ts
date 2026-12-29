@@ -74,14 +74,28 @@ function readGgufMetadata(file: string) {
 }
 const num=(v: any)=>typeof v==='number'&&Number.isFinite(v)?v:Array.isArray(v)&&v.length&&v.every(x=>typeof x==='number')?Math.max(...v):null;
 const EFFORT_LEVELS=['none','minimal','low','medium','high','xhigh','max'];
+// Níveis da lista ou do dicionário com que o template compara o esforço; null se ele não compara com nenhum.
+// O template pode copiar o esforço para outra variável antes (NemoChonk) e guardar os níveis à parte (Muse Glimmer).
+function acceptedEfforts(template: string): string[]|null {
+  const quoted=(text: string)=>[...text.matchAll(/['"](\w+)['"]/g)].map(m=>m[1]),keys=(text: string)=>[...text.matchAll(/['"](\w+)['"]\s*:/g)].map(m=>m[1]);
+  const copies=new Set<string>(),stored=new Map<string, string[]>(),holdsEffort=(name: string)=>name.endsWith('reasoning_effort')||copies.has(name);
+  for(const [,name,source,list,map] of template.matchAll(/\bset\s+(\w+)\s*=\s*(?:(\w+)\s*(?=\||if\b|[-+]?%\})|[([]([^()[\]]*)[)\]]|\{([^{}]*)\})/g)) {
+    if(source===undefined)stored.set(name,map===undefined?quoted(list):keys(map));
+    else if(holdsEffort(source))copies.add(name);
+  }
+  for(const [,name,list,variable] of template.matchAll(/\b(\w+)\s+(?:not\s+)?in\b\s*(?:[([]([^()[\]]*)[)\]]|(\w+))/g)) {
+    const levels=list===undefined?stored.get(variable):quoted(list);
+    if(levels&&holdsEffort(name))return levels;
+  }
+  return null;
+}
 // Esforço que o template do modelo aceita. Nível fora da lista dele quebra todos os pedidos (o Qwen3.8 recusa
 // 'high') ou não faz nada (gemma e Qwen3.5 só ligam e desligam). Sem template legível: null.
 function templateEffort(template: unknown): {off: boolean; levels: string[]}|null {
   if(typeof template!=='string'||!template)return null;
   let levels: string[]=[];
   if(/\breasoning_effort\b/.test(template)) {
-    const accepted=/reasoning_effort\s+(?:not\s+)?in\s*[([]([^)\]]*)[)\]]/.exec(template)?.[1];
-    const named=accepted?[...accepted.matchAll(/['"](\w+)['"]/g)].map(m=>m[1]):['low','medium','high'];
+    const named=acceptedEfforts(template)??['low','medium','high'];
     levels=EFFORT_LEVELS.filter(level=>named.includes(level));
   }
   return {off:/\benable_thinking\b/.test(template),levels};
@@ -116,9 +130,14 @@ function cached(file: string,read: () => any) {
   const stamp=stampOf(file),hit=cache.get(file);
   if(hit&&hit.stamp===stamp) return hit.info;
   let info;try{info=read();}catch(error){info={error:error.message};}
-  cache.set(file,{stamp,info});if(cache.size>200)cache.delete(cache.keys().next().value);
+  put(file,{stamp,info});
   return info;
 }
+// O limite precisa passar do número de modelos: abaixo dele, cada atualização da tela relia todos os cabeçalhos.
+function put(file: string,value: {stamp: string; info: any}) {cache.set(file,value);if(cache.size>5000)cache.delete(cache.keys().next().value);}
+// Troca com o worker e com o arquivo em disco: o que já foi lido entra e sai como [caminho, {stamp, info}].
+function prime(list: [string,{stamp: string; info: any}][]) {for(const [file,value] of list)put(file,value);}
+function entries(files: string[]) {return files.filter(f=>cache.has(f)).map(f=>[f,cache.get(f)]);}
 function strataServerOptions(dir: string) {
   const file=path.join(dir,'serve','server.py');
   return cached(file,()=>{
@@ -129,12 +148,15 @@ function strataServerOptions(dir: string) {
 }
 function strataConfig(file: string) {
   return cached(file,()=>{const config=JSON.parse(fs.readFileSync(file,'utf8'));return {format:'strata-config',gpu:config.gpu==null?null:String(config.gpu),
-    args:Array.isArray(config.args)?config.args.map(String).slice(0,60):[],parallel:Number.isInteger(config.parallel)?config.parallel:null,modelName:config.model_name||null};});
+    args:Array.isArray(config.args)?config.args.map(String).slice(0,60):[],parallel:Number.isInteger(config.parallel)?config.parallel:null,modelName:config.model_name||null,
+    env:config.env&&typeof config.env==='object'?config.env:{},budget:Number.isInteger(config.reasoning_budget_tokens)?config.reasoning_budget_tokens:null};});
 }
 function modelInfo(model: any,{strataDir=''}: any={}) {
   if(!model) return null;
   if(model.engine==='vllm') return cached(path.join(model.path,'config.json'),()=>hfInfo(JSON.parse(fs.readFileSync(path.join(model.path,'config.json'),'utf8'))));
   if(model.engine==='strata') return {...strataConfig(model.path),server:strataDir?strataServerOptions(strataDir):{options:[]}};
+  // .basalt e .ninfer têm formato próprio: sem leitura de metadados.
+  if(model.engine==='basalt'||model.engine==='ninfer') return {format:model.engine};
   return cached(model.path,()=>ggufInfo(readGgufMetadata(model.path)));
 }
-module.exports={readGgufMetadata,ggufInfo,templateEffort,hfInfo,modelInfo,strataServerOptions,strataConfig};
+module.exports={readGgufMetadata,ggufInfo,templateEffort,hfInfo,modelInfo,prime,entries,strataServerOptions,strataConfig};

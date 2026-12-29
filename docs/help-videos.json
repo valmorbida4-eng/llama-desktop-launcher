@@ -1,0 +1,116 @@
+{
+  "videos": [
+    {
+      "id": "apresentacao-completa",
+      "title": {
+        "pt-BR": "Apresentação completa do Llama Desktop Launcher",
+        "en": "Complete Llama Desktop Launcher walkthrough"
+      },
+      "duration": 201,
+      "version": "0.44.0",
+      "release": "videos-ajuda-0.44",
+      "files": {
+        "pt-BR": "llama-desktop-launcher-v0.44.0-github-10mb.mp4",
+        "en": "llama-desktop-launcher-v0.44.0-sub-EN-github-10mb.mp4"
+      }
+    },
+    {
+      "id": "ep06-novidades-v044",
+      "title": {
+        "pt-BR": "06 · Novidades v0.44: Basalt, NInfer, Teste de contexto e Vigia",
+        "en": "06 · What's new in v0.44: Basalt, NInfer, Full Context Test & Guard"
+      },
+      "duration": 97,
+      "version": "0.44.0",
+      "release": "videos-ajuda-0.44",
+      "files": {
+        "pt-BR": "ep06-novidades-v044-v0.44.0-pt-BR.mp4",
+        "en": "ep06-novidades-v044-v0.44.0-sub-EN.mp4"
+      }
+    },
+    {
+      "id": "apresentacao-completa",
+      "title": {
+        "pt-BR": "Apresentação completa do Llama Desktop Launcher",
+        "en": "Complete Llama Desktop Launcher walkthrough"
+      },
+      "duration": 195,
+      "version": "0.43.0",
+      "release": "videos-ajuda",
+      "files": {
+        "pt-BR": "llama-desktop-launcher-v0.43.0-github-10mb.mp4",
+        "en": "llama-desktop-launcher-v0.43.0-sub-EN-github-10mb.mp4"
+      }
+    },
+    {
+      "id": "ep01-primeiros-passos",
+      "title": {
+        "pt-BR": "01 · Primeiros passos, instalação e interface",
+        "en": "01 · Getting started, installation, and interface"
+      },
+      "duration": 100,
+      "version": "0.43.0",
+      "release": "videos-ajuda",
+      "files": {
+        "pt-BR": "ep01-primeiros-passos-v0.43.0-pt-BR.mp4",
+        "en": "ep01-primeiros-passos-v0.43.0-sub-EN.mp4"
+      }
+    },
+    {
+      "id": "ep02-motores-perfis",
+      "title": {
+        "pt-BR": "02 · Motores, perfis por modelo e autotuning",
+        "en": "02 · AI engines, per-model profiles, and autotuning"
+      },
+      "duration": 92,
+      "version": "0.43.0",
+      "release": "videos-ajuda",
+      "files": {
+        "pt-BR": "ep02-motores-perfis-v0.43.0-pt-BR.mp4",
+        "en": "ep02-motores-perfis-v0.43.0-sub-EN.mp4"
+      }
+    },
+    {
+      "id": "ep03-combinacoes-origens",
+      "title": {
+        "pt-BR": "03 · Combinações, Modo Conjunto e origens (Local, API, CLI)",
+        "en": "03 · Combinations, Combined Mode, and sources (Local, API, CLI)"
+      },
+      "duration": 79,
+      "version": "0.43.0",
+      "release": "videos-ajuda",
+      "files": {
+        "pt-BR": "ep03-combinacoes-origens-v0.43.0-pt-BR.mp4",
+        "en": "ep03-combinacoes-origens-v0.43.0-sub-EN.mp4"
+      }
+    },
+    {
+      "id": "ep04-integracoes-rede",
+      "title": {
+        "pt-BR": "04 · Integrações em 1 clique, rede segura e Monitor",
+        "en": "04 · 1-click integrations, secure networking, and Monitor"
+      },
+      "duration": 87,
+      "version": "0.43.0",
+      "release": "videos-ajuda",
+      "files": {
+        "pt-BR": "ep04-integracoes-rede-v0.43.0-pt-BR.mp4",
+        "en": "ep04-integracoes-rede-v0.43.0-sub-EN.mp4"
+      }
+    },
+    {
+      "id": "ep05-chat-mcp",
+      "title": {
+        "pt-BR": "05 · Chat próprio e ferramentas MCP (Web, Navegador, Pastas)",
+        "en": "05 · Built-in chat and MCP tools (Web, Browser, Folders)"
+      },
+      "duration": 104,
+      "version": "0.43.0",
+      "release": "videos-ajuda",
+      "files": {
+        "pt-BR": "ep05-chat-mcp-v0.43.0-pt-BR.mp4",
+        "en": "ep05-chat-mcp-v0.43.0-sub-EN.mp4"
+      }
+    }
+  ]
+}

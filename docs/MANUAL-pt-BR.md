@@ -110,6 +110,10 @@ O [Avalon](https://github.com/freriadoc/Avalon) (feito para o Qwen3.8-Flash-Next
 | Memória | 16 GB de RAM ou mais | Depende do modelo; com menos RAM que o modelo, use o modo de carga automático |
 | Ferramentas | git, CMake, compilador C++ e o SDK do ROCm ou do CUDA | git, CMake, compilador C++ e o SDK do CUDA ou do ROCm |
 
+#### Dar nome a um motor de outro projeto
+
+Em **Motores instalados**, **Nomear** guarda um nome e a página do projeto (por exemplo, o llama.cpp da PrismML para o Bonsai). O nome aparece nas listas de motor e vai junto na combinação. Quem abrir a combinação sem esse motor recebe um aviso com a página; se tiver um motor com o mesmo nome, ele é usado.
+
 #### Compilar um fork
 
 1. Instale git, CMake, um compilador C++ e o SDK da sua GPU (CUDA Toolkit para NVIDIA; ROCm para AMD).
@@ -175,12 +179,29 @@ O pacote do pip só traz suporte a NVIDIA CUDA. Para AMD (ROCm), instale o vLLM 
 Strata e PolyStrata servem famílias de modelos específicas, com quantização e uso de GPU próprios. Funcionam no Windows e no Linux.
 
 1. Instale pelo instalador oficial do projeto ([Strata](https://github.com/Niko1221/Strata) ou [PolyStrata](https://github.com/simplexai-labs/PolyStrata)), com `START-HERE.bat` (Windows) ou `setup.sh` (Linux), e configure ao menos um modelo. O instalador deles baixa os pesos e cria a pasta `.venv`.
-2. Em **01B · Outros motores**, clique em **Escolher pasta instalada** e selecione a pasta que contém `serve/server.py` e `.venv`.
-3. Cada arquivo `strata-<modelo>.json` dessa pasta vira um item da lista, com o sufixo `· Strata` ou `· PolyStrata`.
+2. Em **01B · Outros motores**, clique em **Adicionar pasta instalada** e selecione a pasta que contém `serve/server.py` e `.venv`. Dá para adicionar várias (por exemplo, duas versões do PolyStrata); uma pasta sem `.venv` usa o Python de outra do mesmo projeto. **Tirar da lista** não apaga nada do disco.
+3. Cada arquivo `strata-<modelo>.json` dessas pastas vira um item da lista, com o projeto e a versão ao lado do nome, como `· PolyStrata poly.18`.
+4. Se você configurou o modelo com `strata launch`, clique em **Importar do strata launch**. O launcher copia a configuração para a primeira pasta daquele projeto, sem chave de API, endereço nem porta, e não substitui um arquivo que já exista.
 
-O launcher não baixa nem executa o instalador desses projetos. Contexto, quantização e GPU vêm da configuração `strata-*.json`; o launcher define o endereço, a porta e a chave de API. Opções extras do servidor (GPU, fila, descarregar após ociosidade, VRAM mínima) aparecem no perfil quando a versão instalada as aceita (seção 10). As **Sessões simultâneas** do launcher valem só para o Strata; o PolyStrata usa o valor da própria configuração.
+O launcher não baixa nem executa o instalador desses projetos. A quantização e a GPU vêm da configuração `strata-*.json`; o launcher define o endereço, a porta e a chave de API. Contexto, reserva de VRAM, KV e outros ajustes podem ser mudados no perfil, sem alterar esse arquivo (seção 10). Opções extras do servidor (GPU, fila, descarregar após ociosidade, VRAM mínima) aparecem no perfil quando a versão instalada as aceita (seção 10). As **Sessões simultâneas** do launcher valem só para o Strata; o PolyStrata usa o valor da própria configuração.
+
+Com o disco frio, as primeiras respostas saem bem mais devagar, porque o modelo ainda está vindo do disco. A tela avisa que o motor está aquecendo, e a velocidade guardada na combinação só conta depois da terceira resposta.
 
 Para descobrir modelos, use o cartão **Outros motores** na tela **Modelos**. Ele tem links para as listas do Strata, do PolyStrata e do vLLM e diz se a GPU detectada atende aos requisitos de cada um.
+
+### Basalt e NInfer
+
+Só rodam em GPU NVIDIA Blackwell (RTX 50 ou RTX PRO 6000), no Windows e no Linux x64. O launcher não baixa nem compila esses motores.
+
+1. **Basalt:** descompacte o pacote do [projeto](https://github.com/jesdga95/basalt) e, em **01B · Outros motores**, clique em **Escolher pasta do Basalt** e selecione a pasta que contém `bin/basalt`. Exige driver R580 ou mais novo e as bibliotecas cuBLAS do CUDA 13.
+2. **NInfer:** compile o [fork igorls](https://github.com/igorls/ninfer) e clique em **Escolher pasta do NInfer**. Pode exigir driver mais novo que o R580.
+3. Coloque os arquivos `.basalt` e `.ninfer` nas pastas de modelos (seção 8). Eles aparecem na lista da tela **Llama**.
+
+O perfil começa com 32.768 tokens de contexto e traz cache KV e decodificação especulativa de cada motor. Autotuning, CLI e benchmark ficam só no llama.cpp e no vLLM. No Basalt, **Reserva de VRAM** define quanto da placa fica livre: aumente para outro modelo caber ao lado.
+
+### Teste de contexto cheio
+
+Com o servidor principal ligado, abra **Teste de contexto cheio** na tela **Llama**, escolha 25%, 50% ou o contexto inteiro e clique em **Testar contexto**. O launcher esconde 3 códigos num texto longo e confere se o modelo devolve os 3. Mostra também a leitura do prompt, o tempo até o primeiro token e a geração.
 
 ## 8. Pastas e modelos
 
@@ -194,7 +215,7 @@ O aplicativo aceita **duas pastas de modelos** em **Configurações > 02 · Past
 
 Para GGUF:
 
-- Na tela **Modelos**, use **Explorar todos os GGUF**, **Buscar quantizados**, **Buscar MoE** ou **Buscar densos F16** para abrir o Hugging Face no navegador. Q4_K_M é um bom ponto de partida pelo equilíbrio entre memória e qualidade.
+- Na tela **Modelos**, use **Explorar todos os GGUF**, **Buscar quantizados**, **Buscar MoE** ou **Buscar densos F16** para abrir o Hugging Face no navegador. Q4_K_M é um bom ponto de partida pelo equilíbrio entre memória e qualidade. Em processadores antigos sem AVX (de antes de 2011, em geral) e sem placa de vídeo, prefira **Q4_0**: num Core i3-540, foi quase duas vezes mais rápido.
 - Confira a licença, os requisitos de memória e as instruções do autor antes de baixar.
 - Se o modelo usa projetor multimodal, deixe um único `mmproj*.gguf` na mesma pasta; ele é associado automaticamente.
 - Mantenha juntos todos os shards de um modelo dividido.
@@ -225,13 +246,14 @@ A faixa **Combinações**, no topo da tela Llama, guarda o que funcionou: o Prin
 
 Enquanto nenhuma combinação foi salva, a faixa aberta mostra a configuração atual: os modelos escolhidos nos cartões (Principal, Decisor e Revisor) e os recursos desta máquina (GPU e VRAM, CPU e núcleos, RAM e sistema). Medições e uso começam a ser registrados depois de salvar.
 
-- **Salvar atual…** pede nome e nota. Junto vão os recursos desta máquina (sistema, CPU, RAM, GPU e VRAM, motor e build) e o melhor resultado do último autotuning do Principal feito nesta sessão.
+- **Salvar atual…** pede nome e nota. Junto vão os recursos desta máquina (sistema, CPU, RAM, GPU e VRAM, motor e build) e o melhor resultado do último autotuning do Principal feito nesta sessão. As **Sessões simultâneas** do Principal vão com a combinação, aparecem ao lado do modelo e seguem na exportação; no PolyStrata, o número mostrado é o do JSON dele.
 - **Aplicar** preenche os cartões. Se o perfil do modelo seria substituído, o launcher pergunta antes. Papel que não está na combinação fica desligado.
-- **Iniciar tudo** sobe Principal, depois Decisor, depois Revisor, e para no primeiro que falhar.
+- **Iniciar tudo** sobe Principal, depois Decisor, depois Revisor, e para no primeiro que falhar. O Principal usa o **Endereço de acesso** escolhido no cartão dele e as sessões gravadas na combinação (nas salvas antes da v0.47.0, as do cartão; salve de novo para gravar o número). Se o endereço gravado estiver fora do ar (Tailscale desligado, por exemplo), ele inicia só neste computador, o launcher avisa e o endereço gravado continua o mesmo. O Decisor e o Revisor usam o endereço salvo na combinação.
+- **Selos das funções:** cinza, parado; amarelo, **Carregando…**; verde, pronto para usar; vermelho, **Falhou** ou **Parado pelo vigia**. Passe o mouse no selo vermelho para ver o motivo. Ele volta ao normal no próximo início ou ao usar **Parar tudo**.
 - **Parar tudo**, ao lado de **Iniciar tudo**, para Revisor, Decisor e Principal (locais ou remotas, por API ou CLI). Fica sempre visível e só habilita quando alguma função está ligada.
 - **Anotar medição…** registra tok/s de geração e de prompt, contexto e uma nota (até 50 por combinação).
 - **Velocidade em uso:** enquanto o Principal (llama.cpp) responde, o launcher lê os tok/s que o servidor escreve no registro e guarda na memória a maior velocidade de prompt e de geração por modelo (respostas com menos de 16 tokens ficam de fora). Ao **Salvar atual…**, elas entram na combinação como medição de teste, junto com o último autotuning. Fechar o launcher antes de salvar perde esses valores.
-- **Exportar…** e **Importar…** levam combinações para outra máquina num arquivo `.json` (a exportação já vem marcada com a combinação selecionada; o nome sugerido fica em Documentos, com a máquina e a data). O arquivo não leva caminhos, chaves nem o uso desta máquina; o modelo é achado pelo nome do arquivo. Na importação, arquivos citados (rascunho, LoRA) são trocados pelo caminho desta máquina já ao salvar, e uma combinação com o mesmo nome de outra já salva tem, na própria lista, a escolha **Salvar como cópia** (padrão) ou **Substituir**. Se faltar um modelo, a combinação mostra qual e não pode ser aplicada. Feita em CUDA e aplicada em Vulkan (ou noutra família), o dispositivo é limpo e o launcher avisa; com menos VRAM ou RAM que a origem, também avisa.
+- **Exportar…** e **Importar…** levam combinações para outra máquina num arquivo `.json` (a exportação já vem marcada com a combinação selecionada; o nome sugerido fica em Documentos, com a máquina e a data). O arquivo não leva caminhos, chaves, endereços de rede nem o uso desta máquina; ao importar, o Decisor e o Revisor voltam a 127.0.0.1 (para usá-los pela rede, escolha o endereço nos cartões e salve a combinação de novo). Se uma das marcadas for inválida, as outras são exportadas e a mensagem diz o nome e o motivo da recusada; o modelo é achado pelo nome do arquivo. Na importação, arquivos citados (rascunho, LoRA) são trocados pelo caminho desta máquina já ao salvar, e uma combinação com o mesmo nome de outra já salva tem, na própria lista, a escolha **Salvar como cópia** (padrão) ou **Substituir**. Se faltar um modelo, a combinação mostra qual e não pode ser aplicada. Feita em CUDA e aplicada em Vulkan (ou noutra família), o dispositivo é limpo e o launcher avisa; com menos VRAM ou RAM que a origem, também avisa.
 
 ### Revisor: um segundo modelo
 
@@ -241,7 +263,21 @@ O card **Modelo revisor** roda um segundo GGUF que gera texto, para revisar o qu
 2. Leia a linha de memória. **Cabe**: há folga. **No limite**: inicia, mas pode ficar lento. **Não cabe**: o botão fica desligado e o launcher recusa o início. **Sem medição**: avisa e deixa iniciar. **Medir de novo** refaz a conta depois que você fecha outros programas.
 3. Clique em **Iniciar revisor**. **Copiar link da API** copia o endereço.
 
-O revisor roda inteiro no dispositivo escolhido. Do perfil do modelo ele usa só batch, microbatch, cache KV, Flash Attention, threads e esforço. **Esforço**, no card, grava no perfil do modelo escolhido e vale também quando ele for o principal; mude com o revisor parado. No Vulkan, o microbatch fica em até 128, porque lotes maiores com o modelo inteiro na placa podem fazer o driver da AMD reiniciar.
+O revisor roda inteiro no dispositivo escolhido, a menos que você ligue o **Ajuste automático**. Com ele ligado, a linha de memória mostra a conta da divisão entre GPU e CPU que o llama.cpp faria, e não a do modelo inteiro na placa; se o llama.cpp não calcular a divisão, aparece **Sem medição** e o início continua liberado.
+
+Em **Automático**, um modelo MoE que não cabe inteiro na placa NVIDIA vai para ela com os especialistas na CPU e um cache deles no que sobra da VRAM, em vez de rodar só na CPU ou com o plano do ajuste automático, que nos nossos testes foi mais lento e demorou mais para abrir. Se a conta de VRAM e RAM do cache não fechar, vale o ajuste automático. O launcher só usa o cache se **Especialistas na CPU** e **Cache de especialistas** estiverem vazios e o motor aceitar `--moe-cache-mib`. A linha de memória diz qual opção foi escolhida (modelo inteiro na GPU, ajuste automático ou cache, com o tamanho), e os campos continuam como você deixou.
+
+Do perfil do modelo ele usa só batch, microbatch, cache KV, Flash Attention, threads, esforço e limite do raciocínio. **Esforço** e **Limite do raciocínio**, no card, gravam no perfil do modelo escolhido e valem também quando ele for o principal; mude com o revisor parado. No Vulkan, o microbatch fica em até 128, porque lotes maiores com o modelo inteiro na placa podem fazer o driver da AMD reiniciar.
+
+**Argumentos extras**, no card, vale só para o revisor e fica vazio por padrão: os argumentos extras do perfil do modelo não passam para ele. O que muda a memória (LoRA, cache KV, modelo rascunho) entra na linha de memória; do rascunho, conta o tamanho do arquivo. O launcher recusa o que já tem campo próprio, como contexto, dispositivo e microbatch, e o que ele controla, como rede, porta e chave.
+
+O revisor também aceita modelos do **Strata e do PolyStrata**. O contexto é o do card; reserva de VRAM, KV e threads vêm do perfil do modelo. Esses motores se ajustam à VRAM livre ao carregar, então a linha de memória mostra **Sem medição**: se o principal ocupa a placa toda, aumente antes a reserva de VRAM dele. O nome na API é o do próprio modelo, e não `modelo-revisor`.
+
+O contexto do revisor vai até 1.048.576 tokens; o limite real é o do modelo e o da memória.
+
+Se nenhuma camada couber numa placa NVIDIA com o ajuste automático ligado, a linha de memória diz se caberiam camadas com `--no-op-offload` nos argumentos extras. É uma sugestão para testar: o launcher não troca sozinho.
+
+Quando dois ou mais modelos usam a CPU e a soma das threads passa dos núcleos, a tela avisa e sugere um número para cada um. Numa máquina de 8 núcleos com três modelos, baixar de 8 para 4 threads levou o principal de 3,6 para 13,4 tok/s.
 
 **Sugerir trio** procura, entre os modelos já baixados, um principal que cabe inteiro na GPU, um revisor e um decisor que cabem juntos. A busca pode levar um minuto e prefere famílias de modelo diferentes e, fora da placa dedicada, um revisor de até 6 GB, que responde mais rápido. **Usar este trio** só preenche os campos: não inicia nem para nada.
 
@@ -317,7 +353,8 @@ Na página de conversa:
 - **Cabeçalho:** mostra o modelo que o motor está rodando. Se ele foi trocado fora do launcher, aparece também com qual modelo o launcher iniciou (`<rodando> · iniciado como <iniciado>`).
 - **Conversas:** ficam salvas no navegador. A página abre sempre no mesmo endereço local (porta 8300 em diante no llama.cpp, 8340 no Strata e 8380 no vLLM), então as conversas continuam lá depois de reiniciar o servidor ou o launcher.
 - **Anexar:** textos, código, PDF e, quando o modelo aceita, imagens.
-- **Exportar** salva a conversa em Markdown. **Ajustes** guarda temperatura, limite de resposta e perfis de instrução.
+- **Compactar** pede ao modelo um resumo da conversa. Dali em diante ele recebe o resumo e a última troca, e sobra contexto. **Limpar contexto** faz o modelo esquecer o que veio antes, sem resumo. Nos dois casos, a conversa inteira continua na tela, com uma linha no ponto da mudança; **Desfazer** devolve ao modelo o que estava acima. O resumo pode perder detalhes: confira em **Ver o resumo**.
+- **Exportar** salva a conversa em Markdown. **Ajustes** guarda temperatura, limite de resposta e perfis de instrução. Com **Máximo de tokens na resposta** vazio, a resposta pode usar o que sobrar do contexto. O launcher informa o limite ao modelo e pede que ele divida em partes o que não couber numa resposta; para receber a parte seguinte, peça para continuar. Alguns modelos não seguem esse pedido: se a resposta for cortada mesmo assim, use **Continuar**, embaixo dela.
 - **Monitor do Strata** (ou **API do vLLM**) abre a tela do próprio motor dentro da página, sem a lista de modelos.
 
 #### Web, Navegador e Pastas
@@ -357,9 +394,9 @@ Diferenças em relação à página do launcher:
 
 ## 10. Perfis por modelo
 
-Cada modelo tem um perfil próprio, salvo pelo caminho do arquivo ou da pasta. O perfil é salvo quando você clica em **Salvar ajustes deste modelo** e também quando inicia um servidor ou uma conversa com aquele modelo.
+Cada modelo tem um perfil por tipo de motor (Vulkan, CUDA, CPU…), salvo pelo caminho do arquivo ou da pasta. Os ajustes ficam em **Configurações > 03 · Perfil do modelo**, com os seletores **Modelo** e **Motor**, e são gravados quando você clica em **Salvar perfil e motor**. A tela **Llama** mostra qual perfil vai valer.
 
-Na tela **Llama**, os ajustes ficam no acordeão **Ajustes avançados deste modelo**, fechado no início. Em **Configurações > 03 · Perfil do modelo**, os mesmos campos aparecem abertos, com um seletor de modelo.
+**Motor de cada modelo:** salvar guarda também o motor llama.cpp escolhido, que aparece na lista como **motor do modelo**. Ao escolher esse modelo, o launcher passa o principal para esse motor. Duas builds do mesmo tipo (dois Vulkan, por exemplo) dividem os mesmos ajustes; o motor salvo diz qual das duas usar. Com o servidor, a conversa ou um papel que segue o principal em execução, o motor não muda na hora: o launcher avisa e usa o motor salvo no próximo início do modelo. Você ainda pode trocar o motor na tela Llama para um teste: a troca não altera o que foi salvo.
 
 ### Como o painel funciona
 
@@ -396,8 +433,9 @@ O launcher descobre o que o modelo suporta sem carregar os pesos: lê o cabeçal
 | | Reuso de cache por deslocamento | `--cache-reuse` | Só no servidor. |
 | | Cache KV unificado entre sessões | `-kvu` | Servidor com 2 ou mais sessões simultâneas. |
 | Raciocínio | Esforço | `--reasoning-effort` / `--reasoning off` | O template do modelo tem ajuste e o motor aceita a opção. Lista só o que o template aceita: em alguns modelos, só **Desligado**; em outros, só os níveis. Vale para o servidor, a conversa e o revisor. Um pedido do cliente pode mudar, e a mesma opção nos argumentos extras vale mais no servidor principal. |
-| Decodificação especulativa | Tipo | `--spec-type` | Sempre: `none`, `ngram-mod`, `ngram-simple`, `ngram-map-k`; `draft-mtp` só se o GGUF tiver camadas MTP; `draft-simple`/`draft-eagle3` com um modelo rascunho. |
-| | Modelo rascunho | `-md` | Tipos `draft-simple`, `draft-eagle3` e `draft-mtp` com cabeça MTP separada. Lista os GGUF menores das pastas. |
+| | Limite do raciocínio | `--reasoning-budget` | O motor aceita um limite em tokens. Vazio: sem limite. Ao chegar nele, o motor encerra o raciocínio e o modelo responde; `0` encerra logo no início. Vale para o servidor, a conversa e o revisor. |
+| Decodificação especulativa | Tipo | `--spec-type` | Sempre: `none`, `ngram-mod`, `ngram-simple`, `ngram-map-k`; `draft-mtp` só se o GGUF tiver camadas MTP; `draft-simple`/`draft-eagle3` com um modelo rascunho; `draft-dflash`/`draft-dflash2` com o rascunho DFlash feito para o modelo. Só aparecem os tipos que o motor instalado aceita. |
+| | Modelo rascunho | `-md` | Tipos `draft-simple`, `draft-eagle3`, `draft-dflash`, `draft-dflash2` e `draft-mtp` com cabeça MTP separada. Lista os GGUF menores das pastas. |
 | | Tokens por rascunho | `--spec-draft-n-max` | Tipos `draft-*`. |
 | | Argumentos extras do llama-server | (extra) | Grupo Avançado. Separados por espaço, no fim do comando. Rede, porta, chave, modelo, sessões, ferramentas e CORS ficam com o launcher. |
 | | Variáveis de ambiente | (env) | `NOME=valor` separados por `;`, só com prefixo `GGML_`, `LLAMA_`, `AVALON_`, `TANDEM_`, `CUDA_`, `HIP_`, `HSA_` ou `ROCR_`. Valem para servidor, conversa, fit e autotuning. |
@@ -422,13 +460,22 @@ O launcher sempre passa `-fit on`: com campos em Auto, o llama.cpp ajusta camada
 
 ### Strata e PolyStrata
 
-Contexto, quantização e GPU vêm da configuração `strata-*.json` e aparecem só para leitura. Os campos editáveis (**GPU(s)** `--gpu`, **Fila máxima** `--max-queue`, **Descarregar após ociosidade** `--idle-unload` e **VRAM livre mínima** `--min-free-vram-mib`) só ficam ativos se o `serve/server.py` instalado aceitar a opção; o launcher confere no próprio arquivo, porque esses projetos mudam rápido.
+A quantização e o modelo vêm da configuração `strata-*.json`. Estes ajustes ficam no perfil do launcher, que inicia o motor com uma cópia da configuração; o arquivo original não muda:
+
+- **Versão do motor:** qual das versões instaladas roda este modelo.
+- **Contexto máximo**, **Reserva de VRAM**, **Formato do cache KV**, **Threads da CPU** e **Tokens por passada**. No Strata original, só muda a opção que a configuração já usa.
+- **Limite do raciocínio:** quantos tokens o modelo pode gastar pensando.
+- **Variáveis de ambiente:** `NOME=valor`, separadas por `;`, com prefixo `STRATA_`, `CUDA_`, `HIP_`, `HSA_`, `ROCR_` ou `OMP_`. Exemplo: `STRATA_POLY_MIRROR=0`, que ajuda quando o modelo é quase do tamanho da RAM.
+
+Os campos **GPU(s)** `--gpu`, **Fila máxima** `--max-queue`, **Descarregar após ociosidade** `--idle-unload` e **VRAM livre mínima** `--min-free-vram-mib` só ficam ativos se o `serve/server.py` instalado aceitar a opção.
+
+Uma combinação exportada leva esses ajustes, a versão do motor e o nome do GGUF, sem caminhos. Em outra máquina, ela encontra a configuração pelo nome ou pelo mesmo GGUF.
 
 ### Sugestão, valores automáticos e autotuning
 
 - **Aplicar sugestão inicial** preenche os campos pela RAM, CPU, GPU/VRAM e pelos dados do modelo. No GGUF, liga `draft-mtp` quando o modelo tem camadas MTP. No vLLM, calcula contexto, uso de memória e paralelismo de tensor pelo `config.json` e pela VRAM, e pergunta se você quer rodar o autotuning. Não existe no Strata.
 - **Calcular valores automáticos** (só GGUF) roda o `llama-fit-params`, que vem no pacote oficial, e mostra nos campos em Auto o que o `-fit` escolheria: camadas na GPU, contexto, proporção por GPU e quantas camadas de especialistas ficariam na CPU. Roda sozinho ao abrir o perfil de um GGUF e leva alguns segundos.
-- **Otimizar automaticamente** só roda com o servidor, a conversa, o revisor e o decisor parados. Ele procura os valores mais rápidos dentro do **Tempo** escolhido (5, 10, 20 ou 30 minutos) e da **Prioridade**: **Geração** (padrão; tokens/s de geração), **Prompt longo** (tokens/s de prompt) ou **Equilíbrio**. **Cancelar** para o teste e aplica o melhor até ali. O resultado vai para os campos, mas o perfil só é salvo quando você clicar em **Salvar**. **Medições do autotuning** mostra cada tentativa, inclusive as que falharam e o motivo.
+- **Otimizar automaticamente** só roda com o servidor, a conversa, o revisor e o decisor parados. Ele procura os valores mais rápidos dentro do **Tempo** escolhido (5, 10, 20 ou 30 minutos) e da **Prioridade**: **Geração** (padrão; tokens/s de geração), **Prompt longo** (tokens/s de prompt) ou **Equilíbrio**. **Cancelar** para o teste e aplica o melhor até ali. O resultado vai para os campos, mas o perfil só é salvo quando você clicar em **Salvar**. **Medições do autotuning** mostra cada tentativa, inclusive as que falharam e o motivo. Com um rascunho `draft-*`, ele testa de 2 a 4 tokens e, se 4 for o melhor, 5 e 7; com DFlash, 3, 5 e 7. O DFlash só é medido se já estiver escolhido no perfil, com o modelo rascunho.
   - **llama.cpp:** primeiro o `llama-fit-params` define o teto de memória. Depois o `llama-bench` testa, um de cada vez, especialistas na CPU (MoE), Flash Attention, cache K/V (`f16`, `q8_0`, `q4_0`), microbatch, threads (quando a CPU trabalha) e divisão entre GPUs. Se sobrar tempo, um `llama-server` curto mede o que o `llama-bench` não mede: decodificação especulativa (com a taxa de aceitação do rascunho) e threads de prompt. Em modelos MoE com especialistas na CPU, mede em seguida o cache de especialistas como o `moe-cache-tune.py` do llama.cpp: sem cache, dois tamanhos × frações de CPU 0, 0,5 e 0,95 (1024 tokens gerados em cada, para o cache encher) e, com o tamanho vencedor, o modo de carga `dio`. Fica a menor fração a até 5% da mais rápida, porque um cache pequeno com fração 0 pode ser mais lento que nenhum cache e a melhor fração depende da máquina. O que não cabe na memória ou não é suportado (cache V quantizado sem Flash Attention, por exemplo) sai da lista. Um valor só troca o atual com ganho de pelo menos 2%.
   - **vLLM:** cada tentativa sobe o servidor de novo (no Windows, um contêiner) e recarrega o modelo, então leva vários minutos por tentativa: prefira 20 ou 30 minutos. Testa uso de memória da GPU, tipo do cache KV, tokens por lote e decodificação especulativa.
   - **Strata/PolyStrata:** não há autotuning.
@@ -451,21 +498,37 @@ Em **Acesso e sessões**, o **Endereço de acesso** lista:
 - **Rede interna:** endereços privados (`10.x`, `172.16–31.x`, `192.168.x`). Exige a chave da API.
 - **Tailscale:** endereços `100.64.0.0/10` da sua tailnet. Exige a chave e é a opção preferida, porque o tráfego é cifrado.
 
-Na rede, use **Mostrar chave**, **Copiar chave** ou **Nova chave** (pare o servidor antes de gerar outra). Com o servidor ativo em LAN ou Tailscale, o painel **Conectar aplicativo** oferece:
+Na rede, use **Mostrar chave**, **Copiar chave** ou **Nova chave** (pare o servidor antes de gerar outra). Com o servidor ativo, o painel de conexão tem três blocos:
 
-- **Copiar link com acesso:** abre a interface no navegador de outro computador sem digitar a chave.
-- **Copiar Bash/PowerShell com acesso** e **Copiar configuração com acesso:** levam uma credencial temporária.
-- **Revogar acesso compartilhado:** invalida tudo o que foi compartilhado e derruba as conexões abertas. Parar o servidor ou fechar o launcher também encerra o compartilhamento.
+- **Conversar no navegador:** o endereço neste computador e o endereço pela rede (porta 8181 em diante). Em outro computador, abra o endereço da rede e cole a chave de acesso, ou use **Copiar link com acesso**, que entra sem pedir a chave.
+- **Usar em programas (API):** endereço OpenAI, endereço Anthropic (llama.cpp e Strata/PolyStrata), modelo e chave, cada um com o seu **Copiar**. Escolha o aplicativo para copiar a configuração ou o comando dele. **Copiar teste** dá um comando para conferir a conexão no outro computador.
+- **Emprestar acesso temporário:** **Copiar configuração**, **Bash** ou **PowerShell com acesso** levam uma credencial temporária. **Revogar acesso compartilhado** invalida o que foi compartilhado e derruba as conexões abertas. Quem tem a chave de acesso ainda consegue entrar. Parar o servidor ou fechar o launcher também encerra o compartilhamento.
+
+O resultado de cada botão aparece no próprio bloco: o que foi copiado ou por que não deu certo.
+
+A porta da API (8080) não é a da conversa: no Strata/PolyStrata ela abre o monitor do motor. Não troque o modelo por esse monitor, porque o launcher não fica sabendo.
 
 Quem recebe um link ou comando com acesso pode usar o modelo, mas não acessa os arquivos do seu computador, a menos que as **Pastas do modelo** estejam liberadas também pela rede (seção 9). No Windows, a seção **Firewall do Windows** cria a regra de entrada para a porta ativa. A regra continua depois que o servidor para; remova-a em **Configurações > 08 · Firewall do Windows**. Detalhes de portas, chaves, clientes e firewall estão no **Guia de integração**.
 
 ### API de controle local
 
-Em **Configurações > 07 · API de controle**, a caixa **Ativar a API de controle local** deixa outro programa deste computador (como o DepTriagem, antigo DevTools) listar os modelos, iniciar e parar o servidor principal, o revisor e o decisor e fechar o launcher, por `http://127.0.0.1:8787`. Os pedidos precisam do token de controle: copie-o com **Copiar token** ou defina a variável `DEPTRIAGEM_LAUNCHER_TOKEN` (o nome antigo, `DEVTOOLS_LAUNCHER_TOKEN`, ainda é aceito). Os serviços iniciados assim escutam só em `127.0.0.1` e usam o perfil salvo. O contrato completo está na seção 11 do **Guia de integração**.
+Em **Configurações > 07 · API de controle**, a caixa **Ativar a API de controle local** deixa outro programa deste computador (como o DepTriagem, antigo DevTools) listar os modelos, iniciar e parar o servidor principal, o revisor e o decisor e fechar o launcher, por `http://127.0.0.1:8787`. Os pedidos precisam do token de controle: copie-o com **Copiar token** ou defina a variável `DEPTRIAGEM_LAUNCHER_TOKEN` (o nome antigo, `DEVTOOLS_LAUNCHER_TOKEN`, ainda é aceito). Os serviços iniciados assim escutam só em `127.0.0.1` e usam o perfil salvo, a menos que o pedido traga outro dispositivo, contexto ou divisão de memória. O contrato completo está na seção 11 do **Guia de integração**.
+
+### Rodar sem tela (servidor, VPS ou contêiner)
+
+Inicie pelo terminal com `--sem-tela`: nenhuma janela abre, e a API de controle fica ligada só nessa execução.
+
+```
+llama-desktop-launcher --sem-tela
+```
+
+No Linux sem monitor, acrescente `--ozone-platform=headless`. Em contêiner como root, o Electron também exige `--no-sandbox`; prefira um usuário comum. Defina `DEPTRIAGEM_LAUNCHER_TOKEN` antes de iniciar ou use o token de `control-api-token.txt`. O motor, as pastas e os perfis são os de `settings.json`: configure-os numa abertura com tela ou copie esse arquivo de outra máquina. A API de controle escuta só em `127.0.0.1`; de fora, use um túnel SSH. Encerre com Ctrl+C ou `POST /v1/control/quit`. Com tela disponível, abrir o launcher de novo mostra a janela.
+
+Em contêiner ou VPS, a memória mostrada e usada nas contas é a do limite do contêiner, e não a da máquina hospedeira.
 
 ## 12. Dados, atualização e desinstalação
 
-As preferências e os perfis ficam em `settings.json`, na pasta de dados do aplicativo. Nessa mesma pasta ficam a chave da API (`server-api-key.txt`), o token da API de controle (`control-api-token.txt`), os motores baixados (`engines/`) e os pacotes de atualização (`updates/`). O Guia de diagnóstico mostra o caminho em cada sistema. Os modelos ficam nas pastas que você escolheu.
+As preferências e os perfis ficam em `settings.json`, na pasta de dados do aplicativo. Nessa mesma pasta ficam a chave da API (`server-api-key.txt`), o token da API de controle (`control-api-token.txt`), os motores baixados (`engines/`), os pacotes de atualização (`updates/`) e os dados já lidos dos cabeçalhos dos modelos (`model-info-cache.json`; pode ser apagado, o aplicativo lê de novo). A leitura dos modelos é feita em segundo plano: com disco lento, a tela mostra **Lendo os modelos…** e se atualiza quando terminar. O Guia de diagnóstico mostra o caminho em cada sistema. Os modelos ficam nas pastas que você escolheu.
 
 ### Atualizar o aplicativo
 
@@ -474,10 +537,11 @@ Ao abrir e uma vez por dia, o aplicativo consulta a release mais recente no GitH
 **Baixar e instalar** (ou **Baixar atualização**, no macOS) baixa o pacote do seu sistema e o confere com o `SHA256SUMS.txt` da release antes de usar.
 
 - **Windows e Linux:** se houver modelos rodando, o aplicativo avisa que vai encerrá-los.
+- **Antivírus, proxy ou rede de empresa:** se eles inspecionam a conexão, o launcher aceita os certificados em que o sistema já confia. Se aparecer que o certificado do GitHub **não é confiável**, baixe pelo navegador ou peça ao responsável pela rede para instalar o certificado dela no sistema.
 - **Windows:** o aplicativo abre o instalador e fecha.
 - **macOS:** a imagem de disco é aberta; arraste o app para **Aplicativos** e substitua a versão atual.
 - **Linux AppImage:** a AppImage atual é trocada pela nova no mesmo arquivo (os atalhos continuam valendo) e o app reabre na versão nova. Se a pasta não permitir gravar, a nova AppImage é salva ao lado da atual, já executável.
-- **Linux DEB/RPM:** o app pede confirmação, o sistema abre a janela da senha de administrador (pkexec), o pacote é instalado com `apt-get`, `dnf`, `zypper` ou `rpm` e o app reabre na versão nova. O cartão mostra cada etapa ("Pacote conferido. Confirme a instalação na janela aberta." e depois "Instalando (aguardando a senha do sistema)…"). O launcher não vê a senha. Fechar a janela da senha cancela. Se a senha não for respondida em 5 minutos (por exemplo, quando a janela abre numa sessão remota que ninguém está olhando), a instalação é cancelada; se a janela de senha continuar aberta, clique em Cancelar nela. Sem o pkexec, ou se a instalação falhar, o pacote verificado fica na pasta com o comando `sudo apt install` ou `sudo dnf install` para instalar à mão.
+- **Linux DEB/RPM:** o app pede confirmação, o sistema abre a janela da senha de administrador (pkexec), o pacote é instalado com `apt-get`, `dnf`, `zypper` ou `rpm` e o app reabre na versão nova. O cartão mostra cada etapa ("Pacote conferido. Confirme a instalação na janela aberta." e depois "Instalando (aguardando a senha do sistema)…"). O launcher não vê a senha. Fechar a janela da senha cancela. Se a senha não for respondida em 5 minutos (por exemplo, quando a janela abre numa sessão remota que ninguém está olhando), a instalação é interrompida; se a janela de senha continuar aberta, clique em Cancelar nela. Em acesso remoto (RDP, SSH) ou contêiner, o sistema pode não ter essa janela: o cartão explica o motivo. Sempre que a instalação não puder ser feita ou falhar, o pacote verificado fica na pasta e o cartão mostra o comando `sudo apt install` ou `sudo dnf install` com o botão **Copiar comando**. Rode-o no terminal, onde a senha é pedida, e depois feche e abra o launcher.
 
 Motores, modelos, perfis e a chave da API são mantidos. Os instaladores ainda não têm assinatura digital: a verificação protege contra download corrompido, não contra uma release adulterada.
 

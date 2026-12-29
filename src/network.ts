@@ -23,6 +23,12 @@ function accessOptions() {
   }
   return list;
 }
+// Primeiro endereço pedido que existe nesta máquina agora. missing: o preferido, quando ele está fora do ar.
+function pickHost(options: {host: string}[],wanted: any[]): {host: string; missing: string} {
+  const list=wanted.filter(host=>typeof host==='string'&&host) as string[];
+  const host=list.find(item=>options.some(option=>option.host===item))||'127.0.0.1';
+  return {host,missing:list.length&&list[0]!==host?list[0]:''};
+}
 function validateParallel(value) {const n=Number(value);if(!Number.isInteger(n)||n<1||n>8)throw Error('Sessões simultâneas: escolha de 1 a 8.');return n;}
 function ensureKey(file) {
   if(fs.existsSync(file)){const key=fs.readFileSync(file,'utf8').trim();if(!/^[A-Za-z0-9_-]{32,128}$/.test(key))throw Error('Chave de API inválida. Gere uma nova chave.');return key;}
@@ -296,6 +302,9 @@ function handleChatModel(res,chatPage,upstream: {host: string; port: number; hea
       try{
         if(incoming.statusCode!==200)throw Error();
         const j=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        // O Strata publica o identificador (o model_name iniciado pelo launcher) e um nome de exibição que pode ser outro,
+        // até errado (vem de dentro do GGUF): com o mesmo identificador, é o mesmo modelo.
+        if(strata&&iniciado&&((j.model&&j.model.id)||j.name)===iniciado){done(iniciado);return;}
         const name=strata?(j.model&&(j.model.display_name||j.model.id))||j.name:j.data&&j.data[0]&&j.data[0].id;
         done(typeof name==='string'&&name.trim()?name.trim().slice(0,120):null);
       }catch{done(null);}
@@ -352,4 +361,4 @@ function hasBrowser(env: Record<string,string|undefined>=process.env,platform: s
   const found=(name: string)=>dirs.some(d=>exists(require('node:path').join(d,name)));
   return BROWSERS.some(found);
 }
-module.exports={localProxyRange,modelHeader,handleChatModel,modelAdminGuard,injectMcpServer,handleLauncherMcp,readJsonBody,jsonReply,remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,chatBrowserRoute,handleChatBrowser,chatFoldersRoute,handleChatFolders,chatEngineGuard,handleChatEngineGuard,sendChatPage,sendChatAsset};
+module.exports={localProxyRange,modelHeader,handleChatModel,modelAdminGuard,injectMcpServer,handleLauncherMcp,readJsonBody,jsonReply,remoteBrowserHelp,hasBrowser,scopeOf,accessOptions,pickHost,validateParallel,ensureKey,rotateKey,allowLocalRequest,upstreamRequestDetails,createProxy,chatRoute,chatWebRoute,handleChatWeb,chatBrowserRoute,handleChatBrowser,chatFoldersRoute,handleChatFolders,chatEngineGuard,handleChatEngineGuard,sendChatPage,sendChatAsset};

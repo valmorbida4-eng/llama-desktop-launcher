@@ -34,7 +34,7 @@ test('o revisor recusa modelos de decisão, outros motores e opções inválidas
   assert.throws(() => reviewer.serverArgs({ ...model, engine: 'vllm' }, {}, 8081), /GGUF/);
   assert.throws(() => reviewer.validateOptions({ context: 512 }), /Contexto/);
   assert.throws(() => reviewer.validateOptions({ device: 'cpu --host x' }), /Dispositivo/);
-  assert.deepEqual(reviewer.validateOptions({}), { device: '', context: '8192', host: '127.0.0.1', fit: 'off', cpuMoe: '', moeCacheMib: '' });
+  assert.deepEqual(reviewer.validateOptions({}), { device: '', context: '8192', host: '127.0.0.1', fit: 'off', cpuMoe: '', moeCacheMib: '', extraArgs: '' });
   assert.throws(() => reviewer.validateOptions({ fit: 'talvez' }), /Ajuste/);
   assert.throws(() => reviewer.validateOptions({ cpuMoe: '-1' }), /especialistas/);
   assert.throws(() => reviewer.validateOptions({ device: 'cpu', cpuMoe: '10' }), /GPU/);
@@ -78,4 +78,21 @@ test('a estimativa do decisor usa a memória dos argumentos do servidor', () => 
 test('zero em especialistas e cache MoE do revisor vale como desligado', () => {
   const o = reviewer.validateOptions({ device: 'cpu', cpuMoe: '0', moeCacheMib: '0' });
   assert.equal(o.cpuMoe, '');assert.equal(o.moeCacheMib, '');
+});
+
+test('os valores escolhidos pelo launcher chegam ao servidor do revisor', () => {
+  const cached = reviewer.serverArgs(model, { device: 'CUDA0', fit: 'off', cpuMoe: '999', moeCacheMib: '8960' }, 8081).join(' ');
+  assert.ok(cached.includes('-fit off -dev CUDA0 -ngl 999 -ncmoe 999 --moe-cache-mib 8960'), cached);
+  assert.ok(reviewer.serverArgs(model, { device: 'CUDA0', fit: 'on', fitTarget: 6176 }, 8081).join(' ').includes('-fit on -fitt 6176 -dev CUDA0'));
+  assert.ok(!reviewer.memoryArgs({ fit: 'off', fitTarget: 6176 }).includes('-fitt'));
+  assert.ok(!('fitTarget' in reviewer.validateOptions({ fitTarget: 6176 })), 'a margem é do launcher, não do pedido');
+});
+
+test('o início usa a escolha do launcher e grava só o pedido do usuário', () => {
+  const read = (f) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', f), 'utf8');
+  const main = read('main.ts'), start = main.slice(main.indexOf('async function launchReviewer('), main.indexOf('function stopReviewer('));
+  assert.match(start, /review\.serverArgs\(model,\{\.\.\.opts,\.\.\.placed\}/);
+  assert.match(start, /configuration\.reviewer=\{modelPath:model\.path,\.\.\.opts\}/);
+  assert.match(start, /requested:\{fit:opts\.fit,cpuMoe:opts\.cpuMoe,moeCacheMib:opts\.moeCacheMib,extraArgs:opts\.extraArgs\}/);
+  assert.match(read('renderer.ts'), /src=r\.active\?\.requested\|\|r\.active\|\|cfg/, 'os campos da tela mostram o pedido');
 });

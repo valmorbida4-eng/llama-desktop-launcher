@@ -210,3 +210,13 @@ test('Configurações tem o cartão do vigia com liga/desliga e limites', () => 
     assert.match(card[0], new RegExp(`id="${id}"`), id);
   assert.match(read('src/preload.ts'), /guardSet:value=>invoke\('guard-set',value\)/);
 });
+test('painel de conexão separa conversa, API e acesso temporário, com o resultado em cada bloco', () => {
+  const html = read('src/index.html'), src = read('src/renderer.ts');
+  const blocks = [...html.matchAll(/<section id="(conn-chat|conn-api|sharing-controls)"[^]*?<\/section>/g)];
+  assert.deepEqual(blocks.map(m => m[1]), ['conn-chat', 'conn-api', 'sharing-controls']);
+  for (const [text] of blocks) assert.equal(text.split('class="copy-status"').length, 2);
+  for (const [text] of blocks) for (const m of text.matchAll(/id="(copy-[\w-]+)"/g)) {
+    const id = m[1], name = id.replace(/-(bash|powershell)$/, '-');
+    assert.ok(src.includes(`connectionAction('${id}'`) || src.includes(`connectionAction('${name}'+platform`), `${id} sem ação`);
+  }
+});

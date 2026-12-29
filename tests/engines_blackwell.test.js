@@ -90,3 +90,29 @@ test('opções do Basalt e do NInfer recusam valores fora da lista',()=>{
   assert.ok(params.validateParams({basaltKv:'nvfp4',basaltSpec:'0',context:'1048576'},{engine:'basalt'}));
   assert.ok(params.validateParams({ninferKv:'bf16',ninferReserve:'512MiB'},{engine:'ninfer'}));
 });
+
+// v0.44.1: a v0.44.0 saiu com o catálogo sem ligação com a tela e o início do servidor.
+test('Basalt e NInfer têm seletor de pasta, modelos na lista e pasta e chave passadas ao iniciar',()=>{
+  const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+  const main=read('src/main.ts'),html=read('src/index.html'),renderer=read('src/renderer.ts');
+  for(const id of ['basalt','ninfer']){
+    for(const part of ['badge','hint','detail','link'])assert.ok(html.includes(`id="${id}-${part}"`),`${id}-${part}`);
+    assert.ok(html.includes(`id="select-${id}"`));
+    assert.ok(main.includes(`configuration.${id}Dir=dir`));
+    assert.ok(main.includes(`found.${id}:[]`));
+    assert.ok(main.includes(`${id}Dir:configuration.${id}Dir`));
+  }
+  assert.match(main,/keyFile:key\?apiKeyPath\(\):null/);
+  assert.match(renderer,/for\(const id of \['basalt','ninfer'\]/);
+});
+
+test('perfil padrão, tipo do perfil e transferência conhecem Basalt e NInfer',()=>{
+  const profiles=require('../build/app/profiles.js'),transfer=require('../build/app/profile_transfer.js'),info=require('../build/app/model_info.js');
+  for(const engine of ['basalt','ninfer']){
+    const d=profiles.defaultsFor(engine);assert.equal(d.context,'32768');
+    assert.ok(params.validateParams(d,{engine}));
+    assert.equal(info.modelInfo({engine,path:'/m/x.'+engine}).error,undefined);
+    const text=transfer.toFile({store:{['/m/x.'+engine]:{[engine]:d}},models:[],machine:{},sessions:1,strataConfig:()=>null,exportedAt:'2026-12-22'});
+    assert.equal(transfer.fromFile(text).perfis[0].modelo.engine,engine);
+  }
+});

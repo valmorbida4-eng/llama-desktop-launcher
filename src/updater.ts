@@ -105,8 +105,6 @@ function linuxInstallCommand(file,exists=fs.existsSync) {
   }
   return null;
 }
-// pkexec devolve 126 quando a janela de senha é fechada ou a autorização é negada, e 127 quando não há agente de senha.
-const PKEXEC_DENIED=new Set([126,127]);
 // Prazo para responder à janela de senha do sistema: ela pode abrir numa sessão que ninguém está olhando (ex.: xrdp).
 const INSTALL_TIMEOUT_MS=5*60*1000;
 // Roda o instalador (pkexec) e guarda o fim da saída. Passado o prazo, encerra o pkexec e devolve timedOut.
@@ -124,6 +122,18 @@ function runInstaller(command,args,{timeoutMs=INSTALL_TIMEOUT_MS}={}) {
     timer=setTimeout(()=>{try{child.kill('SIGTERM');}catch{}finish({code:null,output,timedOut:true});},timeoutMs);
   });
 }
+// Traduz a saída do pkexec. 126: o usuário fechou a janela da senha. 127: não houve autorização; em sessão remota,
+// contêiner ou SSH costuma faltar o agente que abre essa janela. Tudo que não é cancelamento leva o comando manual.
+function installOutcome(result,file) {
+  if(result.code===0) return {action:'restarting',file};
+  if(result.code===126) return {action:'cancelled',file};
+  const detail=String(result.output||'').trim().split(/\r?\n/).slice(-3).join(' ');
+  const message=result.timedOut?`A janela de senha do sistema não foi respondida em ${INSTALL_TIMEOUT_MS/60000} minutos e a instalação foi interrompida. Se ela continuar aberta, clique em Cancelar nela.`
+    :result.code===127&&/authentication agent/i.test(detail)?'Esta sessão do Linux não tem a janela de senha do sistema (agente do polkit), comum em acesso remoto. Nada foi instalado.'
+    :result.code===127?`O sistema não autorizou a instalação${detail?`: ${detail}`:''}. Nada foi instalado.`
+    :`A instalação não terminou${result.code===null?'':` (código ${result.code})`}${detail?`: ${detail}`:''}.`;
+  return {action:'failed',file,message,command:installHint(file)};
+}
 // Troca a AppImage em uso pela nova no mesmo caminho (atalhos continuam valendo). A cópia vai para um temporário
 // na mesma pasta e o rename é atômico; a AppImage aberta segue rodando do arquivo antigo até o launcher fechar.
 function replaceAppImage(file,current,ops=fs) {
@@ -133,4 +143,4 @@ function replaceAppImage(file,current,ops=fs) {
   return current;
 }
 
-module.exports={REPOSITORY,CHECK_INTERVAL_MS,parseVersion,isNewer,linuxFormat,packageName,parseChecksums,checkForUpdate,downloadUpdate,installHint,linuxInstallCommand,PKEXEC_DENIED,INSTALL_TIMEOUT_MS,runInstaller,replaceAppImage};
+module.exports={REPOSITORY,CHECK_INTERVAL_MS,parseVersion,isNewer,linuxFormat,packageName,parseChecksums,checkForUpdate,downloadUpdate,installHint,linuxInstallCommand,installOutcome,INSTALL_TIMEOUT_MS,runInstaller,replaceAppImage};

@@ -22,16 +22,14 @@ Do not mix credentials: the permanent key only works on the direct port, and the
 
 ## 2. Endpoint and ports
 
-Choose the **Endereço de acesso** (access address) before clicking **Iniciar servidor** (Start server). Once the model loads, the **Conectar aplicativo** (Connect application) panel shows a line like this:
-
-`API: http://192.168.1.5:8080/v1 · Modelo API: modelo-local · Interface: http://192.168.1.5:8080/`
+Choose the **Endereço de acesso** (access address) before clicking **Iniciar servidor** (Start server). Once the model loads, the **Usar em programas (API)** (use in programs) block shows the OpenAI address (`http://192.168.1.5:8080/v1`), the Anthropic address (`http://192.168.1.5:8080`, on llama.cpp and Strata/PolyStrata), the model and the key, each with its own **Copiar** (copy) button. The chat address is in the **Conversar no navegador** block.
 
 Right below it, the **Em uso** (In use) line shows the server's real values, such as `Em uso: contexto 32768 · camadas na GPU 25/25 · sessões 2`. With context on Auto, the engine picks the size; use the number from that line (divided by the simultaneous sessions) as the client's context limit. Speculative decoding and the other profile settings do not change the API.
 
-- **Direct API:** port **8080** on the chosen address or, if it is busy, the first free one between **8100 and 8180**. **Copiar link da API** copies the address ending in `/v1`.
+- **Direct API:** port **8080** on the chosen address or, if it is busy, the first free one between **8100 and 8180**. The **Copiar** button of **Endereço OpenAI** copies the address ending in `/v1`.
 - **Reviewer:** the first free port between **8081 and 8089**, on `127.0.0.1` without a key by default, or on the selected LAN or Tailscale address with the Launcher API key, with the model `modelo-revisor`. In DepTriagem, use the **Revisor local** field.
 - **Decider:** the first free port between **8090 and 8098**.
-- **Shared API:** with LAN or Tailscale, a second port between **8181 and 8280**, shown as **API compartilhada**.
+- **Shared API:** with LAN or Tailscale, a second port between **8181 and 8280**, shown as **API compartilhada**. In a browser it opens the chat: without the access link, it asks for the access key.
 - **Local bridge:** when you click **Abrir no navegador** (Open in browser) with network access, the launcher opens the interface through a `127.0.0.1` port that is already authenticated. It only serves this computer.
 
 Ports are examples: they change if another one is busy. After restarting the server or the computer, check the IP and port and update your clients. On another computer, `127.0.0.1` points to the client itself, not to the server.
@@ -40,7 +38,7 @@ The launcher detects `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16` as **Red
 
 ## 3. Model ID per engine
 
-The client must send the `model` field. Use the **Modelo API** shown in the panel:
+The client must send the `model` field. Use the **Modelo** shown in the panel:
 
 | Engine | Model ID | Note |
 | --- | --- | --- |
@@ -72,7 +70,7 @@ Check the ID with `GET /v1/models` (examples in section 7).
 
 ## 5. Ready-made client setups
 
-With the server running, choose the client under **Conectar aplicativo**. The launcher does not install clients or overwrite configurations: it copies a command or a configuration snippet for you to paste.
+With the server running, choose the client under **Usar em programas (API)**. The launcher does not install clients or overwrite configurations: it copies a command or a configuration snippet for you to paste.
 
 - **Commands** (OpenCode and Aider): **Copiar comando Bash** (Linux/macOS) or **Copiar comando PowerShell** (Windows). Paste into a terminal inside the project folder. On the network, the command asks for the key with hidden input; the key is not in the copied text.
 - **Configuration** (all clients): **Copiar configuração**. On the network, replace `SUBSTITUA_PELA_CHAVE_DA_API` with the key from **Copiar chave**. The **com acesso** (with access) version already carries the temporary credential and the shared endpoint.
@@ -280,8 +278,28 @@ Every route requires `Authorization: Bearer <DEPTRIAGEM_LAUNCHER_TOKEN>` and a `
 | --- | --- | --- |
 | `GET /v1/control/state` | — | `200` with the state |
 | `POST /v1/control/start` | `{"role":"chat"\|"decider"\|"reviewer","model_id":"m_…"}` | `200` with the state, once the model has loaded |
+| `POST /v1/control/check` | same body as `start` | `200` with `device`, `context`, `fit`, `cpu_moe`, `moe_cache_mib` and `memory`: it only runs the estimate and starts nothing |
 | `POST /v1/control/stop` | `{"role":"chat"\|"decider"\|"reviewer"}` | `200` with the state, once the process has exited |
 | `POST /v1/control/quit` | `{}` | `202 {"quitting":true}`; the launcher then closes and stops all three services |
+
+#### Start options (since 0.50.0)
+
+Besides `role` and `model_id`, `start` and `check` accept:
+
+| Field | Value | Applies to |
+| --- | --- | --- |
+| `device` | the engine's device name (`CUDA0`, `Vulkan1`), `"cpu"` or `""` (automatic) | llama.cpp |
+| `context` | tokens, from 1024 | all |
+| `fit` | `"on"` or `"off"` (or `true`/`false`) | main and reviewer on llama.cpp |
+| `cpu_moe` | expert layers on the CPU; `0` removes it | main and reviewer on llama.cpp |
+| `moe_cache_mib` | expert cache in MiB; `0` removes it | main and reviewer on llama.cpp |
+
+- Options apply to that run only and do not change what is saved. Without them, the profile is used.
+- An unknown field or invalid value returns `400 invalid_option`; a field that does not apply to the role or engine returns `422 unsupported_option`.
+- Asking for options on a role that is already running returns `409`: stop it first.
+- For the main model, a start with options first runs llama.cpp's memory estimate, which takes a few seconds.
+- In `servers.<role>`, local services include `device`, `context`, `fit`, `cpu_moe`, `moe_cache_mib` and `memory` (`{"level","text"}`, or `null` when no estimate was made). `memory_used_mib` appears when the engine reports how much it reserved per device.
+- `memory.level` is `ok`, `tight`, `no` or `unknown`. Strata and PolyStrata give no estimate before loading: it is `unknown`.
 
 State:
 
@@ -299,7 +317,7 @@ State:
 
 - `id` is a stable hash of the model path: it only changes if the file moves. The API never accepts paths.
 - `role` is `decider` for decision models (GGUF with `decision` metadata) and `chat` for everything else.
-- `reviewer` is a service role, not a model role: in `models`, `role` is still only `chat` or `decider`, and the reviewer accepts any llama.cpp GGUF `chat` model. The contract version is still 1.
+- `reviewer` is a service role, not a model role: in `models`, `role` is still only `chat` or `decider`, and the reviewer accepts any `chat` model from llama.cpp and, since 0.50.0, from Strata and PolyStrata. The contract version is still 1.
 - `servers.chat`, `servers.decider` and `servers.reviewer` are `null` while the service is stopped or still loading. `api_model` is the ID for the `model` field of requests (`modelo-local`, or the model name on Strata). `host` is an extra field: services started from the window may be on the network.
 - A role served by a cloud API: `servers.<role>` may carry `"origin": "api"` and `"model_id": "api:<provider>/<model>"` (for example `api:openrouter/openai/gpt-4o`), with `port` and `host`; Main and Reviewer also carry `api_model` (the Decider does not). `POST /v1/control/start` remains local only: it never starts a cloud role.
 - A role served by a CLI: `servers.<role>` carries `"origin": "cli"`, `"program"` (`claude`, `codex`, `opencode` or `agy`), `"model"` (empty for the program's default model) and `"model_id": "cli:<program>/<model or padrao>"` (for example `cli:claude/padrao` or `cli:opencode/openrouter/openai/gpt-4o`), with `port` and `host`; Main and Reviewer also carry `api_model`. Requests carry text only: tools and images are refused. Starting a CLI role through the control API remains out of scope.

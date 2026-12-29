@@ -4,21 +4,22 @@
 // Conferido em common/arg.cpp do llama.cpp b12359 (v1.0.0), vllm/engine/arg_utils.py do vLLM 0.34.0 e no
 // serve/server.py do Strata e do PolyStrata. Ver docs/adr/model-parameters-per-engine.md.
 
+const strataRun=require('./strata_run');
 const PROFILE_VERSION=2;
 const CACHE_TYPES=['f16','q8_0','q4_0','q5_0','q4_1','q5_1','f32','bf16','iq4_nl'];
 const QUANTIZED_CACHE=new Set(['q8_0','q4_0','q5_0','q4_1','q5_1','iq4_nl']);
-const SPEC_TYPES=['none','ngram-mod','ngram-simple','ngram-map-k','draft-simple','draft-eagle3','draft-mtp'];
-const DRAFT_SPEC=new Set(['draft-simple','draft-eagle3']);
+const SPEC_TYPES=['none','ngram-mod','ngram-simple','ngram-map-k','draft-simple','draft-eagle3','draft-mtp','draft-dflash','draft-dflash2'];
+const DRAFT_SPEC=new Set(['draft-simple','draft-eagle3','draft-dflash','draft-dflash2']);
 // Cabeça MTP em arquivo separado (Avalon, tandem.cpp): um GGUF das pastas de modelos com "mtp" no nome.
 function hasMtpHead(c: any) {return (c.draftModels||[]).some((m: any)=>/mtp/i.test(String(m.path).split(/[\\/]/).pop()||''));}
 const VLLM_KV_DTYPES=['auto','float16','bfloat16','fp8','fp8_e4m3','fp8_e5m2'];
 const DEVICE_NAME=/^[A-Za-z][A-Za-z0-9:_-]{0,63}$/;
 
 type Ctx = {
-  engine: string; info?: any; settings?: Record<string, any>; reasoning?: boolean;
+  engine: string; info?: any; settings?: Record<string, any>; reasoning?: boolean; reasoningBudget?: boolean; specTypes?: string[];
   devices?: {name: string; description?: string; totalMiB?: number; freeMiB?: number}[] | null;
   gpuCount?: number | null; parallel?: number; hw?: any; draftModels?: {path: string; name: string}[];
-  distribution?: string; strataOptions?: string[];
+  distribution?: string; strataOptions?: string[]; strataEngines?: string[];
 };
 type Field = {
   key: string; engine: string; group: string; label: string; flag: string; kind: 'int'|'float'|'select'|'toggle'|'text'|'model'|'info';
@@ -40,6 +41,9 @@ function effortOptions(c: Ctx) {
   const effort=knownInfo(c)?c.info.effort:null;
   return effort?[...effort.levels,...(effort.off?['off']:[])]:['low','medium','high','off'];
 }
+const isPoly=(c: Ctx)=>c.distribution==='Strata'?'Só no PolyStrata: no Strata, a configuração do instalador define.':null;
+// Sem o texto da configuração (combinação importada), só dá para conferir o formato.
+const strataArg=(key: string)=>(c: Ctx)=>c.distribution!=='Strata'||strataRun.valueOf(c.info?.args,key)?null:'A configuração deste modelo no Strata não usa esta opção.';
 const strataHas=(flag: string)=>(c: Ctx)=>(c.strataOptions||[]).includes(flag)?null:`A versão instalada do ${c.distribution||'Strata'} não aceita ${flag}.`;
 
 const FIELDS: Field[]=[
@@ -90,12 +94,15 @@ const FIELDS: Field[]=[
   {key:'effort',engine:'llamacpp',group:'Raciocínio',label:'Esforço',flag:'--reasoning-effort',kind:'select',modes:['server','cli'],options:effortOptions,
     hint:'Só as opções que o template deste modelo aceita; vale também para ele como revisor. O cliente pode mudar a cada pedido: no DepTriagem, o esforço do modelo precisa ser o do servidor',
     when:c=>effortOptions(c).length?null:c.reasoning===false?'Este llama.cpp não aceita --reasoning-effort: atualize o motor.':'O template deste modelo não tem ajuste de esforço.'},
+  {key:'reasoningBudget',engine:'llamacpp',group:'Raciocínio',label:'Limite do raciocínio (tokens)',flag:'--reasoning-budget',kind:'int',min:0,max:1048576,modes:['server','cli'],
+    hint:'Ao chegar no limite, o motor encerra o raciocínio e o modelo responde. 0 encerra logo no início. Vale também para ele como revisor.',
+    when:c=>c.reasoningBudget===false?'Este llama.cpp não aceita um limite em --reasoning-budget: atualize o motor.':null},
   // llama.cpp · especulativa
   {key:'specType',engine:'llamacpp',group:'Decodificação especulativa',label:'Tipo',flag:'--spec-type',kind:'select',modes:['server','cli'],
-    options:c=>SPEC_TYPES.filter(t=>t!=='draft-mtp'||!knownInfo(c)||c.info.nextnLayers>0||hasMtpHead(c)).filter(t=>!DRAFT_SPEC.has(t)||c.draftModels==null||c.draftModels.length>0),
-    hint:'draft-mtp usa as camadas MTP do próprio modelo ou uma cabeça MTP separada (arquivo com mtp no nome, como no Avalon e no tandem.cpp); draft-simple usa um modelo rascunho menor.'},
+    options:c=>SPEC_TYPES.filter(t=>t==='none'||!c.specTypes?.length||c.specTypes.includes(t)).filter(t=>t!=='draft-mtp'||!knownInfo(c)||c.info.nextnLayers>0||hasMtpHead(c)).filter(t=>!DRAFT_SPEC.has(t)||c.draftModels==null||c.draftModels.length>0),
+    hint:'draft-mtp usa as camadas MTP do próprio modelo ou uma cabeça MTP separada (arquivo com mtp no nome, como no Avalon e no tandem.cpp); draft-simple usa um modelo rascunho menor; draft-dflash e draft-dflash2 usam o rascunho DFlash feito para o modelo.'},
   {key:'draftModel',engine:'llamacpp',group:'Decodificação especulativa',label:'Modelo rascunho',flag:'-md',kind:'model',modes:['server','cli'],
-    options:c=>(c.draftModels||[]).map(m=>m.path),when:c=>DRAFT_SPEC.has(val(c,'specType'))||val(c,'specType')==='draft-mtp'?null:'Só para os tipos draft-simple, draft-eagle3 e draft-mtp (cabeça MTP separada).'},
+    options:c=>(c.draftModels||[]).map(m=>m.path),when:c=>DRAFT_SPEC.has(val(c,'specType'))||val(c,'specType')==='draft-mtp'?null:'Só para os tipos draft-simple, draft-eagle3, draft-dflash, draft-dflash2 e draft-mtp (cabeça MTP separada).'},
   {key:'draftMax',engine:'llamacpp',group:'Decodificação especulativa',label:'Tokens por rascunho',flag:'--spec-draft-n-max',kind:'int',min:1,max:64,modes:['server','cli'],
     when:c=>val(c,'specType').startsWith('draft-')?null:'Só para os tipos draft-* (os tipos n-gram usam o próprio limite).'},
 
@@ -125,7 +132,15 @@ const FIELDS: Field[]=[
   {key:'vllmSpecTokens',engine:'vllm',group:'Decodificação especulativa',label:'Tokens especulativos',flag:'num_speculative_tokens',kind:'int',min:1,max:16,
     when:c=>['','none'].includes(val(c,'vllmSpec'))?'Escolha um método de decodificação especulativa.':null},
 
-  // Strata / PolyStrata: só o que o server.py instalado aceita.
+  // Strata / PolyStrata. Memória e motor entram numa cópia da configuração (strata_run.ts); o arquivo do instalador não muda.
+  {key:'strataEngine',engine:'strata',group:'Motor',label:'Versão do motor',flag:'pasta instalada',kind:'select',options:c=>c.strataEngines||[],hint:'Outra pasta já adicionada em Configurações › 01B. Automático usa a pasta da própria configuração.',when:c=>c.strataEngines&&!c.strataEngines.length?'Só há uma pasta deste motor.':null},
+  {key:'strataContext',engine:'strata',group:'Memória',label:'Contexto máximo (tokens)',flag:'--max-context',kind:'int',min:1024,max:4194304,when:strataArg('strataContext')},
+  {key:'strataReserve',engine:'strata',group:'Memória',label:'Reserva de VRAM (MiB)',flag:'--vram-reserve-mib',kind:'int',min:256,max:1048576,hint:'VRAM que o motor deixa livre. Aumente para outro modelo caber na mesma placa.',when:strataArg('strataReserve')},
+  {key:'strataKv',engine:'strata',group:'Memória',label:'Formato do cache KV',flag:'--kv',kind:'select',options:['fp16','q8_0','q4_0','nvfp4'],hint:'q8_0 ocupa cerca de metade do fp16. Nem todo modelo aceita todos.',when:isPoly},
+  {key:'strataThreads',engine:'strata',group:'Processamento',label:'Threads da CPU',flag:'--threads',kind:'int',min:1,max:512,when:strataArg('strataThreads')},
+  {key:'strataWindow',engine:'strata',group:'Processamento',label:'Tokens por passada',flag:'--window',kind:'int',min:1,max:256,when:strataArg('strataWindow')},
+  {key:'strataBudget',engine:'strata',group:'Raciocínio',label:'Limite do raciocínio (tokens)',flag:'--reasoning-budget-tokens',kind:'int',min:1,max:9999999,hint:'O modelo para de pensar neste ponto e responde.',when:strataHas('--reasoning-budget-tokens')},
+  {key:'strataEnv',engine:'strata',group:'Avançado',label:'Variáveis de ambiente',flag:'env',kind:'text',hint:'NOME=valor;NOME2=valor. Ex.: STRATA_POLY_MIRROR=0 quando o modelo é grande para a RAM.'},
   {key:'strataGpu',engine:'strata',group:'Servidor',label:'GPU(s)',flag:'--gpu',kind:'text',pattern:/^\d{1,2}(,\d{1,2}){0,7}$/,hint:'Números do nvidia-smi; vários dividem as camadas.',when:strataHas('--gpu')},
   {key:'strataMaxQueue',engine:'strata',group:'Servidor',label:'Fila máxima de pedidos',flag:'--max-queue',kind:'int',min:0,max:100000,when:strataHas('--max-queue')},
   {key:'strataIdleUnload',engine:'strata',group:'Servidor',label:'Descarregar após ociosidade (s)',flag:'--idle-unload',kind:'float',min:1,max:604800,when:strataHas('--idle-unload')},
@@ -136,6 +151,7 @@ const FIELDS: Field[]=[
   {key:'basaltKv',engine:'basalt',group:'Memória',label:'Cache KV',flag:'--kv',kind:'select',options:['fp16','int8','nvfp4'],hint:'int8 é o recomendado; nvfp4 cabe cerca do dobro de contexto.'},
   {key:'basaltKvResident',engine:'basalt',group:'Memória',label:'Células de KV na VRAM',flag:'--kv-resident',kind:'int',min:0,max:4194304,hint:'0 = todo o KV na VRAM. Com N, o resto vai para a RAM (Qwen4-35B-A3B: mínimo 20480).'},
   {key:'basaltPleIo',engine:'basalt',group:'Memória',label:'Tabela n-gram',flag:'--ple-io',kind:'select',options:['direct','ram'],hint:'direct lê do SSD; ram carrega na memória (mais rápido, usa mais RAM).'},
+  {key:'basaltVramReserve',engine:'basalt',group:'Memória',label:'Reserva de VRAM (MiB)',flag:'--vram-reserve-mib',kind:'int',min:0,max:1048576,hint:'VRAM que o motor deixa livre. Aumente para outro modelo caber na mesma placa; vazio usa o padrão de cada modelo (512 a 1024).'},
   {key:'basaltRamReserve',engine:'basalt',group:'Memória',label:'RAM livre para o sistema (MiB)',flag:'--ram-reserve-mib',kind:'int',min:0,max:1048576},
   {key:'basaltDrafter',engine:'basalt',group:'Decodificação especulativa',label:'Rascunho',flag:'--drafter',kind:'select',options:['dmtp','dflash2','mtp']},
   {key:'basaltSpec',engine:'basalt',group:'Decodificação especulativa',label:'Tokens por verificação',flag:'--spec',kind:'int',min:0,max:16,hint:'0 desliga a decodificação especulativa.'},
@@ -171,15 +187,18 @@ function migrateProfile(profile: any) {
 
 function validateField(field: Field,value: unknown,c: Ctx) {
   if(isAuto(field,value)) return;
+  if(field.key==='reasoningBudget'&&c.reasoningBudget===false)throw Error('Este llama.cpp não aceita um limite de raciocínio (--reasoning-budget): deixe o campo em automático ou atualize o motor.');
   const text=String(value).trim(),label=`${field.label} (${field.flag})`;
   if(field.kind==='int'){const n=Number(text);if(!/^\d+$/.test(text)||!Number.isSafeInteger(n)||n<(field.min??0)||n>(field.max??Number.MAX_SAFE_INTEGER))throw Error(`${label}: valor inválido.`);return;}
   if(field.kind==='float'){const n=Number(text);if(!/^\d+(\.\d+)?$/.test(text)||!Number.isFinite(n)||n<(field.min??0)||n>(field.max??Infinity))throw Error(`${label}: valor inválido.`);return;}
   if(field.kind==='toggle'){if(!['on','off'].includes(text))throw Error(`${label}: use ligado ou desligado.`);return;}
   // Sem o modelo só dá para conferir o formato: os níveis mudam de um template para outro.
   if(field.key==='effort'&&!knownInfo(c)&&c.reasoning!==false){if(!EFFORT_VALUE.test(text))throw Error(`${label}: valor inválido.`);return;}
+  if(field.key==='strataEngine'&&!c.strataEngines){if(text.length>120||/[\u0000-\u001f]/.test(text))throw Error(`${label}: valor inválido.`);return;}
   if(field.kind==='select'){const options=optionsOf(field,c)||[];if(!options.includes(text))throw Error(`${label}: opção não disponível para este modelo.`);return;}
   if(field.key==='extraArgs'){splitExtraArgs(text);return;}
   if(field.key==='extraEnv'){parseExtraEnv(text);return;}
+  if(field.key==='strataEnv'){strataRun.parseEnv(text);return;}
   if(field.kind==='text'){if(field.pattern&&!field.pattern.test(text))throw Error(`${label}: valor inválido.`);return;}
   if(field.kind==='model'){if(c.draftModels&&!c.draftModels.some(m=>m.path===text))throw Error(`${label}: escolha um GGUF das pastas de modelos.`);if(!c.draftModels&&/[\0\r\n]/.test(text))throw Error(`${label}: valor inválido.`);return;}
 }
@@ -221,8 +240,18 @@ function effortArgs(settings: any): string[] {
   if(!EFFORT_VALUE.test(value))throw Error('Esforço inválido.');
   return value==='off'?['--reasoning','off']:['--reasoning-effort',value];
 }
-function validateEffort(settings: any,c: Ctx) {validateField(fieldsFor('llamacpp').find(f=>f.key==='effort'),settings?.effort,{...c,settings});}
 const EFFORT_FLAGS=new Set(['-rea','--reasoning','--reasoning-effort']);
+const REASONING_KEYS=['effort','reasoningBudget'];
+// Esforço e limite do raciocínio. A mesma opção nos argumentos extras vale mais: as duas juntas poderiam se contradizer.
+function reasoningArgs(settings: any,typed: string[]=[]): string[] {
+  const has=(test: (flag: string)=>boolean)=>typed.some(token=>test(token.split('=')[0]));
+  const a=has(f=>EFFORT_FLAGS.has(f))?[]:effortArgs(settings);
+  const budget=String(settings?.reasoningBudget??'').trim();
+  if(budget&&!/^\d{1,7}$/.test(budget))throw Error('Limite do raciocínio inválido.');
+  if(budget&&!has(f=>f==='--reasoning-budget'))a.push('--reasoning-budget',budget);
+  return a;
+}
+function validateReasoning(settings: any,c: Ctx) {for(const field of fieldsFor('llamacpp').filter(f=>REASONING_KEYS.includes(f.key)))validateField(field,settings?.[field.key],{...c,settings});}
 function llamaEnv(settings: any) {return parseExtraEnv(settings?.extraEnv||'');}
 // Valida os campos do motor. Sem informações do modelo (ctx.info ausente) valida só o formato; com elas,
 // também recusa o que o modelo não suporta (ex.: draft-mtp sem camadas MTP).
@@ -274,6 +303,9 @@ function typedPlacement(settings: any): {ngl?: string; cmoe: boolean; lazy: bool
 // Argumentos do llama.cpp. mode: 'server' | 'cli' | 'fit' (llama-fit-params aceita só as opções comuns).
 function llamaArgs(settings: any,mode='server') {
   const a: string[]=[];let extra: string[]=[];
+  const typed=mode==='server'&&settings?.extraArgs?splitExtraArgs(settings.extraArgs):[];
+  // Sem um tipo draft-*, o -md carregaria o rascunho à toa (e o motor poderia passar a usá-lo).
+  const drafting=String(settings?.specType||'').startsWith('draft-')||typed.some(t=>t.split('=')[0]==='--spec-type');
   for(const field of fieldsFor('llamacpp')) {
     const value=settings?.[field.key];
     if(isAuto(field,value)) continue;
@@ -286,16 +318,13 @@ function llamaArgs(settings: any,mode='server') {
       continue;
     }
     if(field.key==='specType'&&text==='none') continue;
+    if(['draftModel','draftMax'].includes(field.key)&&!drafting) continue;
     if(field.key==='extraEnv') continue;
     if(field.key==='extraArgs') {extra=splitExtraArgs(text);continue;}
-    if(field.key==='effort') {
-      // A mesma opção nos argumentos extras vale mais: os dois juntos poderiam se contradizer.
-      const typed=mode==='server'&&settings.extraArgs?splitExtraArgs(settings.extraArgs):[];
-      if(!typed.some(token=>EFFORT_FLAGS.has(token.split('=')[0])))a.push(...effortArgs(settings));
-      continue;
-    }
+    if(REASONING_KEYS.includes(field.key)) continue;
     a.push(field.flag,text);
   }
+  if(mode!=='fit') a.push(...reasoningArgs(settings,typed));
   // Fração de CPU automática do cache MoE: o padrão do llama.cpp é 0, mas com os especialistas em mmap
   // (não fixados) a CPU costuma calcular as faltas mais rápido do que o PCIe as envia.
   if(mode!=='fit'&&Number(settings?.moeCacheMib)>0) {
@@ -326,11 +355,13 @@ function vllmArgs(settings: any) {
   }
   return a;
 }
+// Campos que vão na cópia da configuração, não na linha de comando do servidor.
+const STRATA_COPY=new Set(['strataEngine','strataEnv',...Object.keys(strataRun.ARG_FIELDS)]);
 function strataArgs(settings: any,options: string[]=[]) {
   const a: string[]=[];
   for(const field of fieldsFor('strata')) {
     const value=settings?.[field.key];
-    if(isAuto(field,value)||!options.includes(field.flag)) continue;
+    if(isAuto(field,value)||STRATA_COPY.has(field.key)||!options.includes(field.flag)) continue;
     a.push(field.flag,String(value).trim());
   }
   return a;
@@ -373,7 +404,7 @@ function autoValues(c: Ctx,fit: any=null) {
     put('batch',2048,'padrão do llama.cpp');put('ubatch',512,'padrão do llama.cpp');
     put('cacheK','f16','padrão do llama.cpp');put('cacheV','f16','padrão do llama.cpp');put('flash','auto','o llama.cpp liga quando o backend suporta');
     put('swaFull','off','padrão do llama.cpp');put('ctxCheckpoints',32,'padrão do llama.cpp');put('cacheReuse',0,'desligado');
-    put('effort','padrão do modelo','template');put('kvUnified','off','o launcher fixa as sessões');put('specType','none','padrão do llama.cpp');put('draftMax',3,'padrão do llama.cpp');
+    put('effort','padrão do modelo','template');put('reasoningBudget','sem limite','padrão do llama.cpp');put('kvUnified','off','o launcher fixa as sessões');put('specType','none','padrão do llama.cpp');put('draftMax',3,'padrão do llama.cpp');
   }
   if(c.engine==='vllm') {
     put('context',info.contextLength,'max_position_embeddings do modelo');put('gpuMemoryUtilization','memória livre após o aquecimento','cache KV extensível do vLLM 0.34');
@@ -391,6 +422,9 @@ function autoValues(c: Ctx,fit: any=null) {
     put('ninferKv','padrão do NInfer','padrão do NInfer');put('ninferCapacity','auto','padrão do NInfer');put('ninferSpec','none','desligado');put('ninferVision','off','padrão do NInfer');
   }
   if(c.engine==='strata') {
+    for(const key of Object.keys(strataRun.ARG_FIELDS))put(key,strataRun.valueOf(info.args,key)||'padrão do motor',strataRun.valueOf(info.args,key)?'configuração do modelo':'padrão do motor');
+    put('strataEnv',Object.entries(info.env||{}).map(([k,v])=>`${k}=${v}`).join(';')||'nenhuma','configuração do modelo');put('strataBudget',info.budget||'sem limite','configuração do modelo');
+    put('strataEngine','a da configuração','pasta do modelo');
     put('strataGpu',info.gpu??'0','configuração do Strata');put('strataMaxQueue','sem limite','padrão do Strata');
     put('strataIdleUnload','nunca','padrão do Strata');put('strataMinFreeVram','sempre carrega','padrão do Strata');
   }
@@ -492,5 +526,5 @@ function parseRuntimeLog(engine: string,text: string) {
   }
   return out;
 }
-module.exports={basaltArgs,ninferArgs,isIntegratedGpu,vulkanUma,manualPlacement,typedPlacement,effortArgs,validateEffort,splitExtraArgs,parseExtraEnv,llamaEnv,MANAGED_ARGS,autoMoeCpuShare,PINNED_LOAD_MODES,parseRuntimeLog,PROFILE_VERSION,CACHE_TYPES,QUANTIZED_CACHE,SPEC_TYPES,VLLM_KV_DTYPES,FIELDS,fieldsFor,isAuto,migrateProfile,validateParams,llamaArgs,vllmArgs,strataArgs,
+module.exports={basaltArgs,ninferArgs,isIntegratedGpu,vulkanUma,manualPlacement,typedPlacement,effortArgs,reasoningArgs,validateReasoning,splitExtraArgs,parseExtraEnv,llamaEnv,MANAGED_ARGS,autoMoeCpuShare,PINNED_LOAD_MODES,parseRuntimeLog,PROFILE_VERSION,CACHE_TYPES,QUANTIZED_CACHE,SPEC_TYPES,VLLM_KV_DTYPES,FIELDS,fieldsFor,isAuto,migrateProfile,validateParams,llamaArgs,vllmArgs,strataArgs,
   autoValues,schemaFor,parseFitOutput,parseDevices};

@@ -8,6 +8,7 @@ const {spawn}=require('node:child_process');
 const {apiModelId,isWithin,walkModels}=require('./core');
 const params=require('./params');
 const modelInfo=require('./model_info');
+const strataRun=require('./strata_run');
 
 // Versão do vLLM testada com o launcher (pip no Linux, imagem Docker no Windows).
 const VLLM_VERSION='0.34.0';
@@ -21,7 +22,8 @@ const links={
   strata:'https://github.com/Niko1221/Strata',
   polystrata:'https://github.com/simplexai-labs/PolyStrata',
   basalt:'https://github.com/jesdga95/basalt',
-  ninfer:'https://github.com/Neroued/ninfer'
+  // O fork do igorls é o que tem --max-concurrency, --api-key-file e --desktop-reserve, usados no serverCommand.
+  ninfer:'https://github.com/igorls/ninfer'
 };
 
 // Basalt e NInfer: motores para GPU NVIDIA Blackwell (sm_120). O launcher não baixa nem compila: usa a pasta escolhida.
@@ -123,24 +125,37 @@ function pullVllmImage(onLog,options: any={}) {return runStreaming('docker',['pu
 function strataPython(dir,platform=process.platform) {
   return platform==='win32'?path.join(dir,'.venv','Scripts','python.exe'):path.join(dir,'.venv','bin','python');
 }
+function strataKind(dir) {
+  if(!dir || !fs.existsSync(path.join(dir,'serve','server.py'))) return '';
+  return fs.existsSync(path.join(dir,'polystrata.py'))?'PolyStrata':'Strata';
+}
 function detectStrata(dir,platform=process.platform) {
-  if(!dir || !fs.existsSync(path.join(dir,'serve','server.py'))) return null;
+  const distribution=strataKind(dir);
+  if(!distribution) return null;
   const python=strataPython(dir,platform);
   if(!fs.existsSync(python)) return null;
-  const distribution=fs.existsSync(path.join(dir,'polystrata.py'))?'PolyStrata':'Strata';
   return {dir,python,distribution};
 }
 function contextFromArgs(args) {
   if(!Array.isArray(args)) return null;
-  for(let i=0;i<args.length-1;i++) if(['-c','--ctx','--ctx-size','--context'].includes(String(args[i]))) {
-    const text=String(args[i+1]).trim(),kilo=/^(\d+)k$/i.exec(text);
-    const value=kilo?Number(kilo[1])*1024:Number(text);
-    if(Number.isSafeInteger(value)&&value>0) return value;
-  }
+  // --max-context é o que o PolyStrata grava e tem prioridade nele; as outras formas vêm do Strata original.
+  for(const flags of [['--max-context'],['-c','--ctx','--ctx-size','--context']])
+    for(let i=0;i<args.length-1;i++) if(flags.includes(String(args[i]))) {
+      const text=String(args[i+1]).trim(),kilo=/^(\d+)k$/i.exec(text);
+      const value=kilo?Number(kilo[1])*1024:Number(text);
+      if(Number.isSafeInteger(value)&&value>0) return value;
+    }
   return null;
 }
-function scanStrataConfigs(dir,platform=process.platform) {
-  const install=detectStrata(dir,platform);
+// Todas as pastas do Strata/PolyStrata, com o rótulo da versão (ver strata_run.label).
+// Uma pasta sem .venv (versão descompactada ao lado de outra já instalada) usa o Python da primeira que o tem.
+function strataInstalls(dirs,platform=process.platform) {
+  const list=(dirs||[]).map(dir=>({dir,found:detectStrata(dir,platform),distribution:strataKind(dir)})).filter(x=>x.distribution);
+  return strataRun.label(list.map(x=>{const lender=x.found?null:list.find(y=>y.found&&y.distribution===x.distribution);
+    return x.found||(lender?{dir:x.dir,python:lender.found.python,distribution:x.distribution,borrowed:lender.dir}:null);}).filter(Boolean));
+}
+function scanStrataAll(dirs,platform=process.platform) {return strataInstalls(dirs,platform).flatMap(i=>scanStrataConfigs(i.dir,platform,i.label,i));}
+function scanStrataConfigs(dir,platform=process.platform,label='',install: any=detectStrata(dir,platform)) {
   if(!install) return [];
   const found=[];
   for(const entry of fs.readdirSync(dir,{withFileTypes:true})) {
@@ -151,8 +166,9 @@ function scanStrataConfigs(dir,platform=process.platform) {
     if(!config || typeof config!=='object') continue;
     const stem=entry.name.replace(/^strata-/i,'').replace(/\.json$/i,'');
     const modelName=typeof config.model_name==='string'&&config.model_name.trim()?config.model_name.trim():stem;
-    found.push({path:path.resolve(file),name:`${modelName} · ${install.distribution}`,size:0,projector:null,engine:'strata',modelName,
-      context:contextFromArgs(config.args),parallel:Number.isInteger(config.parallel)&&config.parallel>0?config.parallel:1,distribution:install.distribution});
+    found.push({path:path.resolve(file),name:`${modelName} · ${label||install.distribution}`,size:0,projector:null,engine:'strata',modelName,
+      context:contextFromArgs(config.args),parallel:Number.isInteger(config.parallel)&&config.parallel>0?config.parallel:1,distribution:install.distribution,
+      strataDir:dir,strataVersion:label||install.distribution,gguf:strataRun.portable(config,{distribution:'',version:''}).gguf});
   }
   return found.sort((a,b)=>a.name.localeCompare(b.name));
 }
@@ -186,7 +202,7 @@ function venvBaseExecutable(python,platform=process.platform) {
 
 // Comando de servidor dos motores além do llama.cpp. A chave de API vai por variável de
 // ambiente, nunca pela linha de comando, para não aparecer na lista de processos.
-function serverCommand(model,settings,{host,port,parallel=1,key=null,keyFile=null,platform=process.platform,vllmDir='',strataDir='',basaltDir='',ninferDir='',containerName=''}: any) {
+function serverCommand(model,settings,{host,port,parallel=1,key=null,keyFile=null,platform=process.platform,vllmDir='',strataDir='',strataDirs=null,runsDir='',basaltDir='',ninferDir='',containerName=''}: any) {
   if(!host || !Number.isInteger(port) || port<1 || port>65535) throw Error('Endereço do servidor inválido.');
   if(host!=='127.0.0.1' && !key) throw Error('Chave de API obrigatória na rede.');
   // Contexto vazio = automático (o vLLM usa o max_position_embeddings do modelo; o Strata, a configuração dele).
@@ -229,17 +245,26 @@ function serverCommand(model,settings,{host,port,parallel=1,key=null,keyFile=nul
     return {file:install.exe,args,env:{},cwd:install.dir,parallel,firewallProgram:install.exe};
   }
   if(model.engine==='strata') {
-    const install=detectStrata(strataDir,platform);
-    if(!install) throw Error('Escolha a pasta de uma instalação do Strata ou do PolyStrata (com serve/server.py e .venv).');
-    if(!isWithin(strataDir,model.path)) throw Error('A configuração precisa estar na pasta do Strata.');
+    const installs=strataInstalls(strataDirs||[strataDir],platform),home=installs.filter(i=>isWithin(i.dir,model.path)).sort((a,b)=>b.dir.length-a.dir.length)[0];
+    if(!installs.length) throw Error('Escolha a pasta de uma instalação do Strata ou do PolyStrata (com serve/server.py e .venv).');
+    if(!home) throw Error('A configuração precisa estar na pasta do Strata.');
+    const wanted=String(settings?.strataEngine||'').trim(),install=wanted?installs.find(i=>i.label===wanted):home;
+    if(!install) throw Error(`O motor ${wanted} não está nas pastas deste computador. Adicione a pasta em Configurações › 01B ou deixe a versão em automático.`);
+    if(install.distribution!==home.distribution) throw Error('A configuração do Strata não roda no PolyStrata, nem o contrário.');
+    let configFile=model.path;
     // Só o servidor do Strata aceita --parallel; o do PolyStrata usa o valor da configuração dele.
-    const args=[path.join('serve','server.py'),'--engine','strata','--config',model.path,'--host',host,'--port',String(port)];
+    const args=[path.join('serve','server.py'),'--engine','strata','--config',configFile,'--host',host,'--port',String(port)];
     if(install.distribution==='Strata') args.push('--parallel',String(parallel));
     // Opções extras só quando o serve/server.py instalado as declara (Strata e PolyStrata mudam rápido).
-    const options=modelInfo.strataServerOptions(strataDir).options||[];
-    params.validateParams(settings||{},{engine:'strata',strataOptions:options,distribution:install.distribution});
+    const options=modelInfo.strataServerOptions(install.dir).options||[];
+    params.validateParams(settings||{},{engine:'strata',strataOptions:options,distribution:install.distribution,info:modelInfo.strataConfig(model.path)});
+    if(install.dir!==home.dir||strataRun.changes(settings)) {
+      if(!runsDir) throw Error('Falta a pasta para a cópia da configuração.');
+      configFile=strataRun.write(runsDir,model.path,strataRun.build(JSON.parse(fs.readFileSync(model.path,'utf8')),{source:home.dir,engine:install.dir,settings,distribution:install.distribution}));
+      args[args.indexOf('--config')+1]=configFile;
+    }
     args.push(...params.strataArgs(settings,options));
-    return {file:install.python,args,env:key?{STRATA_API_KEY:key}:{},cwd:strataDir,parallel:install.distribution==='Strata'?parallel:null,
+    return {file:install.python,args,env:key?{STRATA_API_KEY:key}:{},cwd:install.dir,parallel:install.distribution==='Strata'?parallel:null,
       firewallProgram:platform==='win32'?venvBaseExecutable(install.python,platform):install.python};
   }
   throw Error('Este motor usa o comando do llama.cpp.');
@@ -251,4 +276,4 @@ function stopCommand(active) {
 }
 
 module.exports={VLLM_VERSION,VLLM_IMAGE,VLLM_CONTAINER_PREFIX,ENGINE_IDS,BLACKWELL_REASON,detectBasalt,detectNinfer,links,vllmMode,engineCatalog,engineInfo,vllmExecutable,vllmVenvReady,vllmInstallSteps,
-  installVllm,runStreaming,dockerStatus,pullVllmImage,strataPython,detectStrata,contextFromArgs,scanStrataConfigs,scanHfModels,dockerModelMount,venvBaseExecutable,serverCommand,stopCommand};
+  installVllm,runStreaming,dockerStatus,pullVllmImage,strataPython,detectStrata,contextFromArgs,scanStrataConfigs,strataInstalls,scanStrataAll,scanHfModels,dockerModelMount,venvBaseExecutable,serverCommand,stopCommand};

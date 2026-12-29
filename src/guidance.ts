@@ -73,9 +73,9 @@ function engineAdvice({ gpu = {}, platform = process.platform }: any = {}) {
   else strata = `Pede GPU NVIDIA (RTX 20 a 50) ou AMD (RX 6800 ou superior) com 12 GB ou mais, 32 GB de RAM e cerca de 80 GB de disco. Sua GPU: ${card}.`;
   let polystrata;
   if (platform === 'darwin') polystrata = 'O launcher não oferece PolyStrata no macOS.';
-  else if (vendor === 'amd') polystrata = `Placas AMD são beta e o suporte depende do modelo da placa. ${card}: veja o guia AMD do PolyStrata antes de instalar; algumas placas, como a RX 6600, já rodaram no Linux por relato da comunidade, mas o motor pronto do Windows pode não incluir o código delas.`;
+  else if (vendor === 'amd') polystrata = `Placas AMD são beta e o suporte depende do modelo da placa. ${card}: veja o guia AMD do PolyStrata antes de instalar; a RX 6600 de 8 GB com 32 GB de RAM já rodou Qwen4, Tiel Coder e Ornith no Windows nos testes do launcher.`;
   else if (vram !== null && vram < 8) polystrata = `Os modelos pedem GPU NVIDIA RTX 20 ou superior com 8 GB ou mais; ${card} fica abaixo disso.`;
-  else polystrata = `Onze modelos extras (GLM 5.3 Flash, DeepSeek V4 Flash, LFM2.5, Qwen3.6, Gemma 4 e outros) para GPU NVIDIA RTX 20 ou superior com 8 GB ou mais. Sua GPU: ${card}.`;
+  else polystrata = `Mais de dez modelos extras (GLM 5.3 Flash, DeepSeek V4 Flash, Qwen3.6, Gemma 4, Tiel Coder, Ornith e outros) para GPU NVIDIA RTX 20 ou superior com 8 GB ou mais. Sua GPU: ${card}.`;
   return [
     { id: 'strata', title: 'Strata', detail: strata, links: [{ kind: 'strataModels', label: 'Modelos do Strata ↗' }, { kind: 'strata', label: 'Instalar ↗' }] },
     { id: 'polystrata', title: 'PolyStrata', detail: polystrata, links: [{ kind: 'polystrataModels', label: 'Modelos do PolyStrata ↗' }, ...(vendor === 'amd' ? [{ kind: 'polystrataAmd', label: 'Guia AMD ↗' }] : []), { kind: 'polystrata', label: 'Instalar ↗' }] },

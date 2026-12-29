@@ -37,9 +37,9 @@ async function testOne(modelPath){
   const args=core.argsForModel({path:modelPath},settings,'server',port,{host:'127.0.0.1',parallel:1});
   const log=path.join(outDir,slug(modelPath)+'.server.log');
   fs.writeFileSync(log,`motor: ${engine} (${key})\nargs: ${args.join(' ')}\n`);
-  // O log vai direto para o arquivo: por pipe, o spawnSync da bateria impede a leitura, o pipe enche e o servidor para.
+  // Log direto em arquivo: com pipe, ninguém o lê durante o spawnSync da bateria, e o servidor pode travar quando ele enche (64 KB).
   const fd=fs.openSync(log,'a');
-  const child=spawn(path.join(engine,'llama-server.exe'),args,{cwd:engine,env:{...process.env,...params.llamaEnv(settings)},windowsHide:true,stdio:['ignore',fd,fd]});
+  const child=spawn(path.join(engine,'llama-server.exe'),args,{cwd:engine,env:{...process.env,...params.llamaEnv(settings)},stdio:['ignore',fd,fd],windowsHide:true});
   fs.closeSync(fd);
   let exited=null;child.on('exit',c=>{exited=`saiu com código ${c}`;});
   const t0=Date.now();let ready=false;

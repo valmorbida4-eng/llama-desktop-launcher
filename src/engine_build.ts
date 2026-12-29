@@ -50,7 +50,11 @@ async function probeBuild(engineDir: string,{run=capture,platform=process.platfo
   const [version,help]=await Promise.all([run(server,['--version']),run(server,['--help'])]);
   // Sem --help legível fica indefinido: só um motor que comprovadamente não tem a opção desliga o Esforço.
   const reasoning=help?String(help).includes('--reasoning-effort'):undefined;
-  return {...identifyBuild(version,help),reasoning,hasBench:fs.existsSync(exe(engineDir,'llama-bench',platform)),
+  const moeCache=help?String(help).includes('--moe-cache-mib'):undefined;
+  // As primeiras versões só aceitavam -1 e 0 em --reasoning-budget; o limite em tokens veio depois.
+  const reasoningBudget=help?String(help).includes('--reasoning-budget')&&!/--reasoning-budget N[\s\S]{0,160}only one of/.test(String(help)):undefined;
+  const specTypes=/--spec-type\s+([a-z0-9]+(?:[-,][a-z0-9]+)+)/.exec(String(help||''))?.[1].split(',')??(help?[]:undefined);
+  return {...identifyBuild(version,help),reasoning,moeCache,reasoningBudget,specTypes,hasBench:fs.existsSync(exe(engineDir,'llama-bench',platform)),
     hasFit:fs.existsSync(exe(engineDir,'llama-fit-params',platform)),checkedAt:new Date().toISOString()};
 }
 // Texto curto para a interface e o relatório de diagnóstico.

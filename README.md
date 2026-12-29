@@ -1,5 +1,19 @@
 # Llama Desktop Launcher
 
+**Llama Desktop Launcher** é um aplicativo gratuito e de código aberto para rodar modelos de IA (LLMs) no seu próprio computador, com interface gráfica, no Windows, Linux e macOS. Ele instala o llama.cpp, ajusta cada modelo GGUF ao seu hardware, abre a conversa e oferece uma API compatível com a da OpenAI. Também funciona com vLLM, Strata, PolyStrata, Basalt e NInfer.
+
+**Llama Desktop Launcher** is a free, open-source desktop app (GUI) to run local LLMs on Windows, Linux and macOS. It installs llama.cpp, tunes each GGUF model to your hardware, opens a chat and serves an OpenAI-compatible API. It also works with vLLM, Strata, PolyStrata, Basalt and NInfer. The interface is mostly in Brazilian Portuguese; the manuals are available in English.
+
+**[Baixar a versão mais recente / Download the latest release](https://github.com/valmorbida4-eng/llama-desktop-launcher/releases/latest)**
+
+**Vídeo de apresentação (v0.44.0, 3 min 21 s):** instalação com SHA-256, cartões recolhíveis, Vídeos de ajuda, motores (llama.cpp, forks, vLLM, Strata, Basalt e NInfer), perfis e autotuning, teste de contexto cheio, Principal, Revisor e Decisor com origem Local, API ou CLI, integrações, rede, Monitor com Vigia e as ferramentas do modelo (Pesquisa na web, Navegador e Pastas).
+
+https://github.com/user-attachments/assets/57fce8b2-35d2-48f3-b7dd-a6f4b1caa04f
+
+**Vídeo com legendas em inglês / Video with English subtitles (3 min 21 s):**
+
+https://github.com/user-attachments/assets/f9040d18-eee7-4ed8-bddd-9832189fc058
+
 **Documentação:**
 
 | Guia | Português (Brasil) | English |
@@ -10,17 +24,7 @@
 
 As versões PDF ficam em `docs/`, acompanham o instalador e abrem pelo rodapé do aplicativo.
 
-**Vídeo de apresentação (v0.43.0, 3 min):** instalação com SHA-256, motores (llama.cpp, forks, vLLM e Strata), perfis e autotuning, Principal, Revisor e Decisor com origem Local, API ou CLI, integrações, rede e as ferramentas do modelo no llama.cpp e no Strata (Pesquisa na web, Navegador e Pastas do modelo).
-
-https://github.com/user-attachments/assets/55642b58-9cb3-415c-b560-73b5504da7ac
-
-<details><summary>Versão com legendas em inglês / English subtitles</summary>
-
-https://github.com/user-attachments/assets/3940ac4b-6959-465b-8431-6271ef676cce
-
-</details>
-
-Aplicativo instalável para executar modelos de linguagem locais no Windows, Linux e macOS, com [llama.cpp](https://github.com/ggml-org/llama.cpp) (GGUF), [vLLM](https://github.com/vllm-project/vllm) (pastas Hugging Face) e [Strata](https://github.com/Niko1221/Strata)/[PolyStrata](https://github.com/simplexai-labs/PolyStrata). Derivado das ideias e dos ajustes do launcher WinForms feito para Célio em `Laucher Ollama.cpp com vulkan`. Este aplicativo **não é o Ollama** e não é um produto oficial da ggml-org, do vLLM ou do Strata.
+Os motores são [llama.cpp](https://github.com/ggml-org/llama.cpp) (GGUF), [vLLM](https://github.com/vllm-project/vllm) (pastas Hugging Face), [Strata](https://github.com/Niko1221/Strata)/[PolyStrata](https://github.com/simplexai-labs/PolyStrata), [Basalt](https://github.com/jesdga95/basalt) e [NInfer](https://github.com/igorls/ninfer). O aplicativo é derivado das ideias e dos ajustes do launcher WinForms feito para Célio em `Laucher Ollama.cpp com vulkan`. Este aplicativo **não é o Ollama** e não é um produto oficial da ggml-org, do vLLM ou do Strata.
 
 ## Funcionalidades
 
@@ -28,12 +32,14 @@ Aplicativo instalável para executar modelos de linguagem locais no Windows, Lin
 - **vLLM `0.34.0`** para pastas Hugging Face (`config.json` + `.safetensors`, incluindo AWQ e GPTQ). No Linux com GPU NVIDIA, cria um ambiente Python próprio e instala o vLLM com `pip` (ou usa um ambiente com `bin/vllm`). No Windows, roda a imagem oficial `vllm/vllm-openai:v0.34.0` pelo Docker Desktop com WSL2. Não é oferecido no macOS.
 - **Forks compatíveis do llama.cpp ([Avalon](https://github.com/freriadoc/Avalon), [tandem.cpp](https://github.com/ewhacc/tandem.cpp)):** não publicam programas prontos: compile o fork (passo a passo no manual, seção 5) e escolha a pasta em **Escolher pasta existente**. O launcher identifica o `llama-server` pelo `--version` e pelo `--help`, mostra qual build está em uso, oferece a receita do fork para o Qwen3.8-Flash-Next e faz o autotuning pelo `llama-server` quando não há `llama-bench`. Argumentos extras e variáveis de ambiente (`GGML_`, `LLAMA_`, `AVALON_`, `TANDEM_`, `CUDA_`, `HIP_`, `HSA_`, `ROCR_`) ficam no perfil.
 - **Strata e PolyStrata** no Windows e no Linux: instale pelo instalador oficial deles e escolha a pasta; cada `strata-*.json` vira um modelo. O launcher não roda o instalador deles.
+- **Basalt e NInfer** para GPU NVIDIA Blackwell (RTX 50 ou RTX PRO 6000), no Windows e no Linux x64: escolha a pasta do motor já instalado; arquivos `.basalt` e `.ninfer` das pastas de modelos entram na lista.
+- **Teste de contexto cheio** no servidor principal: esconde 3 códigos num texto do tamanho do contexto, confere a resposta e mede leitura, primeiro token e geração.
 - Até duas pastas de modelos, fora da pasta do aplicativo. Detecta `mmproj` junto do GGUF e pastas do cache do Hugging Face.
 - Perfis por modelo com os parâmetros de cada motor: no llama.cpp, GPU e memória (`-ngl`, `-dev`, `-sm`, `-ts`, `-fitt`, `-fitc`, `-nkvo`, `-lm`), especialistas MoE (`-ncmoe`, `--moe-cache-mib`), CPU (`-t`, `-tb`), cache KV (`-ctk`/`-ctv`, `--swa-full`, `-ctxcp`, `-kvu`) e decodificação especulativa (MTP, n-gram ou modelo rascunho); no vLLM, memória, cache KV, paralelismo e especulativa; no Strata, as opções que a versão instalada aceita. Só aparece o que o modelo e o hardware suportam (lido do cabeçalho GGUF, do `config.json` e das GPUs); cada campo tem o estado Auto, com o valor automático calculado pelo `llama-fit-params` quando dá para saber.
 - Autotuning com orçamento de tempo, prioridade (geração, prompt longo ou equilíbrio) e cancelamento: `llama-bench` e `llama-server` curto no llama.cpp; servidor completo, opcional, no vLLM.
 - Três telas: **Llama** (conversa e servidor), **Modelos** (recomendações pelo hardware e links do Hugging Face e dos outros motores) e **Configurações** (motores, pastas, perfis (exportar e importar), atualizações e diagnóstico).
 - Conversa integrada com `llama-cli` na janela ou em um terminal separado (só GGUF).
-- **Vídeos de ajuda** ao lado de Primeiros passos e no rodapé: lista por versão, lida da release `videos-ajuda` do GitHub, com player na própria janela; sem internet, abre os manuais.
+- **Vídeos de ajuda** ao lado de Primeiros passos e no rodapé: lista por versão, lida de `docs/help-videos.json` no GitHub, com player na própria janela; sem internet, abre os manuais.
 - Cartões recolhíveis em **Configurações** (com Abrir tudo e Recolher tudo) em **Modelos** (Modelos encontrados com contagem; áudio no fim, sempre recolhido) e no **Monitor**.
 - **Página de conversa e ferramentas do modelo:** Strata, PolyStrata e vLLM abrem a página de conversa do launcher (anexos, PDF, exportar, perfis de instrução, monitor do motor). Com **Pesquisa na web**, **Navegador do modelo** e **Pastas do modelo** liberados em Configurações, o modelo busca na internet, usa uma janela de navegador do launcher e lê e grava arquivos nas pastas escolhidas, com modo **Aprovar** ou **Automático** e pasta de trabalho por conversa. No llama.cpp, as mesmas ferramentas chegam à interface do próprio llama.cpp por um servidor MCP do launcher (manual, seção 9).
 - Servidor compatível com OpenAI em `127.0.0.1`, LAN ou Tailscale; na rede, exige chave de API. Compartilhamento revogável por link ou comando, com credencial temporária.
@@ -100,6 +106,21 @@ As versões oficiais de Linux são construídas em Ubuntu; a compatibilidade com
 
 ## Histórico de versões
 
+- **v0.50.1:** quando o perfil do Principal ou o ajuste do Decisor aponta para uma placa que o motor não tem, o launcher diz qual é e oferece **Usar Automático**, em vez de falhar sem motivo. Se o motor fecha ao iniciar, a mensagem traz a linha de erro dele. Na conversa do Strata, do PolyStrata e dos outros motores que usam a página do launcher, cada mensagem mostra o horário, a duração aparece em minutos e o tempo vai contando durante a resposta.
+- **v0.50.0:** o Revisor passa a rodar também no Strata e no PolyStrata, e aceita contexto acima de 131.072 tokens. Dá para ter várias pastas do Strata/PolyStrata, com a versão ao lado do nome, e mudar no perfil a reserva de VRAM, o contexto, o KV, as threads e o limite do raciocínio sem alterar a configuração do instalador; o que foi criado com `strata launch` pode ser importado. Combinações do PolyStrata abrem em outra máquina, e motores de outros projetos ganham nome e página, que vão junto. A tela avisa quando as threads somadas passam dos núcleos e quando o motor ainda está aquecendo. A API de controle aceita dispositivo, contexto e divisão de memória, e tem uma rota que só faz a conta. Novo modo sem tela (`--sem-tela`) para servidor e VPS; em contêiner, a memória é a do limite dele. O Basalt ganha a reserva de VRAM, e o vigia respeita a reserva do Strata.
+- **v0.47.2:** a leitura dos modelos passa a ser feita em segundo plano, sem travar a janela com disco lento ou muitos arquivos. O que já foi lido fica guardado e só é relido se o arquivo mudar, o que deixa as próximas aberturas mais rápidas. Com mais de 200 modelos, o launcher não relê todos a cada atualização da tela.
+- **v0.47.1:** no Linux, quando a sessão não tem a janela de senha do sistema (comum em acesso remoto), a atualização explica o motivo em vez de dizer que foi cancelada. O comando para instalar à mão aparece com botão de copiar, também quando a instalação falha. Em computadores com antivírus, proxy ou rede que inspeciona HTTPS, o launcher passa a aceitar os certificados em que o sistema já confia, o que evita o erro "self signed certificate in certificate chain". O rodapé passa a dizer "criado por Célio".
+- **v0.47.0:** na conversa, **Compactar** troca o começo por um resumo feito pelo modelo e **Limpar contexto** faz o modelo esquecer o que veio antes; o histórico continua na tela e **Desfazer** volta atrás. As sessões simultâneas passam a ser gravadas, exportadas e aplicadas com a combinação. No llama.cpp, há um campo para limitar o raciocínio em tokens, no Principal e no Revisor. O Revisor aceita argumentos extras próprios, contados na memória. O rascunho DFlash aparece quando o motor aceita, e o autotuning testa até 7 tokens por rascunho.
+- **v0.46.2:** em placas NVIDIA, o Revisor em **Automático** prefere o cache de especialistas quando o modelo MoE não cabe inteiro na placa, também com o ajuste automático ligado: na L4, 31 tok/s em vez de 15; na RTX 5060 Ti, 39,4 em vez de 12,1. A linha de memória diz qual opção foi escolhida. Combinações exportadas e importadas não levam mais o endereço de rede do Decisor e do Revisor, e uma combinação inválida não impede a exportação das outras. Os pacotes DEB e RPM pedem a biblioteca de som (ALSA).
+- **v0.46.1:** o Revisor maior que a placa passa a ser calculado pelo plano do `fit`, em vez de ir para a CPU ou ser recusado. Em placas NVIDIA, modelos MoE que ainda assim não couberem usam o cache de especialistas do llama.cpp, quando o motor oferece.
+- **v0.46.0:** o painel de conexão passa a ter três blocos: **Conversar no navegador**, **Usar em programas (API)** e **Emprestar acesso temporário**. O endereço da conversa pela rede funciona digitado: ele pede a chave de acesso. Endereço Anthropic, modelo, chave e um teste de conexão ganham botão de copiar, e o resultado de cada botão aparece junto dele. Corrigido: com o PolyStrata, os botões de comando e de configuração não copiavam nada, e o teste de contexto cheio não iniciava. Na conversa aberta pela rede, **Copiar** e **Copiar resposta** voltam a copiar, e as respostas não são mais cortadas em 4096 tokens: sem limite em **Ajustes**, usam o que sobrar do contexto. O modelo é informado do limite e divide em partes o que não couber; se ainda assim a resposta for cortada, há um botão **Continuar**. Corrigido também o aviso "iniciado como" quando o modelo era o mesmo.
+- **v0.45.2:** o selo de cada função fica amarelo com **Carregando…** até o modelo responder, e vermelho quando o início falha, o motor cai ou o vigia o para. **Iniciar tudo**, nas Combinações, passa a usar o endereço escolhido no cartão do Principal, sem precisar iniciar por ele antes. O Revisor local do modo conjunto responde com temperatura 0. Se um arquivo do Julia-1 pedir um llama.cpp mais novo, o launcher diz o que fazer.
+- **v0.45.1:** o campo **Esforço** passa a mostrar os níveis certos em mais modelos. No NemoChonk Nano 95B, sai **Médio** (`medium`), que fazia o modelo recusar todos os pedidos, e entra **Máximo** (`max`). O Muse Glimmer 1.5 ganha **Muito alto** (`xhigh`); o Inkling 2 Mini e o DeepSeek V4.1 Flash ganham os níveis que faltavam.
+- **v0.45.0:** cada modelo guarda também o motor. **Salvar perfil e motor**, em **Configurações › 03**, grava os ajustes e a build do llama.cpp escolhida; ao escolher o modelo, o launcher passa para ela. Duas builds do mesmo tipo (dois Vulkan, por exemplo) dividem os ajustes, e o motor salvo diz qual usar.
+- **v0.44.2:** orientação do PolyStrata atualizada no cartão de outros motores: mais modelos e placas AMD no Windows, com a RX 6600 já testada.
+- **v0.44.1:** Basalt e NInfer passam a funcionar pela tela: na v0.44.0 faltavam o seletor de pasta, os modelos na lista e o início do servidor. O link do NInfer leva ao fork com as opções que o launcher usa. O resultado do teste de contexto some ao parar o servidor. A lista dos vídeos de ajuda fica no repositório e aceita vídeos novos sem atualizar o launcher; entram a apresentação da v0.44 e o episódio 06.
+- **v0.44.0:** Basalt e NInfer no catálogo de motores (incompleto, ver v0.44.1), teste de contexto cheio e bateria de testes para GPU Blackwell.
+- **v0.43.2:** Vigia: proteção preventiva para o principal, o revisor e o decisor, inclusive na GPU integrada; resultados das baterias da RX 6600, RTX 3060 e RTX 2070.
 - **v0.43.1:** correções dos vídeos de ajuda: a lista não duplica ao abrir a janela duas vezes, um erro ao buscar a lista mostra os manuais em vez de ficar em "Carregando…", acentos não quebram na leitura, título em inglês vazio usa o do português, versão com sufixo compara certo e o prazo cancela a conexão; README com o vídeo de apresentação da v0.43.0.
 - **v0.43.0:** vídeos de ajuda (botão ao lado de Primeiros passos e link no rodapé, lista por versão vinda do GitHub, player na janela e manuais sem internet); cartões recolhíveis em Configurações, com Abrir tudo e Recolher tudo, em Modelos e no Monitor; Modelos encontrados recolhível com contagem; áudio no fim de Modelos, sempre recolhido; atalhos abrem o cartão antes de rolar.
 - **v0.42.1:** documentação: manual com a página de conversa e as ferramentas do modelo (Web, Navegador, Pastas, pasta de trabalho e a interface do llama.cpp), testes da v0.42 e resultados das combinações gerar + revisar e do Qwen4 com 32K e 64K de contexto no relatório da bateria.

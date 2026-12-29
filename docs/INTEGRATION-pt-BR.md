@@ -20,16 +20,14 @@ Não misture as credenciais: a chave permanente só vale na porta direta, e a cr
 
 ## 2. Endpoint e portas
 
-Escolha o **Endereço de acesso** antes de clicar em **Iniciar servidor**. Depois que o modelo carrega, o painel **Conectar aplicativo** mostra uma linha como esta:
-
-`API: http://192.168.1.5:8080/v1 · Modelo API: modelo-local · Interface: http://192.168.1.5:8080/`
+Escolha o **Endereço de acesso** antes de clicar em **Iniciar servidor**. Depois que o modelo carrega, o bloco **Usar em programas (API)** mostra o endereço OpenAI (`http://192.168.1.5:8080/v1`), o endereço Anthropic (`http://192.168.1.5:8080`, no llama.cpp e no Strata/PolyStrata), o modelo e a chave, cada um com o seu **Copiar**. O endereço da conversa fica no bloco **Conversar no navegador**.
 
 Logo abaixo, a linha **Em uso** mostra os valores reais do servidor, como `Em uso: contexto 32768 · camadas na GPU 25/25 · sessões 2`. Com o contexto em Auto, o motor escolhe o tamanho; use o número dessa linha (dividido pelas sessões simultâneas) como limite de contexto no cliente. Decodificação especulativa e os demais ajustes do perfil não mudam a API.
 
-- **API direta:** a porta **8080** no endereço escolhido ou, se ela estiver ocupada, a primeira livre entre **8100 e 8180**. **Copiar link da API** copia o endereço terminado em `/v1`.
+- **API direta:** a porta **8080** no endereço escolhido ou, se ela estiver ocupada, a primeira livre entre **8100 e 8180**. O **Copiar** de **Endereço OpenAI** copia o endereço terminado em `/v1`.
 - **Revisor:** a primeira porta livre entre **8081 e 8089**, em `127.0.0.1` sem chave por padrão ou no endereço LAN ou Tailscale escolhido com a chave da API do Launcher, com o modelo `modelo-revisor`. No DepTriagem, use o campo **Revisor local**.
 - **Decisor:** a primeira porta livre entre **8090 e 8098**.
-- **API compartilhada:** com LAN ou Tailscale, uma segunda porta entre **8181 e 8280**, mostrada como **API compartilhada**.
+- **API compartilhada:** com LAN ou Tailscale, uma segunda porta entre **8181 e 8280**, mostrada como **API compartilhada**. No navegador, ela abre a conversa: sem o link com acesso, pede a chave de acesso.
 - **Ponte local:** quando você clica em **Abrir no navegador** com acesso em rede, o launcher abre a interface por uma porta local de `127.0.0.1` que já autentica. Ela só serve para este computador.
 
 As portas são exemplos: elas mudam se outra estiver ocupada. Depois de reiniciar o servidor ou o computador, confira o IP e a porta e atualize os clientes. Em outro computador, `127.0.0.1` aponta para o próprio cliente, não para o servidor.
@@ -38,7 +36,7 @@ O launcher detecta como **Rede interna** os endereços `10.0.0.0/8`, `172.16.0.0
 
 ## 3. ID do modelo por motor
 
-O cliente precisa mandar o campo `model`. Use o **Modelo API** mostrado no painel:
+O cliente precisa mandar o campo `model`. Use o **Modelo** mostrado no painel:
 
 | Motor | ID do modelo | Observação |
 | --- | --- | --- |
@@ -70,7 +68,7 @@ Confira o ID com `GET /v1/models` (exemplos na seção 7).
 
 ## 5. Clientes prontos
 
-Com o servidor ativo, escolha o cliente em **Conectar aplicativo**. O launcher não instala clientes nem sobrescreve configurações: ele copia um comando ou um trecho de configuração para você colar.
+Com o servidor ativo, escolha o cliente em **Usar em programas (API)**. O launcher não instala clientes nem sobrescreve configurações: ele copia um comando ou um trecho de configuração para você colar.
 
 - **Comandos** (OpenCode e Aider): **Copiar comando Bash** (Linux/macOS) ou **Copiar comando PowerShell** (Windows). Cole no terminal, dentro da pasta do projeto. Em rede, o comando pede a chave com entrada oculta; a chave não vai no texto copiado.
 - **Configuração** (todos): **Copiar configuração**. Na rede, substitua `SUBSTITUA_PELA_CHAVE_DA_API` pela chave de **Copiar chave**. A versão **com acesso** já traz a credencial temporária e o endpoint compartilhado.
@@ -278,8 +276,28 @@ Todas as rotas exigem `Authorization: Bearer <DEPTRIAGEM_LAUNCHER_TOKEN>` e o ca
 | --- | --- | --- |
 | `GET /v1/control/state` | — | `200` com o estado |
 | `POST /v1/control/start` | `{"role":"chat"\|"decider"\|"reviewer","model_id":"m_…"}` | `200` com o estado, depois que o modelo carregou |
+| `POST /v1/control/check` | o mesmo corpo do `start` | `200` com `device`, `context`, `fit`, `cpu_moe`, `moe_cache_mib` e `memory`: só faz a conta, não inicia nada |
 | `POST /v1/control/stop` | `{"role":"chat"\|"decider"\|"reviewer"}` | `200` com o estado, depois que o processo terminou |
 | `POST /v1/control/quit` | `{}` | `202 {"quitting":true}`; em seguida o launcher fecha e encerra os três serviços |
+
+#### Opções do início (a partir da 0.50.0)
+
+`start` e `check` aceitam, além de `role` e `model_id`:
+
+| Campo | Valor | Onde vale |
+| --- | --- | --- |
+| `device` | nome do dispositivo no motor (`CUDA0`, `Vulkan1`), `"cpu"` ou `""` (automático) | llama.cpp |
+| `context` | tokens, a partir de 1024 | todos |
+| `fit` | `"on"` ou `"off"` (ou `true`/`false`) | Principal e Revisor no llama.cpp |
+| `cpu_moe` | camadas de especialistas na CPU; `0` tira | Principal e Revisor no llama.cpp |
+| `moe_cache_mib` | cache de especialistas em MiB; `0` tira | Principal e Revisor no llama.cpp |
+
+- As opções valem só para essa execução e não mudam o que está salvo. Sem elas, vale o perfil.
+- Campo desconhecido ou valor inválido dá `400 invalid_option`; campo que não vale para o papel ou motor dá `422 unsupported_option`.
+- Pedir opções para um papel que já está rodando dá `409`: pare-o antes.
+- No Principal, um início com opções faz antes a conta de memória do llama.cpp, que leva alguns segundos.
+- Em `servers.<função>`, os serviços locais trazem `device`, `context`, `fit`, `cpu_moe`, `moe_cache_mib` e `memory` (`{"level","text"}`, ou `null` quando não houve conta). `memory_used_mib` aparece quando o motor informa quanto reservou por dispositivo.
+- `memory.level` é `ok`, `tight`, `no` ou `unknown`. O Strata e o PolyStrata não informam a conta antes de carregar: vem `unknown`.
 
 Estado:
 
@@ -297,7 +315,7 @@ Estado:
 
 - `id` é um hash estável do caminho do modelo: muda só se o arquivo mudar de lugar. A API não aceita caminhos.
 - `role` é `decider` para os modelos de decisão (GGUF com metadados `decision`) e `chat` para os demais.
-- `reviewer` é um papel de serviço, não de modelo: em `models` o `role` continua só `chat` ou `decider`, e o revisor aceita qualquer modelo `chat` GGUF do llama.cpp. A versão do contrato continua 1.
+- `reviewer` é um papel de serviço, não de modelo: em `models` o `role` continua só `chat` ou `decider`, e o revisor aceita qualquer modelo `chat` do llama.cpp e, a partir da 0.50.0, do Strata e do PolyStrata. A versão do contrato continua 1.
 - `servers.chat`, `servers.decider` e `servers.reviewer` ficam `null` enquanto o serviço está parado ou ainda carregando. `api_model` é o ID a usar no campo `model` dos pedidos (`modelo-local`, ou o nome do modelo no Strata). `host` é um campo extra: serviços iniciados pela tela podem estar na rede.
 - Função servida por API de nuvem: `servers.<função>` pode trazer `"origin": "api"` e `"model_id": "api:<provedor>/<modelo>"` (por exemplo `api:openrouter/openai/gpt-4o`), com `port` e `host`; Principal e Revisor trazem também `api_model` (o Decisor não). `POST /v1/control/start` continua só local: ele nunca liga uma função de nuvem.
 - Função servida por CLI: `servers.<função>` traz `"origin": "cli"`, `"program"` (`claude`, `codex`, `opencode` ou `agy`), `"model"` (vazio quando é o modelo padrão do programa) e `"model_id": "cli:<programa>/<modelo ou padrao>"` (por exemplo `cli:claude/padrao` ou `cli:opencode/openrouter/openai/gpt-4o`), com `port` e `host`; Principal e Revisor trazem também `api_model`. O pedido só leva texto: ferramentas e imagens são recusadas. Ligar uma função por CLI pela API de controle continua fora do escopo.

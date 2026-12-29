@@ -77,7 +77,27 @@ test('Linux: instala .deb e .rpm pelo pkexec, sem shell e com o caminho como um 
   assert.equal(updater.linuxInstallCommand(deb, has(['/usr/bin/pkexec'])), null, 'sem apt-get fica manual');
   assert.equal(updater.linuxInstallCommand('relativo.deb', () => true), null);
   assert.equal(updater.linuxInstallCommand('/tmp/a.AppImage', () => true), null);
-  assert.ok(updater.PKEXEC_DENIED.has(126) && updater.PKEXEC_DENIED.has(127) && !updater.PKEXEC_DENIED.has(1));
+});
+
+test('Linux: só fechar a janela da senha é cancelamento; sem agente de senha explica e mostra o comando', () => {
+  const deb = '/home/u/updates/llama-desktop-launcher_0.47.1_amd64.deb', cmd = `sudo apt install "${deb}"`;
+  const run = (code, output = '', timedOut = false) => updater.installOutcome({ code, output, timedOut }, deb);
+  assert.deepEqual(run(0), { action: 'restarting', file: deb });
+  assert.deepEqual(run(126, 'Error executing command as another user: Request dismissed'), { action: 'cancelled', file: deb });
+  const none = run(127, 'Error executing command as another user: No authentication agent found.\n');
+  assert.equal(none.action, 'failed');
+  assert.equal(none.command, cmd);
+  assert.match(none.message, /não tem a janela de senha/);
+  assert.match(run(127, "Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address").message, /não tem a janela de senha/, 'texto real de uma sessão sem agente');
+  const denied = run(127, 'Error executing command as another user: Not authorized');
+  assert.equal(denied.action, 'failed');
+  assert.match(denied.message, /não autorizou/);
+  const apt = run(100, 'linha 1\nE: Could not get lock /var/lib/dpkg/lock-frontend');
+  assert.match(apt.message, /código 100.*Could not get lock/s);
+  assert.match(run(null, '', true).message, /5 minutos/);
+  assert.match(run(null, 'spawn ENOENT').message, /spawn ENOENT/);
+  for (const r of [denied, apt, run(null, '', true)]) assert.equal(r.command, cmd);
+  for (const r of [none, denied, apt]) assert.doesNotMatch(r.message, /cancelada/);
 });
 
 test('Linux: troca a AppImage no mesmo caminho e limpa o temporário se falhar', t => {
