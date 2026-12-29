@@ -76,6 +76,7 @@ Geração e leitura em tok/s; VRAM e RAM são o pior momento das baterias. As co
 - **Nota gasta ou xerox:** nenhum é confiável; todos inventam valores. Sempre com revisão humana.
 - **Gemma E4B:** leu 41.380 como 41,38 (ponto de milhar) na imagem nítida; na foto, trocou bruto e tara e zerou dois descontos.
 - **Gemma 26B:** na foto, inventou um peso bruto de 56.840 kg e deslocou os outros pesos. Conferir se bruto menos tara dá o líquido pega esse erro.
+- **Mistral 5 Nano 95B (NemoChonk UD-IQ2_XXS), 29/12/2026:** PolyStrata poly.18, leitor BF16 no processador, 1.024 tokens por imagem. Limpos: 65 certos e 6 errados, nas duas rodadas; 4 dos 6 são o ponto de milhar (41.380 virou 41,38). Gastos, com limite de 3.000 tokens: 102 em branco, porque 5 das 6 imagens ficaram sem resposta aproveitável. Gastos, com nível `low` e limite de 8.000: 15 certos, 55 em branco e 32 errados. O Qwen4 continua melhor para documentos.
 
 ## Revisão dos erros
 
