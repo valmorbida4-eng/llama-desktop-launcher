@@ -8,6 +8,7 @@ const crypto=require('node:crypto');
 const {spawn}=require('node:child_process');
 const {Transform}=require('node:stream');
 const {pipeline}=require('node:stream/promises');
+const {explainTls}=require('./system_ca');
 
 // Versão do llama.cpp testada com o launcher; atualizar exige repetir a validação manual do motor.
 const ENGINE_TAG='b12359';
@@ -24,7 +25,7 @@ function request(url, redirects=0) {
     if ([301,302,303,307,308].includes(r.statusCode)) {r.resume();return resolve(request(new URL(r.headers.location,url).href,redirects+1));}
     if(r.statusCode!==200){r.resume();return reject(Error(`Download HTTP ${r.statusCode}`));}
     resolve(r);
-  }).on('error',reject));
+  }).on('error',error=>reject(explainTls(error,new URL(url).host))));
 }
 async function releaseInfo() {
   const stream=await request(`https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/${ENGINE_TAG}`);

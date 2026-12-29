@@ -5,7 +5,7 @@ interface ProgressUpdate { percent: number; label: string; message?: string }
 interface ChatOutput { stream: 'stdout' | 'stderr'; text: string }
 interface ProcessExit { code: number | null; signal: string | null }
 interface UpdateInfo { currentVersion: string; version: string; available: boolean; notes: string; url: string; publishedAt: string | null; asset: { name: string; size: number } | null }
-interface UpdateResult { action: 'installer' | 'opened' | 'appimage' | 'package' | 'cancelled'; file: string; command?: string | null }
+interface UpdateResult { action: 'installer' | 'opened' | 'appimage' | 'package' | 'cancelled' | 'failed' | 'restarting'; file: string; command?: string | null; message?: string }
 interface ParameterField { key: string; group: string; label: string; flag: string; kind: 'int' | 'float' | 'select' | 'toggle' | 'text' | 'model' | 'info'; min?: number; max?: number; step?: number; options: string[] | null; hint: string | null; applicable: boolean; reason: string | null; auto: { value: string; source: string } | null; serverOnly: boolean }
 interface ParameterSchema { engine: string; version: number; fields: ParameterField[]; info: any; readOnly: { label: string; value: string }[]; notice?: string }
 interface TuneOptions { budgetMinutes: number; priority: 'generation' | 'prompt' | 'balanced'; engineDir?: string }
@@ -68,6 +68,7 @@ interface RendererApi {
   onConjuntoStage(callback: (event: { id: number; stage: string; info?: any; tag?: string }) => void): void;
   checkUpdate(): Promise<UpdateInfo>;
   installUpdate(): Promise<UpdateResult>;
+  copyUpdateCommand(): Promise<boolean>;
   setUpdateCheck(enabled: boolean): Promise<any>;
   onUpdateAvailable(callback: (value: UpdateInfo) => void): void;
   onUpdateProgress(callback: (value: ProgressUpdate) => void): void;

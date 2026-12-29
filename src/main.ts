@@ -361,6 +361,8 @@ async function confirmInstall(message,always) {
 }
 // Etapa da atualização na frase principal do cartão (o texto da barra sozinho passava despercebido).
 function updateStage(label,message){send('update-progress',{percent:100,label,message});}
+// Comando da última instalação que ficou para o usuário fazer à mão; o botão Copiar só copia este.
+let updateCommand: string|null=null;
 async function installLinuxUpdate(file) {
   const version=updateInfo.version;
   if(file.endsWith('.AppImage')) {
@@ -379,22 +381,20 @@ async function installLinuxUpdate(file) {
     return {action:'appimage',file:target};
   }
   const command=updater.linuxInstallCommand(file),hint=updater.installHint(file);
-  if(!command){shell.showItemInFolder(file);return {action:'package',file,command:hint};}
+  if(!command){updateCommand=hint;shell.showItemInFolder(file);return {action:'package',file,command:hint};}
   if(!await confirmInstall(`Instalar a v${version} agora? O sistema vai pedir a senha de administrador e o launcher reabre na versão nova.`,true))return {action:'cancelled',file};
   updateStage('Instalando','Instalando (aguardando a senha do sistema)…');
-  const result=await updater.runInstaller(command.command,command.args);
-  if(result.timedOut)throw Error(`A janela de senha do sistema não foi respondida em ${updater.INSTALL_TIMEOUT_MS/60000} minutos e a instalação foi cancelada. Se a janela de senha continuar aberta, clique em Cancelar nela. O pacote verificado ficou em ${file}; instale com: ${hint}`);
-  if(result.code===0){app.relaunch();setTimeout(()=>app.quit(),300);return {action:'restarting',file};}
-  if(result.code!==null&&updater.PKEXEC_DENIED.has(result.code))return {action:'cancelled',file};
-  const detail=result.output.trim().split(/\r?\n/).slice(-3).join(' ');
-  throw Error(`A instalação não terminou${result.code===null?'':` (código ${result.code})`}${detail?`: ${detail}`:''}. O pacote verificado ficou em ${file}; instale com: ${hint}`);
+  const result=updater.installOutcome(await updater.runInstaller(command.command,command.args),file);
+  if(result.action==='restarting'){app.relaunch();setTimeout(()=>app.quit(),300);}
+  updateCommand=result.command||null;
+  return result;
 }
 // Downloads the verified package; Windows runs the installer and quits, Linux installs and relaunches, macOS opens the disk image.
 async function installUpdate() {
   if(!updateInfo?.available)throw Error('Nenhuma atualização disponível.');
   if(updateBusy)throw Error('A atualização já está em andamento.');
   if(tuneAbort)throw Error('Aguarde o fim do teste de desempenho.');
-  updateBusy=true;
+  updateBusy=true;updateCommand=null;
   try {
     const file=await updater.downloadUpdate(updateInfo,path.join(app.getPath('userData'),'updates'),percent=>send('update-progress',{percent,label:`Baixando v${updateInfo.version}`}));
     if(process.platform==='win32') {
@@ -413,6 +413,7 @@ if(!singleInstance)app.quit();
 // Quem inicia o launcher oculto (ex.: windowsHide de outro app) deixa a janela invisível: abrir de novo precisa mostrá-la.
 else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();if(!win.isVisible())win.show();win.focus();}});
 {const libs=core.nvidiaLibraryPath();if(libs)process.env.LD_LIBRARY_PATH=libs;}
+require('./system_ca').trustSystem();
 app.whenReady().then(()=>{if(!singleInstance)return;cliRun.sweepOldTempDirs();load();keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});webKeys=webTools.createWebKeyStore(path.join(app.getPath('userData'),'web-search-key.json'),keyCipher());modelBrowser=modelBrowserModule.createModelBrowser(browserConfig);modelFolders=modelFoldersModule.createModelFolders(foldersConfig);launcherMcp=require('./launcher_mcp').createLauncherMcp({web:webApi,browser:modelBrowser,folders:modelFolders,version:app.getVersion()});createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin') app.quit();});
 app.on('before-quit',()=>{stopGuard();modelBrowser?.close();conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}cliRun.cleanupLeftovers();});
@@ -443,6 +444,7 @@ ipcMain.handle('abrir-video-local',async e=>{
 ipcMain.handle('state',e=>{validateSender(e);return state();});
 ipcMain.handle('check-update',e=>{validateSender(e);return checkUpdates();});
 ipcMain.handle('install-update',e=>{validateSender(e);return installUpdate();});
+ipcMain.handle('copy-update-command',async e=>{validateSender(e);if(!updateCommand)throw Error('Nenhum comando de instalação para copiar.');await clipboard.writeText(updateCommand);return true;});
 ipcMain.handle('zoom-get',e=>{validateSender(e);return zoomMod.clampZoom(configuration.zoom);});
 ipcMain.handle('zoom-step',(e,direction)=>{validateSender(e);if(!['in','out','reset'].includes(direction))throw Error('Valor inválido.');return setZoom(zoomMod.stepZoom(configuration.zoom,direction));});
 ipcMain.handle('set-update-check',(e,enabled)=>{validateSender(e);if(typeof enabled!=='boolean')throw Error('Valor inválido.');configuration.updateCheck=enabled;save();return state();});
