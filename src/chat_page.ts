@@ -122,9 +122,11 @@ dialog .note{color:var(--muted);font-size:.8rem;margin:.35rem 0 0}
 @media (max-width:760px){#ctx .bar,#ctx .unit,#profile-chip{display:none}.caps li.extra{display:none}}
 @media (max-width:1400px){header nav .label{display:none}}
 @media (max-width:520px){.caps{display:none}}
-.acts{display:flex;gap:.2rem;margin-top:.3rem;opacity:0;transition:opacity .15s}
-.msg.user:hover .acts,.acts:focus-within{opacity:1}
-@media (hover:none){.acts{opacity:1}}
+.acts{display:flex;gap:.2rem;margin-top:.3rem;align-items:baseline}
+.acts time{color:var(--muted);font-size:.75rem;padding:.15rem 0}
+.acts button{opacity:0;transition:opacity .15s}
+.msg.user:hover .acts button,.acts:focus-within button{opacity:1}
+@media (hover:none){.acts button{opacity:1}}
 .acts button{font-size:.75rem;padding:.15rem .5rem;border-color:transparent;background:none;color:var(--muted)}
 .acts button:hover{border-color:var(--line);color:var(--text)}
 #editing{display:flex;align-items:center;gap:.6rem;padding:.15rem .2rem .45rem .45rem;margin-bottom:.35rem;border-bottom:1px solid var(--line);color:var(--muted);font-size:.82rem}
@@ -353,6 +355,16 @@ function speedText(m){
   if(!m.tokens||!m.genSecs)return null;
   return (m.tokens/m.genSecs).toFixed(1);
 }
+// 1328 s vira "22 min 8 s"; abaixo de um minuto fica com uma casa.
+function durationText(secs){
+  if(!(secs>0))return '';if(secs<59.95)return secs.toFixed(1).replace('.',',')+' s';
+  const t=Math.round(secs),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;
+  return h?h+' h '+m+' min':m+' min'+(s?' '+s+' s':'');}
+// Hoje, só a hora; em outro dia, a data junto. Conversas antigas não têm o horário guardado.
+function whenText(at,now){
+  if(!at)return '';const d=new Date(at),time=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  return d.toDateString()===new Date(now||Date.now()).toDateString()?time:d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+time;}
+function whenEl(at){const t=el('time',null,whenText(at));t.dateTime=new Date(at).toISOString();t.title=new Date(at).toLocaleString('pt-BR');return t;}
 // ---- marcas de contexto: o modelo recebe só o que vem depois da última; a tela continua mostrando tudo ----
 function lastMark(messages){for(let i=messages.length-1;i>=0;i--)if(messages[i].role==='mark')return i;return -1;}
 function summaryPrompt(messages){const m=messages[lastMark(messages)];return m&&m.kind==='compact'?'Resumo do começo desta conversa, que já não é enviado por inteiro. Use como registro do que foi dito:\\n\\n'+m.content:'';}
@@ -378,7 +390,7 @@ function renderMessage(m,live,index,isLast){
     else{const st=el('div','stack'),at=el('div','attached');
       for(const f of m.files){if(f.kind==='image'){const i=new Image();i.src=f.url;i.alt=f.name;at.append(i);}else at.append(chip(f));}
       st.append(at);if(m.content)st.append(el('div','body',m.content));box.append(st);}
-    if(index!=null&&!editing){const acts=el('div','acts');acts.append(actButton('Editar','data-edit',index));box.append(acts);}
+    if(index!=null&&!editing){const acts=el('div','acts');if(m.at)acts.append(whenEl(m.at));acts.append(actButton('Editar','data-edit',index));box.append(acts);}
     return box;}
   if(m.steps&&m.steps.length){
     const ul=el('ul','steps');ul.setAttribute('aria-label','Passos de pesquisa e navegação');
@@ -412,17 +424,18 @@ function renderMessage(m,live,index,isLast){
     const s=speedText(m);
     if(s){const sp=el('span','speed',s);sp.append(el('small',null,'tok/s'));meta.append(sp);}
     if(m.tokens)meta.append(el('span',null,m.tokens+' tokens'));
-    if(m.totalSecs)meta.append(el('span',null,m.totalSecs.toFixed(1)+' s'));
+    if(m.totalSecs)meta.append(el('span',null,'levou '+durationText(m.totalSecs)));
+    if(m.at)meta.append(whenEl(m.at));
     if(m.stopped)meta.append(el('span',null,'interrompida'));
     if(m.cut)meta.append(el('span',null,m.cutLimit===undefined?'cortada pelo limite de tokens':m.cutLimit?'cortada pelo limite de '+m.cutLimit+' tokens (mude em Ajustes)':'cortada: o contexto acabou'));
     const copy=el('button',null,'Copiar resposta');copy.type='button';copy.dataset.copyMessage='';meta.append(copy);
     if(regen&&m.cut&&m.cutLimit!==0)meta.append(actButton('Continuar','data-continue',index));
     if(regen)meta.append(actButton('Gerar de novo','data-regen',index));
     box.append(meta);
-  }else if(live&&m.tokens){
+  }else if(live&&(m.tokens||m.waited>=1)){
     const meta=el('div','meta');const s=speedText(m);
     if(s){const sp=el('span','speed',s);sp.append(el('small',null,'tok/s'));meta.append(sp);}
-    meta.append(el('span',null,m.tokens+' tokens'));box.append(meta);
+    if(m.tokens)meta.append(el('span',null,m.tokens+' tokens'));if(m.waited>=1)meta.append(el('span',null,durationText(Math.floor(m.waited)).replace(',0','')));box.append(meta);
   }
   return box;
 }
@@ -514,7 +527,7 @@ async function send(text,files){
   let c=current();
   if(!c){c={id:newId(),title:'',messages:[],trabalho:fdWork||''};state.list.unshift(c);state.current=c.id;}
   if(!c.title)c.title=(text||files[0].name).replace(/\\s+/g,' ').slice(0,60);
-  c.messages.push(files?{role:'user',content:text,files}:{role:'user',content:text});
+  c.messages.push(files?{role:'user',content:text,files,at:Date.now()}:{role:'user',content:text,at:Date.now()});
   return generate(c);
 }
 // gera a resposta para o fim atual da conversa (nova pergunta, Gerar de novo ou mensagem editada)
@@ -620,8 +633,10 @@ async function generate(c){
   // páginas cabem no contexto que sobra; com menos de ~4 mil tokens livres o modelo para de pesquisar e responde
   const room=()=>maxContext?maxContext-used:Infinity;
   const paint=(force)=>{const now=performance.now();if(!force&&now-last<60)return;last=now;answer.tokens=done+(usage?.completion_tokens||chunks);
-    answer.genSecs=first?(now-first)/1000:0;const fresh=renderMessage(answer,true);nodeRef.replaceWith(fresh);nodeRef=fresh;scrollDown();
+    answer.genSecs=first?(now-first)/1000:0;answer.waited=(now-started)/1000;const fresh=renderMessage(answer,true);nodeRef.replaceWith(fresh);nodeRef=fresh;scrollDown();
     if(force)return;const sp=speedText(answer);setStatus((answer.content?'Respondendo':'Pensando')+(sp&&answer.genSecs>0.4?' a '+sp.replace('.',',')+' tok/s':'…'),'busy');};
+  // Enquanto o motor ainda lê a pergunta não chega nada: o tempo anda por aqui.
+  const clock=setInterval(()=>{if(!first)paint(true);},1000);
   try{
     for(let round=0;;round++){
       const tools=toolList.length>0&&round<maxRounds&&room()>4000;
@@ -672,6 +687,7 @@ async function generate(c){
     else if(e.name==='BrowserStopped'){answer.stopped=true;if(answer.steps)answer.steps.push({kind:'browser',label:'Navegador',error:'Você parou o navegador do modelo.'});}
     else answer.error=answer.content?null:(e.message||'Falha na conexão com o servidor.');
   }finally{
+    clearInterval(clock);delete answer.waited;answer.at=Date.now();
     const end=performance.now();
     if(answer.steps)answer.steps=answer.steps.filter(s=>!s.pending);
     answer.approval=null;approvalWaiter=null;
@@ -797,7 +813,7 @@ function exportConversation(){
     if(m.role==='mark'){out.push(m.kind==='compact'?'> Conversa compactada neste ponto. Resumo enviado ao modelo:':'> Contexto limpo neste ponto.','');if(m.content)out.push(m.content,'');}
     else if(m.role==='user'){out.push('## Você','');for(const f of m.files||[])out.push('> Anexo: '+f.name);if(m.files&&m.files.length)out.push('');out.push(m.content||'','');}
     else{out.push('## '+(model||'Modelo'),'',m.error?'> Erro: '+m.error:(m.content||''),'');
-      const s=speedText(m);if(s)out.push('_'+s.replace('.',',')+' tok/s, '+m.tokens+' tokens_','');}
+      const s=speedText(m),info=[s&&s.replace('.',',')+' tok/s',s&&m.tokens+' tokens',m.totalSecs&&'levou '+durationText(m.totalSecs),m.at&&new Date(m.at).toLocaleString('pt-BR')].filter(Boolean).join(', ');if(info)out.push('_'+info+'_','');}
   }
   const url=URL.createObjectURL(new Blob([out.join('\\n')],{type:'text/markdown;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download=((c.title||'conversa').replace(/[\\\\/:*?"<>|]+/g,' ').trim().slice(0,60)||'conversa')+'.md';
