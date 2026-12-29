@@ -82,7 +82,7 @@ function nvidiaLibraryPath(env: Record<string,string|undefined>=process.env,plat
 function libcudaHint(text: string) {
   return /libcuda\.so\.1/.test(String(text||''))?' O driver da NVIDIA (libcuda.so.1) não foi encontrado: inclua a pasta dele, como /usr/lib64-nvidia, em LD_LIBRARY_PATH antes de abrir o launcher.':'';
 }
-function detectHardware() { return {platform:process.platform,arch:process.arch,memoryBytes:os.totalmem(),logicalCores:os.cpus().length,physicalCores:Math.max(1,Math.floor(os.cpus().length/2)),cpu:os.cpus()[0]?.model || ''}; }
+function detectHardware() { return {platform:process.platform,arch:process.arch,memoryBytes:require('./host_memory').total(),logicalCores:os.cpus().length,physicalCores:Math.max(1,Math.floor(os.cpus().length/2)),cpu:os.cpus()[0]?.model || ''}; }
 function isWithin(parent: string,candidate: string) {
   const canonical=p=>{try{return fs.realpathSync.native(p);}catch{return path.resolve(p);}};
   const normalize=p=>process.platform==='win32'?canonical(p).toLowerCase():canonical(p);

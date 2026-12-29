@@ -87,7 +87,7 @@ async function measure({listed=[],nvidia=[],pids=[],platform=process.platform,ru
   let system: any=null;
   if(platform==='win32')try{system=parseWindows(await run(probeScript(pids)));}catch{}
   // No macOS o freemem ignora o cache recuperável: bloquearia à toa, então fica sem medição.
-  const available=system?.available??(platform==='darwin'?null:os.freemem()/MIB);
+  const available=system?.available??(platform==='darwin'?null:require('./host_memory').available()/MIB);
   return {available,devices:bindDevices(listed,{adapters:system?.adapters||[],nvidia,platform}),processes:system?.processes||[],usage:system?.usage||[]};
 }
 // A medição como ficaria com esses processos parados; usada para sugerir o trio.

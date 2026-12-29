@@ -10,6 +10,11 @@ const http=require('node:http');
 const crypto=require('node:crypto');
 const {spawn}=require('node:child_process');
 import {resolveVideoLocal} from './video_local';
+const hostMemory=require('./host_memory');
+const runHints=require('./run_hints');
+const strataLaunch=require('./strata_launch');
+const strataRun=require('./strata_run');
+const headlessMode=require('./headless');
 const core=require('./core');
 const engine=require('./engine');
 const engines=require('./engines');
@@ -139,7 +144,7 @@ function validateSender(event: any) {
 
 function defaultConfig() {return {modelDirs:[path.join(app.getPath('home'),'Models','GGUF'),''],engineDir:'',vllmDir:'',strataDir:'',basaltDir:'',ninferDir:'',profiles:{},selectedModelPath:'',firstRun:true,accessHost:'127.0.0.1',parallel:1,updateCheck:true};}
 function save() {fs.mkdirSync(path.dirname(configPath),{recursive:true});fs.writeFileSync(configPath,JSON.stringify(configuration,null,2));}
-function load() {configPath=path.join(app.getPath('userData'),'settings.json');try {configuration={...defaultConfig(),...JSON.parse(fs.readFileSync(configPath,'utf8'))};}catch{configuration=defaultConfig();save();}delete configuration.cloudBridge;configuration.roleEngines=roleEngines.normalizeRoles(configuration.roleEngines);configuration.modelEngines=roleEngines.normalizeModelEngines(configuration.modelEngines);rememberExternal(configuration.engineDir);migrateProfiles();}
+function load() {configPath=path.join(app.getPath('userData'),'settings.json');try {configuration={...defaultConfig(),...JSON.parse(fs.readFileSync(configPath,'utf8'))};}catch{configuration=defaultConfig();save();}delete configuration.cloudBridge;configuration.roleEngines=roleEngines.normalizeRoles(configuration.roleEngines);configuration.modelEngines=roleEngines.normalizeModelEngines(configuration.modelEngines);configuration.engineNames=roleEngines.normalizeNames(configuration.engineNames);rememberExternal(configuration.engineDir);migrateProfiles();}
 // Pastas de motor escolhidas pelo usuário (fora de <userData>/engines): ficam na lista mesmo quando o principal muda.
 function rememberExternal(dir: string) {
   const list=(Array.isArray(configuration.externalEngines)?configuration.externalEngines:[]).filter((item: any)=>typeof item==='string'&&item);
@@ -177,18 +182,28 @@ function engineDirFor(dir: any) {
 function send(channel,data) {if(win&&!win.isDestroyed()) win.webContents.send(channel,data);}
 function log(text: string) {engineLog.append(text);send('log',text);}
 function llamaReady() {return !!(configuration.engineDir&&fs.existsSync(path.join(configuration.engineDir,process.platform==='win32'?'llama-server.exe':'llama-server')));}
+// Pastas do Strata/PolyStrata: a primeira escolhida (strataDir) e as adicionadas depois (strataDirs).
+function strataDirs(): string[] {
+  const out: string[]=[];
+  for(const dir of [configuration.strataDir,...(Array.isArray(configuration.strataDirs)?configuration.strataDirs:[])])if(typeof dir==='string'&&dir&&!out.some(d=>roleEngines.samePath(d,dir)))out.push(dir);
+  return out;
+}
+function setStrataDirs(dirs: string[]) {configuration.strataDir=dirs[0]||'';configuration.strataDirs=dirs.slice(1);}
+function strataRunsDir() {return path.join(app.getPath('userData'),'strata-runs');}
+// Pasta do motor que vai rodar esta configuração: a versão escolhida no perfil ou a da própria configuração.
+function strataServerDir(model: any,settings: any={}) {return engines.strataInstalls(strataDirs()).find((i: any)=>i.label===settings?.strataEngine)?.dir||model?.strataDir||'';}
 function engineReady(id: string) {
   if(id==='llamacpp')return llamaReady();
   if(id==='vllm')return engines.vllmMode()==='venv'?engines.vllmVenvReady(configuration.vllmDir):engines.vllmMode()==='docker'?!!docker.image:false;
-  if(id==='strata')return engines.engineInfo('strata').supported&&!!engines.detectStrata(configuration.strataDir);
+  if(id==='strata')return engines.engineInfo('strata').supported&&engines.strataInstalls(strataDirs()).length>0;
   if(id==='basalt')return engines.engineInfo('basalt').supported&&!!engines.detectBasalt(configuration.basaltDir);
   if(id==='ninfer')return engines.engineInfo('ninfer').supported&&!!engines.detectNinfer(configuration.ninferDir);
   return false;
 }
 function engineStatus() {
   return engines.engineCatalog().map((info: any)=>{
-    const strata=info.id==='strata'?engines.detectStrata(configuration.strataDir):null;
-    const detail=info.id==='llamacpp'?(configuration.engineDir||''):info.id==='strata'?(strata?`${strata.distribution} · ${configuration.strataDir}`:configuration.strataDir||''):
+    const strata=info.id==='strata'?engines.strataInstalls(strataDirs()):null;
+    const detail=info.id==='llamacpp'?(configuration.engineDir||''):info.id==='strata'?(strata.length?strata.map((i: any)=>i.label).join(', '):configuration.strataDir||''):
       info.id==='basalt'?(configuration.basaltDir||''):info.id==='ninfer'?(configuration.ninferDir||''):
       info.mode==='venv'?(configuration.vllmDir||''):info.mode==='docker'?(docker.checked?(docker.daemon?(docker.image?`Imagem ${engines.VLLM_IMAGE} pronta`:`Docker pronto; falta baixar ${engines.VLLM_IMAGE}`):'Docker Desktop não encontrado ou parado'):'Verificando Docker…'):'';
     return {...info,ready:info.supported&&engineReady(info.id),detail,version:info.id==='vllm'?engines.VLLM_VERSION:info.id==='llamacpp'?(engineBuild.describeBuild(currentBuild(),engine.ENGINE_TAG)||configuration.engineVersion||engine.ENGINE_TAG):null,build:info.id==='llamacpp'?currentBuild():null};
@@ -206,7 +221,7 @@ function modelList(found: any) {
   // Modelos de voz (arquitetura *tts*, como o Higgs) não rodam no llama-server: vão para o cartão Áudio.
   audioGguf=audio.ggufAudio(all);
   const gguf=all.filter((m: any)=>!audio.isAudioArchitecture(m.architecture)),hf=found.hf;
-  const strata=supported.has('strata')&&configuration.strataDir?engines.scanStrataConfigs(configuration.strataDir):[];
+  const strata=supported.has('strata')?engines.scanStrataAll(strataDirs()):[];
   return [...gguf,...hf,...strata,...(supported.has('basalt')?found.basalt:[]),...(supported.has('ninfer')?found.ninfer:[])];
 }
 async function refreshDocker() {if(engines.vllmMode()!=='docker')return docker;docker=await engines.dockerStatus();return docker;}
@@ -239,7 +254,21 @@ function deciderState() {return {running:deciderBusy(),active:deciderActive,conf
 function audioState() {const voz=audio.findVoz();return {models:[...audioGguf,...audio.scanHfAudio(audio.hfCacheDir())],voz:!!voz,vozMissing:voz?'':audio.vozNotFoundMessage(),videoReady:!!resolveVideoLocal(configuration.hyperFramesDir),platform:process.platform};}
 // Um modelo de voz salvo como modelo principal (versões antigas) é ignorado aqui, sem reescrever o settings.json.
 function stateConfig(models: any[],loading=false) {return loading||models.some((m: any)=>m.path===configuration.selectedModelPath)||!configuration.selectedModelPath?configuration:{...configuration,selectedModelPath:''};}
-function state() {const found=catalog.current(),modelsLoading=!found,models=modelList(found||{gguf:[],hf:[],basalt:[],ninfer:[]});const s={modelsLoading,guard:guardState(),appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),web:webState(),browser:browserState(),folders:foldersState(),config:stateConfig(models,modelsLoading),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),roles:Object.fromEntries(ORIGIN_ROLES.map(r=>[r,roleStatus.of(r,roleBusy(r),!!activeOf(r))])),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
+// Avisos do que está rodando agora (run_hints.ts).
+let warming: any=null;
+function currentHints(): string[] {
+  const roles=[server&&active?{label:'Principal',threads:active.cpuThreads||0}:null,reviewerProcess&&reviewerActive?{label:'Revisor',threads:reviewerActive.cpuThreads||0}:null,deciderProcess&&deciderActive?{label:'Decisor',threads:deciderActive.cpuThreads||0}:null].filter(Boolean);
+  return [server&&active&&warming?runHints.warmupHint(warming.remaining()):'',runHints.threadsHint(roles,core.detectHardware().logicalCores),server&&active?.mirrorHint||''].filter(Boolean);
+}
+function strataFacts(model: any,settings: any) {
+  const info=modelInfo.strataConfig(model.path),args=info.args||[],at=args.findIndex((a: any)=>['--model','--gguf','-m'].includes(String(a)));let bytes=0;
+  if(at>=0)try{bytes=fs.statSync(path.resolve(model.strataDir||path.dirname(model.path),String(args[at+1]))).size;}catch{}
+  let env=info.env||{};try{env={...env,...strataRun.parseEnv(settings?.strataEnv)};}catch{}
+  const reserve=String(settings?.strataReserve||strataRun.valueOf(args,'strataReserve')||'').trim();
+  return {reserve:/^\d+$/.test(reserve)?Number(reserve):null,threads:Number(settings?.strataThreads)||Number(strataRun.valueOf(args,'strataThreads'))||core.detectHardware().physicalCores,mirror:model.distribution==='PolyStrata'?runHints.mirrorHint(bytes,hostMemory.total(),env):''};
+}
+function strataFolders() {const ready=engines.strataInstalls(strataDirs());return strataDirs().map(dir=>{const i=ready.find((x: any)=>roleEngines.samePath(x.dir,dir));return {dir,label:i?i.label+(i.borrowed?' · usa o Python de outra pasta':''):'Instalação não encontrada',ready:!!i};});}
+function state() {const found=catalog.current(),modelsLoading=!found,models=modelList(found||{gguf:[],hf:[],basalt:[],ninfer:[]});const s={modelsLoading,strataFolders:strataFolders(),runHints:currentHints(),guard:guardState(),appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),web:webState(),browser:browserState(),folders:foldersState(),config:stateConfig(models,modelsLoading),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),roles:Object.fromEntries(ORIGIN_ROLES.map(r=>[r,roleStatus.of(r,roleBusy(r),!!activeOf(r))])),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
 function freePort(host: string='127.0.0.1',first=0,last=0): Promise<number> {return new Promise<number>((resolve,reject)=>{let port=first;const tryNext=()=>{const s=net.createServer();s.once('error',e=>{if(e.code==='EADDRINUSE'&&port<last){port++;tryNext();}else reject(e);});s.listen(port,host,()=>{const found=s.address().port;s.close(()=>resolve(found));});};tryNext();});}
 // 8081–8089 são do revisor e 8090–8098 do decisor: com a 8080 ocupada, o principal vai para 8100–8180.
 async function mainPort(host: string) {
@@ -284,7 +313,7 @@ function llamaDevices(dir: string=configuration.engineDir) {
   return devicesProbes.get(dir);
 }
 function enginesRoot() {return path.join(app.getPath('userData'),'engines');}
-function installedEngines() {return roleEngines.listInstalled(enginesRoot(),configuration.engineDir,{mainRelease:configuration.engineVersion||'',extra:configuration.externalEngines||[]});}
+function installedEngines() {return roleEngines.listInstalled(enginesRoot(),configuration.engineDir,{mainRelease:configuration.engineVersion||'',extra:configuration.externalEngines||[],names:configuration.engineNames||[]});}
 // Motor do revisor ou do decisor: o escolhido para o papel ou, sem escolha, o do principal.
 function roleEngineDir(role: string) {return roleEngines.resolve(configuration.roleEngines,role,configuration.engineDir);}
 function roleEngineState() {
@@ -315,11 +344,12 @@ async function buildFor(dir: string) {
 }
 function draftModelsFor(model: any) {return allModels().filter((m: any)=>m.engine==='llamacpp'&&m.path!==model.path&&(!model.size||m.size<model.size)).map((m: any)=>({path:m.path,name:m.name}));}
 async function paramContext(model: any,settings: any={},dir: string=configuration.engineDir) {
-  const info=modelInfo.modelInfo(model,{strataDir:configuration.strataDir});
+  const info=modelInfo.modelInfo(model,{strataDir:strataServerDir(model,settings)});
   const base: any={engine:model.engine||'llamacpp',info,settings,parallel:Number(configuration.parallel)||1,hw:core.detectHardware()};
   if(base.engine==='llamacpp'){const build=await buildFor(dir);base.reasoning=build?.reasoning;base.reasoningBudget=build?.reasoningBudget;base.specTypes=build?.specTypes;base.devices=await llamaDevices(dir);base.draftModels=draftModelsFor(model);}
   if(base.engine==='vllm'){const gpus=await nvidiaGpus();base.gpuCount=gpus.length||null;}
-  if(base.engine==='strata'){base.distribution=model.distribution;base.strataOptions=info?.server?.options||[];}
+  if(base.engine==='strata'){base.distribution=model.distribution;base.strataOptions=info?.server?.options||[];
+    base.strataEngines=engines.strataInstalls(strataDirs()).filter((i: any)=>i.distribution===model.distribution&&!roleEngines.samePath(i.dir,model.strataDir)).map((i: any)=>i.label);}
   return base;
 }
 // Valida os ajustes contra o motor, o modelo e o hardware antes de salvar ou iniciar.
@@ -415,14 +445,15 @@ async function installUpdate() {
   } finally {updateBusy=false;}
 }
 // Uma instância só: abrir pelo atalho com o launcher aberto traz a janela existente (e a API de controle dela).
+const headless=headlessMode.requested(process.argv);
 const singleInstance=app.requestSingleInstanceLock();
 if(!singleInstance)app.quit();
 // Quem inicia o launcher oculto (ex.: windowsHide de outro app) deixa a janela invisível: abrir de novo precisa mostrá-la.
-else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();if(!win.isVisible())win.show();win.focus();}});
+else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();if(!win.isVisible())win.show();win.focus();}else if(headless&&configuration&&app.isReady())createWindow();});
 {const libs=core.nvidiaLibraryPath();if(libs)process.env.LD_LIBRARY_PATH=libs;}
 require('./system_ca').trustSystem();
-app.whenReady().then(()=>{if(!singleInstance)return;cliRun.sweepOldTempDirs();load();catalog.refresh().catch(()=>{});keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});webKeys=webTools.createWebKeyStore(path.join(app.getPath('userData'),'web-search-key.json'),keyCipher());modelBrowser=modelBrowserModule.createModelBrowser(browserConfig);modelFolders=modelFoldersModule.createModelFolders(foldersConfig);launcherMcp=require('./launcher_mcp').createLauncherMcp({web:webApi,browser:modelBrowser,folders:modelFolders,version:app.getVersion()});createWindow();refreshControlApi().catch(()=>{});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
-app.on('window-all-closed',()=>{if(process.platform!=='darwin') app.quit();});
+app.whenReady().then(()=>{if(!singleInstance)return;cliRun.sweepOldTempDirs();load();catalog.refresh().catch(()=>{});keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});webKeys=webTools.createWebKeyStore(path.join(app.getPath('userData'),'web-search-key.json'),keyCipher());modelBrowser=modelBrowserModule.createModelBrowser(browserConfig);modelFolders=modelFoldersModule.createModelFolders(foldersConfig);launcherMcp=require('./launcher_mcp').createLauncherMcp({web:webApi,browser:modelBrowser,folders:modelFolders,version:app.getVersion()});if(!headless)createWindow();refreshControlApi().catch(()=>{}).then(()=>{if(headless){console.log(headlessMode.banner(controlApiState(),controlTokenPath()));if(!controlServer)app.exit(1);}});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
+app.on('window-all-closed',()=>{if(process.platform!=='darwin'&&!headless) app.quit();});
 app.on('before-quit',()=>{stopGuard();modelBrowser?.close();conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}cliRun.cleanupLeftovers();});
 
 ipcMain.handle('choose-video-local',async e=>{
@@ -457,7 +488,14 @@ ipcMain.handle('zoom-step',(e,direction)=>{validateSender(e);if(!['in','out','re
 ipcMain.handle('set-update-check',(e,enabled)=>{validateSender(e);if(typeof enabled!=='boolean')throw Error('Valor inválido.');configuration.updateCheck=enabled;save();return state();});
 handleWithModels('select-model',async(e,modelPath)=>{validateSender(e);const model=selectedModel(modelPath);configuration.selectedModelPath=modelPath;const engineHeld=await useModelEngine(model);save();return {...state(),engineHeld};});
 ipcMain.handle('complete-setup',e=>{validateSender(e);configuration.firstRun=false;save();return state();});
-ipcMain.handle('choose-dir',async(e,kind,index)=>{validateSender(e);if(kind==='engine'&&(anythingRunning()||tuneAbort))throw Error('Pare a execução atual antes de trocar o motor.');if(!['engine','models','strata','vllm','basalt','ninfer'].includes(kind))throw Error('Tipo de pasta inválido.');if(['strata','vllm','basalt','ninfer'].includes(kind)&&(serverBusy()||engineBusy))throw Error('Pare o servidor antes de trocar o motor.');if(kind==='vllm'&&engines.vllmMode()!=='venv')throw Error('No Windows o vLLM roda pelo Docker Desktop; não há pasta para escolher.');if(['strata','basalt','ninfer'].includes(kind)&&!engines.engineInfo(kind).supported)throw Error(engines.engineInfo(kind).unsupportedReason);const titles={engine:'Pasta dos binários llama.cpp',models:'Pasta de modelos (GGUF ou Hugging Face)',strata:'Pasta do Strata ou do PolyStrata',vllm:'Ambiente Python com vLLM (contém bin/vllm)',basalt:'Pasta do Basalt (contém bin/basalt)',ninfer:'Pasta do NInfer (com o ninfer-serve compilado)'};const result=await dialog.showOpenDialog(win,{properties:['openDirectory','createDirectory'],title:titles[kind]});if(result.canceled)return state();const dir=result.filePaths[0];const installRoot=app.isPackaged?path.dirname(process.execPath):null;if(installRoot&&core.isWithin(installRoot,dir))throw Error('Escolha uma pasta fora da instalação do aplicativo; ela será removida na desinstalação.');if(kind==='engine'){const executable=path.join(dir,process.platform==='win32'?'llama-server.exe':'llama-server');if(!fs.existsSync(executable))throw Error('A pasta precisa conter llama-server.');useMainEngine(dir);rememberExternal(dir);configuration.engineBackend='external';configuration.engineVersion='';refreshBuild(true);devicesProbes.delete(dir);otherBuilds.delete(dir);}else if(kind==='strata'){if(!engines.detectStrata(dir))throw Error('A pasta precisa ser uma instalação do Strata ou do PolyStrata já configurada (serve/server.py e .venv). Rode o instalador deles primeiro.');configuration.strataDir=dir;}else if(kind==='basalt'){if(!engines.detectBasalt(dir))throw Error('A pasta precisa conter bin/basalt (no Windows, bin\\basalt.exe). Descompacte o pacote do Basalt e escolha a pasta dele.');configuration.basaltDir=dir;}else if(kind==='ninfer'){if(!engines.detectNinfer(dir))throw Error('Não há ninfer-serve nessa pasta. Compile o NInfer primeiro e escolha a pasta do projeto.');configuration.ninferDir=dir;}else if(kind==='vllm'){if(!engines.vllmVenvReady(dir))throw Error('A pasta precisa conter bin/vllm.');configuration.vllmDir=dir;}else {if(index!==0&&index!==1)throw Error('Local de modelos inválido.');if(core.isWithin(app.getPath('userData'),dir))throw Error('Escolha uma pasta de modelos fora dos dados internos do aplicativo.');configuration.modelDirs[index]=dir;}save();if(kind==='models')await catalog.refresh();return state();});
+ipcMain.handle('choose-dir',async(e,kind,index)=>{validateSender(e);if(kind==='engine'&&(anythingRunning()||tuneAbort))throw Error('Pare a execução atual antes de trocar o motor.');if(!['engine','models','strata','vllm','basalt','ninfer'].includes(kind))throw Error('Tipo de pasta inválido.');if(['strata','vllm','basalt','ninfer'].includes(kind)&&(serverBusy()||engineBusy))throw Error('Pare o servidor antes de trocar o motor.');if(kind==='vllm'&&engines.vllmMode()!=='venv')throw Error('No Windows o vLLM roda pelo Docker Desktop; não há pasta para escolher.');if(['strata','basalt','ninfer'].includes(kind)&&!engines.engineInfo(kind).supported)throw Error(engines.engineInfo(kind).unsupportedReason);const titles={engine:'Pasta dos binários llama.cpp',models:'Pasta de modelos (GGUF ou Hugging Face)',strata:'Pasta do Strata ou do PolyStrata',vllm:'Ambiente Python com vLLM (contém bin/vllm)',basalt:'Pasta do Basalt (contém bin/basalt)',ninfer:'Pasta do NInfer (com o ninfer-serve compilado)'};const result=await dialog.showOpenDialog(win,{properties:['openDirectory','createDirectory'],title:titles[kind]});if(result.canceled)return state();const dir=result.filePaths[0];const installRoot=app.isPackaged?path.dirname(process.execPath):null;if(installRoot&&core.isWithin(installRoot,dir))throw Error('Escolha uma pasta fora da instalação do aplicativo; ela será removida na desinstalação.');if(kind==='engine'){const executable=path.join(dir,process.platform==='win32'?'llama-server.exe':'llama-server');if(!fs.existsSync(executable))throw Error('A pasta precisa conter llama-server.');useMainEngine(dir);rememberExternal(dir);configuration.engineBackend='external';configuration.engineVersion='';refreshBuild(true);devicesProbes.delete(dir);otherBuilds.delete(dir);}else if(kind==='strata'){if(!engines.strataInstalls([...strataDirs(),dir]).some((i: any)=>roleEngines.samePath(i.dir,dir)))throw Error('A pasta precisa ser uma instalação do Strata ou do PolyStrata já configurada (serve/server.py e .venv). Rode o instalador deles primeiro. Uma versão sem .venv só serve ao lado de outra completa do mesmo motor.');if(!strataDirs().some(d=>roleEngines.samePath(d,dir)))setStrataDirs([...strataDirs(),dir]);}else if(kind==='basalt'){if(!engines.detectBasalt(dir))throw Error('A pasta precisa conter bin/basalt (no Windows, bin\\basalt.exe). Descompacte o pacote do Basalt e escolha a pasta dele.');configuration.basaltDir=dir;}else if(kind==='ninfer'){if(!engines.detectNinfer(dir))throw Error('Não há ninfer-serve nessa pasta. Compile o NInfer primeiro e escolha a pasta do projeto.');configuration.ninferDir=dir;}else if(kind==='vllm'){if(!engines.vllmVenvReady(dir))throw Error('A pasta precisa conter bin/vllm.');configuration.vllmDir=dir;}else {if(index!==0&&index!==1)throw Error('Local de modelos inválido.');if(core.isWithin(app.getPath('userData'),dir))throw Error('Escolha uma pasta de modelos fora dos dados internos do aplicativo.');configuration.modelDirs[index]=dir;}save();if(kind==='models')await catalog.refresh();return state();});
+ipcMain.handle('set-engine-name',(e,dir,name,url)=>{validateSender(e);const found=installedEngines().find((x: any)=>roleEngines.samePath(x.dir,String(dir||'')));if(!found)throw Error('Este motor não está mais instalado.');
+  const own=roleEngines.engineName(name,url),rest=roleEngines.normalizeNames(configuration.engineNames).filter((n: any)=>!roleEngines.samePath(n.dir,found.dir));
+  configuration.engineNames=own?[...rest,{dir:found.dir,...own}]:rest;save();return state();});
+ipcMain.handle('import-strata-launch',async e=>{validateSender(e);const installs=engines.strataInstalls(strataDirs());if(!installs.length)throw Error('Adicione primeiro a pasta do Strata ou do PolyStrata.');
+  const result=strataLaunch.importAll(installs);if(result.imported.length)await catalog.refresh();return result;});
+ipcMain.handle('remove-strata-dir',(e,dir)=>{validateSender(e);if(serverBusy()||reviewerBusy()||engineBusy)throw Error('Pare o servidor e o revisor antes de tirar uma pasta.');
+  const left=strataDirs().filter(d=>!roleEngines.samePath(d,String(dir||'')));if(left.length===strataDirs().length)throw Error('Esta pasta não está na lista.');setStrataDirs(left);save();return state();});
 ipcMain.handle('clear-dir',async(e,index)=>{validateSender(e);if(index!==1)throw Error('A primeira localização é obrigatória.');configuration.modelDirs[1]='';save();await catalog.refresh();return state();});
 ipcMain.handle('install-engine',async(e,backend)=>{validateSender(e);if(anythingRunning()||tuneAbort)throw Error('Pare a execução atual antes de trocar o motor.');if(!engine.backendOptions().some(item=>item.id===backend))throw Error('Backend inválido para este sistema.');const dir=path.join(enginesRoot(),Date.now().toString());let result;try{result=await engine.installEngine(dir,backend,(percent,label)=>send('progress',{percent,label}));}catch(error){log(`
 [launcher] Falha ao instalar o llama.cpp (${backend}): ${error.message}
@@ -603,8 +641,7 @@ function localFileFinder(models: any[]) {
 }
 function strataConfigOf(modelPath: string) {
   try{
-    const dir=configuration.strataDir;
-    if(!dir||!/^strata-.+\.json$/i.test(path.basename(modelPath))||!core.isWithin(dir,modelPath))return null;
+    if(!/^strata-.+\.json$/i.test(path.basename(modelPath))||!strataDirs().some(dir=>core.isWithin(dir,modelPath)))return null;
     return JSON.parse(fs.readFileSync(modelPath,'utf8'));
   }catch{return null;}
 }
@@ -651,7 +688,7 @@ ipcMain.handle('profiles-import',(e,ids)=>{validateSender(e);
   pendingProfileImport=null;
   return {imported:rows.length,replaced,missingFiles,state:state()};});
 handleWithModels('recommend',async(e,modelPath,current)=>{validateSender(e);const model=selectedModel(modelPath);
-  const info=modelInfo.modelInfo(model,{strataDir:configuration.strataDir});
+  const info=modelInfo.modelInfo(model,{strataDir:model.strataDir||''});
   if(model.engine==='vllm')return core.recommendVllm(model,info,await nvidiaGpus());
   requireLlama(model,'A sugestão de ajustes');const gpu=await gpuDetails();const suggested=core.recommend(model,{...core.detectHardware(),gpuMemoryBytes:gpu.memoryBytes},info);
   // Contexto automático só funciona com o -fit ligado: com distribuição manual mantida, fica o contexto atual (ou 8192).
@@ -692,7 +729,7 @@ handleWithModels('tune',async(e,modelPath,settings,options: {budgetMinutes?: num
       if(!engineReady('vllm'))throw Error('Prepare o vLLM em Configurações primeiro.');
       const probe=async(candidate: any,timeoutMs: number)=>{
         const port=await freePort('127.0.0.1',8300,8400);
-        const command=engines.serverCommand(model,candidate,{host:'127.0.0.1',port,parallel:1,key:null,vllmDir:configuration.vllmDir,strataDir:configuration.strataDir,
+        const command=engines.serverCommand(model,candidate,{host:'127.0.0.1',port,parallel:1,key:null,vllmDir:configuration.vllmDir,strataDirs:strataDirs(),runsDir:strataRunsDir(),
           containerName:engines.VLLM_CONTAINER_PREFIX+crypto.randomBytes(6).toString('hex')});
         return benchmark.probeServer({command,port,timeoutMs,signal:controller.signal,measure:(p: number)=>benchmark.measureOpenAi(p,controller.signal),stop:()=>stopContainer(command.containerName||null)});
       };
@@ -745,7 +782,7 @@ async function launchMain(model: any,requested: any,options: {host?: string; par
     const executable=path.join(configuration.engineDir,process.platform==='win32'?'llama-server.exe':'llama-server');
     command={file:executable,args:core.argsForModel(model,admitted.settings,'server',port,{host:access.host,parallel,keyPath:key?apiKeyPath():null}),env:params.llamaEnv(admitted.settings),cwd:configuration.engineDir};
   } else {
-    command=engines.serverCommand(model,settings,{host:access.host,port,parallel,key,keyFile:key?apiKeyPath():null,vllmDir:configuration.vllmDir,strataDir:configuration.strataDir,basaltDir:configuration.basaltDir,ninferDir:configuration.ninferDir,
+    command=engines.serverCommand(model,settings,{host:access.host,port,parallel,key,keyFile:key?apiKeyPath():null,vllmDir:configuration.vllmDir,strataDirs:strataDirs(),runsDir:strataRunsDir(),basaltDir:configuration.basaltDir,ninferDir:configuration.ninferDir,
       containerName:engines.VLLM_CONTAINER_PREFIX+crypto.randomBytes(6).toString('hex')});
   }
   const child=spawn(command.file,command.args,{cwd:command.cwd,env:{...process.env,...command.env},windowsHide:true,stdio:['ignore','pipe','pipe']});server=child;
@@ -755,7 +792,11 @@ async function launchMain(model: any,requested: any,options: {host?: string; par
   log(`
 [launcher] Iniciando ${info.label} · ${model.name} · ${access.scope} ${access.host}:${port} · sessões ${parallel}
 ${memoryLine(admitted.result)}`);
-  const speed=model.engine==='llamacpp'?trackSpeed(modelPath,admitted.settings?.context):null;
+  warming=null;
+  if(model.engine==='strata'){const at=Number(settings.strataContext)||model.context||undefined;
+    warming=runHints.strataMeter((tps: number)=>{lastRun.set(modelPath,{...combos.bestOf(lastRun.get(modelPath),[{generationTps:tps}]),context:at,note:'maior em uso, com o motor aquecido'});},()=>send('control-changed',null));
+    log('[launcher] As primeiras respostas saem mais devagar, enquanto o modelo vem do disco. A medida de velocidade começa depois delas.\n');}
+  const meter=warming,speed=model.engine==='llamacpp'?trackSpeed(modelPath,admitted.settings?.context):meter?(text: string)=>meter.feed(text):null;
   child.stdout.on('data',d=>{log(String(d).slice(-3000));speed?.(String(d));});
   child.stderr.on('data',d=>{log(String(d).slice(-3000));speed?.(String(d));});
   const cleanupServer=(code: any)=>{if(server===child){server=null;serverContainer=null;shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;roleStopped('chat',code);}};
@@ -788,12 +829,17 @@ ${memoryLine(admitted.result)}`);
     const runtime=params.parseRuntimeLog(model.engine,engineLog.text());
     if(model.engine==='llamacpp'){try{const props=await new Promise<any>((resolve,reject)=>{http.get({hostname:access.host,port,path:'/props',headers:key?{Authorization:`Bearer ${key}`}:{},timeout:3000},r=>{let body='';r.on('data',d=>body+=d);r.on('end',()=>{try{resolve(JSON.parse(body));}catch(err){reject(err);}});}).on('error',reject);});
       const n=props?.default_generation_settings?.n_ctx;if(Number.isSafeInteger(n))runtime.context=String(n);if(Number.isSafeInteger(props?.total_slots))runtime.slots=String(props.total_slots);}catch{}}
-    const context=model.engine==='strata'?(model.context||Number(settings.context)||null):Number(runtime.context||settings.context)||(model.engine==='basalt'?8192:null);
+    const context=model.engine==='strata'?(Number(settings.strataContext)||model.context||null):Number(runtime.context||settings.context)||(model.engine==='basalt'?8192:null);
     // PolyStrata não aceita --parallel: vale o número de sessões da configuração dele.
     const effectiveParallel=command.parallel??(model.engine==='strata'?model.parallel||1:parallel);
     if(signal.aborted||server!==child)throw Error('O motor encerrou antes de ficar pronto.');
     active={modelPath,resources:admitted.result,engine:model.engine,engineLabel:info.label,containerName,sharingEndpoint:shareProxy?.endpoint||null,context,modelId,host:access.host,scope:access.scope,port,parallel:effectiveParallel,runtime,executable:containerName?null:command.file,firewallProgram:containerName?null:(command.firewallProgram===undefined?command.file:command.firewallProgram),browserUrl,endpoint:`http://${access.host}:${port}/v1`,remoteUrl:interfaceUrl,chatPage:!!(chatPage||info.alwaysProxy)};
     active.place=model.engine==='llamacpp'?placeOf((await llamaDevices(configuration.engineDir))||[],String(admitted.settings?.device||'')):'dedicated';
+    const facts=model.engine==='strata'?strataFacts(model,settings):null;
+    const mainDevices=model.engine==='llamacpp'?await llamaDevices(configuration.engineDir):null,own=admitted.settings||{};
+    active.autoDevice=autoDevices(mainDevices);active.cpuThreads=facts?facts.threads:model.engine==='llamacpp'?runHints.cpuThreads(engineLog.text(),runHints.splitsToCpu({...own,cpuMoe:own.cpuMoeAll==='on'?1:own.cpuMoe,devices:mainDevices,modelBytes:model.size})):0;active.mirrorHint=facts?.mirror||'';active.vramReserveMb=facts?.reserve??null;active.buffers=model.engine==='llamacpp'?runHints.buffersMib(engineLog.text()):{};
+    active.device=String(admitted.settings?.device||'');active.cpuMoe=String(admitted.settings?.cpuMoe||'');active.moeCacheMib=String(admitted.settings?.moeCacheMib||'');active.fit=model.engine==='llamacpp'?params.manualPlacement(admitted.settings)?'off':'on':'';
+    if(facts?.mirror)log(`[launcher] ${facts.mirror}\n`);
     startGuard();
   }catch(e){log(`
 [launcher] Falha ao iniciar ${info.label}: ${e.message}
@@ -856,6 +902,7 @@ async function launchDecider(model: any,opts: any,access: any,persist: boolean,s
     if(signal.aborted||deciderProcess!==child)throw Error('O decisor encerrou antes de ficar pronto.');
     deciderActive={modelPath,resources:checked.result,name:model.name,type:model.decision,host:access.host,scope:access.scope,port,device:opts.device,context:opts.context,
       endpoint:`http://${access.host}:${port}/v1/systemone`,place:placeOf(devices,opts.device)};
+    deciderActive.cpuThreads=runHints.cpuThreads(deciderLog.text(),runHints.splitsToCpu({device:opts.device,devices,modelBytes:model.size}));deciderActive.buffers=runHints.buffersMib(deciderLog.text());
     startGuard();
   } catch(error) {deciderLogText(`\n[launcher] Falha ao iniciar o decisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);
     const hint=signal.aborted?'':decisions.loadHint(deciderLog.text(),roleEngines.describe(dir).release||(roleEngines.samePath(dir,configuration.engineDir)?configuration.engineVersion:''));throw hint?Error(hint):error;}
@@ -883,40 +930,53 @@ function requireLlamaReady() {if(!llamaReady())throw Error('Instale ou selecione
 async function startReviewer(modelPath: string,options: any={},persist=true) {
   if(reviewerBusy())throw Error('O revisor já está em execução.');
   if(tuneAbort)throw Error('Aguarde o fim do teste de desempenho.');
-  requireLlamaReady();
-  const model=selectedModel(modelPath);review.requireModel(model);
+  const model=selectedModel(modelPath);review.requireModel(model);if(model.engine==='llamacpp')requireLlamaReady();
   const opts=review.validateOptions(options);
   const access=network.accessOptions().find((item: any)=>item.host===opts.host);
   if(!access)throw Error('Escolha um endereço de rede disponível.');
   await startRole('reviewer',(signal: AbortSignal)=>launchReviewer(model,opts,access,persist,signal));
   return state();
 }
+// Strata/PolyStrata: o motor se ajusta à VRAM livre e não informa a conta antes de carregar.
+function strataReviewerCheck(model: any) {
+  const profile=savedProfile(model),info=modelInfo.strataConfig(model.path),reserve=profile.strataReserve||strataRun.valueOf(info.args,'strataReserve');
+  return {result:{level:'unknown',label:'Sem medição',text:`${model.distribution} se ajusta à VRAM livre ao carregar${reserve?` e deixa ${reserve} MiB de reserva`:''}. Se o Principal já ocupa a placa, aumente a reserva de VRAM dele antes.`},device:'',fit:'',cpuMoe:'',moeCacheMib:'',choice:''};
+}
 async function launchReviewer(model: any,opts: any,access: any,persist: boolean,signal: AbortSignal) {
-  const dir=roleEngineDir('reviewer'),profile=savedProfile(model,dir);
-  params.validateReasoning(profile,await paramContext(model,profile,dir));
+  const strata=model.engine==='strata',dir=roleEngineDir('reviewer'),profile=savedProfile(model,dir);
+  if(!strata)params.validateReasoning(profile,await paramContext(model,profile,dir));
   await assistant.yieldFor('reviewer');
-  const {result,...placed}=await admit(signal,measured=>planner.reviewer(model,opts,profile,measured,signal,dir),dir);
+  const {result,...placed}=strata?strataReviewerCheck(model):await admit(signal,measured=>planner.reviewer(model,opts,profile,measured,signal,dir),dir);
   const {device}=placed;
   const key=access.scope==='Local'?null:network.ensureKey(apiKeyPath());
   const port=await freePort(access.host,review.PORTS.first,review.PORTS.last);
   signal.throwIfAborted();
-  const executable=roleEngines.hasServer(dir)?path.join(dir,process.platform==='win32'?'llama-server.exe':'llama-server'):'';
-  if(!executable)throw Error('O motor do revisor não foi encontrado. Escolha outro em Motor, no card do revisor.');
-  const args=review.serverArgs(model,{...opts,...placed},port,profile,key?apiKeyPath():null);
+  let command: any,settings: any=profile;
+  if(strata){
+    settings=review.strataSettings(opts,profile,model,modelInfo.strataConfig(model.path));
+    // Pasta própria: o Principal pode usar a mesma configuração com outros ajustes.
+    command=engines.serverCommand(model,settings,{host:access.host,port,parallel:1,key,strataDirs:strataDirs(),runsDir:path.join(strataRunsDir(),'revisor')});
+  } else {
+    const executable=roleEngines.hasServer(dir)?path.join(dir,process.platform==='win32'?'llama-server.exe':'llama-server'):'';
+    if(!executable)throw Error('O motor do revisor não foi encontrado. Escolha outro em Motor, no card do revisor.');
+    command={file:executable,args:review.serverArgs(model,{...opts,...placed},port,profile,key?apiKeyPath():null),cwd:dir,env:{}};
+  }
   // Guarda o que foi pedido: com Automático, o dispositivo e o cache de especialistas são escolhidos de novo a cada início.
   if(persist){configuration.reviewer={modelPath:model.path,...opts};save();}
-  const child=spawn(executable,args,{cwd:dir,env:process.env,windowsHide:true,stdio:['ignore','pipe','pipe']});reviewerProcess=child;
-  reviewerLog.clear();reviewerLogText(`[launcher] Iniciando o revisor · ${model.name} · ${device}${placed.choice?` · ${placed.choice}`:''} · ${access.scope} ${access.host}:${port}${roleEngineNote('reviewer')}\n${memoryLine(result)}`);
+  const child=spawn(command.file,command.args,{cwd:command.cwd,env:{...process.env,...command.env},windowsHide:true,stdio:['ignore','pipe','pipe']});reviewerProcess=child;
+  reviewerLog.clear();reviewerLogText(`[launcher] Iniciando o revisor · ${model.name}${device?` · ${device}`:''}${placed.choice?` · ${placed.choice}`:''} · ${access.scope} ${access.host}:${port}${strata?'':roleEngineNote('reviewer')}\n${memoryLine(result)}`);
   child.stdout.on('data',(d: Buffer)=>reviewerLogText(String(d).slice(-3000)));
   child.stderr.on('data',(d: Buffer)=>reviewerLogText(String(d).slice(-3000)));
   const cleanup=(code: any)=>{if(reviewerProcess===child){reviewerProcess=null;roleStopped('reviewer',code);}};
   child.on('exit',cleanup);
   child.on('error',(err: Error)=>{reviewerLogText(`\n[erro ao iniciar o revisor: ${err.message}]\n`);cleanup(err.message);});
   try {
-    await waitReady(access.host,port,child,key);
+    await waitReady(access.host,port,child,key,strata?1800:300);
     if(signal.aborted||reviewerProcess!==child)throw Error('O revisor encerrou antes de ficar pronto.');
-    reviewerActive={modelPath:model.path,name:model.name,host:access.host,scope:access.scope,port,device,context:opts.context,fit:placed.fit,cpuMoe:placed.cpuMoe,moeCacheMib:placed.moeCacheMib,requested:{fit:opts.fit,cpuMoe:opts.cpuMoe,moeCacheMib:opts.moeCacheMib,extraArgs:opts.extraArgs},effort:profile.effort||'',modelId:review.ALIAS,resources:result,
-      endpoint:`http://${access.host}:${port}/v1`,place:placeOf((await llamaDevices(dir))||[],device)};
+    reviewerActive={modelPath:model.path,name:model.name,engine:model.engine,host:access.host,scope:access.scope,port,device,context:strata?settings.strataContext||model.context:opts.context,fit:placed.fit,cpuMoe:placed.cpuMoe,moeCacheMib:placed.moeCacheMib,requested:{fit:opts.fit,cpuMoe:opts.cpuMoe,moeCacheMib:opts.moeCacheMib,extraArgs:opts.extraArgs},effort:strata?'':profile.effort||'',modelId:strata?model.modelName:review.ALIAS,resources:result,
+      endpoint:`http://${access.host}:${port}/v1`,place:strata?'dedicated':placeOf((await llamaDevices(dir))||[],device)};
+    const facts=strata?strataFacts(model,settings):null;reviewerActive.vramReserveMb=facts?.reserve??null;reviewerActive.buffers=strata?{}:runHints.buffersMib(reviewerLog.text());
+    reviewerActive.cpuThreads=facts?facts.threads:runHints.cpuThreads(reviewerLog.text(),runHints.splitsToCpu({...placed,devices:await llamaDevices(dir),modelBytes:model.size}));
     startGuard();
   } catch(error) {reviewerLogText(`\n[launcher] Falha ao iniciar o revisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw error;}
 }
@@ -933,19 +993,24 @@ function onIntegrated(devices: any[],device: string) {
   return device?!!devices.find((d: any)=>d.name===device)?.integrated:devices.some((d: any)=>d.integrated);
 }
 function placeOf(devices: any[],device: string): 'integrated'|'dedicated'|'cpu' {return device==='cpu'?'cpu':onIntegrated(devices,device)?'integrated':'dedicated';}
+// Sem dispositivo escolhido, o llama.cpp usa as placas dedicadas; sem nenhuma, a integrada; sem GPU, a CPU.
+function autoDevices(devices: any[]|null): string {
+  if(!devices)return '';
+  const own=devices.filter(d=>!onIntegrated(devices,d.name));return (own.length?own:devices).map(d=>d.name).join(',')||'cpu';
+}
 let guardStatus: {at: string; lines: string[]}|null=null;
 function guardTargets() {
   const keyFor=(scope: string)=>scope==='Local'?null:network.ensureKey(apiKeyPath());
   const out: any[]=[];
-  if(server&&active)out.push({role:'chat',place:active.place||'dedicated',slots:active.engine==='llamacpp'&&!active.containerName,host:active.host,port:active.port,key:keyFor(active.scope)});
-  if(reviewerProcess&&reviewerActive)out.push({role:'reviewer',place:reviewerActive.place||'dedicated',slots:true,host:reviewerActive.host,port:reviewerActive.port,key:keyFor(reviewerActive.scope)});
+  if(server&&active)out.push({role:'chat',vramReserveMb:active.vramReserveMb,place:active.place||'dedicated',slots:active.engine==='llamacpp'&&!active.containerName,host:active.host,port:active.port,key:keyFor(active.scope)});
+  if(reviewerProcess&&reviewerActive)out.push({role:'reviewer',vramReserveMb:reviewerActive.vramReserveMb,place:reviewerActive.place||'dedicated',slots:reviewerActive.engine!=='strata',host:reviewerActive.host,port:reviewerActive.port,key:keyFor(reviewerActive.scope)});
   if(deciderProcess&&deciderActive)out.push({role:'decider',place:deciderActive.place||'dedicated',slots:true,host:deciderActive.host,port:deciderActive.port,key:keyFor(deciderActive.scope)});
   return out;
 }
 const guard=monitor.createGuard({
   config:()=>configuration.guard,
   targets:guardTargets,
-  readRam:()=>os.freemem()/1024**2,
+  readRam:()=>hostMemory.available()/1024**2,
   readWindows:process.platform==='win32'?async(since: number)=>{const out=await monitor.runScript(monitor.guardScript(since),15000);return out?monitor.parseGuard(out):null;}:undefined,
   readNvidia:()=>monitor.readNvidia(),
   readSlots:async(t: any)=>{const r=await monitor.fetchSlots(t.host,t.port,t.key,5000);return r.slots?monitor.slotStates(r.slots):r.noAnswer?null:undefined;},
@@ -1157,19 +1222,19 @@ function trackSpeed(modelPath: string,context: any) {
     lastRun.set(modelPath,{...combos.bestOf(lastRun.get(modelPath),seen),context:Number(context)||undefined,note:'maior em uso'});};
 }
 function comboList(): any[] {return Array.isArray(configuration.combinations)?configuration.combinations:[];}
-function comboModels() {return allModels().map((m: any)=>({path:m.path,engine:m.engine||'llamacpp',sizeBytes:m.size,distribution:m.distribution}));}
+function comboModels() {return allModels().map((m: any)=>({...(m.engine==='strata'?{gguf:m.gguf,strataVersion:m.strataVersion}:{}),path:m.path,engine:m.engine||'llamacpp',sizeBytes:m.size,distribution:m.distribution}));}
 function comboFind(name: string) {const c=comboList().find((x: any)=>x.name===name);if(!c)throw Error('Combinação não encontrada.');return combos.normalize(c);}
 function comboStore(list: any[]) {configuration.combinations=list;save();}
 function comboReplace(combo: any) {comboStore(comboList().map((x: any)=>x.name===combo.name?combo:x));}
 async function comboPlan(combo: any,choices: Record<string, string>={}) {
   const gpu=await gpuDetails(),hw=core.detectHardware();
-  return combos.planApply(combo,{models:comboModels(),families:installedEngines().map((e: any)=>e.key),currentFamily:mainKey(),vramBytes:gpu.memoryBytes||undefined,ramBytes:hw.memoryBytes,
+  return combos.planApply(combo,{models:comboModels(),families:installedEngines().map((e: any)=>e.key),currentFamily:mainKey(),engineNames:installedEngines().map((e: any)=>e.name).filter(Boolean),vramBytes:gpu.memoryBytes||undefined,ramBytes:hw.memoryBytes,
     existingProfile:(modelPath: string,key: string)=>profileStore.get(configuration.engineProfiles,modelPath,key),choices,findFile:localFileFinder(profileModels())});
 }
 function comboStatus(list: any[]) {
   const models=comboModels();
   return Object.fromEntries(list.map((c: any)=>{const roles=[c.main,c.decider,c.reviewer].filter((r: any)=>r&&!isRemote(r));
-    const missing=roles.filter((r: any)=>!combos.findModel(r.model,models).candidates.length).map((r: any)=>r.model.file);
+    const missing=roles.filter((r: any)=>!combos.findModel(r.model,models,r.strata).candidates.length).map((r: any)=>r.model.file);
     return [c.name,{ok:!missing.length,missing,sources:roles.filter((r: any)=>missing.includes(r.model.file)&&r.model.source).map((r: any)=>r.model.source)}];}));
 }
 function comboListState() {const list=comboList();return {list,status:comboStatus(list)};}
@@ -1189,7 +1254,7 @@ async function comboApply(name: string,choices: Record<string, string>={},overwr
   const engineOf=(key: string)=>installedEngines().find((x: any)=>x.key===key)?.dir;
   // Entre builds do mesmo tipo, vale a que foi salva com o modelo.
   const own=mainApi?'':roleEngines.modelEngine(configuration.modelEngines,main.modelPath,installedEngines()),pinned=own&&roleEngines.engineKey(own)===main.familyKey?own:'';
-  if(!mainApi&&main.familyKey&&combo.main.model.engine==='llamacpp'&&(main.familyKey!==mainKey()||pinned)){const dir=pinned||engineOf(main.familyKey);if(dir&&!roleEngines.samePath(dir,configuration.engineDir)){useMainEngine(dir);await refreshBuild(true);}}
+  if(!mainApi&&main.familyKey&&combo.main.model.engine==='llamacpp'&&(main.familyKey!==mainKey()||pinned||combo.main.engineName)){const own20=combo.main.engineName?installedEngines().find((x: any)=>x.name&&x.name.toLowerCase()===combo.main.engineName.toLowerCase()&&x.key===main.familyKey)?.dir:'';const dir=own20||pinned||engineOf(main.familyKey);if(dir&&!roleEngines.samePath(dir,configuration.engineDir)){useMainEngine(dir);await refreshBuild(true);}}
   if(!mainApi){
     configuration.engineProfiles=profileStore.set(configuration.engineProfiles,main.modelPath,main.familyKey||profileKey(selectedModel(main.modelPath)),main.settings);
     configuration.selectedModelPath=main.modelPath;
@@ -1221,6 +1286,9 @@ handleWithModels('combinations-save',async(e,name,note,current,replace=false)=>{
   const roleKey=(role: string)=>{const dir=roleEngineDir(role);return dir&&roleEngines.hasServer(dir)?roleEngines.engineKey(dir):undefined;};
   const apiOf=(role: OriginRole)=>{const o=originConfig(role);return o.origin==='api'&&o.model?{origin:'api',provider:o.provider,model:o.model}:o.origin==='cli'?{origin:'cli',program:o.program,model:o.cliModel}:undefined;};
   const combo=combos.capture(current,comboModels(),core.detectHardware(),await gpuDetails(),profileKey(mainModel),release,String(name||''),String(note||''),mainModel?lastTune.get(mainModel.path):undefined,{decider:roleKey('decider'),reviewer:roleKey('reviewer')},mainModel?lastRun.get(mainModel.path):undefined,{main:apiOf('chat'),decider:apiOf('decider'),reviewer:apiOf('reviewer')});
+  const named=mainModel?.engine==='llamacpp'?installedEngines().find((x: any)=>roleEngines.samePath(x.dir,dir)):null;if(named?.name){combo.main.engineName=named.name;if(named.url)combo.main.engineUrl=named.url;}
+  const second=combo.reviewer?.model&&typeof combo.reviewer.model==='object'&&combo.reviewer.model.engine==='strata'?allModels().find((m: any)=>m.path===current?.reviewer?.modelPath):null;if(second)combo.reviewer.strata=combos.strataBlock(strataConfigOf(second.path),second);
+  if(mainModel?.engine==='strata')combo.main.strata=combos.strataBlock(strataConfigOf(mainModel.path),mainModel);
   const old=comboList().find((c: any)=>c.name===combo.name);
   if(old){combo.usage=old.usage;combo.measurements=[...(old.measurements||[]),...combo.measurements].slice(-50);}
   comboStore(old?comboList().map((c: any)=>c.name===combo.name?combo:c):[...comboList(),combo]);
@@ -1337,7 +1405,7 @@ ipcMain.handle('assistant-ask',async(e,question,lang)=>{
   const text=String(question||'').trim().slice(0,2000);if(!text)throw Error('Escreva uma pergunta.');
   const language=lang==='en'?'en':'pt-BR';
   const gpu=await gpuDetails();const base: any=state();
-  const pc=assistantPrompt.summarize({...base,lang:language,hardware:{...base.hardware,freeMemoryBytes:os.freemem(),gpuName:gpu?.name||'',gpuMemoryBytes:gpu?.memoryBytes||null}},os.homedir(),mainFailed?engineLog.text():null);
+  const pc=assistantPrompt.summarize({...base,lang:language,hardware:{...base.hardware,freeMemoryBytes:hostMemory.available(),gpuName:gpu?.name||'',gpuMemoryBytes:gpu?.memoryBytes||null}},os.homedir(),mainFailed?engineLog.text():null);
   const messages=assistantPrompt.buildMessages(text,assistantKnowledge.search(manualSections(),text,language),pc);
   // ASSISTANT_BUSY: outra pergunta está em andamento e é dela o assistant-done.
   let busy=false;
@@ -1361,9 +1429,10 @@ ipcMain.handle('assistant-download',async(e,id)=>{
 });
 // A conta do card: não inicia nada.
 handleWithModels('reviewer-check',async(e,modelPath,options: any={})=>{
-  validateSender(e);requireLlamaReady();
+  validateSender(e);
   const model=selectedModel(modelPath);review.requireModel(model);
-  const dir=roleEngineDir('reviewer');
+  if(model.engine==='strata'){review.validateOptions(options);return strataReviewerCheck(model);}
+  requireLlamaReady();const dir=roleEngineDir('reviewer');
   return planner.reviewer(model,options,savedProfile(model,dir),await planner.snapshot([],dir),undefined,dir);
 });
 ipcMain.handle('copy-reviewer-endpoint',e=>{validateSender(e);if(!reviewerActive)throw Error('Inicie o revisor primeiro.');clipboard.writeText(reviewerActive.endpoint);return reviewerActive.endpoint;});
@@ -1580,17 +1649,17 @@ ipcMain.handle('copy-diagnostic-report',async e=>{validateSender(e);const report
 function controlTokenPath() {return path.join(app.getPath('userData'),'control-api-token.txt');}
 function controlApiState() {
   const token=configuration?control.resolveToken(controlTokenPath()):{source:'file'};
-  return {enabled:configuration?.controlApi===true,running:!!controlServer,address:`http://${control.HOST}:${control.PORT}`,tokenSource:token.source,envVar:token.envVar||control.TOKEN_ENV,error:controlError||token.error||null};
+  return {enabled:configuration?.controlApi===true||headless,running:!!controlServer,address:`http://${control.HOST}:${control.PORT}`,tokenSource:token.source,envVar:token.envVar||control.TOKEN_ENV,error:controlError||token.error||null};
 }
 async function refreshControlApi() {
   const stop=()=>{if(controlServer){controlServer.close();controlServer.closeAllConnections?.();controlServer=null;}};
-  if(configuration.controlApi!==true){stop();controlError=null;return;}
+  if(configuration.controlApi!==true&&!headless){stop();controlError=null;return;}
   const token=control.ensureToken(controlTokenPath());
   if(!token.token){stop();controlError=token.error||'Token da API de controle indisponível.';return;}
   if(controlServer){controlError=null;return;}
   try {
     controlServer=await control.createControlServer({token:()=>control.resolveToken(controlTokenPath()).token,
-      handlers:{models:async()=>{await catalog.refresh();await catalog.ready();return control.catalog(allModels());},servers:controlServers,start:controlStart,stop:controlStop,quit:()=>app.quit()}});
+      handlers:{models:async()=>{await catalog.refresh();await catalog.ready();return control.catalog(allModels());},servers:controlServers,start:controlStart,check:controlCheck,stop:controlStop,quit:()=>app.quit()}});
     sockets.watch(controlServer,'control');
     controlError=null;
   } catch(error) {controlError=error.code==='EADDRINUSE'?`A porta ${control.PORT} já está em uso por outro programa.`:String(error.message||error);}
@@ -1602,34 +1671,69 @@ function controlCloud(a: any,withApiModel: boolean) {
 }
 function controlServers() {
   return {
-    chat:server&&active?{model_id:control.modelId(active.modelPath),port:active.port,api_model:active.modelId,host:active.host}:apiOrigins.chat&&active?controlCloud(active,true):null,
-    decider:deciderProcess&&deciderActive?{model_id:control.modelId(deciderActive.modelPath),port:deciderActive.port,host:deciderActive.host}:apiOrigins.decider&&deciderActive?controlCloud(deciderActive,false):null,
-    reviewer:reviewerProcess&&reviewerActive?{model_id:control.modelId(reviewerActive.modelPath),port:reviewerActive.port,api_model:reviewerActive.modelId,host:reviewerActive.host}:apiOrigins.reviewer&&reviewerActive?controlCloud(reviewerActive,true):null,
+    chat:server&&active?{model_id:control.modelId(active.modelPath),port:active.port,api_model:active.modelId,host:active.host,...controlDetails(active)}:apiOrigins.chat&&active?controlCloud(active,true):null,
+    decider:deciderProcess&&deciderActive?{model_id:control.modelId(deciderActive.modelPath),port:deciderActive.port,host:deciderActive.host,...controlDetails(deciderActive)}:apiOrigins.decider&&deciderActive?controlCloud(deciderActive,false):null,
+    reviewer:reviewerProcess&&reviewerActive?{model_id:control.modelId(reviewerActive.modelPath),port:reviewerActive.port,api_model:reviewerActive.modelId,host:reviewerActive.host,...controlDetails(reviewerActive)}:apiOrigins.reviewer&&reviewerActive?controlCloud(reviewerActive,true):null,
   };
+}
+// Onde o modelo ficou e a conta de memória do início (null quando não houve conta).
+function controlDetails(a: any) {
+  const count=(value: any)=>value===''||value===undefined||value===null?null:Number(value);
+  // Com dispositivo automático, vale onde o motor de fato reservou memória.
+  const used=a.buffers||{},gpus=Object.keys(used).filter(name=>name!=='host');
+  return {device:a.device||gpus.join(',')||a.autoDevice||null,context:count(a.context),fit:a.fit||null,cpu_moe:count(a.cpuMoe),moe_cache_mib:count(a.moeCacheMib),memory:a.resources?{level:a.resources.level,text:a.resources.text}:null,...(Object.keys(used).length?{memory_used_mib:used}:{})};
+}
+// Opções do pedido por cima do que está salvo no launcher. Nada é gravado.
+function controlSettings(role: string,model: any,options: any={}) {
+  if(role==='reviewer'){const saved=configuration.reviewer||{},out: any={host:control.HOST};
+    for(const key of ['device','context','fit','cpuMoe','moeCacheMib','extraArgs'])out[key]=options[key]??saved[key]??review.DEFAULTS[key];return out;}
+  if(role==='decider'){const saved=configuration.decider||{};return {device:options.device??saved.device??decisions.DEFAULTS.device,context:options.context??saved.context??decisions.DEFAULTS.context,host:control.HOST};}
+  const settings: any=savedProfile(model);
+  if(options.context!==undefined)settings[model.engine==='strata'?'strataContext':'context']=options.context;
+  for(const key of ['device','cpuMoe','moeCacheMib'])if(options[key]!==undefined)settings[key]=options[key];
+  if(options.fit==='off')settings.gpuLayers='all';
+  if(options.fit==='on'){settings.gpuLayers='';settings.cpuMoeAll='';}
+  return settings;
+}
+async function controlCheck(role: string,model: any,options: any) {
+  const settings=controlSettings(role,model,options),full=selectedModel(model.path);let r: any;
+  if(role==='reviewer'&&full.engine==='strata')r=strataReviewerCheck(full);
+  else if(role==='chat'&&full.engine!=='llamacpp')r={result:{level:'unknown',text:'a estimativa existe só para o llama.cpp'}};
+  else {
+    if(!llamaReady())throw controlConflict('Instale ou selecione o llama.cpp no launcher primeiro.');
+    const dir=role==='chat'?configuration.engineDir:roleEngineDir(role),measured=await planner.snapshot([],dir);
+    if(role==='reviewer')r=await planner.reviewer(full,review.validateOptions(settings),savedProfile(full,dir),measured,undefined,dir);
+    else if(role==='decider'){const opts=decisions.validateOptions(settings);r={device:opts.device,result:await planner.decider(full,opts,measured,undefined,dir)};}
+    else {await checkSettings(full,settings);const planned=await planner.main(full,settings,measured);r={device:settings.device||'',fit:params.manualPlacement(settings)?'off':'on',cpuMoe:settings.cpuMoe,moeCacheMib:settings.moeCacheMib,result:planned.result};}
+  }
+  return controlDetails({...r,context:settings.strataContext??settings.context,resources:r.result});
 }
 const controlConflict=(message: string)=>new control.ControlError(409,'conflict',message);
 // Reaproveita startServer/startDecider/startReviewer (mesma validação e ciclo de vida da tela), sempre em loopback e sem
 // gravar escolhas da tela. O mesmo modelo já ativo em 127.0.0.1 devolve sucesso sem reiniciar.
-async function controlStart(role: string,model: any) {
+async function controlStart(role: string,model: any,options: any={}) {
+  // Já rodando: opções novas não mudam o modelo carregado, então o pedido é recusado em vez de ignorado.
+  const changed=Object.keys(options).length>0,same=(a: any)=>{if(changed&&a)throw controlConflict('Este papel já está em execução. Pare-o antes de iniciar com outras opções.');};
   try {
     if(role==='reviewer') {
-      if(reviewerActive?.modelPath===model.path&&reviewerActive.host===control.HOST)return;
+      if(reviewerActive?.modelPath===model.path&&reviewerActive.host===control.HOST){same(reviewerActive);return;}
       if(reviewerBusy())throw controlConflict(reviewerActive?'O revisor já está em execução com outro modelo ou na rede. Pare-o antes.':'O revisor está iniciando.');
       if(tuneAbort)throw controlConflict('Aguarde o fim do teste de desempenho no launcher.');
-      if(!llamaReady())throw controlConflict('Instale ou selecione o llama.cpp no launcher primeiro.');
-      const saved=configuration.reviewer||{};
-      await startReviewer(model.path,{device:saved.device??review.DEFAULTS.device,context:saved.context??review.DEFAULTS.context,fit:saved.fit??review.DEFAULTS.fit,cpuMoe:saved.cpuMoe??review.DEFAULTS.cpuMoe,moeCacheMib:saved.moeCacheMib??review.DEFAULTS.moeCacheMib,extraArgs:saved.extraArgs??review.DEFAULTS.extraArgs,host:control.HOST},false);
+      if(model.engine==='llamacpp'&&!llamaReady())throw controlConflict('Instale ou selecione o llama.cpp no launcher primeiro.');
+      await startReviewer(model.path,controlSettings(role,model,options),false);
     } else if(role==='decider') {
       if(tuneAbort)throw controlConflict('Aguarde o fim do teste de desempenho no launcher.');
-      if(deciderBusy()){if(deciderActive?.modelPath===model.path&&deciderActive.host===control.HOST)return;throw controlConflict(deciderActive?'O decisor já está em execução com outro modelo ou na rede. Pare-o antes.':'O decisor está iniciando.');}
+      if(deciderBusy()){if(deciderActive?.modelPath===model.path&&deciderActive.host===control.HOST){same(deciderActive);return;}throw controlConflict(deciderActive?'O decisor já está em execução com outro modelo ou na rede. Pare-o antes.':'O decisor está iniciando.');}
       if(!llamaReady())throw controlConflict('Instale ou selecione o llama.cpp no launcher primeiro.');
-      const saved=configuration.decider||{};
-      await startDecider(model.path,{device:saved.device??decisions.DEFAULTS.device,context:saved.context??decisions.DEFAULTS.context,host:control.HOST},false);
+      await startDecider(model.path,controlSettings(role,model,options),false);
     } else {
-      if(serverBusy()){if(active?.modelPath===model.path&&active.host===control.HOST)return;throw controlConflict(active?'O servidor principal já está em execução com outro modelo ou na rede. Pare-o antes.':'O servidor principal está iniciando.');}
+      if(serverBusy()){if(active?.modelPath===model.path&&active.host===control.HOST){same(active);return;}throw controlConflict(active?'O servidor principal já está em execução com outro modelo ou na rede. Pare-o antes.':'O servidor principal está iniciando.');}
       if(chatBusy()||tuneAbort||engineBusy)throw controlConflict('Pare a conversa, o teste de desempenho ou a preparação do motor no launcher antes.');
       if(model.engine==='llamacpp'&&!llamaReady())throw controlConflict('Instale ou selecione o llama.cpp no launcher primeiro.');
-      await startServer(model.path,null,{host:control.HOST,parallel:Number(configuration.parallel)||1,openBrowser:false,persist:false});
+      // A conta de memória leva alguns segundos (llama-fit-params): só para quem mandou opções.
+      const account=changed&&model.engine==='llamacpp'?await controlCheck(role,model,options).catch(()=>null):null;
+      await startServer(model.path,changed?controlSettings(role,model,options):null,{host:control.HOST,parallel:Number(configuration.parallel)||1,openBrowser:false,persist:false});
+      if(account&&active&&!active.resources)active.resources=account.memory;
     }
   } catch(error) {
     if(error instanceof control.ControlError)throw error;
@@ -1658,7 +1762,7 @@ ipcMain.handle('folders-add',async e=>{validateSender(e);const c=foldersConfig()
   if(core.isWithin(app.getPath('userData'),dir)||core.isWithin(dir,app.getPath('userData')))throw Error('Essa pasta contém os dados internos do launcher (chaves e configurações). Escolha outra.');
   if(path.parse(dir).root===path.resolve(dir))throw Error('Escolha uma pasta, não a unidade inteira.');
   // Motores e o Strata rodam código dessas pastas (um .pth no .venv, por exemplo): gravar nelas viraria execução.
-  const runs=[enginesRoot(),configuration.engineDir,configuration.strataDir,configuration.vllmDir,configuration.basaltDir,configuration.ninferDir].filter((d: any)=>typeof d==='string'&&d);
+  const runs=[enginesRoot(),configuration.engineDir,...strataDirs(),strataRunsDir(),configuration.vllmDir,configuration.basaltDir,configuration.ninferDir].filter((d: any)=>typeof d==='string'&&d);
   if(runs.some((d: string)=>core.isWithin(d,dir)||core.isWithin(dir,d)))throw Error('Essa pasta tem programas que o launcher executa (motores). Escolha outra.');
   return saveFolders({...c,list:[...c.list,{path:dir,write:false}]});});
 ipcMain.handle('folders-remove',(e,index)=>{validateSender(e);const c=foldersConfig();if(!Number.isInteger(index)||!c.list[index])throw Error('Pasta inválida.');return saveFolders({...c,list:c.list.filter((_: any,i: number)=>i!==index)});});
@@ -1678,7 +1782,7 @@ function launcherServers() {
   const list: {role: string; label: string; pid: number|null; host: string; port: number; key: string|null; slots: boolean}[]=[];
   const keyFor=(scope: string)=>scope==='Local'?null:network.ensureKey(apiKeyPath());
   if(active&&server)list.push({role:'chat',label:`Principal · ${active.engineLabel||active.engine}`,pid:server.pid||null,host:active.host,port:active.port,key:keyFor(active.scope),slots:active.engine==='llamacpp'&&!active.containerName});
-  if(reviewerActive&&reviewerProcess)list.push({role:'reviewer',label:'Revisor',pid:reviewerProcess.pid||null,host:reviewerActive.host,port:reviewerActive.port,key:keyFor(reviewerActive.scope),slots:true});
+  if(reviewerActive&&reviewerProcess)list.push({role:'reviewer',label:'Revisor',pid:reviewerProcess.pid||null,host:reviewerActive.host,port:reviewerActive.port,key:keyFor(reviewerActive.scope),slots:reviewerActive.engine!=='strata'});
   if(deciderActive&&deciderProcess)list.push({role:'decider',label:'Decisor',pid:deciderProcess.pid||null,host:deciderActive.host,port:deciderActive.port,key:keyFor(deciderActive.scope),slots:true});
   // Funções de nuvem: sem processo, sem /slots e sem a chave do launcher (o Monitor não consulta o repasse).
   for(const role of ORIGIN_ROLES){const a=activeOf(role);if(apiOrigins[role]&&a)list.push({role,label:`${ORIGIN_LABELS[role]} · ${a.origin==='cli'?'CLI':'API'} ${a.sourceLabel}`,pid:null,host:a.host,port:a.port,key:null,slots:false});}

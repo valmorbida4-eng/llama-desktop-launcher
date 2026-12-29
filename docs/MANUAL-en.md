@@ -110,6 +110,10 @@ The download is extracted into a temporary folder next to its final destination;
 | Memory | 16 GB of RAM or more | Depends on the model; with less RAM than the model, use the automatic load mode |
 | Tools | git, CMake, a C++ compiler and the ROCm or CUDA SDK | git, CMake, a C++ compiler and the CUDA or ROCm SDK |
 
+#### Name an engine from another project
+
+In **Motores instalados** (installed engines), **Nomear** (name) stores a name and the project page (for example, PrismML's llama.cpp for Bonsai). The name appears in the engine lists and travels with the combination. Whoever opens it without that engine gets a warning with the page; an engine with the same name is used if present.
+
 #### Build a fork
 
 1. Install git, CMake, a C++ compiler and your GPU SDK (CUDA Toolkit for NVIDIA; ROCm for AMD).
@@ -175,10 +179,13 @@ The pip package only supports NVIDIA CUDA. For AMD (ROCm), install vLLM followin
 Strata and PolyStrata serve specific model families with their own quantization and GPU usage. They work on Windows and Linux.
 
 1. Install with the project's official installer ([Strata](https://github.com/Niko1221/Strata) or [PolyStrata](https://github.com/simplexai-labs/PolyStrata)), using `START-HERE.bat` (Windows) or `setup.sh` (Linux), and configure at least one model. Their installer downloads the weights and creates the `.venv` folder.
-2. In **01B · Outros motores**, click **Escolher pasta instalada** and select the folder that contains `serve/server.py` and `.venv`.
-3. Each `strata-<model>.json` file in that folder becomes a list item, with the `· Strata` or `· PolyStrata` suffix.
+2. In **01B · Outros motores**, click **Adicionar pasta instalada** (add installed folder) and select the folder that contains `serve/server.py` and `.venv`. You can add several, such as two PolyStrata versions; a folder without `.venv` uses the Python of another one from the same project. **Tirar da lista** (remove from list) deletes nothing from disk.
+3. Each `strata-<model>.json` file in those folders becomes a list item, with the project and version next to the name, such as `· PolyStrata poly.18`.
+4. If you set the model up with `strata launch`, click **Importar do strata launch**. The launcher copies the configuration to the first folder of that project, without API key, address or port, and never replaces an existing file.
 
-The launcher does not download or run these projects' installers. Context, quantization and GPU come from the `strata-*.json` configuration; the launcher sets the address, port and API key. Extra server options (GPU, queue, unload when idle, minimum VRAM) appear in the profile when the installed version accepts them (section 10). The launcher's **Simultaneous sessions** apply to Strata only; PolyStrata uses the value from its own configuration.
+The launcher does not download or run these projects' installers. Quantization and GPU come from the `strata-*.json` configuration; the launcher sets the address, port and API key. Context, VRAM reserve, KV and other settings can be changed in the profile without touching that file (section 10). Extra server options (GPU, queue, unload when idle, minimum VRAM) appear in the profile when the installed version accepts them (section 10). The launcher's **Simultaneous sessions** apply to Strata only; PolyStrata uses the value from its own configuration.
+
+With a cold disk, the first replies are much slower because the model is still being read. The screen says the engine is warming up, and the speed stored in the combination only counts after the third reply.
 
 To discover models, use the **Outros motores** card on the **Models** screen. It links to the Strata, PolyStrata and vLLM model lists and says whether the detected GPU meets each one's requirements.
 
@@ -190,7 +197,7 @@ They only run on NVIDIA Blackwell GPUs (RTX 50 or RTX PRO 6000), on Windows and 
 2. **NInfer:** build the [igorls fork](https://github.com/igorls/ninfer) and click **Escolher pasta do NInfer**. It may need a driver newer than R580.
 3. Put the `.basalt` and `.ninfer` files in the model folders (section 8). They appear in the list on the **Llama** screen.
 
-The profile starts with a 32,768-token context and has each engine's KV cache and speculative decoding options. Autotuning, CLI and benchmark are only available for llama.cpp and vLLM.
+The profile starts with a 32,768-token context and has each engine's KV cache and speculative decoding options. Autotuning, CLI and benchmark are only available for llama.cpp and vLLM. In Basalt, **Reserva de VRAM** (VRAM reserve) sets how much of the card stays free: raise it so another model fits beside it.
 
 ### Full context test
 
@@ -263,6 +270,14 @@ With **Automático**, a MoE model that does not fit entirely on the NVIDIA card 
 From the model's profile it only uses batch, microbatch, KV cache, Flash Attention, threads, effort and reasoning limit. **Esforço** (effort) and **Limite do raciocínio** (reasoning limit), on the card, are saved to the chosen model's profile and also apply when it is the main model; change it while the reviewer is stopped. On Vulkan the microbatch is capped at 128, because larger batches with the whole model on the card can make the AMD driver reset.
 
 **Argumentos extras** (extra arguments), on the card, applies only to the reviewer and is empty by default: the extra arguments in the model's profile are not passed to it. Whatever changes memory (LoRA, KV cache, draft model) counts in the memory line; for the draft model, its file size is counted. The launcher refuses options that have their own field, such as context, device and microbatch, and those it controls, such as network, port and key.
+
+The reviewer also accepts **Strata and PolyStrata** models. The context is the one on the card; VRAM reserve, KV and threads come from the model's profile. These engines adapt to the free VRAM while loading, so the memory line shows **Sem medição** (not measured): if the main model fills the card, raise its VRAM reserve first. The API model name is the model's own, not `modelo-revisor`.
+
+The reviewer context goes up to 1,048,576 tokens; the real limit is the model's and the memory's.
+
+If no layer fits on an NVIDIA card with automatic fit on, the memory line says whether layers would fit with `--no-op-offload` in the extra arguments. It is a suggestion to test: the launcher does not switch by itself.
+
+When two or more models use the CPU and their threads add up to more than the cores, the screen warns and suggests a number for each. On an 8-core machine with three models, going from 8 to 4 threads took the main model from 3.6 to 13.4 tok/s.
 
 **Sugerir trio** (suggest a trio) searches the downloaded models for a main model that fits entirely on the GPU, a reviewer and a decider that fit together. The search can take a minute and prefers different model families and, off the dedicated card, a reviewer of up to 6 GB, which answers faster. **Usar este trio** (use this trio) only fills in the fields: it starts and stops nothing.
 
@@ -445,7 +460,16 @@ The launcher always passes `-fit on`: with fields on Auto, llama.cpp fits layers
 
 ### Strata and PolyStrata
 
-Context, quantization and GPU come from the `strata-*.json` configuration and are shown read-only. The editable fields (**GPU(s)** `--gpu`, **Max queue** `--max-queue`, **Unload when idle** `--idle-unload` and **Minimum free VRAM** `--min-free-vram-mib`) are enabled only if the installed `serve/server.py` accepts the option; the launcher checks the file itself, because these projects change quickly.
+The model and quantization come from the `strata-*.json` configuration. These settings live in the launcher profile, which starts the engine with a copy of the configuration; the original file does not change:
+
+- **Versão do motor** (engine version): which installed version runs this model.
+- **Contexto máximo**, **Reserva de VRAM**, **Formato do cache KV**, **Threads da CPU** and **Tokens por passada** (maximum context, VRAM reserve, KV cache format, CPU threads and tokens per pass). In the original Strata, only options already present in the configuration can change.
+- **Limite do raciocínio** (thinking limit): how many tokens the model may spend thinking.
+- **Variáveis de ambiente** (environment variables): `NAME=value` separated by `;`, with the prefix `STRATA_`, `CUDA_`, `HIP_`, `HSA_`, `ROCR_` or `OMP_`. Example: `STRATA_POLY_MIRROR=0`, which helps when the model is almost as large as the RAM.
+
+The **GPU(s)** `--gpu`, **Max queue** `--max-queue`, **Unload when idle** `--idle-unload` and **Minimum free VRAM** `--min-free-vram-mib` fields are enabled only if the installed `serve/server.py` accepts the option.
+
+An exported combination carries these settings, the engine version and the GGUF name, without paths. On another machine it finds the configuration by name or by the same GGUF.
 
 ### Suggestion, automatic values and autotuning
 
@@ -488,7 +512,19 @@ Whoever receives a link or command with access can use the model, but cannot rea
 
 ### Local control API
 
-In **Settings > 07 · API de controle**, the **Ativar a API de controle local** box lets another program on this computer (such as DepTriagem, formerly DevTools) list models, start and stop the main server, the reviewer and the decider, and close the launcher through `http://127.0.0.1:8787`. Requests need the control token: copy it with **Copiar token** or set the `DEPTRIAGEM_LAUNCHER_TOKEN` variable (the old name, `DEVTOOLS_LAUNCHER_TOKEN`, is still accepted). Services started this way listen only on `127.0.0.1` and use the saved profile. The full contract is in section 11 of the **Integration guide**.
+In **Settings > 07 · API de controle**, the **Ativar a API de controle local** box lets another program on this computer (such as DepTriagem, formerly DevTools) list models, start and stop the main server, the reviewer and the decider, and close the launcher through `http://127.0.0.1:8787`. Requests need the control token: copy it with **Copiar token** or set the `DEPTRIAGEM_LAUNCHER_TOKEN` variable (the old name, `DEVTOOLS_LAUNCHER_TOKEN`, is still accepted). Services started this way listen only on `127.0.0.1` and use the saved profile unless the request sets another device, context or memory split. The full contract is in section 11 of the **Integration guide**.
+
+### Run without a window (server, VPS or container)
+
+Start it from a terminal with `--sem-tela` (or `--no-window`): no window opens, and the control API is on for that run only.
+
+```
+llama-desktop-launcher --no-window
+```
+
+On Linux without a display, add `--ozone-platform=headless`. In a container running as root, Electron also requires `--no-sandbox`; prefer a regular user. Set `DEPTRIAGEM_LAUNCHER_TOKEN` before starting or use the token in `control-api-token.txt`. The engine, folders and profiles are those in `settings.json`: set them up once with a window or copy the file from another machine. The control API listens only on `127.0.0.1`; from outside, use an SSH tunnel. Stop it with Ctrl+C or `POST /v1/control/quit`. If a display is available, opening the launcher again shows the window.
+
+In a container or VPS, the memory shown and used in the estimates is the container limit, not the host total.
 
 ## 12. Data, updates and uninstalling
 

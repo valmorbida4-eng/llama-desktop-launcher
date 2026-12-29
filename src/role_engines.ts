@@ -53,15 +53,29 @@ function engineKey(dir: string,platform=process.platform) {
   const found=detectBackends(dir,platform).map(name=>familyOf(name)).sort();
   return found.length?found.join('+'):'cpu';
 }
-function describe(dir: string,{main='',mainRelease='',platform=process.platform}: any={}) {
+function describe(dir: string,{main='',mainRelease='',platform=process.platform,names=[]}: any={}) {
+  const own=names.find((n: any)=>samePath(n.dir,dir));
   const manifest=readManifest(dir),backends=detectBackends(dir,platform);
   const release=String(manifest?.release||(samePath(dir,main)?mainRelease:'')||'');
   const kind=backends.length?backends.join(' + '):'CPU';
   const when=installedAt(dir);
   const date=when?when.slice(0,10):'';
-  const label=[kind,release,date&&`instalado em ${date}`].filter(Boolean).join(' · ');
+  const label=[own?.name,kind,release,date&&`instalado em ${date}`].filter(Boolean).join(' · ');
   const key=engineKey(dir,platform);
-  return {dir,backends,release,installedAt:when,label,key,keyLabel:familyLabel(key)};
+  return {dir,backends,release,installedAt:when,label,key,keyLabel:own?.name?`${own.name} (${familyLabel(key)})`:familyLabel(key),name:own?.name||'',url:own?.url||''};
+}
+// Nome e página que a pessoa dá a um motor de outro projeto (ex.: o llama.cpp da PrismML): viajam na combinação.
+function engineName(name: any,url: any) {
+  const n=String(name??'').trim(),u=String(url??'').trim();
+  if(n.length>60||/[\u0000-\u001f\u007f]/.test(n))throw Error('Nome do motor inválido: até 60 caracteres.');
+  if(u&&(u.length>300||!/^https:\/\/[^\s\/@]+(\/[^\s]*)?$/i.test(u)))throw Error('Página do motor inválida: use um endereço https://.');
+  if(u&&!n)throw Error('Dê um nome ao motor antes de salvar a página dele.');
+  return n?{name:n,url:u}:null;
+}
+function normalizeNames(value: any): {dir: string; name: string; url: string}[] {
+  const out: {dir: string; name: string; url: string}[]=[];
+  for(const item of Array.isArray(value)?value:[])try{const ok=typeof item?.dir==='string'&&item.dir?engineName(item.name,item.url):null;if(ok)out.push({dir:item.dir,...ok});}catch{}
+  return out;
 }
 function samePath(a: string,b: string) {
   if(!a||!b)return false;
@@ -70,11 +84,11 @@ function samePath(a: string,b: string) {
 }
 // Motores instalados (os mais novos primeiro), o do principal e as pastas escolhidas pelo usuário (extra), que ficam
 // fora de <userData>/engines e continuam na lista depois que o principal passa para outro motor.
-function listInstalled(root: string,main: string,{mainRelease='',platform=process.platform,extra=[]}: any={}) {
+function listInstalled(root: string,main: string,{mainRelease='',platform=process.platform,extra=[],names=[]}: any={}) {
   const dirs: string[]=[];
   try{for(const entry of fs.readdirSync(root,{withFileTypes:true}))if((entry.isDirectory()||entry.isSymbolicLink())&&!entry.name.startsWith('.'))dirs.push(path.join(root,entry.name));}catch{}
   for(const dir of [main,...(Array.isArray(extra)?extra:[])])if(typeof dir==='string'&&dir&&!dirs.some(d=>samePath(d,dir)))dirs.push(dir);
-  return dirs.filter(d=>hasServer(d,platform)).map(d=>({...describe(d,{main,mainRelease,platform}),main:samePath(d,main)}))
+  return dirs.filter(d=>hasServer(d,platform)).map(d=>({...describe(d,{main,mainRelease,platform,names}),main:samePath(d,main)}))
     .sort((a,b)=>Number(b.main)-Number(a.main)||String(b.installedAt).localeCompare(String(a.installedAt)));
 }
 // Motores que um download novo substitui: os do mesmo tipo que o launcher baixou em <root>. Nunca a pasta
@@ -125,4 +139,4 @@ function repointModelEngines(map: any,old: string,fresh: string) {
   return Object.fromEntries(Object.entries(normalizeModelEngines(map)).map(([modelPath,dir])=>[modelPath,samePath(dir,old)?fresh:dir]));
 }
 
-module.exports={normalizeModelEngines,modelEngine,repointModelEngines,ROLES,MANIFEST,familyOf,familyLabel,engineKey,replaceable,detectBackends,readManifest,writeManifest,describe,listInstalled,resolve,normalizeRoles,validateChoice,samePath,hasServer};
+module.exports={engineName,normalizeNames,normalizeModelEngines,modelEngine,repointModelEngines,ROLES,MANIFEST,familyOf,familyLabel,engineKey,replaceable,detectBackends,readManifest,writeManifest,describe,listInstalled,resolve,normalizeRoles,validateChoice,samePath,hasServer};

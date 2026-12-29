@@ -278,8 +278,28 @@ Every route requires `Authorization: Bearer <DEPTRIAGEM_LAUNCHER_TOKEN>` and a `
 | --- | --- | --- |
 | `GET /v1/control/state` | — | `200` with the state |
 | `POST /v1/control/start` | `{"role":"chat"\|"decider"\|"reviewer","model_id":"m_…"}` | `200` with the state, once the model has loaded |
+| `POST /v1/control/check` | same body as `start` | `200` with `device`, `context`, `fit`, `cpu_moe`, `moe_cache_mib` and `memory`: it only runs the estimate and starts nothing |
 | `POST /v1/control/stop` | `{"role":"chat"\|"decider"\|"reviewer"}` | `200` with the state, once the process has exited |
 | `POST /v1/control/quit` | `{}` | `202 {"quitting":true}`; the launcher then closes and stops all three services |
+
+#### Start options (since 0.50.0)
+
+Besides `role` and `model_id`, `start` and `check` accept:
+
+| Field | Value | Applies to |
+| --- | --- | --- |
+| `device` | the engine's device name (`CUDA0`, `Vulkan1`), `"cpu"` or `""` (automatic) | llama.cpp |
+| `context` | tokens, from 1024 | all |
+| `fit` | `"on"` or `"off"` (or `true`/`false`) | main and reviewer on llama.cpp |
+| `cpu_moe` | expert layers on the CPU; `0` removes it | main and reviewer on llama.cpp |
+| `moe_cache_mib` | expert cache in MiB; `0` removes it | main and reviewer on llama.cpp |
+
+- Options apply to that run only and do not change what is saved. Without them, the profile is used.
+- An unknown field or invalid value returns `400 invalid_option`; a field that does not apply to the role or engine returns `422 unsupported_option`.
+- Asking for options on a role that is already running returns `409`: stop it first.
+- For the main model, a start with options first runs llama.cpp's memory estimate, which takes a few seconds.
+- In `servers.<role>`, local services include `device`, `context`, `fit`, `cpu_moe`, `moe_cache_mib` and `memory` (`{"level","text"}`, or `null` when no estimate was made). `memory_used_mib` appears when the engine reports how much it reserved per device.
+- `memory.level` is `ok`, `tight`, `no` or `unknown`. Strata and PolyStrata give no estimate before loading: it is `unknown`.
 
 State:
 
@@ -297,7 +317,7 @@ State:
 
 - `id` is a stable hash of the model path: it only changes if the file moves. The API never accepts paths.
 - `role` is `decider` for decision models (GGUF with `decision` metadata) and `chat` for everything else.
-- `reviewer` is a service role, not a model role: in `models`, `role` is still only `chat` or `decider`, and the reviewer accepts any llama.cpp GGUF `chat` model. The contract version is still 1.
+- `reviewer` is a service role, not a model role: in `models`, `role` is still only `chat` or `decider`, and the reviewer accepts any `chat` model from llama.cpp and, since 0.50.0, from Strata and PolyStrata. The contract version is still 1.
 - `servers.chat`, `servers.decider` and `servers.reviewer` are `null` while the service is stopped or still loading. `api_model` is the ID for the `model` field of requests (`modelo-local`, or the model name on Strata). `host` is an extra field: services started from the window may be on the network.
 - A role served by a cloud API: `servers.<role>` may carry `"origin": "api"` and `"model_id": "api:<provider>/<model>"` (for example `api:openrouter/openai/gpt-4o`), with `port` and `host`; Main and Reviewer also carry `api_model` (the Decider does not). `POST /v1/control/start` remains local only: it never starts a cloud role.
 - A role served by a CLI: `servers.<role>` carries `"origin": "cli"`, `"program"` (`claude`, `codex`, `opencode` or `agy`), `"model"` (empty for the program's default model) and `"model_id": "cli:<program>/<model or padrao>"` (for example `cli:claude/padrao` or `cli:opencode/openrouter/openai/gpt-4o`), with `port` and `host`; Main and Reviewer also carry `api_model`. Requests carry text only: tools and images are refused. Starting a CLI role through the control API remains out of scope.

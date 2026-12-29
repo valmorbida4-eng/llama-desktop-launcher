@@ -16,7 +16,7 @@ const MODEL_ID=/^m_[0-9a-f]{16}$/;
 // Papéis de serviço. Um modelo continua sendo só chat ou decider: o revisor usa um modelo chat.
 const ROLES=Object.freeze(['chat','decider','reviewer']);
 const MAX_BODY=16*1024;
-const ROUTES: Record<string,string>={'/v1/control/state':'GET','/v1/control/start':'POST','/v1/control/stop':'POST','/v1/control/quit':'POST'};
+const ROUTES: Record<string,string>={'/v1/control/state':'GET','/v1/control/start':'POST','/v1/control/check':'POST','/v1/control/stop':'POST','/v1/control/quit':'POST'};
 
 class ControlError extends Error {
   status: number;code: string;
@@ -83,11 +83,27 @@ function resolveStart(body: any,models: any[]) {
   if(!model)throw new ControlError(404,'model_not_found','Modelo não encontrado no catálogo.');
   if(role==='reviewer') {
     if(model.role!=='chat')throw new ControlError(422,'role_mismatch','O revisor precisa de um modelo que gere texto, não de decisão.');
-    if((model.engine||'llamacpp')!=='llamacpp')throw new ControlError(422,'role_mismatch','O revisor aceita só modelos GGUF do llama.cpp.');
-    return {role,model};
+    if(!['llamacpp','strata'].includes(model.engine||'llamacpp'))throw new ControlError(422,'role_mismatch','O revisor aceita só modelos do llama.cpp e do Strata/PolyStrata.');
+    return {role,model,options:startOptions(role,model.engine,body)};
   }
   if(model.role!==role)throw new ControlError(422,'role_mismatch',role==='chat'?'Este é um modelo de decisão: use role "decider".':'Este modelo não é de decisão: use role "chat".');
-  return {role,model};
+  return {role,model,options:startOptions(role,model.engine,body)};
+}
+// Opções aceitas no início, além do modelo. Valem só para esta execução; sem elas, vale o que está salvo no launcher.
+const OPTION_NAMES: Record<string,string>={device:'device',context:'context',fit:'fit',cpuMoe:'cpuMoe',cpu_moe:'cpuMoe',moeCacheMib:'moeCacheMib',moe_cache_mib:'moeCacheMib'};
+function startOptions(role: string,engine: string,body: any): Record<string,string> {
+  const out: Record<string,string>={},llama=(engine||'llamacpp')==='llamacpp';
+  const allowed=!llama?['context']:role==='decider'?['device','context']:['device','context','fit','cpuMoe','moeCacheMib'];
+  for(const [name,value] of Object.entries(body)){
+    if(name==='role'||name==='model_id')continue;
+    const key=Object.hasOwn(OPTION_NAMES,name)?OPTION_NAMES[name]:'';
+    if(!key)throw new ControlError(400,'invalid_option',`Opção desconhecida: ${name.slice(0,40)}.`);
+    if(!allowed.includes(key))throw new ControlError(422,'unsupported_option',`${name} não vale para este papel ou motor.`);
+    if(key==='device'){if(typeof value!=='string'||!/^(?:|cpu|[A-Za-z][A-Za-z0-9_-]{0,62}\d)$/.test(value))throw new ControlError(400,'invalid_option','device inválido: use um nome do motor (CUDA0, Vulkan1), "cpu" ou "" para automático.');out[key]=value;}
+    else if(key==='fit'){const fit=value===true?'on':value===false?'off':value;if(fit!=='on'&&fit!=='off')throw new ControlError(400,'invalid_option','fit inválido: use "on" ou "off".');out[key]=fit;}
+    else {if(!Number.isSafeInteger(value)||(value as number)<0||(value as number)>4194304||key==='context'&&(value as number)<1024)throw new ControlError(400,'invalid_option',`${name} inválido: use um número inteiro${key==='context'?' a partir de 1024':''}.`);out[key]=value===0?'':String(value);}
+  }
+  return out;
 }
 
 function send(res: any,status: number,payload: any,extra: Record<string,string>={}) {
@@ -141,9 +157,11 @@ function createHandler(options: {token: () => string | null; port?: number; hand
       if(url.pathname==='/v1/control/stop'){await h.stop(validRole(body.role));send(res,200,await state());return;}
       // Parar não espera: interrompe também um início ainda carregando (esse pedido de início recebe erro).
       const target=resolveStart(body,await h.models());
+      // Só a conta de memória: não inicia nada.
+      if(url.pathname==='/v1/control/check'){try{send(res,200,{role:target.role,model_id:target.model.id,...await h.check(target.role,target.model,target.options)});}catch(error){throw error instanceof ControlError?error:new ControlError(500,'check_failed',String(error?.message||'Falha ao calcular a memória.').slice(0,500));}return;}
       if(busy.has(target.role))throw new ControlError(409,'busy',`Já existe um início em andamento para ${target.role}.`);
       busy.add(target.role);
-      try{await h.start(target.role,target.model);}catch(error){throw startFailure(error);}finally{busy.delete(target.role);}
+      try{await h.start(target.role,target.model,target.options);}catch(error){throw startFailure(error);}finally{busy.delete(target.role);}
       send(res,200,await state());
     } catch(error) {
       if(!res.headersSent)sendError(res,error);
@@ -160,4 +178,4 @@ function createControlServer(options: {token: () => string | null; port?: number
   return new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,HOST,()=>{server.off('error',reject);resolve(server);});});
 }
 
-module.exports={HOST,PORT,VERSION,TOKEN_ENV,LEGACY_TOKEN_ENV,ROLES,ControlError,modelId,catalog,publicState,validToken,resolveToken,rotateToken,ensureToken,resolveStart,createHandler,createControlServer};
+module.exports={startOptions,HOST,PORT,VERSION,TOKEN_ENV,LEGACY_TOKEN_ENV,ROLES,ControlError,modelId,catalog,publicState,validToken,resolveToken,rotateToken,ensureToken,resolveStart,createHandler,createControlServer};

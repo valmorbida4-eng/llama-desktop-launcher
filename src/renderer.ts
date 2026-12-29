@@ -24,7 +24,7 @@ const effortText: Record<string, string>={off:'Desligado',none:'Nenhum',minimal:
 const defaultProfiles: Record<string, Record<string, string>>={llamacpp:{context:'4096'},vllm:{context:'4096'},strata:{},basalt:{context:'32768',basaltKv:'int8'},ninfer:{context:'32768'}};
 function normalized(v: any){const out: Record<string, string>={};for(const [k,x] of Object.entries(v||{}))out[k]=x==null?'':String(x);if(out.gpuLayers==='auto')out.gpuLayers='';if(out.flash==='auto')out.flash='';return out;}
 // Perfis por modelo e tipo de motor (config.engineProfiles[caminho][tipo]). Sem perfil salvo, vale o padrão do motor.
-type EngineEntry={dir: string; key: string; keyLabel: string; label: string; release?: string; main: boolean};
+type EngineEntry={dir: string; key: string; keyLabel: string; label: string; release?: string; main: boolean; name?: string; url?: string};
 function installedEngines(): EngineEntry[]{return snapshot?.llamaEngines||[];}
 function engineKeyOf(dir: string){const found=installedEngines().find(e=>e.dir===dir);return found?found.key:dir&&dir===snapshot?.config?.engineDir?String(snapshot?.mainEngineKey||''):'';}
 function profileKeyFor(m: any,dir: string){return (m?.engine||'llamacpp')==='llamacpp'?engineKeyOf(dir):String(m.engine);}
@@ -134,6 +134,7 @@ function updateEngineControls(){
   $('chat-target').disabled=!!s.chatRunning;$('start-chat').disabled=chatTarget()==='conjunto'?!!s.chatRunning:s.running?!!s.chatRunning:!llama||!s.engineReady||!s.models.length||busy;$('open-cli-terminal').disabled=!llama||!s.engineReady||!s.models.length||busy;
   const sm=selectedSettingsModel(),engineId=sm?.engine||'llamacpp',tuning=!$('cancel-tune').hidden;
   const beside=!!(s.decider?.running||s.reviewer?.running);
+  const hints: string[]=s.runHints||[];$('run-hints').hidden=!hints.length;$('run-hints').textContent=hints.join('\n');
   const fixed=['strata','basalt','ninfer'].includes(engineId);$('recommend').disabled=!sm||fixed;$('tune').disabled=!sm||fixed||tuning||busy||beside||!readyFor(sm);$('fit-values').disabled=!sm||engineId!=='llamacpp'||!s.engineReady||fitRunning||tuning;
   $('tune-description').textContent=beside&&!fixed?'Pare o revisor e o decisor antes do autotuning: modelos ao lado falseiam a medição e podem derrubar os dois.':engineId==='strata'?'O Strata e o PolyStrata não têm autotuning: quantização, contexto e GPU vêm da configuração do instalador deles.':fixed?`O ${engineOf(sm)?.label||engineId} não tem autotuning: ajuste contexto, cache KV e decodificação especulativa nos campos do perfil.`:engineId==='vllm'?'Sobe o vLLM várias vezes com valores diferentes e mede tokens/s. Cada tentativa recarrega o modelo: leva vários minutos.':'Mede com llama-bench e, se sobrar tempo, com um llama-server curto (especulativa, threads de prompt, cache MoE).';
   $('fit-values-card').hidden=engineId!=='llamacpp';
@@ -142,7 +143,7 @@ function updateEngineControls(){
 function fillModelSelectors(models,preferred,keepSettings=false){for(const id of ['model','settings-model']){const select=$(id),own=id==='settings-model'&&keepSettings&&dirty?select.value:'',previous=own||preferred||$('model').value;const empty=document.createElement('option');empty.value='';empty.textContent=models.length?'Selecione um modelo':snapshot?.modelsLoading?'Lendo os modelos…':'Nenhum modelo instalado';select.replaceChildren(empty,...models.map(m=>{const o=document.createElement('option');o.value=m.path;o.textContent=m.name;return o;}));if(models.some(m=>m.path===previous))select.value=previous;else select.value='';}}
 function updateModelDetail(){const m=selected();if(!m){const count=snapshot?.models?.length||0;const hint=count?`Escolha um dos ${count} modelos encontrados na lista acima.`:snapshot?.modelsLoading?'Lendo as pastas de modelos. A lista aparece quando terminar.':'Nenhum GGUF encontrado. Configure uma pasta ou veja as sugestões compatíveis.';$('model-detail').textContent=hint;$('settings-model-detail').textContent=hint;activePath='';schemaPath='';schema=null;values={};dirty=false;editing='';rememberPicks();loadSchema(false).catch(()=>{});updateEngineControls();return;}
   const engine=engineOf(m),engineText=engine?` · ${engine.label}${engine.ready?'':' (motor pendente)'}`:'';
-  const note=m.engine==='strata'?` · contexto, quantização e GPU vêm da configuração do Strata${m.distribution==='PolyStrata'?`; Sessões simultâneas não se aplicam ao PolyStrata (a configuração dele usa ${m.parallel||1})`:''}`:'';
+  const note=m.engine==='strata'?` · quantização e GPU vêm da configuração do Strata${m.distribution==='PolyStrata'?`; Sessões simultâneas não se aplicam ao PolyStrata (a configuração dele usa ${m.parallel||1})`:''}`:'';
   const detail=`${m.size?`${(m.size/1024**3).toFixed(2)} GB · `:''}${m.path}${m.projector?' · projetor multimodal':''}${engineText}${note}`;$('model-detail').textContent=detail;fillEngineSelects();updateEngineControls();activePath=m.path;
   const dir=settingsEngineDir(),target=`${m.path}|${dir}`,key=profileKeyFor(m,dir),saved=!!savedProfileFor(m,dir);
   $('settings-model-detail').textContent=`${m.name} · ${key?`perfil para ${keyLabel(key)}${saved?' (salvo)':': ainda não salvo, os campos mostram o ajuste padrão deste motor'}`:'instale um motor llama.cpp para salvar o perfil'}.`;
@@ -219,8 +220,18 @@ function fillInstalledEngines(s: any){
   if(!engines.length){const empty=document.createElement('small');empty.textContent='Nenhum motor instalado ainda.';list.replaceChildren(empty);return;}
   list.replaceChildren(...engines.map(e=>{const row=document.createElement('div');row.className='folder engine-row';const data=document.createElement('div');data.className='folder-data';
     if(e.main)row.classList.add('main');const title=document.createElement('strong');title.textContent=e.label+(e.main?' · principal':'');const where=document.createElement('small');where.textContent=e.dir;data.append(title,where);
+    const rename=document.createElement('button');rename.type='button';rename.className='ghost small';rename.textContent='Nomear';rename.title='Para motores de outros projetos: o nome e a página vão junto na combinação exportada.';rename.onclick=()=>editEngineName(row,e);
     const open=document.createElement('button');open.type='button';open.className='ghost small';open.textContent='Abrir';open.onclick=()=>action(()=>window.llama.openEngineDir(e.dir));
-    row.append(data,open);return row;}));
+    row.append(data,rename,open);return row;}));
+}
+function editEngineName(row: HTMLElement,e: EngineEntry){
+  const next=row.nextElementSibling;if(next?.classList.contains('engine-name-form')){next.remove();return;}
+  const form=document.createElement('form');form.className='engine-name-form';
+  const field=(text: string,value: string,hint: string)=>{const label=document.createElement('label'),input=document.createElement('input');label.textContent=text;input.value=value;input.placeholder=hint;label.append(input);form.append(label);return input;};
+  const name=field('Nome do motor',e.name||'','Ex.: PrismML'),url=field('Página do projeto',e.url||'','https://…');name.maxLength=60;url.maxLength=300;
+  const done=document.createElement('button');done.className='secondary small';done.textContent='Salvar nome';form.append(done);
+  form.onsubmit=ev=>{ev.preventDefault();action(async()=>{await window.llama.setEngineName(e.dir,name.value,url.value);await refresh();message(name.value.trim()?'Nome do motor salvo. Ele vai junto nas combinações feitas com este motor.':'Nome do motor removido.');});};
+  row.after(form);name.focus();
 }
 function fillEngines(s){
   const vllm=s.engines?.find(e=>e.id==='vllm'),strata=s.engines?.find(e=>e.id==='strata'),busy=s.running||s.chatRunning;
@@ -230,7 +241,11 @@ function fillEngines(s){
     $('install-vllm').hidden=!vllm.supported;$('install-vllm').disabled=busy;$('install-vllm').textContent=vllm.mode==='docker'?'Baixar imagem do vLLM':'Instalar vLLM';
     $('select-vllm').hidden=vllm.mode!=='venv';$('select-vllm').disabled=busy;$('refresh-engines').hidden=vllm.mode!=='docker';}
   if(strata){$('strata-badge').textContent=!strata.supported?'Indisponível':strata.ready?'Pronto':'Pendente';$('strata-detail').textContent=strata.detail||'Nenhuma pasta selecionada';
-    $('strata-hint').textContent=strata.supported?'Instale pelo instalador oficial (START-HERE.bat ou setup.sh), configure um modelo e depois escolha a pasta aqui.':strata.unsupportedReason;$('select-strata').hidden=!strata.supported;$('select-strata').disabled=busy;}
+    $('strata-hint').textContent=strata.supported?'Instale pelo instalador oficial (START-HERE.bat ou setup.sh), configure um modelo e depois escolha a pasta aqui.':strata.unsupportedReason;$('strata-detail').hidden=!!s.strataFolders?.length;
+    $('strata-folders').replaceChildren(...(s.strataFolders||[]).map((f: any)=>{const row=document.createElement('div'),data=document.createElement('div'),name=document.createElement('strong'),where=document.createElement('small'),remove=document.createElement('button');
+      row.className='folder';data.className='folder-data';name.textContent=f.label;where.textContent=f.dir;data.append(name,where);remove.className='ghost small';remove.textContent='Tirar da lista';remove.disabled=busy;
+      remove.onclick=()=>action(async()=>{await window.llama.removeStrataDir(f.dir);await refresh();message('Pasta tirada da lista. Nada foi apagado do disco.');});row.append(data,remove);return row;}));
+    $('import-strata-launch').hidden=!strata.supported||!strata.ready;$('import-strata-launch').disabled=busy;$('select-strata').hidden=!strata.supported;$('select-strata').disabled=busy;}
   for(const id of ['basalt','ninfer']){const e=s.engines?.find(x=>x.id===id);if(!e)continue;
     $(`${id}-badge`).textContent=!e.supported?'Indisponível':e.ready?'Pronto':'Pendente';$(`${id}-detail`).textContent=e.detail||'Nenhuma pasta selecionada';
     if(!e.supported)$(`${id}-hint`).textContent=e.unsupportedReason;$(`select-${id}`).hidden=!e.supported;$(`select-${id}`).disabled=busy;}
@@ -285,7 +300,9 @@ document.querySelectorAll<HTMLElement>('[data-folder]').forEach(b=>b.onclick=()=
 document.querySelectorAll<HTMLElement>('[data-clear-folder]').forEach(b=>b.onclick=()=>action(async()=>{await window.llama.clearDir(Number(b.dataset.clearFolder));await refresh();await loadCombos();}));
 document.querySelectorAll<HTMLElement>('[data-open-folder]').forEach(b=>b.onclick=()=>action(()=>window.llama.openModelDir(Number(b.dataset.openFolder))));
 $('select-engine').onclick=()=>action(async()=>{await window.llama.chooseDir('engine');await refresh();});
-$('select-strata').onclick=()=>action(async()=>{await window.llama.chooseDir('strata');await refresh();message('Pasta do Strata configurada. As configurações strata-*.json aparecem na lista de modelos.');});
+$('import-strata-launch').onclick=()=>action(async()=>{const r=await window.llama.importStrataLaunch();await refresh();
+  message(r.imported.length?`Importado: ${r.imported.join(', ')}. Já aparece na lista de modelos.${r.existing.length?` Mantidos os que já existiam: ${r.existing.join(', ')}.`:''}`:r.existing.length?`Nada novo: ${r.existing.join(', ')} já existe na pasta do motor.`:'Nenhuma configuração do "strata launch" encontrada neste computador.');});
+$('select-strata').onclick=()=>action(async()=>{await window.llama.chooseDir('strata');await refresh();message('Pasta adicionada. As configurações strata-*.json dela aparecem na lista de modelos, com a versão ao lado do nome.');});
 $('select-vllm').onclick=()=>action(async()=>{await window.llama.chooseDir('vllm');await refresh();});
 $('refresh-engines').onclick=()=>action(async()=>{await window.llama.refreshEngines();await refresh();});
 $('vllm-help').onclick=()=>action(()=>window.llama.openEngineLink(snapshot?.platform==='win32'?'docker':'vllm'));
@@ -673,9 +690,14 @@ function reviewerMessage(text: string,error=false){const box=$('reviewer-message
 async function reviewerAction(fn: () => Promise<any>){try{await fn();}catch(e){reviewerMessage(plainError(e),true);}}
 function reviewerOptions(){return {device:$('reviewer-device').value,context:$('reviewer-context').value.trim(),host:$('reviewer-host').value||'127.0.0.1',fit:$('reviewer-fit').value||'off',cpuMoe:$('reviewer-cpumoe').value.trim(),moeCacheMib:$('reviewer-moecache').value.trim(),extraArgs:$('reviewer-extra').value.trim()};}
 function deviceName(device: string,role: Role='reviewer'){const found=roleDevices[role].list?.find(x=>x.name===device);return device==='cpu'?'CPU':found?`${found.name} (${found.description})`:device||'automático';}
+// No Strata/PolyStrata o revisor não depende do llama.cpp, e dispositivo, -fit e esforço não existem no card.
+function reviewerIsStrata(){return (snapshot?.models||[]).find((m: any)=>m.path===$('reviewer-model').value)?.engine==='strata';}
+function showReviewerFields(){const strata=reviewerIsStrata();
+  for(const id of ['reviewer-engine','reviewer-device','reviewer-effort','reviewer-fit','reviewer-cpumoe','reviewer-moecache','reviewer-extra'])$(id).closest('label')!.hidden=strata;
+  if(strata)$('reviewer-budget').closest('label')!.hidden=true;$('reviewer-strata-hint').hidden=!strata;}
 function updateReviewerStart(){
   const s=snapshot;if(!s)return;if(isRemoteOrigin(s,'reviewer')){setStartState('reviewer');return;}
-  const reason=!s.engineReady?'Instale o llama.cpp (Configurações › 01)':!$('reviewer-model').value?'Escolha um modelo':reviewerCheck.result?.level==='no'?'Sem memória livre suficiente (veja o aviso acima)':'';
+  const reason=!s.engineReady&&!reviewerIsStrata()?'Instale o llama.cpp (Configurações › 01)':!$('reviewer-model').value?'Escolha um modelo':reviewerCheck.result?.level==='no'?'Sem memória livre suficiente (veja o aviso acima)':'';
   $('start-reviewer').disabled=!!reason;$('reviewer-start-hint').textContent=reason;
 }
 // Mede de novo só quando muda o que entra na conta: modelo, dispositivo, contexto ou o que está rodando.
@@ -687,21 +709,21 @@ function scheduleReviewerCheck(){
   const key=JSON.stringify([path,options,s.engineReady,s.running,s.active?.modelPath,s.chatRunning,s.decider?.running,s.decider?.active?.modelPath,s.config?.engineDir,roleEngineDir(s,'reviewer')]);
   if(key===reviewerCheck.key){updateReviewerStart();return;}
   clearTimeout(reviewerTimer);reviewerCheck={key,result:null};updateReviewerStart();
-  if(!path||!s.engineReady){showVerdict('reviewer-resources',null);return;}
+  if(!path||!s.engineReady&&!reviewerIsStrata()){showVerdict('reviewer-resources',null);return;}
   showVerdict('reviewer-resources',{level:'checking',text:'Medindo a memória…'});
   reviewerTimer=setTimeout(async()=>{
     try{const r=await window.llama.checkReviewer(path,options);if(reviewerCheck.key!==key)return;reviewerCheck.result=r.result;
-      showVerdict('reviewer-resources',r.result,r.result.level==='no'?'':`${options.device?'':`${deviceName(r.device)} · `}${r.choice?`${r.choice} · `:''}`);}
+      showVerdict('reviewer-resources',r.result,r.result.level==='no'?'':`${options.device||reviewerIsStrata()?'':`${deviceName(r.device)} · `}${r.choice?`${r.choice} · `:''}`);}
     catch(e){if(reviewerCheck.key!==key)return;showVerdict('reviewer-resources',{level:'unknown',text:`Sem medição: ${plainError(e)}`});}
     updateReviewerStart();
   },400);
 }
 function fillReviewer(s: any){
   const r=s.reviewer||{},cfg=r.config||{},running=!!r.running,ready=running&&!!r.active;
-  const models=(s.models||[]).filter((m: any)=>!m.decision&&(m.engine||'llamacpp')==='llamacpp');
+  const models=(s.models||[]).filter((m: any)=>!m.decision&&['llamacpp','strata'].includes(m.engine||'llamacpp'));
   const modelSelect=$('reviewer-model'),wantedModel=r.active?.modelPath||(modelSelect.dataset.ready?modelSelect.value:cfg.modelPath)||'';modelSelect.dataset.ready='1';
-  modelSelect.replaceChildren(option('',models.length?'Selecione um modelo':'Nenhum GGUF nas pastas'),...models.map((m: any)=>option(m.path,`${m.name} · ${(m.size/1024**3).toFixed(1)} GB`)));
-  modelSelect.value=models.some((m: any)=>m.path===wantedModel)?wantedModel:'';
+  modelSelect.replaceChildren(option('',models.length?'Selecione um modelo':'Nenhum modelo nas pastas'),...models.map((m: any)=>option(m.path,m.engine==='strata'?m.name:`${m.name} · ${(m.size/1024**3).toFixed(1)} GB`)));
+  modelSelect.value=models.some((m: any)=>m.path===wantedModel)?wantedModel:'';showReviewerFields();
   // O campo guarda o que foi pedido; com Automático, o dispositivo escolhido aparece no endereço.
   const deviceSelect=$('reviewer-device'),wanted=deviceSelect.dataset.ready?deviceSelect.value:String(cfg.device||'');deviceSelect.dataset.ready='1';
   fillRoleEngine(s,'reviewer',running);loadRoleDevices(s,'reviewer');
@@ -718,7 +740,7 @@ function fillReviewer(s: any){
   fillReviewerEffort(s);
   $('start-reviewer').hidden=running;$('check-reviewer').hidden=running;$('stop-reviewer').hidden=!running;$('copy-reviewer-endpoint').hidden=!ready;
   roleBadge('reviewer',s.roles?.reviewer,ready?`Ativo · ${r.active.scope||'Local'}`:'');
-  $('reviewer-endpoint').hidden=!ready;$('reviewer-endpoint').textContent=ready?`API: ${r.active.endpoint} · Modelo API: ${r.active.modelId} · ${r.active.name} · ${deviceName(r.active.device)}${r.active.moeCacheMib?` · cache de especialistas ${r.active.moeCacheMib} MiB`:''} · contexto ${r.active.context}${r.active.effort?` · esforço ${effortText[r.active.effort]||r.active.effort}`:''}`:'';
+  $('reviewer-endpoint').hidden=!ready;$('reviewer-endpoint').textContent=ready?`API: ${r.active.endpoint} · Modelo API: ${r.active.modelId} · ${r.active.name}${r.active.engine==='strata'?'':` · ${deviceName(r.active.device)}`}${r.active.moeCacheMib?` · cache de especialistas ${r.active.moeCacheMib} MiB`:''} · contexto ${r.active.context}${r.active.effort?` · esforço ${effortText[r.active.effort]||r.active.effort}`:''}`:'';
   showIntegratedWarning('reviewer',running&&r.active?String(r.active.device||''):deviceSelect.value);
   scheduleReviewerCheck();fillTrio(s);
 }
@@ -730,7 +752,7 @@ async function fillReviewerEffort(s: any){
   const saved=String(profile?.effort||''),running=!!s.reviewer?.running;
   let field: ParameterField|undefined,limit: ParameterField|undefined;
   if(path&&s.engineReady)try{const {fields}=await window.llama.parameterSchema(path,profile||{},dir);field=fields.find(f=>f.key==='effort');limit=fields.find(f=>f.key==='reasoningBudget');}catch{}
-  if(seq!==effortSeq)return;
+  if(seq!==effortSeq)return;if(reviewerIsStrata()){showReviewerFields();return;}
   const choices=field?.applicable?field.options||[]:[];
   select.replaceChildren(option('',field&&!field.applicable?'Não se aplica':'Automático'),...choices.map(x=>option(x,effortText[x]||x)));
   if(saved&&!choices.includes(saved))select.append(option(saved,`${effortText[saved]||saved} (não aceito)`));
@@ -774,7 +796,7 @@ for(const role of ['reviewer','decider'] as Role[])$(`${role}-engine`).onchange=
   if(role==='decider')fillDecider(next);else{reviewerCheck.key='';fillReviewer(next);}
   (role==='decider'?deciderMessage:reviewerMessage)('Motor salvo. Confira o dispositivo: os nomes mudam de um motor para outro (Só CPU continua valendo).');
 });
-for(const id of ['reviewer-model','reviewer-device'])$(id).onchange=()=>{scheduleReviewerCheck();if(id==='reviewer-model'&&snapshot)fillReviewerEffort(snapshot);};
+for(const id of ['reviewer-model','reviewer-device'])$(id).onchange=()=>{showReviewerFields();scheduleReviewerCheck();if(id==='reviewer-model'&&snapshot)fillReviewerEffort(snapshot);};
 $('reviewer-context').oninput=()=>scheduleReviewerCheck();
 for(const id of ['reviewer-fit','reviewer-cpumoe','reviewer-moecache','reviewer-extra'])$(id).oninput=()=>scheduleReviewerCheck();
 $('check-reviewer').onclick=()=>{reviewerCheck.key='';scheduleReviewerCheck();};
@@ -785,7 +807,7 @@ $('start-reviewer').onclick=()=>reviewerAction(async()=>{if(isRemoteOrigin(snaps
   try{await window.llama.startReviewer(path,reviewerOptions());reviewerMessage('Revisor pronto. Use o link da API no seu cliente (no DepTriagem, campo Revisor local).'+roleOrderHint());}
   finally{reviewerCheck.key='';await refresh();}});
 $('stop-reviewer').onclick=()=>reviewerAction(async()=>{await window.llama.stopReviewer();reviewerMessage('Encerrando o revisor…');});
-$('copy-reviewer-endpoint').onclick=()=>reviewerAction(async()=>{await window.llama.copyReviewerEndpoint();reviewerMessage('Link da API copiado. O nome do modelo na API é modelo-revisor.');});
+$('copy-reviewer-endpoint').onclick=()=>reviewerAction(async()=>{await window.llama.copyReviewerEndpoint();reviewerMessage('Link da API copiado. O nome do modelo na API é '+(snapshot?.reviewer?.active?.modelId||'modelo-revisor')+'.');});
 $('suggest-trio').onclick=()=>reviewerAction(async()=>{
   trio=null;trioLoading=true;fillTrio(snapshot);reviewerMessage('Calculando os trios que cabem juntos… pode levar um minuto.');
   try{trio=await window.llama.suggestTrio();reviewerMessage(trio?'':'Nenhum trio dos modelos das suas pastas cabe junto neste computador. Tente modelos ou contextos menores.',!trio);}

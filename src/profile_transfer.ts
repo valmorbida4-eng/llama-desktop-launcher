@@ -5,6 +5,7 @@
 // combinations também usa portableArgs/resolveArgs: por isso o require dela é feito sob demanda (evita ciclo).
 const combos=()=>require('./combinations');
 
+const strataRun=require('./strata_run');
 const FORMAT='llama-launcher-perfis',VERSION=1;
 const SECRET_FLAGS=['--api-key','--api-key-file','--hf-token'];
 const ABSOLUTE=/^(?:[A-Za-z]:[\\/]|\\\\|\/)/;
@@ -147,6 +148,7 @@ function toFile(input: {store: any; models: any[]; machine: any; sessions: numbe
       if(ajustes.draftModel){ajustes.draftModel=baseName(ajustes.draftModel);add(ajustes.draftModel);}
       if(ajustes.extraArgs){const r=portableArgs(ajustes.extraArgs);ajustes.extraArgs=r.args;r.files.forEach(add);if(!r.args)delete ajustes.extraArgs;}
       if(ajustes.extraEnv){ajustes.extraEnv=portableEnv(ajustes.extraEnv);if(!ajustes.extraEnv)delete ajustes.extraEnv;}
+      if(ajustes.strataEnv){ajustes.strataEnv=strataRun.portableEnv(strataRun.parseEnv(ajustes.strataEnv));if(!ajustes.strataEnv)delete ajustes.strataEnv;}
       const entry: any={modelo,motor,ajustes,arquivos};
       if(engine==='strata'){
         const cfg=input.strataConfig?.(modelPath);
