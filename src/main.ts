@@ -12,6 +12,7 @@ const {spawn}=require('node:child_process');
 import {resolveVideoLocal} from './video_local';
 const hostMemory=require('./host_memory');
 const runHints=require('./run_hints');
+const engineDevices=require('./engine_devices');
 const strataLaunch=require('./strata_launch');
 const strataRun=require('./strata_run');
 const headlessMode=require('./headless');
@@ -291,6 +292,7 @@ async function admit(signal: AbortSignal,check: (measured: any) => Promise<any>,
 }
 // Sozinho, o principal inicia como sempre (o -fit ajusta). A conta só entra com outro modelo do launcher carregado.
 async function admitMain(model: any,settings: any,signal: AbortSignal,mode='server') {
+  if(model.engine==='llamacpp')await checkDevice(settings?.device,configuration.engineDir);
   await assistant.yieldFor('main');
   return modelsLoaded()?admit(signal,measured=>planner.main(model,settings,measured,signal,mode)):{settings,result:null};
 }
@@ -311,6 +313,12 @@ function llamaDevices(dir: string=configuration.engineDir) {
   if(!dir||!roleEngines.hasServer(dir))return Promise.resolve(null);
   if(!devicesProbes.has(dir))devicesProbes.set(dir,benchmark.listDevices(dir).catch(()=>null).then((list: any)=>{if(!list?.length)devicesProbes.delete(dir);return list;}));
   return devicesProbes.get(dir);
+}
+// Placa que o motor não tem: recusa antes de iniciar, com o nome dela. A lista guardada pode ser de quando a placa do
+// notebook ainda dormia, então mede de novo antes de recusar.
+async function checkDevice(wanted: any,dir: string) {
+  if(!wanted||!engineDevices.missing(wanted,await llamaDevices(dir)).length)return;
+  devicesProbes.delete(dir);engineDevices.check(wanted,await llamaDevices(dir));
 }
 function enginesRoot() {return path.join(app.getPath('userData'),'engines');}
 function installedEngines() {return roleEngines.listInstalled(enginesRoot(),configuration.engineDir,{mainRelease:configuration.engineVersion||'',extra:configuration.externalEngines||[],names:configuration.engineNames||[]});}
@@ -841,7 +849,7 @@ ${memoryLine(admitted.result)}`);
     active.device=String(admitted.settings?.device||'');active.cpuMoe=String(admitted.settings?.cpuMoe||'');active.moeCacheMib=String(admitted.settings?.moeCacheMib||'');active.fit=model.engine==='llamacpp'?params.manualPlacement(admitted.settings)?'off':'on':'';
     if(facts?.mirror)log(`[launcher] ${facts.mirror}\n`);
     startGuard();
-  }catch(e){log(`
+  }catch(caught){const e=signal.aborted?caught:engineDevices.withReason(caught,engineLog.text());log(`
 [launcher] Falha ao iniciar ${info.label}: ${e.message}
 `);mainFailed=true;shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;cleanupServer(null);stopContainer(containerName);try{child.kill();}catch{}await waitExit(child);throw e;}
 }
@@ -852,7 +860,7 @@ function stopContainer(name: string | null=serverContainer) {
 function stopServer(): Promise<void> {if(serverBusy())roleStatus.stopRequested('chat');const pending=starts.cancel('chat');shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;stopContainer();server?.kill();stopApiOrigin('chat');return pending;}
 ipcMain.handle('stop',e=>{validateSender(e);stopServer();return true;});
 function deciderLogText(text: string) {deciderLog.append(text);send('decider-log',text);}
-ipcMain.handle('decider-devices',async(e,role='decider')=>{validateSender(e);if(!roleEngines.ROLES.includes(role))throw Error('Papel inválido.');return (await llamaDevices(roleEngineDir(role)))||[];});
+ipcMain.handle('decider-devices',async(e,role='decider')=>{validateSender(e);if(role==='main')return (await llamaDevices(configuration.engineDir))||[];if(!roleEngines.ROLES.includes(role))throw Error('Papel inválido.');return (await llamaDevices(roleEngineDir(role)))||[];});
 ipcMain.handle('set-role-engine',(e,role,dir)=>{
   validateSender(e);
   if(!roleEngines.ROLES.includes(role))throw Error('Papel inválido.');
@@ -880,6 +888,7 @@ async function startDecider(modelPath: string,options: any={},persist=true) {
 async function launchDecider(model: any,opts: any,access: any,persist: boolean,signal: AbortSignal) {
   const modelPath=model.path;
   const dir=roleEngineDir('decider');
+  await checkDevice(opts.device,dir);
   await assistant.yieldFor('decider');
   const checked=modelsLoaded()?await admit(signal,async measured=>({result:await planner.decider(model,opts,measured,signal,dir)}),dir):{result:null};
   const key=access.scope==='Local'?null:network.ensureKey(apiKeyPath());
@@ -905,7 +914,7 @@ async function launchDecider(model: any,opts: any,access: any,persist: boolean,s
     deciderActive.cpuThreads=runHints.cpuThreads(deciderLog.text(),runHints.splitsToCpu({device:opts.device,devices,modelBytes:model.size}));deciderActive.buffers=runHints.buffersMib(deciderLog.text());
     startGuard();
   } catch(error) {deciderLogText(`\n[launcher] Falha ao iniciar o decisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);
-    const hint=signal.aborted?'':decisions.loadHint(deciderLog.text(),roleEngines.describe(dir).release||(roleEngines.samePath(dir,configuration.engineDir)?configuration.engineVersion:''));throw hint?Error(hint):error;}
+    const hint=signal.aborted?'':decisions.loadHint(deciderLog.text(),roleEngines.describe(dir).release||(roleEngines.samePath(dir,configuration.engineDir)?configuration.engineVersion:''));throw hint?Error(hint):signal.aborted?error:engineDevices.withReason(error,deciderLog.text());}
 }
 function stopDecider(): Promise<void> {if(deciderBusy())roleStatus.stopRequested('decider');const pending=starts.cancel('decider');deciderProcess?.kill();stopApiOrigin('decider');return pending;}
 ipcMain.handle('decider-stop',e=>{validateSender(e);stopDecider();return true;});
@@ -978,7 +987,7 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
     const facts=strata?strataFacts(model,settings):null;reviewerActive.vramReserveMb=facts?.reserve??null;reviewerActive.buffers=strata?{}:runHints.buffersMib(reviewerLog.text());
     reviewerActive.cpuThreads=facts?facts.threads:runHints.cpuThreads(reviewerLog.text(),runHints.splitsToCpu({...placed,devices:await llamaDevices(dir),modelBytes:model.size}));
     startGuard();
-  } catch(error) {reviewerLogText(`\n[launcher] Falha ao iniciar o revisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw error;}
+  } catch(error) {reviewerLogText(`\n[launcher] Falha ao iniciar o revisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw signal.aborted?error:engineDevices.withReason(error,reviewerLog.text());}
 }
 function stopReviewer(): Promise<void> {if(reviewerBusy())roleStatus.stopRequested('reviewer');const pending=starts.cancel('reviewer');reviewerProcess?.kill();stopApiOrigin('reviewer');return pending;}
 handleWithModels('reviewer-start',(e,modelPath,options: any={})=>{validateSender(e);return startReviewer(modelPath,options);});

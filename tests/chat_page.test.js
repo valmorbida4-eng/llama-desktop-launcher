@@ -186,3 +186,14 @@ test('compactar e limpar contexto: o modelo recebe só o que vem depois da marca
   assert.match(script,/for\(const m of sentMessages\(c\.messages\)\)history\.push/);
   assert.match(script,/data-unmark/);
 });
+
+test('a conversa mostra a duração em minutos e o horário, com a data quando não é hoje',()=>{
+  const script=page.chatPage('n',{model:'m',engine:'Strata'}).match(/<script nonce="n">([\s\S]*)<\/script>/)[1];
+  const f=new Function(script.match(/function durationText[\s\S]*?(?=function whenEl)/)[0]+';return {durationText,whenText};')();
+  assert.equal(f.durationText(1328.3),'22 min 8 s');assert.equal(f.durationText(3.14),'3,1 s');
+  assert.equal(f.durationText(59.97),'1 min');assert.equal(f.durationText(3725),'1 h 2 min');assert.equal(f.durationText(0),'');
+  const at=new Date(2026,11,29,14,5).getTime();
+  assert.equal(f.whenText(at,new Date(2026,11,29,20,0).getTime()),'14:05');
+  assert.match(f.whenText(at,new Date(2026,11,30,1,0).getTime()),/^29\/12\/2026 14:05$/);
+  assert.equal(f.whenText(undefined),'','conversa antiga não tem horário');
+});

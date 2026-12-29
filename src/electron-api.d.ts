@@ -147,7 +147,7 @@ interface RendererApi {
   setRoleEngine(role: 'reviewer' | 'decider', dir: string): Promise<any>;
   setMainEngine(dir: string): Promise<any>;
   openEngineDir(dir?: string): Promise<boolean>;
-  deciderDevices(role?: 'reviewer' | 'decider'): Promise<{ name: string; description: string; totalMiB: number; freeMiB: number; integrated?: boolean }[]>;
+  deciderDevices(role?: 'reviewer' | 'decider' | 'main'): Promise<{ name: string; description: string; totalMiB: number; freeMiB: number; integrated?: boolean }[]>;
   startDecider(modelPath: string, options: { device: string; context: string; host: string }): Promise<any>;
   stopDecider(): Promise<boolean>;
   copyDeciderEndpoint(): Promise<string>;
