@@ -88,7 +88,7 @@ interface RendererApi {
   profilesImport(ids: string[]): Promise<ProfileImportResult>;
   recommend(modelPath: string,current?: ModelSettings): Promise<ModelSettings>;
   combinationsList(): Promise<{list: any[]; status: Record<string, {ok: boolean; missing: string[]; sources: string[]}>}>;
-  combinationsSave(name: string,note: string,current: {mainPath: string; settings: any; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},replace?: boolean): Promise<{list: any[]; status: Record<string, any>}>;
+  combinationsSave(name: string,note: string,current: {mainPath: string; settings: any; parallel?: number; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},replace?: boolean): Promise<{list: any[]; status: Record<string, any>}>;
   combinationsPlan(name: string,choices?: Record<string, string>): Promise<{ok: boolean; missing: string[]; ambiguous: {role: string; candidates: string[]}[]; warnings: string[]; conflicts: string[]; steps: any[]}>;
   combinationsApply(name: string,choices?: Record<string, string>,overwrite?: boolean): Promise<any>;
   combinationsStart(name: string,choices?: Record<string, string>,overwrite?: boolean,options?: { host?: string; parallel?: number }): Promise<any>;

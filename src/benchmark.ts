@@ -286,7 +286,8 @@ async function tune(engineDir: string,model: any,settings: any,onProgress?: (tex
 
   // 2. llama-server curto, só com tempo sobrando e quando há o que medir.
   const serverKeys: Record<string, string>[][]=[];
-  const specs=['none','ngram-mod',...(known.nextnLayers>0?['draft-mtp']:[])];
+  // O tipo atual (ex.: draft-dflash2, com o rascunho já escolhido) é sempre medido e vem primeiro.
+  const specs=uniq([base.specType||'none','none','ngram-mod',...(known.nextnLayers>0?['draft-mtp']:[])]);
   serverKeys.push(specs.map(v=>({specType:v==='none'?'':v})));
   if(cpuWork) serverKeys.push(uniq([String(base.threadsBatch||''),String(base.threads||physical),String(logical)]).map(v=>({threadsBatch:v})));
   if(server&&!search.stopped) {
@@ -298,7 +299,13 @@ async function tune(engineDir: string,model: any,settings: any,onProgress?: (tex
       return r;
     };
     for(const candidates of serverKeys){if(search.stopped)break;await serverStage(candidates);}
-    if(!search.stopped&&String(serverBase.specType||'').startsWith('draft-')) await serverStage(['2','3','4'].map(v=>({specType:serverBase.specType,draftMax:v})));
+    if(!search.stopped&&String(serverBase.specType||'').startsWith('draft-')) {
+      const drafts=async(values: string[])=>serverStage(uniq(values).map(v=>({specType:serverBase.specType,draftMax:v})));
+      // O DFlash rascunha blocos: na L4, 7 tokens passaram de 3. Os outros só sobem se 4 já tiver vencido.
+      const most=/^draft-dflash/.test(serverBase.specType)?['3','5','7']:['2','3','4'];
+      await drafts([...(serverBase.draftMax?[String(serverBase.draftMax)]:[]),...most]);
+      if(!search.stopped&&serverBase.draftMax==='4') await drafts(['4','5','7']);
+    }
     base=serverBase;
   }
 

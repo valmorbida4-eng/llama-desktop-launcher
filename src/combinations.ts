@@ -57,6 +57,13 @@ function normalizeRef(raw: any,role: string): ModelRef {
   const engine=ENGINES.includes(raw.engine)?raw.engine:'llamacpp';
   return modelRef({path:raw.file.trim(),engine,sizeBytes:raw.sizeBytes,source:raw.source});
 }
+// Sessões simultâneas do Principal. No PolyStrata quem manda é o JSON dele: o número não é gravado nem aplicado.
+function sessionsOf(value: any,model?: any): number|undefined {
+  if(value===undefined||value===null||value===''||model?.distribution==='PolyStrata')return undefined;
+  const n=Number(value);
+  if(!Number.isInteger(n)||n<1||n>8)throw Error('Sessões simultâneas da combinação: use de 1 a 8.');
+  return n;
+}
 // Opções de papel sem caminhos locais (pastas de motor etc. não viajam).
 function portableOptions(options: any) {
   return Object.fromEntries(Object.entries(isObject(options)?options:{}).filter(([k])=>!/(dir|path)$/i.test(k)));
@@ -110,6 +117,7 @@ function normalize(raw: any): Combination {
     combo={...head,main};
     if(typeof raw.main.family==='string'&&raw.main.family)main.family=raw.main.family;
     if(typeof raw.main.build==='string'&&raw.main.build)main.build=raw.main.build;
+    const parallel=sessionsOf(raw.main.parallel);if(parallel)main.parallel=parallel;
   }
   if(isObject(raw.machine)){const m=Object.fromEntries(MACHINE_KEYS.filter(k=>raw.machine[k]!==undefined&&raw.machine[k]!==null&&raw.machine[k]!=='').map(k=>[k,raw.machine[k]]));if(Object.keys(m).length)combo.machine=m;}
   if(raw.decider?.origin==='api')combo.decider=normalizeApi(raw.decider,'decider','Decisor');
@@ -144,6 +152,10 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
     if(r.candidates.length)ambiguous.push({role,candidates:r.candidates});else missing.push(ref.file);
     return '';
   };
+  // Arquivos nos argumentos extras (LoRA, gramática…) viajam só pelo nome: aqui viram o caminho desta máquina.
+  // Fora das pastas de modelos (ex.: LoRA baixado em outra pasta), ctx.findFile procura nos caminhos que os perfis já usam.
+  const byName=(name: string)=>ctx.models.find(m=>(m.engine||'llamacpp')==='llamacpp'&&baseName(m.path).toLowerCase()===name.toLowerCase())?.path||ctx.findFile?.(name)||null;
+  const localArgs=(args: string)=>{const r=transfer.resolveArgs(args,byName);for(const name of r.missing)if(!missing.includes(name))missing.push(name);return r.args;};
   const mainPath=isRemote(combo.main)?'':resolve('main',combo.main.model);
   if(isApi(combo.main))steps.push({role:'main',origin:'api',provider:combo.main.provider,model:combo.main.model});
   else if(isCli(combo.main))steps.push({role:'main',origin:'cli',program:combo.main.program,model:combo.main.model});
@@ -160,17 +172,12 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
         const elsewhere=!local&&!draft.match?ctx.findFile?.(baseName(settings.draftModel)):null;
         if(!local){if(draft.match)settings.draftModel=draft.match;else if(elsewhere)settings.draftModel=elsewhere;else missing.push(baseName(settings.draftModel));}
       }
-      // Arquivos nos argumentos extras (LoRA, gramática…) viajam só pelo nome: aqui viram o caminho desta máquina.
-      if(settings.extraArgs){
-        // Fora das pastas de modelos (ex.: LoRA baixado em outra pasta), ctx.findFile procura nos caminhos que os perfis já usam.
-        const byName=(name: string)=>ctx.models.find(m=>(m.engine||'llamacpp')==='llamacpp'&&baseName(m.path).toLowerCase()===name.toLowerCase())?.path||ctx.findFile?.(name)||null;
-        const r=transfer.resolveArgs(settings.extraArgs,byName);
-        settings.extraArgs=r.args;for(const name of r.missing)if(!missing.includes(name))missing.push(name);
-      }
+      if(settings.extraArgs)settings.extraArgs=localArgs(settings.extraArgs);
     } else familyKey=combo.main.model.engine;
     const existing=ctx.existingProfile(mainPath,familyKey||'');
     if(existing&&!sameSettings(existing,settings))conflicts.push(combo.main.model.file);
-    steps.push({role:'main',modelPath:mainPath,familyKey,settings});
+    const parallel=sessionsOf(combo.main.parallel,ctx.models.find(m=>m.path===mainPath));
+    steps.push({role:'main',modelPath:mainPath,familyKey,settings,...(parallel?{parallel}:{})});
   }
   for(const role of ['decider','reviewer'] as const){
     const part=combo[role];if(!part)continue;
@@ -179,7 +186,8 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
     const modelPath=resolve(role,part.model);
     let family=part.family;
     if(family&&!ctx.families.includes(family)){warnings.push(`O ${role==='decider'?'decisor':'revisor'} foi salvo em ${family}, que não está instalado aqui: usa o motor do principal.`);family=undefined;}
-    if(modelPath)steps.push({role,modelPath,family,options:{...part.options}});
+    const options={...part.options};if(options.extraArgs)options.extraArgs=localArgs(options.extraArgs);
+    if(modelPath)steps.push({role,modelPath,family,options});
   }
   const m=combo.machine||{};
   if(positive(m.vramBytes)&&positive(ctx.vramBytes)&&ctx.vramBytes!<m.vramBytes)warnings.push(`Feita para ${gb(m.vramBytes)} GB de VRAM, esta tem ${gb(ctx.vramBytes!)} GB.`);
@@ -189,17 +197,19 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
 
 // Troca nomes de arquivo (rascunho, LoRA, gramática…) pelo caminho desta máquina. Usada na importação: sem isso a combinação
 // salva fica só com o nome e o llama-server não acha o arquivo. O ModelRef de cada papel não muda (findModel resolve ao aplicar).
-// Só o Principal (llama.cpp) tem arquivos nos ajustes; Decisor e Revisor guardam opções sem caminhos.
+// Arquivos aparecem nos ajustes do Principal (llama.cpp) e nos argumentos extras do Revisor.
 function localizeCombo(combo: Combination,findFile: (name: string)=>string|null): {combo: Combination; missing: string[]} {
   const missing: string[]=[];
   const miss=(name: string)=>{if(!missing.includes(name))missing.push(name);};
+  const local=(args: string)=>{const r=transfer.resolveArgs(args,findFile);r.missing.forEach(miss);return r.args;};
+  if(combo.reviewer?.options?.extraArgs)combo={...combo,reviewer:{...combo.reviewer,options:{...combo.reviewer.options,extraArgs:local(combo.reviewer.options.extraArgs)}}};
   if(isRemote(combo.main)||combo.main.model.engine!=='llamacpp')return {combo,missing};
   const settings={...combo.main.settings};
   if(settings.draftModel&&!ABSOLUTE.test(String(settings.draftModel))){
     const name=baseName(settings.draftModel),local=findFile(name);
     if(local)settings.draftModel=local;else{settings.draftModel=name;miss(name);}
   }
-  if(settings.extraArgs){const r=transfer.resolveArgs(settings.extraArgs,findFile);settings.extraArgs=r.args;r.missing.forEach(miss);}
+  if(settings.extraArgs)settings.extraArgs=local(settings.extraArgs);
   return {combo:{...combo,main:{...combo.main,settings}},missing};
 }
 
@@ -212,6 +222,7 @@ function withoutHosts(combo: Combination): Combination {
 }
 function exportable(combo: Combination) {
   const {usage,...rest}=withoutHosts(combo);
+  if(rest.reviewer?.options?.extraArgs)rest.reviewer={...rest.reviewer,options:{...rest.reviewer.options,extraArgs:transfer.portableArgs(rest.reviewer.options.extraArgs).args}};
   if(isRemote(rest.main))return rest;
   const settings={...rest.main.settings};
   if(settings.extraArgs)settings.extraArgs=transfer.portableArgs(settings.extraArgs).args;
@@ -263,14 +274,14 @@ function merge(existing: Combination[],incoming: Combination[],decide: (name: st
   return out;
 }
 
-function capture(current: {mainPath?: string; settings: any; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},
+function capture(current: {mainPath?: string; settings: any; parallel?: number; decider?: {modelPath: string; options: any}; reviewer?: {modelPath: string; options: any}},
   models: any[],hw: any,gpu: any,family: string,build: string,name: string,note: string,lastTune?: {promptTps?: number; generationTps?: number; draftAcceptance?: number},roleFamilies: {decider?: string; reviewer?: string}={},lastRun?: any,
   origins: {main?: Remote; decider?: Remote; reviewer?: Remote}={}): Combination {
   const ref=(p: string)=>{const m=models.find(x=>x.path===p);if(!m)throw Error('Modelo não encontrado nas pastas configuradas.');return modelRef(m);};
   const machine={platform:hw?.platform,arch:hw?.arch,cpu:hw?.cpu,physicalCores:hw?.physicalCores,logicalCores:hw?.logicalCores,ramBytes:hw?.memoryBytes,
     gpu:gpu?.name||undefined,vramBytes:gpu?.memoryBytes||undefined,family:family||undefined,build:build||undefined};
   const api=(o: Remote)=>o.origin==='cli'?{origin:'cli',program:o.program,model:o.model}:{origin:'api',provider:o.provider,model:o.model};
-  const raw: any={name,note,createdAt:new Date().toISOString(),machine,main:origins.main?api(origins.main):{model:ref(current.mainPath||''),family,build,settings:current.settings},measurements:[]};
+  const raw: any={name,note,createdAt:new Date().toISOString(),machine,main:origins.main?api(origins.main):{model:ref(current.mainPath||''),family,build,settings:current.settings,parallel:sessionsOf(current.parallel,models.find(m=>m.path===current.mainPath))},measurements:[]};
   if(origins.decider)raw.decider=api(origins.decider);
   else if(current.decider?.modelPath)raw.decider={model:ref(current.decider.modelPath),family:roleFamilies.decider,options:current.decider.options};
   if(origins.reviewer)raw.reviewer=api(origins.reviewer);

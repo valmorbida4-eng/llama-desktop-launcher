@@ -163,3 +163,26 @@ test('a resposta não é mais cortada em 4096 quando o usuário não escolheu um
   assert.match(script,/limitPrompt\(responseLimit\(prefs\.maxTokens,maxContext\),maxContext\)/);
   assert.match(script,/max_tokens:responseLimit\(prefs\.maxTokens,maxContext\)/);
 });
+
+test('compactar e limpar contexto: o modelo recebe só o que vem depois da marca, com o resumo nas instruções',()=>{
+  const html=page.chatPage('n',{model:'m',engine:'Strata'}),script=html.match(/<script nonce="n">([\s\S]*)<\/script>/)[1];
+  const part=script.slice(script.indexOf('function lastMark('),script.indexOf('function renderMark('));
+  const f=new Function(part+';return {lastMark,summaryPrompt,sentMessages,compactPoint};')();
+  const u=content=>({role:'user',content}),a=content=>({role:'assistant',content}),size=m=>m.content.length;
+  const plain=[u('1'),a('2'),u('3'),a('4')];
+  assert.deepEqual(f.sentMessages(plain),plain);assert.equal(f.summaryPrompt(plain),'');
+  assert.equal(f.compactPoint(plain,1000,size),2,'a última troca fica inteira');
+  assert.equal(f.compactPoint([u('1'),a('2'),u('3'),a('4'.repeat(500))],1000,size),4,'troca enorme entra no resumo');
+  assert.equal(f.compactPoint(plain.slice(0,2),1000,size),2,'uma troca só: resume tudo');
+  const packed=[u('1'),a('2'),{role:'mark',kind:'compact',content:'RESUMO'},u('3'),{role:'assistant',content:'',error:'x'},a('4')];
+  assert.deepEqual(f.sentMessages(packed).map(m=>m.content),['3','4']);assert.match(f.summaryPrompt(packed),/RESUMO/);
+  assert.equal(f.compactPoint(packed,1000,size),6,'não repete a marca no mesmo ponto');
+  const cleared=[...packed,{role:'mark',kind:'clear',content:''}];
+  assert.deepEqual(f.sentMessages(cleared),[]);assert.equal(f.summaryPrompt(cleared),'','limpar também esquece o resumo');
+  const words=new Function(script.match(/function summaryWords.*/)[0]+';return summaryWords;')();
+  assert.deepEqual([words(1000),words(8000),words(120000)],[150,1200,2500],'o resumo tem tamanho pedido');
+  assert.match(script,/tokensOf\(text\)>before\*0\.7/);
+  assert.match(html,/id="compact"/);assert.match(html,/id="clear-context"/);
+  assert.match(script,/for\(const m of sentMessages\(c\.messages\)\)history\.push/);
+  assert.match(script,/data-unmark/);
+});

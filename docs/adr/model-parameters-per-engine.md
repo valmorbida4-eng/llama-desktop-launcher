@@ -45,7 +45,8 @@ valor automático pode ser conhecido, ele aparece ao lado: `auto · 28 camadas (
 | | Checkpoints de contexto | `-ctxcp` | servidor + modelo SWA, híbrido ou recorrente | 32 |
 | | Reuso de cache por deslocamento | `--cache-reuse` | servidor | 0 |
 | | KV unificado | `-kvu` | servidor + 2 ou mais sessões | desligado (o launcher fixa `--parallel`) |
-| Especulativa | Tipo | `--spec-type` | sempre: `none`, `ngram-mod`, `ngram-simple`; `draft-mtp` só com `nextn_predict_layers > 0`; `draft-simple` com modelo rascunho | none |
+| Raciocínio | Limite em tokens | `--reasoning-budget` | motor aceita um limite em tokens | sem limite |
+| Especulativa | Tipo | `--spec-type` | sempre: `none`, `ngram-mod`, `ngram-simple`; `draft-mtp` só com `nextn_predict_layers > 0`; `draft-simple` e `draft-dflash*` com modelo rascunho; só os tipos do `--help` do motor | none |
 | | Modelo rascunho | `-md` | tipo `draft-simple` (lista dos GGUF encontrados, mesma arquitetura) | — |
 | | Tokens por rascunho | `--spec-draft-n-max` | tipo diferente de none | 3 |
 

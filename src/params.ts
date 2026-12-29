@@ -7,15 +7,15 @@
 const PROFILE_VERSION=2;
 const CACHE_TYPES=['f16','q8_0','q4_0','q5_0','q4_1','q5_1','f32','bf16','iq4_nl'];
 const QUANTIZED_CACHE=new Set(['q8_0','q4_0','q5_0','q4_1','q5_1','iq4_nl']);
-const SPEC_TYPES=['none','ngram-mod','ngram-simple','ngram-map-k','draft-simple','draft-eagle3','draft-mtp'];
-const DRAFT_SPEC=new Set(['draft-simple','draft-eagle3']);
+const SPEC_TYPES=['none','ngram-mod','ngram-simple','ngram-map-k','draft-simple','draft-eagle3','draft-mtp','draft-dflash','draft-dflash2'];
+const DRAFT_SPEC=new Set(['draft-simple','draft-eagle3','draft-dflash','draft-dflash2']);
 // Cabeça MTP em arquivo separado (Avalon, tandem.cpp): um GGUF das pastas de modelos com "mtp" no nome.
 function hasMtpHead(c: any) {return (c.draftModels||[]).some((m: any)=>/mtp/i.test(String(m.path).split(/[\\/]/).pop()||''));}
 const VLLM_KV_DTYPES=['auto','float16','bfloat16','fp8','fp8_e4m3','fp8_e5m2'];
 const DEVICE_NAME=/^[A-Za-z][A-Za-z0-9:_-]{0,63}$/;
 
 type Ctx = {
-  engine: string; info?: any; settings?: Record<string, any>; reasoning?: boolean;
+  engine: string; info?: any; settings?: Record<string, any>; reasoning?: boolean; reasoningBudget?: boolean; specTypes?: string[];
   devices?: {name: string; description?: string; totalMiB?: number; freeMiB?: number}[] | null;
   gpuCount?: number | null; parallel?: number; hw?: any; draftModels?: {path: string; name: string}[];
   distribution?: string; strataOptions?: string[];
@@ -90,12 +90,15 @@ const FIELDS: Field[]=[
   {key:'effort',engine:'llamacpp',group:'Raciocínio',label:'Esforço',flag:'--reasoning-effort',kind:'select',modes:['server','cli'],options:effortOptions,
     hint:'Só as opções que o template deste modelo aceita; vale também para ele como revisor. O cliente pode mudar a cada pedido: no DepTriagem, o esforço do modelo precisa ser o do servidor',
     when:c=>effortOptions(c).length?null:c.reasoning===false?'Este llama.cpp não aceita --reasoning-effort: atualize o motor.':'O template deste modelo não tem ajuste de esforço.'},
+  {key:'reasoningBudget',engine:'llamacpp',group:'Raciocínio',label:'Limite do raciocínio (tokens)',flag:'--reasoning-budget',kind:'int',min:0,max:1048576,modes:['server','cli'],
+    hint:'Ao chegar no limite, o motor encerra o raciocínio e o modelo responde. 0 encerra logo no início. Vale também para ele como revisor.',
+    when:c=>c.reasoningBudget===false?'Este llama.cpp não aceita um limite em --reasoning-budget: atualize o motor.':null},
   // llama.cpp · especulativa
   {key:'specType',engine:'llamacpp',group:'Decodificação especulativa',label:'Tipo',flag:'--spec-type',kind:'select',modes:['server','cli'],
-    options:c=>SPEC_TYPES.filter(t=>t!=='draft-mtp'||!knownInfo(c)||c.info.nextnLayers>0||hasMtpHead(c)).filter(t=>!DRAFT_SPEC.has(t)||c.draftModels==null||c.draftModels.length>0),
-    hint:'draft-mtp usa as camadas MTP do próprio modelo ou uma cabeça MTP separada (arquivo com mtp no nome, como no Avalon e no tandem.cpp); draft-simple usa um modelo rascunho menor.'},
+    options:c=>SPEC_TYPES.filter(t=>t==='none'||!c.specTypes?.length||c.specTypes.includes(t)).filter(t=>t!=='draft-mtp'||!knownInfo(c)||c.info.nextnLayers>0||hasMtpHead(c)).filter(t=>!DRAFT_SPEC.has(t)||c.draftModels==null||c.draftModels.length>0),
+    hint:'draft-mtp usa as camadas MTP do próprio modelo ou uma cabeça MTP separada (arquivo com mtp no nome, como no Avalon e no tandem.cpp); draft-simple usa um modelo rascunho menor; draft-dflash e draft-dflash2 usam o rascunho DFlash feito para o modelo.'},
   {key:'draftModel',engine:'llamacpp',group:'Decodificação especulativa',label:'Modelo rascunho',flag:'-md',kind:'model',modes:['server','cli'],
-    options:c=>(c.draftModels||[]).map(m=>m.path),when:c=>DRAFT_SPEC.has(val(c,'specType'))||val(c,'specType')==='draft-mtp'?null:'Só para os tipos draft-simple, draft-eagle3 e draft-mtp (cabeça MTP separada).'},
+    options:c=>(c.draftModels||[]).map(m=>m.path),when:c=>DRAFT_SPEC.has(val(c,'specType'))||val(c,'specType')==='draft-mtp'?null:'Só para os tipos draft-simple, draft-eagle3, draft-dflash, draft-dflash2 e draft-mtp (cabeça MTP separada).'},
   {key:'draftMax',engine:'llamacpp',group:'Decodificação especulativa',label:'Tokens por rascunho',flag:'--spec-draft-n-max',kind:'int',min:1,max:64,modes:['server','cli'],
     when:c=>val(c,'specType').startsWith('draft-')?null:'Só para os tipos draft-* (os tipos n-gram usam o próprio limite).'},
 
@@ -171,6 +174,7 @@ function migrateProfile(profile: any) {
 
 function validateField(field: Field,value: unknown,c: Ctx) {
   if(isAuto(field,value)) return;
+  if(field.key==='reasoningBudget'&&c.reasoningBudget===false)throw Error('Este llama.cpp não aceita um limite de raciocínio (--reasoning-budget): deixe o campo em automático ou atualize o motor.');
   const text=String(value).trim(),label=`${field.label} (${field.flag})`;
   if(field.kind==='int'){const n=Number(text);if(!/^\d+$/.test(text)||!Number.isSafeInteger(n)||n<(field.min??0)||n>(field.max??Number.MAX_SAFE_INTEGER))throw Error(`${label}: valor inválido.`);return;}
   if(field.kind==='float'){const n=Number(text);if(!/^\d+(\.\d+)?$/.test(text)||!Number.isFinite(n)||n<(field.min??0)||n>(field.max??Infinity))throw Error(`${label}: valor inválido.`);return;}
@@ -221,8 +225,18 @@ function effortArgs(settings: any): string[] {
   if(!EFFORT_VALUE.test(value))throw Error('Esforço inválido.');
   return value==='off'?['--reasoning','off']:['--reasoning-effort',value];
 }
-function validateEffort(settings: any,c: Ctx) {validateField(fieldsFor('llamacpp').find(f=>f.key==='effort'),settings?.effort,{...c,settings});}
 const EFFORT_FLAGS=new Set(['-rea','--reasoning','--reasoning-effort']);
+const REASONING_KEYS=['effort','reasoningBudget'];
+// Esforço e limite do raciocínio. A mesma opção nos argumentos extras vale mais: as duas juntas poderiam se contradizer.
+function reasoningArgs(settings: any,typed: string[]=[]): string[] {
+  const has=(test: (flag: string)=>boolean)=>typed.some(token=>test(token.split('=')[0]));
+  const a=has(f=>EFFORT_FLAGS.has(f))?[]:effortArgs(settings);
+  const budget=String(settings?.reasoningBudget??'').trim();
+  if(budget&&!/^\d{1,7}$/.test(budget))throw Error('Limite do raciocínio inválido.');
+  if(budget&&!has(f=>f==='--reasoning-budget'))a.push('--reasoning-budget',budget);
+  return a;
+}
+function validateReasoning(settings: any,c: Ctx) {for(const field of fieldsFor('llamacpp').filter(f=>REASONING_KEYS.includes(f.key)))validateField(field,settings?.[field.key],{...c,settings});}
 function llamaEnv(settings: any) {return parseExtraEnv(settings?.extraEnv||'');}
 // Valida os campos do motor. Sem informações do modelo (ctx.info ausente) valida só o formato; com elas,
 // também recusa o que o modelo não suporta (ex.: draft-mtp sem camadas MTP).
@@ -274,6 +288,9 @@ function typedPlacement(settings: any): {ngl?: string; cmoe: boolean; lazy: bool
 // Argumentos do llama.cpp. mode: 'server' | 'cli' | 'fit' (llama-fit-params aceita só as opções comuns).
 function llamaArgs(settings: any,mode='server') {
   const a: string[]=[];let extra: string[]=[];
+  const typed=mode==='server'&&settings?.extraArgs?splitExtraArgs(settings.extraArgs):[];
+  // Sem um tipo draft-*, o -md carregaria o rascunho à toa (e o motor poderia passar a usá-lo).
+  const drafting=String(settings?.specType||'').startsWith('draft-')||typed.some(t=>t.split('=')[0]==='--spec-type');
   for(const field of fieldsFor('llamacpp')) {
     const value=settings?.[field.key];
     if(isAuto(field,value)) continue;
@@ -286,16 +303,13 @@ function llamaArgs(settings: any,mode='server') {
       continue;
     }
     if(field.key==='specType'&&text==='none') continue;
+    if(['draftModel','draftMax'].includes(field.key)&&!drafting) continue;
     if(field.key==='extraEnv') continue;
     if(field.key==='extraArgs') {extra=splitExtraArgs(text);continue;}
-    if(field.key==='effort') {
-      // A mesma opção nos argumentos extras vale mais: os dois juntos poderiam se contradizer.
-      const typed=mode==='server'&&settings.extraArgs?splitExtraArgs(settings.extraArgs):[];
-      if(!typed.some(token=>EFFORT_FLAGS.has(token.split('=')[0])))a.push(...effortArgs(settings));
-      continue;
-    }
+    if(REASONING_KEYS.includes(field.key)) continue;
     a.push(field.flag,text);
   }
+  if(mode!=='fit') a.push(...reasoningArgs(settings,typed));
   // Fração de CPU automática do cache MoE: o padrão do llama.cpp é 0, mas com os especialistas em mmap
   // (não fixados) a CPU costuma calcular as faltas mais rápido do que o PCIe as envia.
   if(mode!=='fit'&&Number(settings?.moeCacheMib)>0) {
@@ -373,7 +387,7 @@ function autoValues(c: Ctx,fit: any=null) {
     put('batch',2048,'padrão do llama.cpp');put('ubatch',512,'padrão do llama.cpp');
     put('cacheK','f16','padrão do llama.cpp');put('cacheV','f16','padrão do llama.cpp');put('flash','auto','o llama.cpp liga quando o backend suporta');
     put('swaFull','off','padrão do llama.cpp');put('ctxCheckpoints',32,'padrão do llama.cpp');put('cacheReuse',0,'desligado');
-    put('effort','padrão do modelo','template');put('kvUnified','off','o launcher fixa as sessões');put('specType','none','padrão do llama.cpp');put('draftMax',3,'padrão do llama.cpp');
+    put('effort','padrão do modelo','template');put('reasoningBudget','sem limite','padrão do llama.cpp');put('kvUnified','off','o launcher fixa as sessões');put('specType','none','padrão do llama.cpp');put('draftMax',3,'padrão do llama.cpp');
   }
   if(c.engine==='vllm') {
     put('context',info.contextLength,'max_position_embeddings do modelo');put('gpuMemoryUtilization','memória livre após o aquecimento','cache KV extensível do vLLM 0.34');
@@ -492,5 +506,5 @@ function parseRuntimeLog(engine: string,text: string) {
   }
   return out;
 }
-module.exports={basaltArgs,ninferArgs,isIntegratedGpu,vulkanUma,manualPlacement,typedPlacement,effortArgs,validateEffort,splitExtraArgs,parseExtraEnv,llamaEnv,MANAGED_ARGS,autoMoeCpuShare,PINNED_LOAD_MODES,parseRuntimeLog,PROFILE_VERSION,CACHE_TYPES,QUANTIZED_CACHE,SPEC_TYPES,VLLM_KV_DTYPES,FIELDS,fieldsFor,isAuto,migrateProfile,validateParams,llamaArgs,vllmArgs,strataArgs,
+module.exports={basaltArgs,ninferArgs,isIntegratedGpu,vulkanUma,manualPlacement,typedPlacement,effortArgs,reasoningArgs,validateReasoning,splitExtraArgs,parseExtraEnv,llamaEnv,MANAGED_ARGS,autoMoeCpuShare,PINNED_LOAD_MODES,parseRuntimeLog,PROFILE_VERSION,CACHE_TYPES,QUANTIZED_CACHE,SPEC_TYPES,VLLM_KV_DTYPES,FIELDS,fieldsFor,isAuto,migrateProfile,validateParams,llamaArgs,vllmArgs,strataArgs,
   autoValues,schemaFor,parseFitOutput,parseDevices};
