@@ -276,8 +276,28 @@ Todas as rotas exigem `Authorization: Bearer <DEPTRIAGEM_LAUNCHER_TOKEN>` e o ca
 | --- | --- | --- |
 | `GET /v1/control/state` | — | `200` com o estado |
 | `POST /v1/control/start` | `{"role":"chat"\|"decider"\|"reviewer","model_id":"m_…"}` | `200` com o estado, depois que o modelo carregou |
+| `POST /v1/control/check` | o mesmo corpo do `start` | `200` com `device`, `context`, `fit`, `cpu_moe`, `moe_cache_mib` e `memory`: só faz a conta, não inicia nada |
 | `POST /v1/control/stop` | `{"role":"chat"\|"decider"\|"reviewer"}` | `200` com o estado, depois que o processo terminou |
 | `POST /v1/control/quit` | `{}` | `202 {"quitting":true}`; em seguida o launcher fecha e encerra os três serviços |
+
+#### Opções do início (a partir da 0.50.0)
+
+`start` e `check` aceitam, além de `role` e `model_id`:
+
+| Campo | Valor | Onde vale |
+| --- | --- | --- |
+| `device` | nome do dispositivo no motor (`CUDA0`, `Vulkan1`), `"cpu"` ou `""` (automático) | llama.cpp |
+| `context` | tokens, a partir de 1024 | todos |
+| `fit` | `"on"` ou `"off"` (ou `true`/`false`) | Principal e Revisor no llama.cpp |
+| `cpu_moe` | camadas de especialistas na CPU; `0` tira | Principal e Revisor no llama.cpp |
+| `moe_cache_mib` | cache de especialistas em MiB; `0` tira | Principal e Revisor no llama.cpp |
+
+- As opções valem só para essa execução e não mudam o que está salvo. Sem elas, vale o perfil.
+- Campo desconhecido ou valor inválido dá `400 invalid_option`; campo que não vale para o papel ou motor dá `422 unsupported_option`.
+- Pedir opções para um papel que já está rodando dá `409`: pare-o antes.
+- No Principal, um início com opções faz antes a conta de memória do llama.cpp, que leva alguns segundos.
+- Em `servers.<função>`, os serviços locais trazem `device`, `context`, `fit`, `cpu_moe`, `moe_cache_mib` e `memory` (`{"level","text"}`, ou `null` quando não houve conta). `memory_used_mib` aparece quando o motor informa quanto reservou por dispositivo.
+- `memory.level` é `ok`, `tight`, `no` ou `unknown`. O Strata e o PolyStrata não informam a conta antes de carregar: vem `unknown`.
 
 Estado:
 
@@ -295,7 +315,7 @@ Estado:
 
 - `id` é um hash estável do caminho do modelo: muda só se o arquivo mudar de lugar. A API não aceita caminhos.
 - `role` é `decider` para os modelos de decisão (GGUF com metadados `decision`) e `chat` para os demais.
-- `reviewer` é um papel de serviço, não de modelo: em `models` o `role` continua só `chat` ou `decider`, e o revisor aceita qualquer modelo `chat` GGUF do llama.cpp. A versão do contrato continua 1.
+- `reviewer` é um papel de serviço, não de modelo: em `models` o `role` continua só `chat` ou `decider`, e o revisor aceita qualquer modelo `chat` do llama.cpp e, a partir da 0.50.0, do Strata e do PolyStrata. A versão do contrato continua 1.
 - `servers.chat`, `servers.decider` e `servers.reviewer` ficam `null` enquanto o serviço está parado ou ainda carregando. `api_model` é o ID a usar no campo `model` dos pedidos (`modelo-local`, ou o nome do modelo no Strata). `host` é um campo extra: serviços iniciados pela tela podem estar na rede.
 - Função servida por API de nuvem: `servers.<função>` pode trazer `"origin": "api"` e `"model_id": "api:<provedor>/<modelo>"` (por exemplo `api:openrouter/openai/gpt-4o`), com `port` e `host`; Principal e Revisor trazem também `api_model` (o Decisor não). `POST /v1/control/start` continua só local: ele nunca liga uma função de nuvem.
 - Função servida por CLI: `servers.<função>` traz `"origin": "cli"`, `"program"` (`claude`, `codex`, `opencode` ou `agy`), `"model"` (vazio quando é o modelo padrão do programa) e `"model_id": "cli:<programa>/<modelo ou padrao>"` (por exemplo `cli:claude/padrao` ou `cli:opencode/openrouter/openai/gpt-4o`), com `port` e `host`; Principal e Revisor trazem também `api_model`. O pedido só leva texto: ferramentas e imagens são recusadas. Ligar uma função por CLI pela API de controle continua fora do escopo.

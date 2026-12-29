@@ -110,6 +110,10 @@ O [Avalon](https://github.com/freriadoc/Avalon) (feito para o Qwen3.8-Flash-Next
 | Memória | 16 GB de RAM ou mais | Depende do modelo; com menos RAM que o modelo, use o modo de carga automático |
 | Ferramentas | git, CMake, compilador C++ e o SDK do ROCm ou do CUDA | git, CMake, compilador C++ e o SDK do CUDA ou do ROCm |
 
+#### Dar nome a um motor de outro projeto
+
+Em **Motores instalados**, **Nomear** guarda um nome e a página do projeto (por exemplo, o llama.cpp da PrismML para o Bonsai). O nome aparece nas listas de motor e vai junto na combinação. Quem abrir a combinação sem esse motor recebe um aviso com a página; se tiver um motor com o mesmo nome, ele é usado.
+
 #### Compilar um fork
 
 1. Instale git, CMake, um compilador C++ e o SDK da sua GPU (CUDA Toolkit para NVIDIA; ROCm para AMD).
@@ -175,10 +179,13 @@ O pacote do pip só traz suporte a NVIDIA CUDA. Para AMD (ROCm), instale o vLLM 
 Strata e PolyStrata servem famílias de modelos específicas, com quantização e uso de GPU próprios. Funcionam no Windows e no Linux.
 
 1. Instale pelo instalador oficial do projeto ([Strata](https://github.com/Niko1221/Strata) ou [PolyStrata](https://github.com/simplexai-labs/PolyStrata)), com `START-HERE.bat` (Windows) ou `setup.sh` (Linux), e configure ao menos um modelo. O instalador deles baixa os pesos e cria a pasta `.venv`.
-2. Em **01B · Outros motores**, clique em **Escolher pasta instalada** e selecione a pasta que contém `serve/server.py` e `.venv`.
-3. Cada arquivo `strata-<modelo>.json` dessa pasta vira um item da lista, com o sufixo `· Strata` ou `· PolyStrata`.
+2. Em **01B · Outros motores**, clique em **Adicionar pasta instalada** e selecione a pasta que contém `serve/server.py` e `.venv`. Dá para adicionar várias (por exemplo, duas versões do PolyStrata); uma pasta sem `.venv` usa o Python de outra do mesmo projeto. **Tirar da lista** não apaga nada do disco.
+3. Cada arquivo `strata-<modelo>.json` dessas pastas vira um item da lista, com o projeto e a versão ao lado do nome, como `· PolyStrata poly.18`.
+4. Se você configurou o modelo com `strata launch`, clique em **Importar do strata launch**. O launcher copia a configuração para a primeira pasta daquele projeto, sem chave de API, endereço nem porta, e não substitui um arquivo que já exista.
 
-O launcher não baixa nem executa o instalador desses projetos. Contexto, quantização e GPU vêm da configuração `strata-*.json`; o launcher define o endereço, a porta e a chave de API. Opções extras do servidor (GPU, fila, descarregar após ociosidade, VRAM mínima) aparecem no perfil quando a versão instalada as aceita (seção 10). As **Sessões simultâneas** do launcher valem só para o Strata; o PolyStrata usa o valor da própria configuração.
+O launcher não baixa nem executa o instalador desses projetos. A quantização e a GPU vêm da configuração `strata-*.json`; o launcher define o endereço, a porta e a chave de API. Contexto, reserva de VRAM, KV e outros ajustes podem ser mudados no perfil, sem alterar esse arquivo (seção 10). Opções extras do servidor (GPU, fila, descarregar após ociosidade, VRAM mínima) aparecem no perfil quando a versão instalada as aceita (seção 10). As **Sessões simultâneas** do launcher valem só para o Strata; o PolyStrata usa o valor da própria configuração.
+
+Com o disco frio, as primeiras respostas saem bem mais devagar, porque o modelo ainda está vindo do disco. A tela avisa que o motor está aquecendo, e a velocidade guardada na combinação só conta depois da terceira resposta.
 
 Para descobrir modelos, use o cartão **Outros motores** na tela **Modelos**. Ele tem links para as listas do Strata, do PolyStrata e do vLLM e diz se a GPU detectada atende aos requisitos de cada um.
 
@@ -190,7 +197,7 @@ Só rodam em GPU NVIDIA Blackwell (RTX 50 ou RTX PRO 6000), no Windows e no Linu
 2. **NInfer:** compile o [fork igorls](https://github.com/igorls/ninfer) e clique em **Escolher pasta do NInfer**. Pode exigir driver mais novo que o R580.
 3. Coloque os arquivos `.basalt` e `.ninfer` nas pastas de modelos (seção 8). Eles aparecem na lista da tela **Llama**.
 
-O perfil começa com 32.768 tokens de contexto e traz cache KV e decodificação especulativa de cada motor. Autotuning, CLI e benchmark ficam só no llama.cpp e no vLLM.
+O perfil começa com 32.768 tokens de contexto e traz cache KV e decodificação especulativa de cada motor. Autotuning, CLI e benchmark ficam só no llama.cpp e no vLLM. No Basalt, **Reserva de VRAM** define quanto da placa fica livre: aumente para outro modelo caber ao lado.
 
 ### Teste de contexto cheio
 
@@ -263,6 +270,14 @@ Em **Automático**, um modelo MoE que não cabe inteiro na placa NVIDIA vai para
 Do perfil do modelo ele usa só batch, microbatch, cache KV, Flash Attention, threads, esforço e limite do raciocínio. **Esforço** e **Limite do raciocínio**, no card, gravam no perfil do modelo escolhido e valem também quando ele for o principal; mude com o revisor parado. No Vulkan, o microbatch fica em até 128, porque lotes maiores com o modelo inteiro na placa podem fazer o driver da AMD reiniciar.
 
 **Argumentos extras**, no card, vale só para o revisor e fica vazio por padrão: os argumentos extras do perfil do modelo não passam para ele. O que muda a memória (LoRA, cache KV, modelo rascunho) entra na linha de memória; do rascunho, conta o tamanho do arquivo. O launcher recusa o que já tem campo próprio, como contexto, dispositivo e microbatch, e o que ele controla, como rede, porta e chave.
+
+O revisor também aceita modelos do **Strata e do PolyStrata**. O contexto é o do card; reserva de VRAM, KV e threads vêm do perfil do modelo. Esses motores se ajustam à VRAM livre ao carregar, então a linha de memória mostra **Sem medição**: se o principal ocupa a placa toda, aumente antes a reserva de VRAM dele. O nome na API é o do próprio modelo, e não `modelo-revisor`.
+
+O contexto do revisor vai até 1.048.576 tokens; o limite real é o do modelo e o da memória.
+
+Se nenhuma camada couber numa placa NVIDIA com o ajuste automático ligado, a linha de memória diz se caberiam camadas com `--no-op-offload` nos argumentos extras. É uma sugestão para testar: o launcher não troca sozinho.
+
+Quando dois ou mais modelos usam a CPU e a soma das threads passa dos núcleos, a tela avisa e sugere um número para cada um. Numa máquina de 8 núcleos com três modelos, baixar de 8 para 4 threads levou o principal de 3,6 para 13,4 tok/s.
 
 **Sugerir trio** procura, entre os modelos já baixados, um principal que cabe inteiro na GPU, um revisor e um decisor que cabem juntos. A busca pode levar um minuto e prefere famílias de modelo diferentes e, fora da placa dedicada, um revisor de até 6 GB, que responde mais rápido. **Usar este trio** só preenche os campos: não inicia nem para nada.
 
@@ -445,7 +460,16 @@ O launcher sempre passa `-fit on`: com campos em Auto, o llama.cpp ajusta camada
 
 ### Strata e PolyStrata
 
-Contexto, quantização e GPU vêm da configuração `strata-*.json` e aparecem só para leitura. Os campos editáveis (**GPU(s)** `--gpu`, **Fila máxima** `--max-queue`, **Descarregar após ociosidade** `--idle-unload` e **VRAM livre mínima** `--min-free-vram-mib`) só ficam ativos se o `serve/server.py` instalado aceitar a opção; o launcher confere no próprio arquivo, porque esses projetos mudam rápido.
+A quantização e o modelo vêm da configuração `strata-*.json`. Estes ajustes ficam no perfil do launcher, que inicia o motor com uma cópia da configuração; o arquivo original não muda:
+
+- **Versão do motor:** qual das versões instaladas roda este modelo.
+- **Contexto máximo**, **Reserva de VRAM**, **Formato do cache KV**, **Threads da CPU** e **Tokens por passada**. No Strata original, só muda a opção que a configuração já usa.
+- **Limite do raciocínio:** quantos tokens o modelo pode gastar pensando.
+- **Variáveis de ambiente:** `NOME=valor`, separadas por `;`, com prefixo `STRATA_`, `CUDA_`, `HIP_`, `HSA_`, `ROCR_` ou `OMP_`. Exemplo: `STRATA_POLY_MIRROR=0`, que ajuda quando o modelo é quase do tamanho da RAM.
+
+Os campos **GPU(s)** `--gpu`, **Fila máxima** `--max-queue`, **Descarregar após ociosidade** `--idle-unload` e **VRAM livre mínima** `--min-free-vram-mib` só ficam ativos se o `serve/server.py` instalado aceitar a opção.
+
+Uma combinação exportada leva esses ajustes, a versão do motor e o nome do GGUF, sem caminhos. Em outra máquina, ela encontra a configuração pelo nome ou pelo mesmo GGUF.
 
 ### Sugestão, valores automáticos e autotuning
 
@@ -488,7 +512,19 @@ Quem recebe um link ou comando com acesso pode usar o modelo, mas não acessa os
 
 ### API de controle local
 
-Em **Configurações > 07 · API de controle**, a caixa **Ativar a API de controle local** deixa outro programa deste computador (como o DepTriagem, antigo DevTools) listar os modelos, iniciar e parar o servidor principal, o revisor e o decisor e fechar o launcher, por `http://127.0.0.1:8787`. Os pedidos precisam do token de controle: copie-o com **Copiar token** ou defina a variável `DEPTRIAGEM_LAUNCHER_TOKEN` (o nome antigo, `DEVTOOLS_LAUNCHER_TOKEN`, ainda é aceito). Os serviços iniciados assim escutam só em `127.0.0.1` e usam o perfil salvo. O contrato completo está na seção 11 do **Guia de integração**.
+Em **Configurações > 07 · API de controle**, a caixa **Ativar a API de controle local** deixa outro programa deste computador (como o DepTriagem, antigo DevTools) listar os modelos, iniciar e parar o servidor principal, o revisor e o decisor e fechar o launcher, por `http://127.0.0.1:8787`. Os pedidos precisam do token de controle: copie-o com **Copiar token** ou defina a variável `DEPTRIAGEM_LAUNCHER_TOKEN` (o nome antigo, `DEVTOOLS_LAUNCHER_TOKEN`, ainda é aceito). Os serviços iniciados assim escutam só em `127.0.0.1` e usam o perfil salvo, a menos que o pedido traga outro dispositivo, contexto ou divisão de memória. O contrato completo está na seção 11 do **Guia de integração**.
+
+### Rodar sem tela (servidor, VPS ou contêiner)
+
+Inicie pelo terminal com `--sem-tela`: nenhuma janela abre, e a API de controle fica ligada só nessa execução.
+
+```
+llama-desktop-launcher --sem-tela
+```
+
+No Linux sem monitor, acrescente `--ozone-platform=headless`. Em contêiner como root, o Electron também exige `--no-sandbox`; prefira um usuário comum. Defina `DEPTRIAGEM_LAUNCHER_TOKEN` antes de iniciar ou use o token de `control-api-token.txt`. O motor, as pastas e os perfis são os de `settings.json`: configure-os numa abertura com tela ou copie esse arquivo de outra máquina. A API de controle escuta só em `127.0.0.1`; de fora, use um túnel SSH. Encerre com Ctrl+C ou `POST /v1/control/quit`. Com tela disponível, abrir o launcher de novo mostra a janela.
+
+Em contêiner ou VPS, a memória mostrada e usada nas contas é a do limite do contêiner, e não a da máquina hospedeira.
 
 ## 12. Dados, atualização e desinstalação
 

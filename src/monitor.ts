@@ -251,7 +251,7 @@ function slotStates(slots: any) {
 
 interface GuardInput {at: number; ramFreeMb: number|null; commitFreeMb?: number|null; gpuSharedFreeMb: number|null; dedicated?: DedicatedGpu[];
   driverResets: number; drivers?: string[];
-  roles: {role: GuardRole; place: GuardPlace; slots?: {id: number; busy: boolean; task: number}[]|null}[]}
+  roles: {role: GuardRole; place: GuardPlace; vramReserveMb?: number|null; slots?: {id: number; busy: boolean; task: number}[]|null}[]}
 interface GuardMemory {busy: Record<string,{task: number; since: number}>; silentSince: Partial<Record<GuardRole,number>>; lastStopAt: number|null;
   warnedAt: Record<string,number>; responses: Partial<Record<GuardRole,{lastMs: number; maxMs: number; count: number}>>}
 interface GuardStop {role: GuardRole; kind: 'driver'|'timeout'|'hang'|'ram'|'commit'|'vram'|'temp'|'gpu'; reason: string}
@@ -312,12 +312,16 @@ function guardCheck(input: GuardInput,memory: GuardMemory,config: Partial<GuardC
   const cooled=next.lastStopAt===null||at-next.lastStopAt>=cfg.cooldownSec*1000;
   if(cooled&&!stops.length){
     const dedicated=input.dedicated||[];
-    const lowVram=dedicated.find(g=>g.vramFreeMb!==null&&g.vramFreeMb<cfg.minVramFreeMb);
+    // Strata e PolyStrata enchem a VRAM de propósito até a reserva escolhida: com a reserva no limite padrão, o vigia
+    // pararia um modelo saudável. Metade da reserva ainda indica falta de verdade. Limite mudado pela pessoa vale.
+    const reserves=input.roles.map(r=>r.vramReserveMb).filter((n): n is number=>typeof n==='number'&&n>=0);
+    const minVram=reserves.length&&cfg.minVramFreeMb===GUARD_DEFAULTS.minVramFreeMb?Math.min(cfg.minVramFreeMb,Math.floor(Math.min(...reserves)/2)):cfg.minVramFreeMb;
+    const lowVram=dedicated.find(g=>g.vramFreeMb!==null&&g.vramFreeMb<minVram);
     const hot=cfg.maxGpuTempC>0?dedicated.find(g=>g.tempC!==null&&(g.tempC as number)>=cfg.maxGpuTempC):undefined;
     const conditions: {kind: GuardStop['kind']; scope: GuardPlace|'any'; reason: string}[]=[];
     if(input.ramFreeMb!==null&&input.ramFreeMb<cfg.minRamFreeMb)conditions.push({kind:'ram',scope:'any',reason:`a RAM livre está em ${gbText(input.ramFreeMb)}, abaixo do limite de ${gbText(cfg.minRamFreeMb)}`});
     if(input.commitFreeMb!=null&&input.commitFreeMb<cfg.minCommitFreeMb)conditions.push({kind:'commit',scope:'any',reason:`a memória comprometida livre está em ${gbText(input.commitFreeMb)}, abaixo do limite de ${gbText(cfg.minCommitFreeMb)}`});
-    if(lowVram)conditions.push({kind:'vram',scope:'dedicated',reason:`a ${lowVram.name} está com ${Math.round(lowVram.vramFreeMb as number)} MB de VRAM livre, abaixo do limite de ${cfg.minVramFreeMb} MB`});
+    if(lowVram)conditions.push({kind:'vram',scope:'dedicated',reason:`a ${lowVram.name} está com ${Math.round(lowVram.vramFreeMb as number)} MB de VRAM livre, abaixo do limite de ${minVram} MB`});
     if(hot)conditions.push({kind:'temp',scope:'dedicated',reason:`a ${hot.name} chegou a ${hot.tempC} °C (limite de ${cfg.maxGpuTempC} °C)`});
     if(input.gpuSharedFreeMb!==null&&input.gpuSharedFreeMb<cfg.minGpuSharedFreeMb)conditions.push({kind:'gpu',scope:'integrated',reason:`a memória compartilhada da GPU integrada está com ${gbText(input.gpuSharedFreeMb)} livres, abaixo do limite de ${gbText(cfg.minGpuSharedFreeMb)}`});
     for(const c of conditions){
@@ -349,7 +353,7 @@ function guardSummary(input: GuardInput,memory: GuardMemory) {
   return lines;
 }
 
-interface GuardTarget {role: GuardRole; place: GuardPlace; slots: boolean; host?: string; port?: number; key?: string|null}
+interface GuardTarget {vramReserveMb?: number|null; role: GuardRole; place: GuardPlace; slots: boolean; host?: string; port?: number; key?: string|null}
 interface GuardDeps {
   config: ()=>any; targets: ()=>GuardTarget[];
   readRam: ()=>number|null;
@@ -393,7 +397,7 @@ function createGuard(deps: GuardDeps) {
       }
       const slots=await Promise.all(targets.map(t=>t.slots?deps.readSlots(t).catch(()=>null):Promise.resolve(undefined)));
       const alive=new Set(deps.targets().map(t=>t.role));
-      const roles=targets.map((t,i)=>({role:t.role,place:t.place,slots:slots[i]})).filter(r=>alive.has(r.role));
+      const roles=targets.map((t,i)=>({role:t.role,place:t.place,vramReserveMb:t.vramReserveMb,slots:slots[i]})).filter(r=>alive.has(r.role));
       const input: GuardInput={at:now(),ramFreeMb:deps.readRam(),commitFreeMb:counters.commitFreeMb,gpuSharedFreeMb:counters.gpuSharedFreeMb,
         dedicated:counters.dedicated,driverResets:counters.driverResets,drivers:counters.drivers,roles};
       const result=guardCheck(input,memory,cfg);

@@ -264,7 +264,8 @@ function strataFacts(model: any,settings: any) {
   const info=modelInfo.strataConfig(model.path),args=info.args||[],at=args.findIndex((a: any)=>['--model','--gguf','-m'].includes(String(a)));let bytes=0;
   if(at>=0)try{bytes=fs.statSync(path.resolve(model.strataDir||path.dirname(model.path),String(args[at+1]))).size;}catch{}
   let env=info.env||{};try{env={...env,...strataRun.parseEnv(settings?.strataEnv)};}catch{}
-  return {threads:Number(settings?.strataThreads)||Number(strataRun.valueOf(args,'strataThreads'))||core.detectHardware().physicalCores,mirror:model.distribution==='PolyStrata'?runHints.mirrorHint(bytes,hostMemory.total(),env):''};
+  const reserve=String(settings?.strataReserve||strataRun.valueOf(args,'strataReserve')||'').trim();
+  return {reserve:/^\d+$/.test(reserve)?Number(reserve):null,threads:Number(settings?.strataThreads)||Number(strataRun.valueOf(args,'strataThreads'))||core.detectHardware().physicalCores,mirror:model.distribution==='PolyStrata'?runHints.mirrorHint(bytes,hostMemory.total(),env):''};
 }
 function strataFolders() {const ready=engines.strataInstalls(strataDirs());return strataDirs().map(dir=>{const i=ready.find((x: any)=>roleEngines.samePath(x.dir,dir));return {dir,label:i?i.label+(i.borrowed?' · usa o Python de outra pasta':''):'Instalação não encontrada',ready:!!i};});}
 function state() {const found=catalog.current(),modelsLoading=!found,models=modelList(found||{gguf:[],hf:[],basalt:[],ninfer:[]});const s={modelsLoading,strataFolders:strataFolders(),runHints:currentHints(),guard:guardState(),appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),web:webState(),browser:browserState(),folders:foldersState(),config:stateConfig(models,modelsLoading),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),roles:Object.fromEntries(ORIGIN_ROLES.map(r=>[r,roleStatus.of(r,roleBusy(r),!!activeOf(r))])),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
@@ -835,7 +836,8 @@ ${memoryLine(admitted.result)}`);
     active={modelPath,resources:admitted.result,engine:model.engine,engineLabel:info.label,containerName,sharingEndpoint:shareProxy?.endpoint||null,context,modelId,host:access.host,scope:access.scope,port,parallel:effectiveParallel,runtime,executable:containerName?null:command.file,firewallProgram:containerName?null:(command.firewallProgram===undefined?command.file:command.firewallProgram),browserUrl,endpoint:`http://${access.host}:${port}/v1`,remoteUrl:interfaceUrl,chatPage:!!(chatPage||info.alwaysProxy)};
     active.place=model.engine==='llamacpp'?placeOf((await llamaDevices(configuration.engineDir))||[],String(admitted.settings?.device||'')):'dedicated';
     const facts=model.engine==='strata'?strataFacts(model,settings):null;
-    active.cpuThreads=facts?facts.threads:model.engine==='llamacpp'?runHints.cpuThreads(engineLog.text()):0;active.mirrorHint=facts?.mirror||'';
+    const mainDevices=model.engine==='llamacpp'?await llamaDevices(configuration.engineDir):null,own=admitted.settings||{};
+    active.autoDevice=autoDevices(mainDevices);active.cpuThreads=facts?facts.threads:model.engine==='llamacpp'?runHints.cpuThreads(engineLog.text(),runHints.splitsToCpu({...own,cpuMoe:own.cpuMoeAll==='on'?1:own.cpuMoe,devices:mainDevices,modelBytes:model.size})):0;active.mirrorHint=facts?.mirror||'';active.vramReserveMb=facts?.reserve??null;active.buffers=model.engine==='llamacpp'?runHints.buffersMib(engineLog.text()):{};
     active.device=String(admitted.settings?.device||'');active.cpuMoe=String(admitted.settings?.cpuMoe||'');active.moeCacheMib=String(admitted.settings?.moeCacheMib||'');active.fit=model.engine==='llamacpp'?params.manualPlacement(admitted.settings)?'off':'on':'';
     if(facts?.mirror)log(`[launcher] ${facts.mirror}\n`);
     startGuard();
@@ -900,7 +902,7 @@ async function launchDecider(model: any,opts: any,access: any,persist: boolean,s
     if(signal.aborted||deciderProcess!==child)throw Error('O decisor encerrou antes de ficar pronto.');
     deciderActive={modelPath,resources:checked.result,name:model.name,type:model.decision,host:access.host,scope:access.scope,port,device:opts.device,context:opts.context,
       endpoint:`http://${access.host}:${port}/v1/systemone`,place:placeOf(devices,opts.device)};
-    deciderActive.cpuThreads=runHints.cpuThreads(deciderLog.text());
+    deciderActive.cpuThreads=runHints.cpuThreads(deciderLog.text(),runHints.splitsToCpu({device:opts.device,devices,modelBytes:model.size}));deciderActive.buffers=runHints.buffersMib(deciderLog.text());
     startGuard();
   } catch(error) {deciderLogText(`\n[launcher] Falha ao iniciar o decisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);
     const hint=signal.aborted?'':decisions.loadHint(deciderLog.text(),roleEngines.describe(dir).release||(roleEngines.samePath(dir,configuration.engineDir)?configuration.engineVersion:''));throw hint?Error(hint):error;}
@@ -973,7 +975,8 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
     if(signal.aborted||reviewerProcess!==child)throw Error('O revisor encerrou antes de ficar pronto.');
     reviewerActive={modelPath:model.path,name:model.name,engine:model.engine,host:access.host,scope:access.scope,port,device,context:strata?settings.strataContext||model.context:opts.context,fit:placed.fit,cpuMoe:placed.cpuMoe,moeCacheMib:placed.moeCacheMib,requested:{fit:opts.fit,cpuMoe:opts.cpuMoe,moeCacheMib:opts.moeCacheMib,extraArgs:opts.extraArgs},effort:strata?'':profile.effort||'',modelId:strata?model.modelName:review.ALIAS,resources:result,
       endpoint:`http://${access.host}:${port}/v1`,place:strata?'dedicated':placeOf((await llamaDevices(dir))||[],device)};
-    reviewerActive.cpuThreads=strata?strataFacts(model,settings).threads:runHints.cpuThreads(reviewerLog.text());
+    const facts=strata?strataFacts(model,settings):null;reviewerActive.vramReserveMb=facts?.reserve??null;reviewerActive.buffers=strata?{}:runHints.buffersMib(reviewerLog.text());
+    reviewerActive.cpuThreads=facts?facts.threads:runHints.cpuThreads(reviewerLog.text(),runHints.splitsToCpu({...placed,devices:await llamaDevices(dir),modelBytes:model.size}));
     startGuard();
   } catch(error) {reviewerLogText(`\n[launcher] Falha ao iniciar o revisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw error;}
 }
@@ -990,12 +993,17 @@ function onIntegrated(devices: any[],device: string) {
   return device?!!devices.find((d: any)=>d.name===device)?.integrated:devices.some((d: any)=>d.integrated);
 }
 function placeOf(devices: any[],device: string): 'integrated'|'dedicated'|'cpu' {return device==='cpu'?'cpu':onIntegrated(devices,device)?'integrated':'dedicated';}
+// Sem dispositivo escolhido, o llama.cpp usa as placas dedicadas; sem nenhuma, a integrada; sem GPU, a CPU.
+function autoDevices(devices: any[]|null): string {
+  if(!devices)return '';
+  const own=devices.filter(d=>!onIntegrated(devices,d.name));return (own.length?own:devices).map(d=>d.name).join(',')||'cpu';
+}
 let guardStatus: {at: string; lines: string[]}|null=null;
 function guardTargets() {
   const keyFor=(scope: string)=>scope==='Local'?null:network.ensureKey(apiKeyPath());
   const out: any[]=[];
-  if(server&&active)out.push({role:'chat',place:active.place||'dedicated',slots:active.engine==='llamacpp'&&!active.containerName,host:active.host,port:active.port,key:keyFor(active.scope)});
-  if(reviewerProcess&&reviewerActive)out.push({role:'reviewer',place:reviewerActive.place||'dedicated',slots:reviewerActive.engine!=='strata',host:reviewerActive.host,port:reviewerActive.port,key:keyFor(reviewerActive.scope)});
+  if(server&&active)out.push({role:'chat',vramReserveMb:active.vramReserveMb,place:active.place||'dedicated',slots:active.engine==='llamacpp'&&!active.containerName,host:active.host,port:active.port,key:keyFor(active.scope)});
+  if(reviewerProcess&&reviewerActive)out.push({role:'reviewer',vramReserveMb:reviewerActive.vramReserveMb,place:reviewerActive.place||'dedicated',slots:reviewerActive.engine!=='strata',host:reviewerActive.host,port:reviewerActive.port,key:keyFor(reviewerActive.scope)});
   if(deciderProcess&&deciderActive)out.push({role:'decider',place:deciderActive.place||'dedicated',slots:true,host:deciderActive.host,port:deciderActive.port,key:keyFor(deciderActive.scope)});
   return out;
 }
@@ -1671,7 +1679,9 @@ function controlServers() {
 // Onde o modelo ficou e a conta de memória do início (null quando não houve conta).
 function controlDetails(a: any) {
   const count=(value: any)=>value===''||value===undefined||value===null?null:Number(value);
-  return {device:a.device||null,context:count(a.context),fit:a.fit||null,cpu_moe:count(a.cpuMoe),moe_cache_mib:count(a.moeCacheMib),memory:a.resources?{level:a.resources.level,text:a.resources.text}:null};
+  // Com dispositivo automático, vale onde o motor de fato reservou memória.
+  const used=a.buffers||{},gpus=Object.keys(used).filter(name=>name!=='host');
+  return {device:a.device||gpus.join(',')||a.autoDevice||null,context:count(a.context),fit:a.fit||null,cpu_moe:count(a.cpuMoe),moe_cache_mib:count(a.moeCacheMib),memory:a.resources?{level:a.resources.level,text:a.resources.text}:null,...(Object.keys(used).length?{memory_used_mib:used}:{})};
 }
 // Opções do pedido por cima do que está salvo no launcher. Nada é gravado.
 function controlSettings(role: string,model: any,options: any={}) {
@@ -1720,7 +1730,10 @@ async function controlStart(role: string,model: any,options: any={}) {
       if(serverBusy()){if(active?.modelPath===model.path&&active.host===control.HOST){same(active);return;}throw controlConflict(active?'O servidor principal já está em execução com outro modelo ou na rede. Pare-o antes.':'O servidor principal está iniciando.');}
       if(chatBusy()||tuneAbort||engineBusy)throw controlConflict('Pare a conversa, o teste de desempenho ou a preparação do motor no launcher antes.');
       if(model.engine==='llamacpp'&&!llamaReady())throw controlConflict('Instale ou selecione o llama.cpp no launcher primeiro.');
+      // A conta de memória leva alguns segundos (llama-fit-params): só para quem mandou opções.
+      const account=changed&&model.engine==='llamacpp'?await controlCheck(role,model,options).catch(()=>null):null;
       await startServer(model.path,changed?controlSettings(role,model,options):null,{host:control.HOST,parallel:Number(configuration.parallel)||1,openBrowser:false,persist:false});
+      if(account&&active&&!active.resources)active.resources=account.memory;
     }
   } catch(error) {
     if(error instanceof control.ControlError)throw error;

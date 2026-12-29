@@ -93,6 +93,13 @@ test('threads: avisa só quando a soma passa dos núcleos', () => {
   assert.match(hints.threadsHint(roles(8), 8), /= 24 threads .* 8 núcleos.*exemplo, 2/);
   assert.equal(hints.threadsHint(roles(2), 8), ''); assert.equal(hints.threadsHint([{ label: 'P', threads: 99 }], 8), '');
 });
+test('threads: sem a divisão no registro, vale o que os ajustes dizem', () => {
+  const log = 'threadpool init, n_threads = 6', gpu = [{ name: 'Vulkan0', totalMiB: 8192 }];
+  assert.equal(hints.cpuThreads(log, false), 0); assert.equal(hints.cpuThreads(log, true), 6);
+  const cpu = x => hints.splitsToCpu({ devices: gpu, modelBytes: 5 * 2 ** 30, ...x });
+  assert.equal(cpu({}), false); assert.equal(cpu({ modelBytes: 20 * 2 ** 30 }), true); assert.equal(cpu({ cpuMoe: '10' }), true);
+  assert.equal(cpu({ device: 'cpu' }), true); assert.equal(cpu({ devices: [] }), true); assert.equal(cpu({ devices: null }), false);
+});
 test('aquecimento: as três primeiras respostas do Strata não contam, mesmo com o registro em pedaços', () => {
   const seen = []; let warm = 0; const meter = hints.strataMeter(v => seen.push(v), () => warm++);
   const line = (n, v) => `[strata] done: ${n} tokens in 27 s (${v} tok/s) (stop, x)\n`;
@@ -172,4 +179,18 @@ test('várias pastas do Strata: a sem .venv usa o Python de outra da mesma distr
   assert.deepEqual(installs.map(x => [x.label, x.borrowed || '']), [['PolyStrata poly.15', ''], ['PolyStrata poly.18', a]]);
   assert.equal(installs[1].python, installs[0].python);
   assert.deepEqual(engines.scanStrataAll([a, b], 'linux').map(m => [m.strataVersion, m.gguf]), [['PolyStrata poly.15', 'x.gguf'], ['PolyStrata poly.18', 'x.gguf']]);
+});
+test('memória reservada: soma por dispositivo a partir do registro', () => {
+  assert.deepEqual(hints.buffersMib('Vulkan0 model buffer size =  4517.36 MiB\nVulkan_Host model buffer size = 100.00 MiB\nVulkan0 KV buffer size =   240.00 MiB\nCPU compute buffer size = 10.00 MiB'), { Vulkan0: 4757, host: 110 });
+  assert.deepEqual(hints.buffersMib(''), {});
+});
+test('vigia: não para o Strata que encheu a VRAM até a reserva, mas para quando falta de verdade', () => {
+  const monitor = load('monitor'), run = (free, reserve, cfg = {}) => {
+    const gpu = { name: 'RX', vramFreeMb: free, vramTotalMb: 8192, tempC: null, throttle: [] };
+    const input = { at: 1e6, ramFreeMb: 9000, gpuSharedFreeMb: null, dedicated: [gpu], driverResets: 0, roles: [{ role: 'reviewer', place: 'dedicated', vramReserveMb: reserve }] };
+    return monitor.guardCheck(input, monitor.guardMemory(), monitor.guardConfig(cfg)).stops.length;
+  };
+  assert.equal(run(250, 256), 0); assert.equal(run(100, 256), 1);
+  assert.equal(run(250, null), 1); assert.equal(run(250, 700), 1);
+  assert.equal(run(250, 256, { minVramFreeMb: 300 }), 1);
 });

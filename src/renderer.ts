@@ -722,7 +722,7 @@ function fillReviewer(s: any){
   const r=s.reviewer||{},cfg=r.config||{},running=!!r.running,ready=running&&!!r.active;
   const models=(s.models||[]).filter((m: any)=>!m.decision&&['llamacpp','strata'].includes(m.engine||'llamacpp'));
   const modelSelect=$('reviewer-model'),wantedModel=r.active?.modelPath||(modelSelect.dataset.ready?modelSelect.value:cfg.modelPath)||'';modelSelect.dataset.ready='1';
-  modelSelect.replaceChildren(option('',models.length?'Selecione um modelo':'Nenhum modelo nas pastas'),...models.map((m: any)=>option(m.path,m.engine==='strata'?[m.name,m.strataVersion||m.distribution].filter(Boolean).join(' · '):`${m.name} · ${(m.size/1024**3).toFixed(1)} GB`)));
+  modelSelect.replaceChildren(option('',models.length?'Selecione um modelo':'Nenhum modelo nas pastas'),...models.map((m: any)=>option(m.path,m.engine==='strata'?m.name:`${m.name} · ${(m.size/1024**3).toFixed(1)} GB`)));
   modelSelect.value=models.some((m: any)=>m.path===wantedModel)?wantedModel:'';showReviewerFields();
   // O campo guarda o que foi pedido; com Automático, o dispositivo escolhido aparece no endereço.
   const deviceSelect=$('reviewer-device'),wanted=deviceSelect.dataset.ready?deviceSelect.value:String(cfg.device||'');deviceSelect.dataset.ready='1';
