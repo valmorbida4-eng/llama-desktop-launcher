@@ -1,0 +1,34 @@
+== 128k 15:08:23
+carga 7 s | modelo nano-95b-128k | contexto 131072 | imagens True
+texto 51.3 tok/s
+imagem (38.2, 'Placa: QTR-4F82; Produto: Soja em grão; Peso líquido final: 25.604 kg.', 'CERTO')
+imagem de novo, leitor ja aberto (2.2, 'Placa: QTR-4F82; Produto: Soja em grão; Peso líquido final: 25.604 kg.', 'CERTO')
+texto depois 35.6 tok/s
+placa 7484.0 MiB 64.0 C | RAM disponivel minima 24.8 GB | swap livre 8388320 kB
+== 256k 15:09:30
+carga 24 s | modelo nano-95b-256k | contexto 262144 | imagens True
+texto 50.2 tok/s
+imagem (30.4, 'Placa: QTR-4F82; Produto: Soja em grão; Peso líquido final: 25.604 kg.', 'CERTO')
+imagem de novo, leitor ja aberto (2.4, 'Placa: QTR-4F82; Produto: Soja em grão; Peso líquido final: 25.604 kg.', 'CERTO')
+texto depois 44.0 tok/s
+placa 7484.0 MiB 65.0 C | RAM disponivel minima 24.8 GB | swap livre 8374332 kB
+== 512k 15:10:47
+carga 4 s | modelo nano-95b-512k | contexto 524288 | imagens True
+texto 48.4 tok/s
+imagem (38.2, 'Placa: QTR-4F82; Produto: Soja em grão; Peso líquido final: 25.604 kg.', 'CERTO')
+imagem de novo, leitor ja aberto (2.3, 'Placa: QTR-4F82; Produto: Soja em grão; Peso líquido final: 25.604 kg.', 'CERTO')
+texto depois 42.3 tok/s
+placa 7484.0 MiB 65.0 C | RAM disponivel minima 24.8 GB | swap livre 8347024 kB
+== 128k + decisor 15:11:49
+carga 5 s | modelo nano-95b-128k | contexto 131072 | imagens True
+texto 28.5 tok/s
+imagem (61.5, 'Placa: QTR-4F82; Produto: Soja em grão; Peso líquido final: 25.604 kg.', 'CERTO')
+imagem de novo, leitor ja aberto (2.7, 'Placa: QTR-4F82; Produto: Soja em grão; Peso líquido final: 25.604 kg.', 'CERTO')
+decisor sozinho (20.15, 'aplicar desconto')
+juntos: imagem (3.7, 'Placa: QTR-4F82; Produto: Soja em grão; Peso líquido final: 25.604 kg.', 'CERTO') decisor (3.68, 'aplicar desconto')
+texto depois 16.2 tok/s
+placa 7484.0 MiB 62.0 C | RAM disponivel minima 22.0 GB | swap livre 8037732 kB
+FIM-3CTX
+1 MiB
+
+[exited with code 0]
