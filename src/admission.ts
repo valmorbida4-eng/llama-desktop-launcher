@@ -84,8 +84,16 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
       const file=path.join(dir,process.platform==='win32'?'llama-fit-params.exe':'llama-fit-params');
       plan=params.parseFitOutput((await run(file,['-m',model.path,...review.memoryArgs(options,profile)],{timeoutMs:180000,signal})).stdout);
     }catch(error){if(signal?.aborted)throw error;}
+    // -ngl 0: nada coube. Em CUDA, --no-op-offload tira da conta o rascunho das operações da CPU e às vezes libera
+    // camadas. O ganho só foi visto uma vez, numa placa de 6 GB: aqui vira sugestão, não troca automática.
+    let hint='';
+    if(plan&&plan.ngl==='0'&&/^CUDA/i.test(options.device)&&!/--no-op-offload/.test(String(options.extraArgs||'')))try{
+      const file=path.join(dir,process.platform==='win32'?'llama-fit-params.exe':'llama-fit-params');
+      const again=params.parseFitOutput((await run(file,['-m',model.path,...review.memoryArgs(options,profile),'--no-op-offload'],{timeoutMs:180000,signal})).stdout);
+      if(again&&again.ngl!=='0')hint=`nenhuma camada coube na GPU; com --no-op-offload nos argumentos extras caberiam ${again.ngl==='all'?'todas':again.ngl}: teste qual é mais rápido`;
+    }catch(error){if(signal?.aborted)throw error;}
     // spilled: o plano deixa tensores na CPU (num MoE, os especialistas).
-    return plan?{...await need(model,review.plannedArgs(options,profile,plan),measured,{draft,signal,dir}),spilled:/=CPU/i.test(plan.ot||'')}
+    return plan?{...await need(model,review.plannedArgs(options,profile,plan),measured,{draft,signal,dir}),spilled:/=CPU/i.test(plan.ot||''),hint}
       :resources.unknownNeed('o llama-fit-params não calculou o ajuste deste modelo');
   }
   async function reviewerOptions(model: any,options: any,profile: any,measured: any,signal?: AbortSignal,dir?: string) {
@@ -131,6 +139,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
     const p=chosen.placed;
     if(chosen.device==='cpu')return '';
     if(p.moeCacheMib&&!wanted.moeCacheMib)return `especialistas na CPU com cache de ${p.moeCacheMib} MiB na placa`;
+    if(p.fit==='on'&&chosen.need.hint)return chosen.need.hint;
     if(p.fit==='on')return chosen.need.spilled?'ajuste automático, com parte do modelo na CPU':'ajuste automático';
     return p.cpuMoe||p.moeCacheMib?'':'modelo inteiro na GPU';
   }

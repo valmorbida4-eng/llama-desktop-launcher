@@ -25,6 +25,7 @@ const SECRET_FLAGS=['--api-key','--api-key-file','--hf-token'];
 const ABSOLUTE=/^(?:[A-Za-z]:[\\/]|\\\\|\/)/;
 const MACHINE_KEYS=['platform','arch','cpu','physicalCores','logicalCores','ramBytes','gpu','vramBytes','family','build'];
 
+const {engineName: engineLabel}=require('./role_engines');
 const STRATA_KEYS=[...Object.keys(strataRun.ARG_FIELDS),'strataEnv'];
 const isObject=(v: any)=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const positive=(v: any)=>typeof v==='number'&&Number.isFinite(v)&&v>0;
@@ -132,6 +133,7 @@ function normalize(raw: any): Combination {
     combo={...head,main};
     if(typeof raw.main.family==='string'&&raw.main.family)main.family=raw.main.family;
     if(typeof raw.main.build==='string'&&raw.main.build)main.build=raw.main.build;
+    if(typeof raw.main.engineName==='string'&&raw.main.engineName.trim())try{const own=engineLabel(raw.main.engineName,raw.main.engineUrl);main.engineName=own.name;if(own.url)main.engineUrl=own.url;}catch{}
     const strata=mainModel.engine==='strata'?normalizeStrata(raw.main.strata):undefined;if(strata)main.strata=strata;
     const parallel=sessionsOf(raw.main.parallel);if(parallel)main.parallel=parallel;
   }
@@ -141,7 +143,7 @@ function normalize(raw: any): Combination {
   else if(raw.decider){const options=portableOptions(raw.decider.options);decider.validateOptions(options);combo.decider={model:normalizeRef(raw.decider.model,'Decisor'),options,...(typeof raw.decider.family==='string'&&raw.decider.family?{family:raw.decider.family}:{})};}
   if(raw.reviewer?.origin==='api')combo.reviewer=normalizeApi(raw.reviewer,'reviewer','Revisor');
   else if(raw.reviewer?.origin==='cli')combo.reviewer=normalizeCli(raw.reviewer,'Revisor');
-  else if(raw.reviewer){const options=portableOptions(raw.reviewer.options);reviewer.validateOptions(options);combo.reviewer={model:normalizeRef(raw.reviewer.model,'Revisor'),options,...(typeof raw.reviewer.family==='string'&&raw.reviewer.family?{family:raw.reviewer.family}:{})};}
+  else if(raw.reviewer){const options=portableOptions(raw.reviewer.options);reviewer.validateOptions(options);const model=normalizeRef(raw.reviewer.model,'Revisor'),strata=model.engine==='strata'?normalizeStrata(raw.reviewer.strata):undefined;combo.reviewer={model,options,...(strata?{strata}:{}),...(typeof raw.reviewer.family==='string'&&raw.reviewer.family?{family:raw.reviewer.family}:{})};}
   if(Array.isArray(raw.measurements))combo.measurements=raw.measurements.map(normalizeMeasurement).slice(-MAX_MEASUREMENTS);
   if(isObject(raw.usage))combo.usage={applied:Math.max(0,Number(raw.usage.applied)||0),started:Math.max(0,Number(raw.usage.started)||0),...(typeof raw.usage.lastUsedAt==='string'?{lastUsedAt:raw.usage.lastUsedAt}:{})};
   return combo;
@@ -160,7 +162,7 @@ function findModel(ref: ModelRef,models: {path: string; engine?: string; sizeByt
 // Ignora version e a forma de escrever os argumentos extras (aspas), ver profile_transfer.sameSettings.
 function sameSettings(a: any,b: any) {return transfer.sameSettings(a,b);}
 
-function planApply(combo: Combination,ctx: {models: any[]; families: string[]; currentFamily: string; vramBytes?: number; ramBytes?: number;
+function planApply(combo: Combination,ctx: {models: any[]; families: string[]; currentFamily: string; engineNames?: string[]; vramBytes?: number; ramBytes?: number;
   existingProfile: (modelPath: string,familyKey: string)=>any; choices?: Record<string, string>; findFile?: (name: string)=>string|null}) {
   const missing: string[]=[],warnings: string[]=[],conflicts: string[]=[],ambiguous: {role: string; candidates: string[]}[]=[],steps: any[]=[];
   const resolve=(role: string,ref: ModelRef,strata?: any)=>{
@@ -193,6 +195,8 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
         if(!local){if(draft.match)settings.draftModel=draft.match;else if(elsewhere)settings.draftModel=elsewhere;else missing.push(baseName(settings.draftModel));}
       }
       if(settings.extraArgs)settings.extraArgs=localArgs(settings.extraArgs);
+      // Motor de outro projeto: a família (Vulkan, CUDA…) igual não garante que ele leia o modelo.
+      if(combo.main.engineName&&!(ctx.engineNames||[]).some(n=>n.toLowerCase()===combo.main.engineName.toLowerCase()))warnings.push(`Feita no motor ${combo.main.engineName}${combo.main.engineUrl?` (${combo.main.engineUrl})`:''}, que não está nesta máquina. O modelo pode não abrir em outro.`);
     } else familyKey=combo.main.model.engine;
     if(combo.main.model.engine==='strata'){
       const local=ctx.models.find(m=>m.path===mainPath);
@@ -215,7 +219,7 @@ function planApply(combo: Combination,ctx: {models: any[]; families: string[]; c
     const part=combo[role];if(!part)continue;
     if(isApi(part)){steps.push({role,origin:'api',provider:part.provider,model:part.model});continue;}
     if(isCli(part)){steps.push({role,origin:'cli',program:part.program,model:part.model});continue;}
-    const modelPath=resolve(role,part.model);
+    const modelPath=resolve(role,part.model,part.strata);
     let family=part.family;
     if(family&&!ctx.families.includes(family)){warnings.push(`O ${role==='decider'?'decisor':'revisor'} foi salvo em ${family}, que não está instalado aqui: usa o motor do principal.`);family=undefined;}
     const options={...part.options};if(options.extraArgs)options.extraArgs=localArgs(options.extraArgs);

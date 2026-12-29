@@ -4,6 +4,7 @@
 // Os slots vêm do /slots de cada llama-server. Só os processos iniciados pelo launcher podem ser encerrados.
 const http=require('node:http');
 const os=require('node:os');
+const hostMemory=require('./host_memory');
 const {execFile}=require('node:child_process');
 const params=require('./params');
 
@@ -68,7 +69,7 @@ function basicSample(previousCpu: any=null) {
   const sum=(t: any)=>t.user+t.nice+t.sys+t.idle+t.irq;
   const now={total:cpus.reduce((a: number,t: any)=>a+sum(t),0),idle:cpus.reduce((a: number,t: any)=>a+t.idle,0)};
   const cpu=previousCpu&&now.total>previousCpu.total?Math.round(100*(1-(now.idle-previousCpu.idle)/(now.total-previousCpu.total))):null;
-  return {sample:{ram:{total:os.totalmem()/MIB,used:(os.totalmem()-os.freemem())/MIB},cpu,adapters:[],processes:[],connections:[]},cpuTimes:now};
+  return {sample:{ram:{total:hostMemory.total()/MIB,used:(hostMemory.total()-hostMemory.available())/MIB},cpu,adapters:[],processes:[],connections:[]},cpuTimes:now};
 }
 
 // /slots do llama-server. A velocidade é a diferença de tokens gerados entre duas leituras do mesmo pedido.

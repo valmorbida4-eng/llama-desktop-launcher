@@ -9,6 +9,8 @@ const ALIAS='modelo-revisor';
 // 8081 é o padrão do campo "Revisor local" do DepTriagem.
 const PORTS=Object.freeze({first:8081,last:8089});
 const HOST='127.0.0.1';
+// O limite real é o do modelo e o da memória; a conta antes de iniciar cuida dos dois.
+const MAX_CONTEXT=1048576;
 const DEFAULTS=Object.freeze({device:'',context:'8192',host:HOST,fit:'off',cpuMoe:'',moeCacheMib:'',extraArgs:''});
 // O driver da AMD reinicia quando um lote passa de 2 s na placa. Com o modelo inteiro no Vulkan, 128 passou
 // nos testes da RX 6600 e da integrada; 512 derruba modelos densos.
@@ -48,7 +50,7 @@ function validateOptions(options: any={}) {
   const device=String(options.device??DEFAULTS.device).trim();
   if(!DEVICE.test(device))throw Error('Dispositivo do revisor inválido.');
   const context=Number(options.context??DEFAULTS.context);
-  if(!Number.isInteger(context)||context<1024||context>131072)throw Error('Contexto do revisor deve ficar entre 1024 e 131072 tokens.');
+  if(!Number.isInteger(context)||context<1024||context>MAX_CONTEXT)throw Error(`Contexto do revisor deve ficar entre 1024 e ${MAX_CONTEXT} tokens.`);
   const host=String(options.host??DEFAULTS.host);
   if(network.scopeOf(host)===null)throw Error('Endereço de rede do revisor inválido.');
   const fit=String(options.fit??DEFAULTS.fit);
@@ -59,8 +61,9 @@ function validateOptions(options: any={}) {
   const extraArgs=String(options.extraArgs??'').trim();extraTokens(extraArgs);
   return {device,context:String(context),host,fit,cpuMoe,moeCacheMib,extraArgs};
 }
+const ENGINES=['llamacpp','strata'];
 function requireModel(model: any) {
-  if(model?.decision||(model?.engine||'llamacpp')!=='llamacpp')throw Error('Escolha um modelo GGUF que gere texto para o revisor.');
+  if(!model||model.decision||!ENGINES.includes(model.engine||'llamacpp'))throw Error('Escolha para o revisor um GGUF que gere texto ou uma configuração do Strata/PolyStrata.');
 }
 // Argumentos comuns ao servidor e à estimativa de memória. full: com todos os argumentos extras (só o servidor aceita).
 function memoryArgs(options: any,profile: any={},full=false) {
@@ -87,8 +90,13 @@ function plannedArgs(options: any,profile: any,plan: any) {
   a[a.indexOf('-c')+1]=String(plan.ctx);a[a.indexOf('-ngl')+1]=plan.ngl==='all'?'999':plan.ngl;
   return [...a,...(plan.ts?['-ts',plan.ts]:[]),...(plan.ot?['-ot',plan.ot]:[])];
 }
+// No Strata/PolyStrata o contexto vem do card; a reserva de VRAM, o KV e o resto, do perfil do modelo.
+function strataSettings(options: any,profile: any,model: any,info: any) {
+  const accepts=model.distribution==='PolyStrata'||!!require('./strata_run').valueOf(info?.args,'strataContext');
+  return accepts?{...profile,strataContext:validateOptions(options).context}:{...profile};
+}
 function serverArgs(model: any,options: any,port: number,profile: any={},keyPath: string | null=null) {
-  requireModel(model);
+  requireModel(model);if((model.engine||'llamacpp')!=='llamacpp')throw Error('Este motor usa o comando próprio dele.');
   if(!Number.isInteger(port)||port<1||port>65535)throw Error('Porta do revisor inválida.');
   // O esforço e o limite do raciocínio ficam fora de memoryArgs: o llama-fit-params não conhece essas opções.
   const {host,extraArgs}=validateOptions(options);
@@ -96,4 +104,4 @@ function serverArgs(model: any,options: any,port: number,profile: any={},keyPath
   return ['-m',model.path,...params.reasoningArgs(profile,extraTokens(extraArgs)),...memoryArgs(options,profile,true),'--parallel','1','--alias',ALIAS,'--host',host,'--port',String(port),...(host!==HOST?['--api-key-file',keyPath]:[])];
 }
 
-module.exports={ALIAS,PORTS,HOST,DEFAULTS,VULKAN_UBATCH,validateOptions,requireModel,memoryArgs,plannedArgs,serverArgs,draftFile};
+module.exports={ENGINES,MAX_CONTEXT,strataSettings,ALIAS,PORTS,HOST,DEFAULTS,VULKAN_UBATCH,validateOptions,requireModel,memoryArgs,plannedArgs,serverArgs,draftFile};

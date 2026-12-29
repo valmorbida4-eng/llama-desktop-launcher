@@ -58,8 +58,9 @@ function build(cfg: any,{source,engine,settings,distribution,exists=fs.existsSyn
   // Outra versão: o executável e as bibliotecas vêm da mesma posição dentro da pasta dela; o resto continua na pasta de origem.
   const inEngine=(p: string)=>{const full=path.resolve(base,p),relative=path.relative(source,full);
     return relative&&!relative.startsWith('..')&&!path.isAbsolute(relative)?path.join(engine,relative):null;};
-  const exe=typeof cfg.exe==='string'?inEngine(cfg.exe):null;
-  if(!exe||!exists(exe))throw Error('O motor escolhido não tem o executável que esta configuração usa. Escolha outro motor ou deixe em automático.');
+  // component:… é resolvido pelo próprio servidor do motor escolhido.
+  const component=/^component:/i.test(String(cfg.exe||'')),exe=component?cfg.exe:typeof cfg.exe==='string'?inEngine(cfg.exe):null;
+  if(!exe||!component&&!exists(exe))throw Error('O motor escolhido não tem o executável que esta configuração usa. Escolha outro motor ou deixe em automático.');
   out.exe=exe;out.cwd=path.resolve(engine);
   if(Array.isArray(cfg.lib_dirs))out.lib_dirs=cfg.lib_dirs.map((d: any)=>{const there=inEngine(String(d));return there&&exists(there)?there:path.resolve(base,String(d));});
   const local=(value: any): any=>{

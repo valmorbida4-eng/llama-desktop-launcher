@@ -151,6 +151,7 @@ const FIELDS: Field[]=[
   {key:'basaltKv',engine:'basalt',group:'Memória',label:'Cache KV',flag:'--kv',kind:'select',options:['fp16','int8','nvfp4'],hint:'int8 é o recomendado; nvfp4 cabe cerca do dobro de contexto.'},
   {key:'basaltKvResident',engine:'basalt',group:'Memória',label:'Células de KV na VRAM',flag:'--kv-resident',kind:'int',min:0,max:4194304,hint:'0 = todo o KV na VRAM. Com N, o resto vai para a RAM (Qwen4-35B-A3B: mínimo 20480).'},
   {key:'basaltPleIo',engine:'basalt',group:'Memória',label:'Tabela n-gram',flag:'--ple-io',kind:'select',options:['direct','ram'],hint:'direct lê do SSD; ram carrega na memória (mais rápido, usa mais RAM).'},
+  {key:'basaltVramReserve',engine:'basalt',group:'Memória',label:'Reserva de VRAM (MiB)',flag:'--vram-reserve-mib',kind:'int',min:0,max:1048576,hint:'VRAM que o motor deixa livre. Aumente para outro modelo caber na mesma placa; vazio usa o padrão de cada modelo (512 a 1024).'},
   {key:'basaltRamReserve',engine:'basalt',group:'Memória',label:'RAM livre para o sistema (MiB)',flag:'--ram-reserve-mib',kind:'int',min:0,max:1048576},
   {key:'basaltDrafter',engine:'basalt',group:'Decodificação especulativa',label:'Rascunho',flag:'--drafter',kind:'select',options:['dmtp','dflash2','mtp']},
   {key:'basaltSpec',engine:'basalt',group:'Decodificação especulativa',label:'Tokens por verificação',flag:'--spec',kind:'int',min:0,max:16,hint:'0 desliga a decodificação especulativa.'},
