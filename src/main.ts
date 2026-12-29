@@ -357,7 +357,7 @@ function draftModelsFor(model: any) {return allModels().filter((m: any)=>m.engin
 async function paramContext(model: any,settings: any={},dir: string=configuration.engineDir) {
   const info=modelInfo.modelInfo(model,{strataDir:strataServerDir(model,settings)});
   const base: any={engine:model.engine||'llamacpp',info,settings,parallel:Number(configuration.parallel)||1,hw:core.detectHardware()};
-  if(base.engine==='llamacpp'){const build=await buildFor(dir);base.reasoning=build?.reasoning;base.reasoningBudget=build?.reasoningBudget;base.specTypes=build?.specTypes;base.devices=await llamaDevices(dir);base.draftModels=draftModelsFor(model);}
+  if(base.engine==='llamacpp'){base.projector=model.projector||null;const build=await buildFor(dir);base.reasoning=build?.reasoning;base.reasoningBudget=build?.reasoningBudget;base.specTypes=build?.specTypes;base.devices=await llamaDevices(dir);base.draftModels=draftModelsFor(model);}
   if(base.engine==='vllm'){const gpus=await nvidiaGpus();base.gpuCount=gpus.length||null;}
   if(base.engine==='strata'){base.distribution=model.distribution;base.strataOptions=info?.server?.options||[];
     base.strataEngines=engines.strataInstalls(strataDirs()).filter((i: any)=>i.distribution===model.distribution&&!roleEngines.samePath(i.dir,model.strataDir)).map((i: any)=>i.label);}

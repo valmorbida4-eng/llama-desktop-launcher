@@ -218,6 +218,8 @@ Para GGUF:
 - Na tela **Modelos**, use **Explorar todos os GGUF**, **Buscar quantizados**, **Buscar MoE** ou **Buscar densos F16** para abrir o Hugging Face no navegador. Q4_K_M é um bom ponto de partida pelo equilíbrio entre memória e qualidade. Em processadores antigos sem AVX (de antes de 2011, em geral) e sem placa de vídeo, prefira **Q4_0**: num Core i3-540, foi quase duas vezes mais rápido.
 - Confira a licença, os requisitos de memória e as instruções do autor antes de baixar.
 - Se o modelo usa projetor multimodal, deixe um único `mmproj*.gguf` na mesma pasta; ele é associado automaticamente.
+- Em **Configurações > 03**, o grupo **Imagens** tem o campo **Leitura de imagens**, salvo no perfil de cada modelo: **Ligada na GPU**, **Ligada na CPU** (não ocupa a placa, mas cada imagem demora mais) ou **Desligada** (libera a memória do leitor). Em automático, o Principal lê imagens e o Revisor não. Em modelos com áudio, a escolha vale também para o áudio. O Decisor não usa este campo.
+- No Strata e no PolyStrata, o campo aparece quando a configuração do modelo já tem leitor de imagens. **Desligada** e, se o motor permitir, **Ligada na CPU** valem numa cópia da configuração; o arquivo do instalador não muda. O launcher não instala o leitor. A reserva de VRAM continua a mesma: reduza-a no perfil se quiser usar essa sobra.
 - Mantenha juntos todos os shards de um modelo dividido.
 
 GGUF descreve o formato, mas não garante compatibilidade com `b12359`; alguns modelos exigem uma versão mais nova do motor. O aplicativo não aceita pastas de modelos dentro da instalação nem dentro da pasta de dados interna.
