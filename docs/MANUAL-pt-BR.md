@@ -398,7 +398,7 @@ Na página de conversa:
 
 Os três botões abaixo da caixa de mensagem só aparecem depois de liberados em **Configurações**. Cada conversa liga ou desliga cada um.
 
-- **Web** (**09 · Pesquisa na web**): o modelo busca e lê páginas antes de responder. A fonte pode ser DuckDuckGo (sem chave), Brave Search (chave gratuita) ou um servidor SearXNG seu. Quem acessa a internet é o launcher, só em endereços públicos.
+- **Web** (**09 · Pesquisa na web**): o modelo busca e lê páginas antes de responder. A fonte pode ser DuckDuckGo (sem chave), Brave Search (com chave) ou um servidor SearXNG seu. Sem chave, o DuckDuckGo costuma dar só respostas rápidas: cotações, preços e notícias podem vir vazios. A Brave dá um crédito grátis por mês, cobra o que passar dele e pede cartão de crédito; confira os valores no site dela. Quem acessa a internet é o launcher, só em endereços públicos.
 - **Navegador** (**10 · Navegador do modelo**): o modelo abre sites numa janela do launcher, lê, clica e digita enquanto você acompanha. A janela tem perfil próprio, sem suas contas, e esquece tudo ao fechar o launcher. **Parar** interrompe o modelo na hora.
 - **Pastas** (**11 · Pastas do modelo**): o modelo lista, lê e busca arquivos de texto nas pastas escolhidas (até 20). Nas pastas com gravação, ele também cria pastas e grava arquivos; ao substituir um arquivo, a versão anterior vai para a Lixeira. Ele nunca apaga nem move nada e não sai das pastas escolhidas. A página mostra só o nome de cada pasta, não o caminho completo.
 

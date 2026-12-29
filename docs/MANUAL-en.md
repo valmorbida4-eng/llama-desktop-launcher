@@ -398,7 +398,7 @@ On the chat page:
 
 The three buttons below the message box only appear after they are allowed in **Settings**. Each conversation turns each one on or off.
 
-- **Web** (**09 · Pesquisa na web**): the model searches and reads pages before answering. The source can be DuckDuckGo (no key), Brave Search (free key) or your own SearXNG server. The launcher does the internet access, on public addresses only.
+- **Web** (**09 · Pesquisa na web**): the model searches and reads pages before answering. The source can be DuckDuckGo (no key), Brave Search (with a key) or your own SearXNG server. Without a key, DuckDuckGo usually returns only instant answers: rates, prices and news may come back empty. Brave gives a free monthly credit, charges for usage above it and requires a credit card; check the prices on its site. The launcher does the internet access, on public addresses only.
 - **Navegador** (**10 · Navegador do modelo**): the model opens sites in a launcher window, reads, clicks and types while you watch. The window has its own profile, without your accounts, and forgets everything when the launcher closes. **Parar** stops the model at once.
 - **Pastas** (**11 · Pastas do modelo**): the model lists, reads and searches text files in the chosen folders (up to 20). In folders with write access it also creates folders and writes files; when it replaces a file, the previous version goes to the Recycle Bin. It never deletes or moves anything and never leaves the chosen folders. The page shows only each folder's name, not the full path.
 
