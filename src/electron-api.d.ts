@@ -81,6 +81,7 @@ interface RendererApi {
   refreshEngines(): Promise<any>;
   openEngineLink(kind: string): Promise<string>;
   engineRecipe(modelPath: string, engineDir?: string): Promise<{title: string; note: string; settings: Record<string, string>} | null>;
+  removeStrataDir(dir: string): Promise<any>;
   onEnginesChanged(callback: () => void): void;
   saveProfile(modelPath: string, settings: ModelSettings, engineDir?: string, keepEngine?: boolean): Promise<any>;
   importLegacyProfiles(): Promise<ImportedProfiles | null>;

@@ -148,7 +148,8 @@ function strataServerOptions(dir: string) {
 }
 function strataConfig(file: string) {
   return cached(file,()=>{const config=JSON.parse(fs.readFileSync(file,'utf8'));return {format:'strata-config',gpu:config.gpu==null?null:String(config.gpu),
-    args:Array.isArray(config.args)?config.args.map(String).slice(0,60):[],parallel:Number.isInteger(config.parallel)?config.parallel:null,modelName:config.model_name||null};});
+    args:Array.isArray(config.args)?config.args.map(String).slice(0,60):[],parallel:Number.isInteger(config.parallel)?config.parallel:null,modelName:config.model_name||null,
+    env:config.env&&typeof config.env==='object'?config.env:{},budget:Number.isInteger(config.reasoning_budget_tokens)?config.reasoning_budget_tokens:null};});
 }
 function modelInfo(model: any,{strataDir=''}: any={}) {
   if(!model) return null;
