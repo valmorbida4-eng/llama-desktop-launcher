@@ -120,7 +120,7 @@ dialog .note{color:var(--muted);font-size:.8rem;margin:.35rem 0 0}
 #ctx .bar i{display:block;height:100%;width:0;background:var(--accent)}
 #ctx.warn .bar i{background:var(--busy)}#ctx.full .bar i{background:var(--danger)}#ctx.full{color:var(--danger)}
 @media (max-width:760px){#ctx .bar,#ctx .unit,#profile-chip{display:none}.caps li.extra{display:none}}
-@media (max-width:980px){header nav .label{display:none}}
+@media (max-width:1400px){header nav .label{display:none}}
 @media (max-width:520px){.caps{display:none}}
 .acts{display:flex;gap:.2rem;margin-top:.3rem;opacity:0;transition:opacity .15s}
 .msg.user:hover .acts,.acts:focus-within{opacity:1}
@@ -205,6 +205,11 @@ dialog .row{display:flex;gap:1rem}dialog .row>div{flex:1}
 dialog .check{display:flex;gap:.5rem;align-items:center;margin-top:1rem}
 dialog .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.3rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mark{margin-bottom:1.6rem;border-block:1px dashed var(--line);padding:.6rem 0;color:var(--muted);font-size:.85rem}
+.mark .line{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between}
+.mark button{font-size:.75rem;padding:.15rem .5rem}
+.mark details{margin-top:.4rem}
+.mark details .body{margin-top:.5rem;color:var(--text)}
 .copying .code-head{display:none}
 .copy-area{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0}
 @media (max-width:760px){
@@ -214,6 +219,8 @@ dialog .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.3re
   #menu{display:inline-flex}
   header{padding:.55rem .7rem;gap:.5rem}
   header nav .label{display:none}
+  header nav{gap:0}
+  header nav button{padding-inline:.5rem}
   #status:not(.live):not(.err){display:none}
   #status.err{position:absolute;top:3.3rem;left:.7rem;right:.7rem;max-width:none;background:var(--panel);border:1px solid var(--danger);border-radius:10px;padding:.4rem .6rem;z-index:3}
   #log{padding:1.2rem .85rem 1.5rem}
@@ -237,7 +244,7 @@ dialog .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.3re
     <button id="menu" class="quiet" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Conversas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div class="model"><span class="dot" id="dot" aria-hidden="true"></span><div class="who"><strong id="model">Carregando o modelo…</strong><ul id="caps" class="caps" aria-label="O que o modelo faz"></ul></div></div>
     <span id="status" role="status" aria-live="polite"></span>
-    <nav><button id="export" class="quiet" type="button" aria-label="Exportar a conversa" title="Exportar a conversa em Markdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="label">Exportar</span></button><button id="settings" class="quiet" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="label">Ajustes</span></button><button id="monitor" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="label">Monitor</span></button></nav>
+    <nav><button id="export" class="quiet" type="button" aria-label="Exportar a conversa" title="Exportar a conversa em Markdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="label">Exportar</span></button><button id="compact" class="quiet" type="button" aria-label="Compactar a conversa" title="Compactar: o modelo resume a conversa e passa a receber o resumo e a última troca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v6M9 6l3 3 3-3M12 21v-6M9 18l3-3 3 3M4 12h16"/></svg><span class="label">Compactar</span></button><button id="clear-context" class="quiet" type="button" aria-label="Limpar o contexto" title="Limpar contexto: a conversa fica na tela, mas o modelo deixa de receber o que veio antes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h12M5 15l9-10 6 5-9 10H8z"/></svg><span class="label">Limpar contexto</span></button><button id="settings" class="quiet" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="label">Ajustes</span></button><button id="monitor" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="label">Monitor</span></button></nav>
   </header>
   <iframe id="monitor-frame" title="Monitor do motor" hidden></iframe>
   <div id="log" tabindex="-1"><div class="column" id="messages"></div></div>
@@ -346,8 +353,24 @@ function speedText(m){
   if(!m.tokens||!m.genSecs)return null;
   return (m.tokens/m.genSecs).toFixed(1);
 }
+// ---- marcas de contexto: o modelo recebe só o que vem depois da última; a tela continua mostrando tudo ----
+function lastMark(messages){for(let i=messages.length-1;i>=0;i--)if(messages[i].role==='mark')return i;return -1;}
+function summaryPrompt(messages){const m=messages[lastMark(messages)];return m&&m.kind==='compact'?'Resumo do começo desta conversa, que já não é enviado por inteiro. Use como registro do que foi dito:\\n\\n'+m.content:'';}
+function sentMessages(messages){return messages.slice(lastMark(messages)+1).filter(m=>!m.error);}
+// A última troca fica inteira, menos quando ela sozinha ocupa boa parte do contexto. Devolve onde entra a marca.
+function compactPoint(messages,context,size){
+  let at=-1;for(let i=messages.length-1;i>lastMark(messages);i--)if(messages[i].role==='user'){at=i;break;}
+  if(at<=lastMark(messages)+1)return messages.length;
+  const kept=messages.slice(at).reduce((n,m)=>n+size(m),0);return context&&kept>context*0.15?messages.length:at;}
+function renderMark(m,index){
+  const box=el('div','mark');box.setAttribute('role','note');const line=el('div','line');
+  line.append(el('span',null,m.kind==='compact'?'Conversa compactada: do que está acima, o modelo recebe só o resumo.':'Contexto limpo: o modelo não recebe o que está acima.'));
+  line.append(actButton('Desfazer','data-unmark',index));box.append(line);
+  if(m.kind==='compact'){const d=el('details');d.append(el('summary',null,'Ver o resumo'));const b=el('div','body');b.innerHTML=markdown(m.content);d.append(b);box.append(d);}
+  return box;}
 function actButton(text,attr,value){const b=el('button',null,text);b.type='button';b.setAttribute(attr,String(value));return b;}
 function renderMessage(m,live,index,isLast){
+  if(m.role==='mark')return renderMark(m,index);
   const box=el('div','msg '+(m.role==='user'?'user':'bot'));
   if(editing&&index!=null&&index>=editing.index)box.classList.add('stale');
   if(m.role==='user'){
@@ -439,6 +462,53 @@ $('log').addEventListener('scroll',syncToEnd,{passive:true});
 toEnd.onclick=()=>{scrollDown(true);toEnd.hidden=true;input.focus();};
 function scrollDown(force){const log=$('log');if(force||log.scrollHeight-log.scrollTop-log.clientHeight<120)log.scrollTop=log.scrollHeight;}
 
+// ---- compactar e limpar o contexto ----
+function placeMark(c,at,mark){
+  // Os números exatos das respostas mantidas contavam a conversa inteira: volta a valer a estimativa.
+  for(const m of c.messages)delete m.promptTokens;
+  c.messages.splice(at,0,mark);persist();render();}
+function clearContext(){
+  if(controller||editing)return;const c=current();
+  if(!c||!c.messages.length||lastMark(c.messages)===c.messages.length-1){setStatus('Não há mensagens para limpar do contexto.','err');return;}
+  placeMark(c,c.messages.length,{role:'mark',kind:'clear',content:''});setStatus('Contexto limpo. A conversa continua na tela.','ok');input.focus();}
+// O resumo tem tamanho pedido (um quarto da conversa): sem isso, modelos pequenos reescrevem a conversa inteira.
+function summaryWords(tokens){return Math.round(Math.min(2500,Math.max(150,tokens/4*0.6))/50)*50;}
+function compactAsk(words){return 'Resuma esta conversa para que ela possa continuar só a partir do resumo. Use no máximo '+words+' palavras. Escreva em português, em Markdown, sem comentar esta tarefa e sem continuar a última resposta. Inclua: o objetivo do usuário; pedidos, preferências e restrições dele; decisões tomadas e o motivo; nomes de arquivos, funções, comandos, números e endereços exatos; o que o código já tem (classes, funções e assinaturas), copiando só trechos curtos indispensáveis; o que falta fazer. Não invente nada e não responda aos pedidos da conversa.';}
+async function compactConversation(){
+  if(controller||editing)return;const c=current();
+  if(!c||!sentMessages(c.messages).some(m=>m.role==='assistant')){setStatus('Não há conversa para compactar.','err');return;}
+  const at=compactPoint(c.messages,maxContext,msgTokens);
+  const sys=[prefs.system.trim(),summaryPrompt(c.messages),limitPrompt(responseLimit(prefs.maxTokens,maxContext),maxContext)].filter(Boolean).join('\\n\\n');
+  let msgs=sentMessages(c.messages);const size=list=>list.reduce((n,m)=>n+msgTokens(m),0);
+  if(size(msgs)<1000){setStatus('A conversa ainda é curta: não há o que compactar.','err');return;}
+  const cost=list=>tokensOf(sys)+300+size(list);
+  // Contexto quase cheio: a última troca, que fica inteira, sai do pedido de resumo.
+  if(maxContext&&maxContext-cost(msgs)<3000)msgs=sentMessages(c.messages.slice(0,at));
+  const before=size(msgs),ask=compactAsk(summaryWords(before));
+  controller=new AbortController();busy(true);setStatus('Compactando a conversa…','busy');
+  let text='',finish=null,failed=null;
+  try{
+    const history=(sys?[{role:'system',content:sys}]:[]).concat(msgs.map(m=>({role:m.role,content:m.role==='user'?apiContent(m):m.content})));
+    const last=history[history.length-1];
+    if(last.role==='user')history.push({role:'assistant',content:'(sem resposta)'});
+    history.push({role:'user',content:ask});
+    const room=maxContext?Math.max(1024,Math.min(12288,maxContext-cost(msgs)-512)):4096;
+    const response=await fetch('/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
+      body:JSON.stringify({model:model||undefined,messages:history,stream:true,temperature:0.2,max_tokens:room})});
+    if(!response.ok){let detail='';try{detail=(await response.json()).error?.message||'';}catch{}throw Error('O servidor respondeu '+response.status+(detail?': '+detail:'.'));}
+    const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='',count=0;
+    for(;;){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});
+      let cut;while((cut=buffer.indexOf('\\n'))>=0){const line=buffer.slice(0,cut).trim();buffer=buffer.slice(cut+1);
+        if(!line.startsWith('data:'))continue;let j;try{j=JSON.parse(line.slice(5));}catch{continue;}
+        const ch=j.choices&&j.choices[0];if(!ch)continue;text+=ch.delta?.content||'';if(ch.finish_reason)finish=ch.finish_reason;
+        if(++count%20===0)setStatus('Compactando a conversa… '+count+' tokens','busy');}}
+    if(finish!=='stop')throw Error(finish==='length'?'o resumo passou do limite. Tente de novo, use Limpar contexto ou abra outra conversa.':'o motor encerrou antes do fim do resumo.');
+    if(!text.trim())throw Error('o modelo não escreveu o resumo. Tente de novo.');
+    if(tokensOf(text)>before*0.7)throw Error('o resumo ficou quase do tamanho da conversa. Tente de novo ou use Limpar contexto.');
+  }catch(e){failed=e.name==='AbortError'?'Compactação interrompida. Nada mudou.':'Não foi possível compactar: '+(e.message||'falha na conexão.');}
+  finally{controller=null;busy(false);}
+  if(failed){setStatus(failed,'err');return;}
+  placeMark(c,at,{role:'mark',kind:'compact',content:text.trim()});setStatus('Conversa compactada.','ok');input.focus();}
 // ---- envio com streaming (SSE do /v1/chat/completions) ----
 async function send(text,files){
   let c=current();
@@ -540,9 +610,9 @@ async function generate(c){
   let nodeRef=renderMessage(answer,true);$('messages').append(nodeRef);scrollDown(true);
   const useWeb=webOn&&webCfg.enabled,useBrowser=brOn&&brCfg.enabled&&brCfg.allowed,useFolders=fdOn&&fdCfg.enabled&&fdCfg.allowed;if(useWeb||useBrowser||useFolders)answer.steps=[];
   const toolList=(useWeb?WEB_TOOLS:[]).concat(useBrowser?BROWSER_TOOLS:[],useFolders?FOLDER_TOOLS:[]);const maxRounds=useBrowser||useFolders?BROWSER_ROUNDS:WEB_ROUNDS;
-  const history=[];const sys=[prefs.system.trim(),useWeb?webPrompt():'',useBrowser?browserPrompt():'',useFolders?foldersPrompt():'',limitPrompt(responseLimit(prefs.maxTokens,maxContext),maxContext)].filter(Boolean).join('\\n\\n');
+  const history=[];const sys=[prefs.system.trim(),summaryPrompt(c.messages),useWeb?webPrompt():'',useBrowser?browserPrompt():'',useFolders?foldersPrompt():'',limitPrompt(responseLimit(prefs.maxTokens,maxContext),maxContext)].filter(Boolean).join('\\n\\n');
   if(sys)history.push({role:'system',content:sys});
-  for(const m of c.messages)if(!m.error)history.push({role:m.role,content:m.role==='user'?apiContent(m):m.content});
+  for(const m of sentMessages(c.messages))history.push({role:m.role,content:m.role==='user'?apiContent(m):m.content});
   controller=new AbortController();busy(true);
   // Parar vale até a mensagem do usuário: o recomeço vai agora, não na primeira ferramenta (que pode vir depois de Parar).
   if(useBrowser)try{await fetch('/_chat/browser/act',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tool:'reset',conversa:c.id})});}catch{}
@@ -688,8 +758,8 @@ function msgTokens(m){return tokensOf(typeof m.content==='string'?m.content:'')+
 function updateCtx(){
   const box=$('ctx');if(!maxContext){box.hidden=true;return;}
   const c=current(),msgs=c?c.messages.slice(0,editing&&editing.conv===c.id?editing.index:undefined):[];
-  let used=tokensOf(prefs.system),from=0;
-  for(let i=msgs.length-1;i>=0;i--){const m=msgs[i];if(m.role==='assistant'&&m.promptTokens){used=m.promptTokens+(m.tokens||0);from=i+1;break;}}
+  let from=lastMark(msgs)+1,used=tokensOf(prefs.system)+tokensOf(summaryPrompt(msgs));const start=from;
+  for(let i=msgs.length-1;i>=start;i--){const m=msgs[i];if(m.role==='assistant'&&m.promptTokens){used=m.promptTokens+(m.tokens||0);from=i+1;break;}}
   for(let i=from;i<msgs.length;i++)if(!msgs[i].error)used+=msgTokens(msgs[i]);
   used+=tokensOf(input.value)+pending.reduce((n,f)=>n+(f.kind==='text'?tokensOf(f.text):800),0);
   const pct=Math.min(100,used/maxContext*100);
@@ -724,7 +794,8 @@ function exportConversation(){
   const c=current();if(!c||!c.messages.length){setStatus('Abra uma conversa com mensagens para exportar.','err');return;}
   const out=['# '+(c.title||'Conversa'),'',(model?'Modelo: '+model+'. ':'')+'Exportada em '+new Date().toLocaleString('pt-BR')+'.',''];
   for(const m of c.messages){
-    if(m.role==='user'){out.push('## Você','');for(const f of m.files||[])out.push('> Anexo: '+f.name);if(m.files&&m.files.length)out.push('');out.push(m.content||'','');}
+    if(m.role==='mark'){out.push(m.kind==='compact'?'> Conversa compactada neste ponto. Resumo enviado ao modelo:':'> Contexto limpo neste ponto.','');if(m.content)out.push(m.content,'');}
+    else if(m.role==='user'){out.push('## Você','');for(const f of m.files||[])out.push('> Anexo: '+f.name);if(m.files&&m.files.length)out.push('');out.push(m.content||'','');}
     else{out.push('## '+(model||'Modelo'),'',m.error?'> Erro: '+m.error:(m.content||''),'');
       const s=speedText(m);if(s)out.push('_'+s.replace('.',',')+' tok/s, '+m.tokens+' tokens_','');}
   }
@@ -732,7 +803,7 @@ function exportConversation(){
   const a=document.createElement('a');a.href=url;a.download=((c.title||'conversa').replace(/[\\\\/:*?"<>|]+/g,' ').trim().slice(0,60)||'conversa')+'.md';
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
-function busy(on){const b=$('send');b.textContent=on?'Parar':'Enviar';b.className=on?'stop':'primary';$('new').disabled=on;}
+function busy(on){const b=$('send');b.textContent=on?'Parar':'Enviar';b.className=on?'stop':'primary';$('new').disabled=on;$('compact').disabled=on;$('clear-context').disabled=on;}
 
 // ---- eventos ----
 const input=$('input');
@@ -797,6 +868,7 @@ async function copyText(text){
   area.remove();if(back&&back.focus)back.focus({preventScroll:true});return ok;}
 $('messages').addEventListener('click',async e=>{
   const t=e.target;if(!(t instanceof HTMLElement))return;
+  if(t.hasAttribute('data-unmark')){const c=current(),i=Number(t.getAttribute('data-unmark'));if(!controller&&!editing&&c&&c.messages[i]?.role==='mark'){for(const m of c.messages)delete m.promptTokens;c.messages.splice(i,1);persist();render();setStatus('O modelo volta a receber o que estava acima.','ok');}return;}
   if(t.hasAttribute('data-edit')){if(!controller)startEdit(Number(t.getAttribute('data-edit')));return;}
   if(t.hasAttribute('data-continue')){if(!controller)send('Continue exatamente de onde a resposta anterior parou, sem repetir o que já foi escrito.');return;}
   if(t.hasAttribute('data-regen')){if(controller)return;const c=current();if(!c)return;
@@ -814,6 +886,8 @@ $('menu').onclick=()=>{const open=document.body.classList.toggle('menu-open');$(
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 $('search').addEventListener('input',renderList);
 $('export').onclick=exportConversation;
+$('compact').onclick=compactConversation;
+$('clear-context').onclick=clearContext;
 $('profile-chip').onclick=()=>$('settings').click();
 $('profile').addEventListener('change',()=>{const p=profiles().find(x=>x.name===$('profile').value);if(p)$('system').value=p.system;$('profile-delete').disabled=!(prefs.profiles||[]).some(x=>x.name===$('profile').value);});
 $('system').addEventListener('input',()=>{$('profile').value=profileFor($('system').value)||'';});

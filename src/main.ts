@@ -295,7 +295,7 @@ function currentBuild() {const b=configuration.engineBuild;return b&&b.dir===con
 let buildProbe: Promise<any> | null=null;
 function refreshBuild(force=false) {
   const dir=configuration.engineDir;
-  if(!dir||(!force&&currentBuild()?.build&&currentBuild().reasoning!==undefined&&currentBuild().moeCache!==undefined)) return Promise.resolve(currentBuild());
+  if(!dir||(!force&&currentBuild()?.build&&currentBuild().reasoning!==undefined&&currentBuild().moeCache!==undefined&&currentBuild().reasoningBudget!==undefined)) return Promise.resolve(currentBuild());
   buildProbe=engineBuild.probeBuild(dir).then((b: any)=>{if(b&&configuration.engineDir===dir){configuration.engineBuild={...b,dir};save();send('engines-changed',null);}return currentBuild();}).catch(()=>null);
   return buildProbe;
 }
@@ -310,7 +310,7 @@ function draftModelsFor(model: any) {return allModels().filter((m: any)=>m.engin
 async function paramContext(model: any,settings: any={},dir: string=configuration.engineDir) {
   const info=modelInfo.modelInfo(model,{strataDir:configuration.strataDir});
   const base: any={engine:model.engine||'llamacpp',info,settings,parallel:Number(configuration.parallel)||1,hw:core.detectHardware()};
-  if(base.engine==='llamacpp'){base.reasoning=(await buildFor(dir))?.reasoning;base.devices=await llamaDevices(dir);base.draftModels=draftModelsFor(model);}
+  if(base.engine==='llamacpp'){const build=await buildFor(dir);base.reasoning=build?.reasoning;base.reasoningBudget=build?.reasoningBudget;base.specTypes=build?.specTypes;base.devices=await llamaDevices(dir);base.draftModels=draftModelsFor(model);}
   if(base.engine==='vllm'){const gpus=await nvidiaGpus();base.gpuCount=gpus.length||null;}
   if(base.engine==='strata'){base.distribution=model.distribution;base.strataOptions=info?.server?.options||[];}
   return base;
@@ -884,7 +884,7 @@ async function startReviewer(modelPath: string,options: any={},persist=true) {
 }
 async function launchReviewer(model: any,opts: any,access: any,persist: boolean,signal: AbortSignal) {
   const dir=roleEngineDir('reviewer'),profile=savedProfile(model,dir);
-  params.validateEffort(profile,await paramContext(model,profile,dir));
+  params.validateReasoning(profile,await paramContext(model,profile,dir));
   await assistant.yieldFor('reviewer');
   const {result,...placed}=await admit(signal,measured=>planner.reviewer(model,opts,profile,measured,signal,dir),dir);
   const {device}=placed;
@@ -906,7 +906,7 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
   try {
     await waitReady(access.host,port,child,key);
     if(signal.aborted||reviewerProcess!==child)throw Error('O revisor encerrou antes de ficar pronto.');
-    reviewerActive={modelPath:model.path,name:model.name,host:access.host,scope:access.scope,port,device,context:opts.context,fit:placed.fit,cpuMoe:placed.cpuMoe,moeCacheMib:placed.moeCacheMib,requested:{fit:opts.fit,cpuMoe:opts.cpuMoe,moeCacheMib:opts.moeCacheMib},effort:profile.effort||'',modelId:review.ALIAS,resources:result,
+    reviewerActive={modelPath:model.path,name:model.name,host:access.host,scope:access.scope,port,device,context:opts.context,fit:placed.fit,cpuMoe:placed.cpuMoe,moeCacheMib:placed.moeCacheMib,requested:{fit:opts.fit,cpuMoe:opts.cpuMoe,moeCacheMib:opts.moeCacheMib,extraArgs:opts.extraArgs},effort:profile.effort||'',modelId:review.ALIAS,resources:result,
       endpoint:`http://${access.host}:${port}/v1`,place:placeOf((await llamaDevices(dir))||[],device)};
     startGuard();
   } catch(error) {reviewerLogText(`\n[launcher] Falha ao iniciar o revisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw error;}
@@ -1148,7 +1148,7 @@ function trackSpeed(modelPath: string,context: any) {
     lastRun.set(modelPath,{...combos.bestOf(lastRun.get(modelPath),seen),context:Number(context)||undefined,note:'maior em uso'});};
 }
 function comboList(): any[] {return Array.isArray(configuration.combinations)?configuration.combinations:[];}
-function comboModels() {return allModels().map((m: any)=>({path:m.path,engine:m.engine||'llamacpp',sizeBytes:m.size}));}
+function comboModels() {return allModels().map((m: any)=>({path:m.path,engine:m.engine||'llamacpp',sizeBytes:m.size,distribution:m.distribution}));}
 function comboFind(name: string) {const c=comboList().find((x: any)=>x.name===name);if(!c)throw Error('Combinação não encontrada.');return combos.normalize(c);}
 function comboStore(list: any[]) {configuration.combinations=list;save();}
 function comboReplace(combo: any) {comboStore(comboList().map((x: any)=>x.name===combo.name?combo:x));}
@@ -1184,6 +1184,7 @@ async function comboApply(name: string,choices: Record<string, string>={},overwr
   if(!mainApi){
     configuration.engineProfiles=profileStore.set(configuration.engineProfiles,main.modelPath,main.familyKey||profileKey(selectedModel(main.modelPath)),main.settings);
     configuration.selectedModelPath=main.modelPath;
+    if(main.parallel)configuration.parallel=main.parallel;
   }
   const role=(r: string)=>plan.steps.find((s: any)=>s.role===r);
   const d=role('decider'),r=role('reviewer');
@@ -1219,13 +1220,13 @@ ipcMain.handle('combinations-plan',async(e,name,choices={})=>{validateSender(e);
 ipcMain.handle('combinations-apply',async(e,name,choices={},overwrite=false)=>{validateSender(e);await comboApply(name,choices,overwrite);save();return state();});
 // Parar tudo durante a partida impede que os papéis seguintes subam.
 let comboCancel=false;
-// options: endereço e sessões que estão na tela; sem endereço escolhido, vale o gravado.
+// options: endereço e sessões que estão na tela; sem endereço escolhido, vale o gravado. As sessões gravadas na combinação valem mais.
 ipcMain.handle('combinations-start',async(e,name,choices={},overwrite=false,options: {host?: string; parallel?: number}={})=>{validateSender(e);
   const applied=await comboApply(name,choices,overwrite);save();
   comboCancel=false;
   const step=async(label: string,run: ()=>Promise<any>)=>{if(comboCancel)throw Error('Partida interrompida por Parar tudo.');try{await run();}catch(err: any){throw Error(`${label} não subiu: ${err.message}`);}};
   const picked=network.pickHost(network.accessOptions(),[options?.host,...(isRemote(applied.main)?[configuration.origins?.chat?.host]:[]),configuration.accessHost]);
-  const parallel=Number(options?.parallel)||Number(configuration.parallel)||1;
+  const parallel=applied.main?.parallel||Number(options?.parallel)||Number(configuration.parallel)||1;
   // Papel de API: liga o repasse no host salvo da função (ou 127.0.0.1) sem gravar o endereço.
   const apiHost=(role: OriginRole)=>{const saved=configuration.origins?.[role]?.host;return network.accessOptions().some((x: any)=>x.host===saved)?saved:'127.0.0.1';};
   if(isRemote(applied.main))await step('Principal',()=>startOrigin('chat',picked.host,false));
@@ -1608,7 +1609,7 @@ async function controlStart(role: string,model: any) {
       if(tuneAbort)throw controlConflict('Aguarde o fim do teste de desempenho no launcher.');
       if(!llamaReady())throw controlConflict('Instale ou selecione o llama.cpp no launcher primeiro.');
       const saved=configuration.reviewer||{};
-      await startReviewer(model.path,{device:saved.device??review.DEFAULTS.device,context:saved.context??review.DEFAULTS.context,fit:saved.fit??review.DEFAULTS.fit,cpuMoe:saved.cpuMoe??review.DEFAULTS.cpuMoe,moeCacheMib:saved.moeCacheMib??review.DEFAULTS.moeCacheMib,host:control.HOST},false);
+      await startReviewer(model.path,{device:saved.device??review.DEFAULTS.device,context:saved.context??review.DEFAULTS.context,fit:saved.fit??review.DEFAULTS.fit,cpuMoe:saved.cpuMoe??review.DEFAULTS.cpuMoe,moeCacheMib:saved.moeCacheMib??review.DEFAULTS.moeCacheMib,extraArgs:saved.extraArgs??review.DEFAULTS.extraArgs,host:control.HOST},false);
     } else if(role==='decider') {
       if(tuneAbort)throw controlConflict('Aguarde o fim do teste de desempenho no launcher.');
       if(deciderBusy()){if(deciderActive?.modelPath===model.path&&deciderActive.host===control.HOST)return;throw controlConflict(deciderActive?'O decisor já está em execução com outro modelo ou na rede. Pare-o antes.':'O decisor está iniciando.');}

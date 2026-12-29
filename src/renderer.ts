@@ -262,11 +262,11 @@ async function refresh(preferred?: string){snapshot=await window.llama.state();c
   fillModelSelectors(s.models.filter(m=>!m.decision),old,!preferred);$('setup-hint').hidden=(anyEngineReady(s)&&s.models.length>0)||['api','cli'].includes(s.origins?.chat?.origin);updateModelDetail();fillEngines(s);
   $('assistant-download').hidden=!s.assistant?.model||!!s.assistant?.modelInstalled;assistantInfo=s.assistant;assistantBadge();$('stop').hidden=!s.running;$('context-test-box').hidden=!s.running||!s.active;roleBadge('main',s.roles?.chat);updateEngineControls();$('save-settings-profile').disabled=!s.models.length;$('stop-chat').hidden=!s.chatRunning;chatBadge(!!s.chatRunning,!!s.chatRunning&&!s.chatReady);if(!s.chatRunning)$('stop-chat').disabled=false;$('send-chat').disabled=!s.chatReady;
   // Um refresh no meio (outro modelo iniciando) não apaga o endereço e as sessões escolhidos e ainda não usados.
-  const access=$('access-host'),savedAccess=`${s.config.accessHost}|${s.config.parallel}`,keepTyped=access.dataset.saved===savedAccess;access.dataset.saved=savedAccess;
+  const access=$('access-host'),savedAccess=String(s.config.accessHost),savedSessions=String(s.config.parallel||1),keepSessions=$('parallel').dataset.saved===savedSessions,keepTyped=access.dataset.saved===savedAccess;access.dataset.saved=savedAccess;$('parallel').dataset.saved=savedSessions;
   // Só vale como escolha o que a pessoa mudou: com o Tailscale fora do ar a lista mostra 127.0.0.1, sem perder o endereço gravado.
   if(!keepTyped)delete access.dataset.typed;
   const wantedHost=access.dataset.typed||s.config.accessHost;
-  $('access-host').replaceChildren(...s.accessOptions.map(item=>{const o=document.createElement('option');o.value=item.host;o.textContent=item.name;return o;}));$('access-host').value=s.accessOptions.some(x=>x.host===wantedHost)?wantedHost:'127.0.0.1';if(!keepTyped)$('parallel').value=s.config.parallel||1;$('access-host').disabled=s.running;$('parallel').disabled=s.running;$('rotate-key').disabled=s.running;updateNetwork();showConnection(s.active);showVerdict('main-resources',s.active?.resources);fillReviewer(s);fillDecider(s);fillOrigins(s);fillControlApi(s);fillWeb(s);fillBrowser(s);fillFolders(s);fillGuard(s);comboStopState();
+  $('access-host').replaceChildren(...s.accessOptions.map(item=>{const o=document.createElement('option');o.value=item.host;o.textContent=item.name;return o;}));$('access-host').value=s.accessOptions.some(x=>x.host===wantedHost)?wantedHost:'127.0.0.1';if(!keepSessions)$('parallel').value=savedSessions;$('access-host').disabled=s.running;$('parallel').disabled=s.running;$('rotate-key').disabled=s.running;updateNetwork();showConnection(s.active);showVerdict('main-resources',s.active?.resources);fillReviewer(s);fillDecider(s);fillOrigins(s);fillControlApi(s);fillWeb(s);fillBrowser(s);fillFolders(s);fillGuard(s);comboStopState();
   await loadGuidance();comboPreview();
 }
 
@@ -669,7 +669,7 @@ let reviewerCheck: {key: string; result: {level: string; text: string} | null}={
 function plainError(e: any){return String(e?.message||e).replace(/^Error invoking remote method '[^']+': (?:Error: )?/,'');}
 function reviewerMessage(text: string,error=false){const box=$('reviewer-message');box.textContent=text;box.classList.toggle('error',error);}
 async function reviewerAction(fn: () => Promise<any>){try{await fn();}catch(e){reviewerMessage(plainError(e),true);}}
-function reviewerOptions(){return {device:$('reviewer-device').value,context:$('reviewer-context').value.trim(),host:$('reviewer-host').value||'127.0.0.1',fit:$('reviewer-fit').value||'off',cpuMoe:$('reviewer-cpumoe').value.trim(),moeCacheMib:$('reviewer-moecache').value.trim()};}
+function reviewerOptions(){return {device:$('reviewer-device').value,context:$('reviewer-context').value.trim(),host:$('reviewer-host').value||'127.0.0.1',fit:$('reviewer-fit').value||'off',cpuMoe:$('reviewer-cpumoe').value.trim(),moeCacheMib:$('reviewer-moecache').value.trim(),extraArgs:$('reviewer-extra').value.trim()};}
 function deviceName(device: string,role: Role='reviewer'){const found=roleDevices[role].list?.find(x=>x.name===device);return device==='cpu'?'CPU':found?`${found.name} (${found.description})`:device||'automático';}
 function updateReviewerStart(){
   const s=snapshot;if(!s)return;if(isRemoteOrigin(s,'reviewer')){setStartState('reviewer');return;}
@@ -706,13 +706,13 @@ function fillReviewer(s: any){
   deviceSelect.replaceChildren(...deviceOptions('reviewer'));
   if(wanted&&![...deviceSelect.options].some(o=>o.value===wanted))deviceSelect.append(option(wanted,wanted));deviceSelect.value=wanted;
   if(!$('reviewer-context').value||r.active)$('reviewer-context').value=r.active?.context||cfg.context||'8192';
-  if(!$('reviewer-fit').dataset.ready||r.active){const src=r.active?.requested||r.active||cfg;$('reviewer-fit').value=src.fit||'off';$('reviewer-cpumoe').value=src.cpuMoe||'';$('reviewer-moecache').value=src.moeCacheMib||'';$('reviewer-fit').dataset.ready='1';}
+  if(!$('reviewer-fit').dataset.ready||r.active){const src=r.active?.requested||r.active||cfg;$('reviewer-fit').value=src.fit||'off';$('reviewer-cpumoe').value=src.cpuMoe||'';$('reviewer-moecache').value=src.moeCacheMib||'';$('reviewer-extra').value=src.extraArgs||'';$('reviewer-fit').dataset.ready='1';}
   const hostSelect=$('reviewer-host'),host=r.active?.host||(hostSelect.dataset.ready?hostSelect.value:cfg.host)||'127.0.0.1';
   hostSelect.dataset.ready='1';
   hostSelect.replaceChildren(...s.accessOptions.map(item=>option(item.host,item.name)));
   hostSelect.value=s.accessOptions.some(item=>item.host===host)?host:'127.0.0.1';
   $('reviewer-network').hidden=hostSelect.value==='127.0.0.1';
-  for(const id of ['reviewer-model','reviewer-device','reviewer-context','reviewer-host','reviewer-fit','reviewer-cpumoe','reviewer-moecache'])$(id).disabled=running;
+  for(const id of ['reviewer-model','reviewer-device','reviewer-context','reviewer-host','reviewer-fit','reviewer-cpumoe','reviewer-moecache','reviewer-extra'])$(id).disabled=running;
   fillReviewerEffort(s);
   $('start-reviewer').hidden=running;$('check-reviewer').hidden=running;$('stop-reviewer').hidden=!running;$('copy-reviewer-endpoint').hidden=!ready;
   roleBadge('reviewer',s.roles?.reviewer,ready?`Ativo · ${r.active.scope||'Local'}`:'');
@@ -720,32 +720,39 @@ function fillReviewer(s: any){
   showIntegratedWarning('reviewer',running&&r.active?String(r.active.device||''):deviceSelect.value);
   scheduleReviewerCheck();fillTrio(s);
 }
-// O esforço é do perfil do modelo: o card só dá acesso ao perfil de quem é o revisor, sem trocar o principal.
+// O esforço e o limite do raciocínio são do perfil do modelo: o card só dá acesso ao perfil de quem é o revisor, sem trocar o principal.
 let effortSeq=0;
 async function fillReviewerEffort(s: any){
   const select=$('reviewer-effort'),path=$('reviewer-model').value,seq=++effortSeq;
   const key=String(s.roleEngines?.reviewer?.key||''),dir=String(s.roleEngines?.reviewer?.dir||''),profile=s.config?.engineProfiles?.[path]?.[key]||null;
   const saved=String(profile?.effort||''),running=!!s.reviewer?.running;
-  let field: ParameterField|undefined;
-  if(path&&s.engineReady)try{field=(await window.llama.parameterSchema(path,profile||{},dir)).fields.find(f=>f.key==='effort');}catch{}
+  let field: ParameterField|undefined,limit: ParameterField|undefined;
+  if(path&&s.engineReady)try{const {fields}=await window.llama.parameterSchema(path,profile||{},dir);field=fields.find(f=>f.key==='effort');limit=fields.find(f=>f.key==='reasoningBudget');}catch{}
   if(seq!==effortSeq)return;
   const choices=field?.applicable?field.options||[]:[];
   select.replaceChildren(option('',field&&!field.applicable?'Não se aplica':'Automático'),...choices.map(x=>option(x,effortText[x]||x)));
   if(saved&&!choices.includes(saved))select.append(option(saved,`${effortText[saved]||saved} (não aceito)`));
   select.value=saved;select.disabled=running||!field||(!field.applicable&&!saved);
   select.title=(field?.applicable?field.hint:field?.reason)||'';
+  // Some quando o motor não tem a opção, a não ser que haja um valor salvo para apagar.
+  const budget=$('reviewer-budget'),kept=String(profile?.reasoningBudget||'');
+  budget.closest('label')!.hidden=!!limit&&!limit.applicable&&!kept;
+  if(document.activeElement!==budget)budget.value=kept;
+  budget.disabled=running||!limit;budget.title=(limit?.applicable?limit.hint:limit?.reason)||'';
 }
-$('reviewer-effort').onchange=()=>reviewerAction(async()=>{
-  const path=$('reviewer-model').value,effort=$('reviewer-effort').value;if(!path)return;
+const saveReviewerReasoning=(name: string,read: ()=>Record<string, string>)=>()=>reviewerAction(async()=>{
+  const path=$('reviewer-model').value,changed=read();if(!path)return;
   try{
     // Lê o perfil na hora: o principal pode ter salvado outros ajustes do mesmo modelo.
     const fresh=await window.llama.state(),key=String(fresh.roleEngines?.reviewer?.key||''),dir=String(fresh.roleEngines?.reviewer?.dir||'');
-    const now=fresh.config.engineProfiles?.[path]?.[key],saved=await window.llama.saveProfile(path,{...normalized(now||fresh.profileDefaults?.llamacpp||defaultProfiles.llamacpp),effort},dir);
+    const now=fresh.config.engineProfiles?.[path]?.[key],saved=await window.llama.saveProfile(path,{...normalized(now||fresh.profileDefaults?.llamacpp||defaultProfiles.llamacpp),...changed},dir);
     snapshot.config=saved.config;
-    if(selectedSettingsModel()?.path===path&&engineKeyOf(settingsEngineDir())===key){values={...settings(),effort};if(schema)renderParams(schema);}
-    reviewerMessage(`Esforço salvo no perfil deste modelo para ${keyLabel(key)}. Vale no próximo início dele.`);
+    if(selectedSettingsModel()?.path===path&&engineKeyOf(settingsEngineDir())===key){values={...settings(),...changed};if(schema)renderParams(schema);}
+    reviewerMessage(`${name} salvo no perfil deste modelo para ${keyLabel(key)}. Vale no próximo início dele.`);
   }finally{await fillReviewerEffort(snapshot);}
 });
+$('reviewer-effort').onchange=saveReviewerReasoning('Esforço',()=>({effort:$('reviewer-effort').value}));
+$('reviewer-budget').onchange=saveReviewerReasoning('Limite do raciocínio',()=>({reasoningBudget:$('reviewer-budget').value.trim()}));
 function fillTrio(s: any){
   $('suggest-trio').disabled=trioLoading||!s.engineReady;
   $('trio').hidden=!trio;if(!trio)return;
@@ -767,7 +774,7 @@ for(const role of ['reviewer','decider'] as Role[])$(`${role}-engine`).onchange=
 });
 for(const id of ['reviewer-model','reviewer-device'])$(id).onchange=()=>{scheduleReviewerCheck();if(id==='reviewer-model'&&snapshot)fillReviewerEffort(snapshot);};
 $('reviewer-context').oninput=()=>scheduleReviewerCheck();
-for(const id of ['reviewer-fit','reviewer-cpumoe','reviewer-moecache'])$(id).oninput=()=>scheduleReviewerCheck();
+for(const id of ['reviewer-fit','reviewer-cpumoe','reviewer-moecache','reviewer-extra'])$(id).oninput=()=>scheduleReviewerCheck();
 $('check-reviewer').onclick=()=>{reviewerCheck.key='';scheduleReviewerCheck();};
 $('reviewer-host').onchange=()=>{$('reviewer-network').hidden=$('reviewer-host').value==='127.0.0.1';};
 $('copy-reviewer-key').onclick=()=>reviewerAction(async()=>{await window.llama.copyKey();reviewerMessage('Chave copiada.');});
@@ -789,7 +796,7 @@ const applyTrio=(cpu: boolean)=>reviewerAction(async()=>{
   const pick=(id: string,value: string)=>{const select=$(id);if(![...select.options].some(o=>o.value===value))select.append(option(value,value));select.value=value;};
   pick('reviewer-model',t.reviewer.path);pick('reviewer-device',t.reviewer.device);$('reviewer-context').value=t.reviewer.context;
   // A sugestão foi estimada com o revisor inteiro no dispositivo, sem -fit nem opções MoE.
-  $('reviewer-fit').value='off';$('reviewer-cpumoe').value='';$('reviewer-moecache').value='';
+  $('reviewer-fit').value='off';$('reviewer-cpumoe').value='';$('reviewer-moecache').value='';$('reviewer-extra').value='';
   if(t.decider){pick('decider-model',t.decider.path);pick('decider-device',t.decider.device);$('decider-context').value=t.decider.context;}
   fillDecider(snapshot);fillReviewerEffort(snapshot);
   scheduleReviewerCheck();reviewerMessage('Campos preenchidos. Inicie o principal, o revisor e o decisor.');});
@@ -1292,6 +1299,12 @@ const picked=(body: HTMLElement)=>[...body.querySelectorAll<HTMLInputElement>('i
 function field(body: HTMLElement,id: string,label: string,type='text',value=''){
   const l=document.createElement('label');l.className='stack';l.textContent=label;const i=document.createElement('input');i.id=id;i.type=type;i.value=value;if(type==='number'){i.min='0';i.step='0.1';}l.append(i);body.append(l);return i;
 }
+// Sessões do Principal da combinação: o número gravado ou, no PolyStrata, o do JSON do modelo nesta máquina.
+function comboSessions(main: any){
+  const file=main?.model?.file?.toLowerCase(),local=main?.model?.engine==='strata'&&file?snapshot?.models?.find((m: any)=>m.distribution==='PolyStrata'&&m.path.toLowerCase().split(/[\\/]/).pop()===file):null;
+  const n=local?local.parallel||1:main?.parallel;
+  return n?` · ${n} ${n===1?'sessão':'sessões'}${local?' (do JSON do PolyStrata)':''}`:'';
+}
 // Parar tudo vale para o que está ligado, qualquer que seja a combinação escolhida.
 // Com algum papel ligado (ou a combinação subindo), Parar tudo fica vermelho e Iniciar tudo perde o destaque.
 let comboStarting=false;
@@ -1321,7 +1334,7 @@ function renderCombos(){queueMicrotask(comboSummary);comboStopState();
   $('combo-info').hidden=!c;if(!c)return;
   $('combo-note').textContent=c.note||'';
   const role=(label: string,part: any)=>part?`${label}: ${part.origin==='api'?`API · ${apiProviderLabel(part.provider)} · ${part.model}`:part.origin==='cli'?`CLI · ${cliProgramLabel(part.program)} · ${part.model||'modelo padrão'}`:part.model.file}`:'';
-  $('combo-roles').textContent=[role('Principal',c.main),role('Decisor',c.decider),role('Revisor',c.reviewer)].filter(Boolean).join(' · ');
+  $('combo-roles').textContent=[role('Principal',c.main)+comboSessions(c.main),role('Decisor',c.decider),role('Revisor',c.reviewer)].filter(Boolean).join(' · ');
   const m=c.machine||{};
   $('combo-machine').textContent='Máquina de origem: '+[m.gpu&&`${m.gpu}${m.vramBytes?` (${gbText(m.vramBytes)})`:''}`,m.cpu&&`${m.cpu}${m.physicalCores?` · ${m.physicalCores}/${m.logicalCores} núcleos`:''}`,
     m.ramBytes&&`${gbText(m.ramBytes)} de RAM`,[m.platform,m.arch].filter(Boolean).join(' '),[m.family,m.build].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
@@ -1350,7 +1363,8 @@ for(const id of ['model','decider-model','reviewer-model']){$(id).addEventListen
 async function loadCombos(){comboState=await window.llama.combinationsList();renderCombos();}
 $('combo-select').addEventListener('change',comboSummary);
 // Depois de aplicar, os cartões mostram o que foi gravado (papel fora da combinação fica vazio), não o que estava na tela.
-function resetRoleCards(){
+function resetRoleCards(combo?: any){
+  if(combo?.main?.parallel)delete $('parallel').dataset.saved;
   for(const id of ['decider-model','reviewer-model','decider-device','reviewer-device','reviewer-fit','reviewer-host'])delete $(id).dataset.ready;
   $('decider-model').value='';$('decider-context').value='';$('reviewer-context').value='';
 }
@@ -1370,6 +1384,7 @@ function currentRoles(){
   }
   const d=($('decider-model')).value;if(d)current.decider={modelPath:d,options:{device:$('decider-device').value,context:$('decider-context').value.trim(),host:$('decider-host').value}};
   const r=($('reviewer-model')).value;if(r)current.reviewer={modelPath:r,options:reviewerOptions()};
+  if(!mainRemote)current.parallel=Number($('parallel').value);
   return current;
 }
 // Plano antes de aplicar: avisos, modelos com o mesmo nome e perfis que seriam substituídos.
@@ -1387,16 +1402,16 @@ async function comboPrepare(name: string){
 }
 $('combo-select').onchange=()=>{comboMessage('');renderCombos();};
 $('combo-apply').onclick=()=>comboAction(async()=>{const c=comboSelected();if(!c)return;const p=await comboPrepare(c.name);if(!p)return;
-  await window.llama.combinationsApply(c.name,p.choices,p.overwrite);resetRoleCards();await refresh();await loadCombos();
+  await window.llama.combinationsApply(c.name,p.choices,p.overwrite);resetRoleCards(c);await refresh();await loadCombos();
   comboMessage(['Combinação aplicada. Confira os cartões e use Iniciar tudo ou inicie cada papel.',...p.warnings].join(' '));});
 $('combo-start').onclick=()=>comboAction(async()=>{const c=comboSelected();if(!c)return;const p=await comboPrepare(c.name);if(!p)return;
   ($('combo-start')).disabled=true;comboMessage('Subindo Principal, depois Decisor, depois Revisor…');
   comboStarting=true;comboStopState();
   // Acompanha a subida: assim que um papel liga, Parar tudo fica disponível.
   const watch=setInterval(()=>{window.llama.state().then(st=>{snapshot=st;comboStopState();}).catch(()=>{});},1500);
-  // O endereço e as sessões escolhidos no cartão do Principal valem aqui também.
+  // O endereço escolhido no cartão do Principal vale aqui também; as sessões, só se a combinação não tiver as dela.
   try{const st=await window.llama.combinationsStart(c.name,p.choices,p.overwrite,{host:$('access-host').dataset.typed||undefined,parallel:Number($('parallel').value)||undefined});comboMessage(['Combinação em execução.',st?.comboNote,...p.warnings].filter(Boolean).join(' '));}
-  finally{clearInterval(watch);comboStarting=false;resetRoleCards();await refresh();await loadCombos();}});
+  finally{clearInterval(watch);comboStarting=false;resetRoleCards(c);await refresh();await loadCombos();}});
 $('combo-stop').onclick=()=>comboAction(async()=>{
   ($('combo-stop')).disabled=true;comboMessage('Parando Revisor, Decisor e Principal…');
   try{await window.llama.combinationsStop();comboMessage('Funções paradas.');}

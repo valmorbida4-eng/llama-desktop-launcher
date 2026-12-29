@@ -34,7 +34,7 @@ test('o revisor recusa modelos de decisão, outros motores e opções inválidas
   assert.throws(() => reviewer.serverArgs({ ...model, engine: 'vllm' }, {}, 8081), /GGUF/);
   assert.throws(() => reviewer.validateOptions({ context: 512 }), /Contexto/);
   assert.throws(() => reviewer.validateOptions({ device: 'cpu --host x' }), /Dispositivo/);
-  assert.deepEqual(reviewer.validateOptions({}), { device: '', context: '8192', host: '127.0.0.1', fit: 'off', cpuMoe: '', moeCacheMib: '' });
+  assert.deepEqual(reviewer.validateOptions({}), { device: '', context: '8192', host: '127.0.0.1', fit: 'off', cpuMoe: '', moeCacheMib: '', extraArgs: '' });
   assert.throws(() => reviewer.validateOptions({ fit: 'talvez' }), /Ajuste/);
   assert.throws(() => reviewer.validateOptions({ cpuMoe: '-1' }), /especialistas/);
   assert.throws(() => reviewer.validateOptions({ device: 'cpu', cpuMoe: '10' }), /GPU/);
@@ -93,6 +93,6 @@ test('o início usa a escolha do launcher e grava só o pedido do usuário', () 
   const main = read('main.ts'), start = main.slice(main.indexOf('async function launchReviewer('), main.indexOf('function stopReviewer('));
   assert.match(start, /review\.serverArgs\(model,\{\.\.\.opts,\.\.\.placed\}/);
   assert.match(start, /configuration\.reviewer=\{modelPath:model\.path,\.\.\.opts\}/);
-  assert.match(start, /requested:\{fit:opts\.fit,cpuMoe:opts\.cpuMoe,moeCacheMib:opts\.moeCacheMib\}/);
+  assert.match(start, /requested:\{fit:opts\.fit,cpuMoe:opts\.cpuMoe,moeCacheMib:opts\.moeCacheMib,extraArgs:opts\.extraArgs\}/);
   assert.match(read('renderer.ts'), /src=r\.active\?\.requested\|\|r\.active\|\|cfg/, 'os campos da tela mostram o pedido');
 });

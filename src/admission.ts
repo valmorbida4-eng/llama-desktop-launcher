@@ -44,9 +44,9 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
     if(rows){prints.set(key,rows);if(prints.size>300)prints.delete(prints.keys().next().value);}
     return rows;
   }
-  async function need(model: any,args: string[],measured: any,{projector=false,signal,env,dir}: any={}) {
+  async function need(model: any,args: string[],measured: any,{projector=false,draft=null,signal,env,dir}: any={}) {
     const rows=await print(model,args,{signal,env,dir});
-    return resources.needOf(rows,measured.devices,{file:(model.size||0)/resources.MIB,projector:projector?sizeMiB(model.projector):0});
+    return resources.needOf(rows,measured.devices,{file:(model.size||0)/resources.MIB,projector:(projector?sizeMiB(model.projector):0)+sizeMiB(draft)});
   }
   // Ajustes do principal sem o que o -fit decide, para repetir o plano dele no --fit-print.
   const fixedArgs=(settings: any)=>params.llamaArgs({...settings,context:'',fitCtx:'',fitTarget:'',gpuLayers:'',tensorSplit:''},'fit');
@@ -77,14 +77,15 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
 
   // Com o -fit ligado, a conta é a do plano que ele escolheria; o --fit-print sozinho conta o modelo inteiro na placa.
   async function reviewerNeed(model: any,options: any,profile: any,measured: any,{signal,dir=engineDir()}: any) {
-    if(options.fit!=='on'||options.device==='cpu'||options.cpuMoe||options.moeCacheMib)return need(model,review.memoryArgs(options,profile),measured,{signal,dir});
+    const draft=review.draftFile(options);
+    if(options.fit!=='on'||options.device==='cpu'||options.cpuMoe||options.moeCacheMib)return need(model,review.memoryArgs(options,profile),measured,{draft,signal,dir});
     let plan: any=null;
     try{
       const file=path.join(dir,process.platform==='win32'?'llama-fit-params.exe':'llama-fit-params');
       plan=params.parseFitOutput((await run(file,['-m',model.path,...review.memoryArgs(options,profile)],{timeoutMs:180000,signal})).stdout);
     }catch(error){if(signal?.aborted)throw error;}
     // spilled: o plano deixa tensores na CPU (num MoE, os especialistas).
-    return plan?{...await need(model,review.plannedArgs(options,profile,plan),measured,{signal,dir}),spilled:/=CPU/i.test(plan.ot||'')}
+    return plan?{...await need(model,review.plannedArgs(options,profile,plan),measured,{draft,signal,dir}),spilled:/=CPU/i.test(plan.ot||'')}
       :resources.unknownNeed('o llama-fit-params não calculou o ajuste deste modelo');
   }
   async function reviewerOptions(model: any,options: any,profile: any,measured: any,signal?: AbortSignal,dir?: string) {
@@ -110,7 +111,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
     const card=measured.devices.filter((d: any)=>d.kind==='dedicated'&&d.free!==null&&/^CUDA/i.test(d.name)).sort((a: any,b: any)=>b.free-a.free)[0];
     if(!card||!(modelInfo(model)?.expertCount>0)||!await supportsMoeCache(dir))return null;
     const placed={device:card.name,fit:'off',cpuMoe:'999',moeCacheMib:''};
-    const needed=await need(model,review.memoryArgs({...wanted,...placed},profile),measured,{signal,dir});
+    const needed=await need(model,review.memoryArgs({...wanted,...placed},profile),measured,{draft:review.draftFile(wanted),signal,dir});
     if(needed.unknown||needed.vram[card.name]===undefined)return null;
     const room=Math.min(card.free-needed.vram[card.name]-MOE_CACHE.margin,(model.size||0)/resources.MIB);
     const cache=Math.floor(room/MOE_CACHE.step)*MOE_CACHE.step;
@@ -120,7 +121,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
   // O modelo inteiro cabe em alguma placa dedicada? Só consulta o --fit-print, que é rápido.
   async function fitsWhole(model: any,wanted: any,profile: any,measured: any,signal?: AbortSignal,dir?: string) {
     for(const card of measured.devices)if(card.kind==='dedicated') {
-      const needed=await need(model,review.memoryArgs({...wanted,device:card.name,fit:'off'},profile),measured,{signal,dir});
+      const needed=await need(model,review.memoryArgs({...wanted,device:card.name,fit:'off'},profile),measured,{draft:review.draftFile(wanted),signal,dir});
       if(['ok','tight'].includes(resources.assess([needed],measured).level))return true;
     }
     return false;

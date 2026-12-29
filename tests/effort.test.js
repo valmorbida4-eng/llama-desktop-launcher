@@ -35,8 +35,8 @@ test('cada template mostra só o esforço que aceita', () => {
 
 test('acha a lista quando o template copia o esforço para outra variável', () => {
   assert.deepEqual(field(context('nemochonk')).options, ['low', 'high', 'max']);
-  assert.throws(() => params.validateEffort({ effort: 'medium' }, context('nemochonk')), /Esforço/);
-  assert.doesNotThrow(() => params.validateEffort({ effort: 'max' }, context('nemochonk')));
+  assert.throws(() => params.validateReasoning({ effort: 'medium' }, context('nemochonk')), /Esforço/);
+  assert.doesNotThrow(() => params.validateReasoning({ effort: 'max' }, context('nemochonk')));
 });
 
 test('acha os níveis quando o template os guarda num dicionário', () => {
@@ -59,9 +59,9 @@ test('lista de outra variável não vira nível de esforço', () => {
 
 test('um nível que o template recusa não chega ao servidor', () => {
   assert.throws(() => params.validateParams({ effort: 'high' }, context('qwen38')), /Esforço/);
-  assert.throws(() => params.validateEffort({ effort: 'low' }, context('gemma')), /Esforço/);
-  assert.doesNotThrow(() => params.validateEffort({ effort: 'xhigh' }, context('qwen38')));
-  assert.doesNotThrow(() => params.validateEffort({}, context('fixed')));
+  assert.throws(() => params.validateReasoning({ effort: 'low' }, context('gemma')), /Esforço/);
+  assert.doesNotThrow(() => params.validateReasoning({ effort: 'xhigh' }, context('qwen38')));
+  assert.doesNotThrow(() => params.validateReasoning({}, context('fixed')));
 });
 
 test('o início não recusa, sem o modelo em mãos, um nível válido', () => {
@@ -73,7 +73,7 @@ test('o início não recusa, sem o modelo em mãos, um nível válido', () => {
 test('motor sem a opção desliga o campo; motor não medido não bloqueia', () => {
   assert.equal(field(context('gptoss', { reasoning: false })).applicable, false);
   assert.match(field(context('gptoss', { reasoning: false })).reason, /atualize/);
-  assert.throws(() => params.validateEffort({ effort: 'low' }, context('gptoss', { reasoning: false })), /Esforço/);
+  assert.throws(() => params.validateReasoning({ effort: 'low' }, context('gptoss', { reasoning: false })), /Esforço/);
   assert.equal(field(context('gptoss', { reasoning: undefined })).applicable, true);
 });
 
