@@ -492,7 +492,7 @@ In **Settings > 07 · API de controle**, the **Ativar a API de controle local** 
 
 ## 12. Data, updates and uninstalling
 
-Preferences and profiles are stored in `settings.json`, in the app data folder. The same folder holds the API key (`server-api-key.txt`), the control API token (`control-api-token.txt`), the downloaded engines (`engines/`) and update packages (`updates/`). The Diagnostics guide lists the path on each system. Models stay in the folders you chose.
+Preferences and profiles are stored in `settings.json`, in the app data folder. The same folder holds the API key (`server-api-key.txt`), the control API token (`control-api-token.txt`), the downloaded engines (`engines/`), update packages (`updates/`) and the model header data already read (`model-info-cache.json`; safe to delete, the app reads it again). Models are read in the background: on a slow disk the screen shows **Lendo os modelos…** (reading models) and updates itself when done. The Diagnostics guide lists the path on each system. Models stay in the folders you chose.
 
 ### Update the application
 

@@ -119,7 +119,7 @@ function readBody(req: any): Promise<string> {
 function createHandler(options: {token: () => string | null; port?: number; handlers: any}) {
   const port=options.port??PORT,h=options.handlers,busy=new Set<string>();
   const hosts=new Set([`127.0.0.1:${port}`,`localhost:${port}`]);
-  const state=()=>publicState(h.models(),h.servers());
+  const state=async()=>publicState(await h.models(),h.servers());
   return async(req: any,res: any)=>{
     try {
       // Hosts diferentes indicam DNS rebinding; nenhum cabeçalho CORS é enviado, de propósito.
@@ -132,19 +132,19 @@ function createHandler(options: {token: () => string | null; port?: number; hand
       const method=ROUTES[url.pathname];
       if(!method)throw new ControlError(404,'not_found','Rota não encontrada.');
       if(req.method!==method){res.setHeader('Allow',method);throw new ControlError(405,'method_not_allowed',`Use ${method}.`);}
-      if(method==='GET'){send(res,200,state());return;}
+      if(method==='GET'){send(res,200,await state());return;}
       const type=String(req.headers['content-type']||'').split(';')[0].trim().toLowerCase();
       const raw=await readBody(req);
       if(raw.trim()&&type!=='application/json')throw new ControlError(415,'unsupported_media_type','Use Content-Type: application/json.');
       const body=parseBody(raw);
       if(url.pathname==='/v1/control/quit'){send(res,202,{quitting:true});res.once('finish',()=>setImmediate(()=>h.quit()));return;}
-      if(url.pathname==='/v1/control/stop'){await h.stop(validRole(body.role));send(res,200,state());return;}
+      if(url.pathname==='/v1/control/stop'){await h.stop(validRole(body.role));send(res,200,await state());return;}
       // Parar não espera: interrompe também um início ainda carregando (esse pedido de início recebe erro).
-      const target=resolveStart(body,h.models());
+      const target=resolveStart(body,await h.models());
       if(busy.has(target.role))throw new ControlError(409,'busy',`Já existe um início em andamento para ${target.role}.`);
       busy.add(target.role);
       try{await h.start(target.role,target.model);}catch(error){throw startFailure(error);}finally{busy.delete(target.role);}
-      send(res,200,state());
+      send(res,200,await state());
     } catch(error) {
       if(!res.headersSent)sendError(res,error);
       else res.destroy();

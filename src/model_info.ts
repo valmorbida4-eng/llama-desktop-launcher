@@ -130,9 +130,14 @@ function cached(file: string,read: () => any) {
   const stamp=stampOf(file),hit=cache.get(file);
   if(hit&&hit.stamp===stamp) return hit.info;
   let info;try{info=read();}catch(error){info={error:error.message};}
-  cache.set(file,{stamp,info});if(cache.size>200)cache.delete(cache.keys().next().value);
+  put(file,{stamp,info});
   return info;
 }
+// O limite precisa passar do número de modelos: abaixo dele, cada atualização da tela relia todos os cabeçalhos.
+function put(file: string,value: {stamp: string; info: any}) {cache.set(file,value);if(cache.size>5000)cache.delete(cache.keys().next().value);}
+// Troca com o worker e com o arquivo em disco: o que já foi lido entra e sai como [caminho, {stamp, info}].
+function prime(list: [string,{stamp: string; info: any}][]) {for(const [file,value] of list)put(file,value);}
+function entries(files: string[]) {return files.filter(f=>cache.has(f)).map(f=>[f,cache.get(f)]);}
 function strataServerOptions(dir: string) {
   const file=path.join(dir,'serve','server.py');
   return cached(file,()=>{
@@ -153,4 +158,4 @@ function modelInfo(model: any,{strataDir=''}: any={}) {
   if(model.engine==='basalt'||model.engine==='ninfer') return {format:model.engine};
   return cached(model.path,()=>ggufInfo(readGgufMetadata(model.path)));
 }
-module.exports={readGgufMetadata,ggufInfo,templateEffort,hfInfo,modelInfo,strataServerOptions,strataConfig};
+module.exports={readGgufMetadata,ggufInfo,templateEffort,hfInfo,modelInfo,prime,entries,strataServerOptions,strataConfig};

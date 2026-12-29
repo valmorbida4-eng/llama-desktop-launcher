@@ -492,7 +492,7 @@ Em **Configurações > 07 · API de controle**, a caixa **Ativar a API de contro
 
 ## 12. Dados, atualização e desinstalação
 
-As preferências e os perfis ficam em `settings.json`, na pasta de dados do aplicativo. Nessa mesma pasta ficam a chave da API (`server-api-key.txt`), o token da API de controle (`control-api-token.txt`), os motores baixados (`engines/`) e os pacotes de atualização (`updates/`). O Guia de diagnóstico mostra o caminho em cada sistema. Os modelos ficam nas pastas que você escolheu.
+As preferências e os perfis ficam em `settings.json`, na pasta de dados do aplicativo. Nessa mesma pasta ficam a chave da API (`server-api-key.txt`), o token da API de controle (`control-api-token.txt`), os motores baixados (`engines/`), os pacotes de atualização (`updates/`) e os dados já lidos dos cabeçalhos dos modelos (`model-info-cache.json`; pode ser apagado, o aplicativo lê de novo). A leitura dos modelos é feita em segundo plano: com disco lento, a tela mostra **Lendo os modelos…** e se atualiza quando terminar. O Guia de diagnóstico mostra o caminho em cada sistema. Os modelos ficam nas pastas que você escolheu.
 
 ### Atualizar o aplicativo
 
