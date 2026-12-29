@@ -271,6 +271,7 @@ function validateParams(settings: any,c: Ctx) {
   if(c.engine==='vllm'&&settings.vllmSpec==='mtp'&&knownInfo(c)&&!c.info.nextnLayers) throw Error('Este modelo não tem camadas MTP.');
   for(const field of fieldsFor(c.engine)) validateField(field,settings[field.key],ctx);
   if(c.engine==='llamacpp') {
+    if(settings.vision==='on'&&visionOnCpu(settings.extraArgs)) throw Error('Leitura de imagens está em Ligada na GPU, mas os argumentos extras têm --no-mmproj-offload, que a põe na CPU. Apague esse argumento ou escolha Ligada na CPU.');
     const batch=String(settings.batch??''),ubatch=String(settings.ubatch??'');
     if(Number(ubatch)>Number(batch||2048)&&ubatch!=='') throw Error('Microbatch não pode exceder batch.');
     if(QUANTIZED_CACHE.has(String(settings.cacheV||''))&&settings.flash==='off') throw Error('Cache V quantizado exige Flash Attention ligado ou automático.');
@@ -308,15 +309,18 @@ function typedPlacement(settings: any): {ngl?: string; cmoe: boolean; lazy: bool
     if(flag==='--lazy-mode')out.lazy=true;});
   return out;
 }
+function visionOnCpu(extra: any): boolean {try{return splitExtraArgs(String(extra||'')).includes('--no-mmproj-offload');}catch{return false;}}
 // Onde fica o leitor de imagens (mmproj): 'gpu', 'cpu' ou 'off'. Em automático, o Principal o carrega e o Revisor não.
-function visionMode(model: any,settings: any,role='main'): 'gpu'|'cpu'|'off' {
+// extra: argumentos digitados da função (no Principal, os do perfil). --no-mmproj-offload neles põe o leitor na CPU.
+function visionMode(model: any,settings: any,role='main',extra: any=role==='main'?settings?.extraArgs:''): 'gpu'|'cpu'|'off' {
   if(!model?.projector)return 'off';
   const value=String(settings?.vision??'').trim();
-  return value==='off'?'off':value==='cpu'?'cpu':value==='on'||role==='main'?'gpu':'off';
+  if(value==='off'||!value&&role!=='main')return 'off';
+  return value==='cpu'||visionOnCpu(extra)?'cpu':'gpu';
 }
-function visionArgs(model: any,settings: any,role='main'): string[] {
-  const mode=visionMode(model,settings,role);
-  return mode==='off'?[]:['--mmproj',model.projector,...(mode==='cpu'?['--no-mmproj-offload']:[])];
+function visionArgs(model: any,settings: any,role='main',extra?: any): string[] {
+  const typed=extra===undefined&&role==='main'?settings?.extraArgs:extra,mode=visionMode(model,settings,role,typed);
+  return mode==='off'?[]:['--mmproj',model.projector,...(mode==='cpu'&&!visionOnCpu(typed)?['--no-mmproj-offload']:[])];
 }
 // Argumentos do llama.cpp. mode: 'server' | 'cli' | 'fit' (llama-fit-params aceita só as opções comuns).
 function llamaArgs(settings: any,mode='server') {

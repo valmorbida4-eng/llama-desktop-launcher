@@ -42,4 +42,21 @@ function createStarts(changed: () => void=()=>{}) {
     cancelAll:()=>{for(const start of pending.values())start.controller.abort();}};
 }
 
-module.exports={createStarts,untilAborted};
+// Motor que recebeu a ordem de parar e ainda não saiu: o próximo início espera a saída em vez de tomá-lo por modelo pronto.
+function createClosing(hasExited: (child: any) => boolean,waitExit: (child: any,ms?: number) => Promise<void>) {
+  const children=new Map<string,any>(),stops=new Map<string,number>();
+  return {
+    stop(role: string,child: any){stops.set(role,(stops.get(role)||0)+1);if(child)children.set(role,child);},
+    // current: o processo que a função ainda tem. Parar de novo durante a espera cancela o início.
+    async wait(role: string,current: () => any) {
+      const child=children.get(role),count=stops.get(role);
+      if(!child||child!==current()){children.delete(role);return;}
+      await waitExit(child);
+      if(stops.get(role)!==count)throw Error('Início cancelado.');
+      if(!hasExited(child))throw Error('O modelo anterior ainda está encerrando. Aguarde alguns segundos e inicie de novo.');
+      children.delete(role);
+    },
+  };
+}
+
+module.exports={createStarts,createClosing,untilAborted};

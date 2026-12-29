@@ -60,3 +60,15 @@ test('conta de memória: o leitor pesa na placa, na RAM ou em lugar nenhum', asy
   measured.devices[0].free = measured.devices[0].budget = 6000;
   assert.match((await main('cpu')).text, /RAM: pede até 0,9 GB/); assert.doesNotMatch((await main('off')).text, /0,9 GB/);
 });
+
+test('--no-mmproj-offload nos extras vale como leitor na CPU e não combina com "Ligada na GPU"', () => {
+  const extraArgs = '--no-mmproj-offload', count = a => a.filter(x => x === extraArgs).length;
+  assert.equal(params.visionMode(model, { extraArgs }), 'cpu'); assert.equal(params.visionMode(model, { extraArgs, vision: 'off' }), 'off');
+  for (const vision of ['', 'cpu']) assert.equal(count(core.argsForModel(model, { ...core.defaults, vision, extraArgs }, 'server', 8080)), 1);
+  assert.throws(() => params.validateParams({ vision: 'on', extraArgs }, { engine: 'llamacpp' }), /Ligada na GPU.*--no-mmproj-offload/);
+  params.validateParams({ vision: 'cpu', extraArgs }, { engine: 'llamacpp' }); params.validateParams({ extraArgs }, { engine: 'llamacpp' });
+  // No Revisor valem os extras do card, não os do perfil.
+  assert.equal(params.visionMode(model, { vision: 'on', extraArgs }, 'reviewer'), 'gpu');
+  assert.equal(params.visionMode(model, { vision: 'on' }, 'reviewer', extraArgs), 'cpu'); assert.equal(params.visionMode(model, {}, 'reviewer', extraArgs), 'off');
+  assert.equal(count(review.serverArgs(model, { device: 'CUDA0', extraArgs }, 8081, { vision: 'on' })), 1);
+});

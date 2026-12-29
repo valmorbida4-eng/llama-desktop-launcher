@@ -76,7 +76,7 @@ const review=require('./reviewer');
 const roleEngines=require('./role_engines');
 const combos=require('./combinations');
 const {createPlanner}=require('./admission');
-const {createStarts,untilAborted}=require('./starts');
+const {createStarts,createClosing,untilAborted}=require('./starts');
 const {createRoleStatus}=require('./role_status');
 // API local de controle (DepTriagem): desligada por padrão; liga só pelas Configurações.
 let controlServer: any=null,controlError: string | null=null;
@@ -123,6 +123,7 @@ function originRole(role: any): OriginRole {if(!ORIGIN_ROLES.includes(role))thro
 // Papéis com início pendente (checagem de memória, fila ou carga): chat, decider, reviewer e conversation.
 const starts=createStarts(()=>send('control-changed',null));
 const roleStatus=createRoleStatus();
+const closing=createClosing(hasExited,waitExit);
 // Início de uma função com a situação registrada: erro fica no selo (vermelho); cancelar não é falha.
 async function startRole<T>(role: OriginRole,task: (signal: AbortSignal)=>Promise<T>): Promise<T> {
   if(!starts.has(role))roleStatus.starting(role);
@@ -759,6 +760,7 @@ handleWithModels('launch',async(e,modelPath,settings,options: {host?: string; pa
 // persist:false (API de controle) não grava endereço nem sessões escolhidos na tela. keepHost: o endereço gravado está fora do
 // ar (Tailscale desligado, por exemplo) e este início usa outro só desta vez.
 async function startServer(modelPath: string,settings: any,options: {host?: string; parallel?: number; openBrowser?: boolean; persist?: boolean; keepHost?: boolean}={}) {
+  await closing.wait('chat',()=>server);
   if(!(server&&active)) {
     if(serverBusy()||chatBusy()||tuneAbort||engineBusy)throw Error('Pare a execução atual antes de iniciar outra.');
     const model=selectedModel(modelPath);requireGenerative(model);
@@ -862,7 +864,7 @@ function stopContainer(name: string | null=serverContainer) {
   if(!name)return;
   try{const command=engines.stopCommand({containerName:name});spawn(command.file,command.args,{windowsHide:true,stdio:'ignore'}).on('error',()=>{});}catch{}
 }
-function stopServer(): Promise<void> {if(serverBusy())roleStatus.stopRequested('chat');const pending=starts.cancel('chat');shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;stopContainer();server?.kill();stopApiOrigin('chat');return pending;}
+function stopServer(): Promise<void> {closing.stop('chat',server);if(serverBusy())roleStatus.stopRequested('chat');const pending=starts.cancel('chat');shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;stopContainer();server?.kill();stopApiOrigin('chat');return pending;}
 ipcMain.handle('stop',e=>{validateSender(e);stopServer();return true;});
 function deciderLogText(text: string) {deciderLog.append(text);send('decider-log',text);}
 ipcMain.handle('decider-devices',async(e,role='decider')=>{validateSender(e);if(role==='main')return (await llamaDevices(configuration.engineDir))||[];if(!roleEngines.ROLES.includes(role))throw Error('Papel inválido.');return (await llamaDevices(roleEngineDir(role)))||[];});
@@ -879,6 +881,7 @@ ipcMain.handle('set-role-engine',(e,role,dir)=>{
 });
 handleWithModels('decider-start',async(e,modelPath,options: any={})=>{validateSender(e);return startDecider(modelPath,options);});
 async function startDecider(modelPath: string,options: any={},persist=true) {
+  await closing.wait('decider',()=>deciderProcess);
   if(deciderBusy())throw Error('O decisor já está em execução.');
   if(tuneAbort)throw Error('Aguarde o fim do teste de desempenho.');
   if(!llamaReady())throw Error('Instale ou selecione o llama.cpp primeiro.');
@@ -921,7 +924,7 @@ async function launchDecider(model: any,opts: any,access: any,persist: boolean,s
   } catch(error) {deciderLogText(`\n[launcher] Falha ao iniciar o decisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);
     const hint=signal.aborted?'':decisions.loadHint(deciderLog.text(),roleEngines.describe(dir).release||(roleEngines.samePath(dir,configuration.engineDir)?configuration.engineVersion:''));throw hint?Error(hint):signal.aborted?error:engineDevices.withReason(error,deciderLog.text());}
 }
-function stopDecider(): Promise<void> {if(deciderBusy())roleStatus.stopRequested('decider');const pending=starts.cancel('decider');deciderProcess?.kill();stopApiOrigin('decider');return pending;}
+function stopDecider(): Promise<void> {closing.stop('decider',deciderProcess);if(deciderBusy())roleStatus.stopRequested('decider');const pending=starts.cancel('decider');deciderProcess?.kill();stopApiOrigin('decider');return pending;}
 ipcMain.handle('decider-stop',e=>{validateSender(e);stopDecider();return true;});
 ipcMain.handle('copy-decider-endpoint',e=>{validateSender(e);if(!deciderActive)throw Error('Inicie o decisor primeiro.');clipboard.writeText(deciderActive.endpoint);return deciderActive.endpoint;});
 // Teste da tela: o renderer não acessa a rede (CSP), então o pedido sai daqui, com a chave quando na rede.
@@ -942,6 +945,7 @@ ipcMain.handle('decider-test',async(e,input)=>{
 function reviewerLogText(text: string) {reviewerLog.append(text);send('reviewer-log',text);}
 function requireLlamaReady() {if(!llamaReady())throw Error('Instale ou selecione o llama.cpp primeiro.');}
 async function startReviewer(modelPath: string,options: any={},persist=true) {
+  await closing.wait('reviewer',()=>reviewerProcess);
   if(reviewerBusy())throw Error('O revisor já está em execução.');
   if(tuneAbort)throw Error('Aguarde o fim do teste de desempenho.');
   const model=selectedModel(modelPath);review.requireModel(model);if(model.engine==='llamacpp')requireLlamaReady();
@@ -994,7 +998,7 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
     startGuard();
   } catch(error) {reviewerLogText(`\n[launcher] Falha ao iniciar o revisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw signal.aborted?error:engineDevices.withReason(error,reviewerLog.text());}
 }
-function stopReviewer(): Promise<void> {if(reviewerBusy())roleStatus.stopRequested('reviewer');const pending=starts.cancel('reviewer');reviewerProcess?.kill();stopApiOrigin('reviewer');return pending;}
+function stopReviewer(): Promise<void> {closing.stop('reviewer',reviewerProcess);if(reviewerBusy())roleStatus.stopRequested('reviewer');const pending=starts.cancel('reviewer');reviewerProcess?.kill();stopApiOrigin('reviewer');return pending;}
 handleWithModels('reviewer-start',(e,modelPath,options: any={})=>{validateSender(e);return startReviewer(modelPath,options);});
 ipcMain.handle('reviewer-stop',e=>{validateSender(e);stopReviewer();return true;});
 
@@ -1730,6 +1734,7 @@ async function controlStart(role: string,model: any,options: any={}) {
   // Já rodando: opções novas não mudam o modelo carregado, então o pedido é recusado em vez de ignorado.
   const changed=Object.keys(options).length>0,same=(a: any)=>{if(changed&&a)throw controlConflict('Este papel já está em execução. Pare-o antes de iniciar com outras opções.');};
   try {
+    await closing.wait(role,()=>role==='reviewer'?reviewerProcess:role==='decider'?deciderProcess:server);
     if(role==='reviewer') {
       if(reviewerActive?.modelPath===model.path&&reviewerActive.host===control.HOST){same(reviewerActive);return;}
       if(reviewerBusy())throw controlConflict(reviewerActive?'O revisor já está em execução com outro modelo ou na rede. Pare-o antes.':'O revisor está iniciando.');
