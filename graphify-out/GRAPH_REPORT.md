@@ -1,7 +1,7 @@
 # Graph Report - wt-placa  (2026-12-29)
 
 ## Corpus Check
-- 645 files · ~809,009 words
+- 645 files · ~809,240 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 77 file(s) not represented in the graph (top: .jsonl 57, (none) 11, .toml 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ef8a70a0`
+- Built from commit: `552ce769`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -2657,9 +2657,9 @@ Nodes (5): checkCtx(), ctxTeste(), exCtx(), expedicao(), registros()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Task 4: IPC no processo principal` connect `Task 4: IPC no processo principal` to `audio.ts`, `combinations.ts`, `v0470.test.js`, `role_engines.ts`, `re`?**
-  _High betweenness centrality (0.094) - this node is a cross-community bridge._
-- **Why does `Task 7: Cartões, Monitor e terminal na tela` connect `Task 7: Cartões, Monitor e terminal na tela` to `api_origin.ts`, `fillReviewer`, `Origens por função: Principal, Revisor e Decisor por API`, `send`, `Guia de integração — Llama Desktop Launcher`, `createPlanner`?**
   _High betweenness centrality (0.091) - this node is a cross-community bridge._
+- **Why does `Task 7: Cartões, Monitor e terminal na tela` connect `Task 7: Cartões, Monitor e terminal na tela` to `api_origin.ts`, `fillReviewer`, `Origens por função: Principal, Revisor e Decisor por API`, `send`, `Guia de integração — Llama Desktop Launcher`, `createPlanner`?**
+  _High betweenness centrality (0.089) - this node is a cross-community bridge._
 - **What connects `fs`, `path`, `os` to the rest of the system?**
   _2455 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `RendererApi` be split into smaller, more focused modules?**
