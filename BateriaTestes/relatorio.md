@@ -1,5 +1,7 @@
 # Relatório geral — bateria de testes dos modelos locais
 
+> Primeira rodada, só na RX 6600. As conclusões com todas as máquinas estão em [resultados/README.md](resultados/README.md).
+
 Data: 26/11/2026 · Máquina: RX 6600 8 GB + Ryzen 5 PRO 4650G, 32 GB DDR4.
 
 ## Método

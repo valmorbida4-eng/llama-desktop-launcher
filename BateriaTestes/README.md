@@ -31,7 +31,7 @@ $env:MODELOS='C:\models\a.gguf;C:\models\b.gguf'; node .\BateriaTestes\rodar-tod
 ```
 
 Os resultados vão para `BateriaTestes\resultados\`. `CONTEXTO` muda o contexto (padrão 12288) e `MOTOR=<pasta>` força outro llama.cpp.
-O relatório comparativo está em `relatorio.md`.
+As conclusões e o índice de todas as máquinas estão em [resultados/README.md](resultados/README.md). O `relatorio.md` é o primeiro relatório, só da RX 6600.
 
 Para testar uma máquina nova do zero e registrar os resultados, siga `GUIA-NOVA-MAQUINA.md`.
 

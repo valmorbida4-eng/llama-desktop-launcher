@@ -5,7 +5,7 @@ Vale para Linux e Windows. Os limites oficiais estão em `LIMITES.md`; os detalh
 ## 1. Preparar
 
 ```bash
-git clone -b resultados-testes https://github.com/valmorbida4-eng/llama-desktop-launcher.git launcher-testes
+git clone https://github.com/valmorbida4-eng/llama-desktop-launcher.git launcher-testes
 cd launcher-testes/BateriaTestes
 node --version      # 18 ou mais novo
 python3 --version   # usado nos testes de código e SQL
@@ -107,13 +107,13 @@ Escreva o que foi medido. O que não rodou fica como "não testado", com o motiv
 ## 6. Subir para o GitHub
 
 ```bash
-git fetch origin && git rebase origin/resultados-testes
+git fetch origin && git switch -c resultados/<maquina> origin/main
 git add BateriaTestes/resultados/<maquina>
 git diff --cached | grep -n -i -E "$(hostname)|$(whoami)|([0-9]{1,3}\.){3}[0-9]{1,3}|api[_-]?key|token=|bearer " # revise cada linha achada
 git commit -m "BateriaTestes: <modelos> (<maquina>)"
-git push origin HEAD:resultados-testes
+git push -u origin HEAD   # depois abra um PR para a main
 ```
 
 - O repositório é público: nada de nome, e-mail, hostname, IP, caminho pessoal ou chave. Confira também os logs. Documentos reais nunca vão para lá.
 - Grave só na pasta da sua máquina, para não colidir com as outras sessões.
-- Sem force-push. Se o push for recusado, repita o `fetch` e o `rebase`.
+- Sem force-push. Os resultados entram na `main` por PR.

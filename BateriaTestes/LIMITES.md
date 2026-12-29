@@ -10,7 +10,7 @@ Valem para todas as máquinas, para que os resultados possam ser comparados. For
 | Tempo por pergunta na v2 longa | **300 s** | `TIMEOUT_S=300 NIVEL=longa CTX_LONGO=16k,24k` |
 | Pergunta que estoura o tempo | Conta como erro por tempo, não como resposta errada | É o comportamento padrão das baterias. |
 | Modelo que pensa demais | Se estourar o tempo em várias perguntas, repita só essas com menos raciocínio e registre as duas medidas | No Strata, use `"reasoning_effort": "low"` na config do modelo. No llama.cpp, use `--reasoning-budget`, ou `chat_template_kwargs` com `reasoning_effort` ou `enable_thinking`. |
-| Versões das baterias | As desta branch, sem modificar | v1: `bateria-testes.js`. v2: `v2/bateria-v2.js`. O caminho do Python pode ser trocado com `PYTHON_EXE`. |
+| Versões das baterias | As desta pasta, sem modificar | v1: `bateria-testes.js`. v2: `v2/bateria-v2.js`. O caminho do Python pode ser trocado com `PYTHON_EXE`. |
 | Ambiente | Docker e WSL desligados, e só o modelo testado carregado | Com o WSL ligado, a RX 6600 perde ~10 GB de RAM e até 50% de velocidade. |
 
 ## Servidores sem `/props` (Strata, LM Studio)
