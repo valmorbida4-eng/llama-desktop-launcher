@@ -116,7 +116,7 @@ test('DuckDuckGo: com a página HTML recusada, usa a API de respostas rápidas',
   assert.deepEqual(r.map(x=>x.url),['https://pt.wikipedia.org/wiki/Llama.cpp','https://github.com/ggml-org/llama.cpp','https://duckduckgo.com/GGUF','https://duckduckgo.com/Vulkan']);
   assert.equal(r[2].title,'GGUF');assert.equal(urls.length,2);
   const empty=async(url)=>new URL(url).hostname==='api.duckduckgo.com'?{status:202,headers:{},body:Buffer.alloc(0),url}:{status:202,headers:{},body:Buffer.from('anomaly'),url};
-  await assert.rejects(web.search('qualquer',{config:web.normalizeWebConfig({}),fetcher:empty}),/Brave Search \(chave grátis\) ou o SearXNG/);
+  await assert.rejects(web.search('qualquer',{config:web.normalizeWebConfig({}),fetcher:empty}),/Brave Search \(com chave; pede cartão\) ou o SearXNG/);
 });
 
 test('Configurações tem a seção Pesquisa na web com as três fontes',()=>{
