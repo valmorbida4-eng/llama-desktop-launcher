@@ -89,6 +89,9 @@ function renderParams(s: ParameterSchema){
     auto.onchange=()=>{if(!auto.checked&&f.key==='effort'&&!control.value)(control as HTMLSelectElement).selectedIndex=1;if(!auto.checked&&control instanceof HTMLInputElement&&!control.value&&f.auto&&/^[\d.]+$/.test(f.auto.value))control.value=f.auto.value;sync();paramsChanged();};
     control.addEventListener('change',()=>paramsChanged());
     sync();box.append(head,control,note);
+    const absent=f.key==='device'&&s.engine==='llamacpp'?missingDevices(value,(f.options||[]).filter(o=>o!=='none')):[];
+    if(absent.length){const warn=document.createElement('div');warn.className='resources tight';warn.setAttribute('role','status');const use=document.createElement('button');use.type='button';use.className='secondary small';use.textContent='Usar Automático';
+      use.onclick=()=>{auto.checked=true;control.value='';sync();warn.remove();paramsChanged();};warn.append(missingDeviceText(absent)+' ',use);box.append(warn);}
     let group=byGroup.get(f.group);if(!group){const set=document.createElement('fieldset');set.className='param-group';const legend=document.createElement('legend');legend.textContent=f.group;const grid=document.createElement('div');grid.className='fields';set.append(legend,grid);groups.append(set);byGroup.set(f.group,grid);group=grid;}
     group.append(box);
   }
@@ -158,6 +161,7 @@ function engineOptionsFor(m: any){
   return list.map(e=>{const o=option(e.dir,`${e.keyLabel||e.label}${e.release?` · ${e.release}`:''}${m&&snapshot?.config?.engineProfiles?.[m.path]?.[e.key]?' · perfil salvo':m?' · ajuste padrão':''}${m&&e.dir===modelEngineDir(m)?' · motor do modelo':''}`);o.title=`${e.label} · ${e.dir}`;return o;});
 }
 function fillEngineSelects(){
+  showMainDevice();
   const s=snapshot;if(!s)return;
   const main=$('main-engine'),m=selected(),llama=(m?.engine||'llamacpp')==='llamacpp';
   // Pasta do principal sem llama-server (apagada, antivírus): mostra o aviso e deixa escolher outro motor instalado.
@@ -480,15 +484,36 @@ window.llama.onChatStopped(result=>{chatBadge(false);chatWrite(`\n[Conversa ence
 // Cada papel pode usar outro motor llama.cpp: a lista de dispositivos é a do motor de cada um.
 type EngineDevice={name: string; description: string; totalMiB: number; freeMiB: number; integrated?: boolean};
 type Role='reviewer'|'decider';
-const roleDevices: Record<Role,{dir: string; list: EngineDevice[] | null; loading: boolean}>={reviewer:{dir:'',list:null,loading:false},decider:{dir:'',list:null,loading:false}};
+const roleDevices: Record<Role|'main',{dir: string; list: EngineDevice[] | null; loading: boolean}>={main:{dir:'',list:null,loading:false},reviewer:{dir:'',list:null,loading:false},decider:{dir:'',list:null,loading:false}};
 function roleEngineDir(s: any,role: Role){return String(s?.roleEngines?.[role]?.dir||s?.config?.engineDir||'');}
-function loadRoleDevices(s: any,role: Role){
-  const dir=roleEngineDir(s,role),entry=roleDevices[role];
+// Placas do perfil que o motor não tem. Sem a lista do motor, nada a dizer (mesma regra de engine_devices.ts).
+function missingDevices(wanted: any,names: string[]){
+  const have=names.map(n=>n.toLowerCase());if(!have.length)return [];
+  return [...new Set(String(wanted||'').split(',').map(n=>n.trim()).filter(n=>n&&!/^(none|cpu)$/i.test(n)&&!have.includes(n.toLowerCase())))];
+}
+function missingDeviceText(names: string[]){return `${names.length>1?'Os dispositivos':'O dispositivo'} ${names.join(', ')} do perfil não ${names.length>1?'existem':'existe'} neste motor. O modelo não inicia assim.`;}
+// Aviso da tela Llama: o perfil só muda se a pessoa clicar em Usar Automático.
+function showMainDevice(){
+  const s=snapshot,m=selected(),box=$('main-device-warning'),llama=!!m&&(m.engine||'llamacpp')==='llamacpp';
+  if(s&&llama)loadRoleDevices(s,'main');
+  const names=llama?missingDevices(savedProfileFor(m,mainEngineDir())?.device,(roleDevices.main.list||[]).map(d=>d.name)):[];
+  box.hidden=!names.length||isRemoteOrigin(s,'main');if(names.length)$('main-device-warning-text').textContent=missingDeviceText(names);
+}
+$('main-device-auto').onclick=async()=>{
+  const m=selected(),dir=mainEngineDir();if(!m)return;$('main-device-auto').disabled=true;
+  try{const fresh=await window.llama.state(),saved=fresh.config.engineProfiles?.[m.path]?.[profileKeyFor(m,dir)];if(!saved)return;
+    snapshot.config=(await window.llama.saveProfile(m.path,{...normalized(saved),device:''},dir)).config;
+    if(selectedSettingsModel()?.path===m.path&&settingsEngineDir()===dir){values={...settings(),device:''};if(schema)renderParams(schema);}
+    fillEngineSelects();message('Dispositivo em Automático no perfil deste modelo.');
+  }catch(e){message(e.message,true);}finally{$('main-device-auto').disabled=false;}
+};
+function loadRoleDevices(s: any,role: Role|'main'){
+  const dir=role==='main'?String(s.config?.engineDir||''):roleEngineDir(s,role),entry=roleDevices[role];
   if(entry.dir!==dir){entry.dir=dir;entry.list=null;}
   if(entry.list||entry.loading||!s.engineReady)return;
   entry.loading=true;
   window.llama.deciderDevices(role).then(list=>{if(entry.dir===dir)entry.list=list||[];}).catch(()=>{if(entry.dir===dir)entry.list=[];})
-    .finally(()=>{entry.loading=false;if(snapshot){fillDecider(snapshot);fillReviewer(snapshot);}});
+    .finally(()=>{entry.loading=false;if(role==='main'){showMainDevice();return;}if(snapshot){fillDecider(snapshot);fillReviewer(snapshot);}});
 }
 // "Mesmo do principal" e os outros motores já baixados (cada download fica na própria pasta).
 function fillRoleEngine(s: any,role: Role,running: boolean){
@@ -647,7 +672,7 @@ function fillDecider(s: any){
   const deviceSelect=$('decider-device'),wanted=deviceSelect.dataset.ready?deviceSelect.value:String(cfg.device||'');deviceSelect.dataset.ready='1';
   fillRoleEngine(s,'decider',running);loadRoleDevices(s,'decider');
   deviceSelect.replaceChildren(...deviceOptions('decider'));
-  if(wanted&&![...deviceSelect.options].some(o=>o.value===wanted))deviceSelect.append(option(wanted,wanted));deviceSelect.value=d.active?.device??wanted;
+  if(wanted&&![...deviceSelect.options].some(o=>o.value===wanted))deviceSelect.append(option(wanted,roleDevices.decider.list?.length?`${wanted} — não existe neste motor`:wanted));deviceSelect.value=d.active?.device??wanted;
   if(!$('decider-context').value||d.active)$('decider-context').value=d.active?.context||cfg.context||'4096';
   const hostSelect=$('decider-host'),host=d.active?.host||hostSelect.value||cfg.host||'127.0.0.1';
   hostSelect.replaceChildren(...(s.accessOptions||[]).map((x: any)=>option(x.host,x.name)));hostSelect.value=(s.accessOptions||[]).some((x: any)=>x.host===host)?host:'127.0.0.1';
@@ -728,7 +753,7 @@ function fillReviewer(s: any){
   const deviceSelect=$('reviewer-device'),wanted=deviceSelect.dataset.ready?deviceSelect.value:String(cfg.device||'');deviceSelect.dataset.ready='1';
   fillRoleEngine(s,'reviewer',running);loadRoleDevices(s,'reviewer');
   deviceSelect.replaceChildren(...deviceOptions('reviewer'));
-  if(wanted&&![...deviceSelect.options].some(o=>o.value===wanted))deviceSelect.append(option(wanted,wanted));deviceSelect.value=wanted;
+  if(wanted&&![...deviceSelect.options].some(o=>o.value===wanted))deviceSelect.append(option(wanted,roleDevices.reviewer.list?.length?`${wanted} — não existe neste motor`:wanted));deviceSelect.value=wanted;
   if(!$('reviewer-context').value||r.active)$('reviewer-context').value=r.active?.context||cfg.context||'8192';
   if(!$('reviewer-fit').dataset.ready||r.active){const src=r.active?.requested||r.active||cfg;$('reviewer-fit').value=src.fit||'off';$('reviewer-cpumoe').value=src.cpuMoe||'';$('reviewer-moecache').value=src.moeCacheMib||'';$('reviewer-extra').value=src.extraArgs||'';$('reviewer-fit').dataset.ready='1';}
   const hostSelect=$('reviewer-host'),host=r.active?.host||(hostSelect.dataset.ready?hostSelect.value:cfg.host)||'127.0.0.1';

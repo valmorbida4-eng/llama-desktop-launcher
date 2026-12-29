@@ -9,6 +9,7 @@ const core=require('./core');
 const resources=require('./resources');
 const decisions=require('./decider');
 const review=require('./reviewer');
+const engineDevices=require('./engine_devices');
 const {modelInfo: readModelInfo}=require('./model_info');
 
 // Cache de especialistas do revisor: folga na placa, menor cache oferecido e passo do arredondamento (MiB).
@@ -54,6 +55,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
   // Principal, conversa e CLI com outro modelo do launcher já carregado.
   async function main(model: any,settings: any,measured: any,signal?: AbortSignal,mode='server') {
     if((model.engine||'llamacpp')!=='llamacpp')return {settings,result:resources.assess([resources.unknownNeed('a estimativa existe só para o llama.cpp')],measured)};
+    engineDevices.check(settings.device,measured.devices);
     const target=resources.adjustedTarget(settings,measured,sizeMiB(model.projector));
     const effective=target===null?settings:{...settings,fitTarget:String(target)};
     let plan: string[]|null=null;
@@ -72,6 +74,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
   }
 
   async function decider(model: any,options: any,measured: any,signal?: AbortSignal,dir?: string) {
+    engineDevices.check(options.device,measured.devices);
     return resources.assess([await need(model,[...decisions.memoryArgs(options),'-fit','off'],measured,{projector:true,signal,dir})],measured);
   }
 
