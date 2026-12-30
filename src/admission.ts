@@ -45,9 +45,13 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
     if(rows){prints.set(key,rows);if(prints.size>300)prints.delete(prints.keys().next().value);}
     return rows;
   }
-  async function need(model: any,args: string[],measured: any,{projector=false,draft=null,signal,env,dir}: any={}) {
+  async function need(model: any,args: string[],measured: any,{vision='off',draft=null,signal,env,dir}: any={}) {
     const rows=await print(model,args,{signal,env,dir});
-    return resources.needOf(rows,measured.devices,{file:(model.size||0)/resources.MIB,projector:(projector?sizeMiB(model.projector):0)+sizeMiB(draft)});
+    const base={file:(model.size||0)/resources.MIB},reader=vision==='off'?0:sizeMiB(model.projector);
+    // Leitor de imagens na CPU ocupa RAM; o rascunho continua junto do modelo.
+    if(vision!=='cpu')return resources.needOf(rows,measured.devices,{...base,projector:reader+sizeMiB(draft)});
+    const needed=resources.needOf(rows,measured.devices,{...base,projector:sizeMiB(draft)});
+    return {...needed,ram:needed.ram+reader};
   }
   // Ajustes do principal sem o que o -fit decide, para repetir o plano dele no --fit-print.
   const fixedArgs=(settings: any)=>params.llamaArgs({...settings,context:'',fitCtx:'',fitTarget:'',gpuLayers:'',tensorSplit:''},'fit');
@@ -56,7 +60,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
   async function main(model: any,settings: any,measured: any,signal?: AbortSignal,mode='server') {
     if((model.engine||'llamacpp')!=='llamacpp')return {settings,result:resources.assess([resources.unknownNeed('a estimativa existe só para o llama.cpp')],measured)};
     engineDevices.check(settings.device,measured.devices);
-    const target=resources.adjustedTarget(settings,measured,sizeMiB(model.projector));
+    const vision=params.visionMode(model,settings),target=resources.adjustedTarget(settings,measured,vision==='gpu'?sizeMiB(model.projector):0);
     const effective=target===null?settings:{...settings,fitTarget:String(target)};
     let plan: string[]|null=null;
     const layers=String(settings.gpuLayers||'');
@@ -68,20 +72,20 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
       plan=['-c',String(fit.ctx),'-ngl',fit.ngl==='all'?'999':fit.ngl,...(fit.ts?['-ts',fit.ts]:[]),...(fit.ot?['-ot',fit.ot]:[])];
     }catch(error){if(signal?.aborted)throw error;}
     const needed=plan
-      ?await need(model,[...fixedArgs(effective),...plan,'-fit','off'],measured,{projector:true,signal,env:params.llamaEnv(effective)})
+      ?await need(model,[...fixedArgs(effective),...plan,'-fit','off'],measured,{vision,signal,env:params.llamaEnv(effective)})
       :resources.unknownNeed('o llama-fit-params não calculou o ajuste deste modelo');
     return {settings:effective,result:resources.assess([needed],measured)};
   }
 
   async function decider(model: any,options: any,measured: any,signal?: AbortSignal,dir?: string) {
     engineDevices.check(options.device,measured.devices);
-    return resources.assess([await need(model,[...decisions.memoryArgs(options),'-fit','off'],measured,{projector:true,signal,dir})],measured);
+    return resources.assess([await need(model,[...decisions.memoryArgs(options),'-fit','off'],measured,{vision:'gpu',signal,dir})],measured);
   }
 
   // Com o -fit ligado, a conta é a do plano que ele escolheria; o --fit-print sozinho conta o modelo inteiro na placa.
   async function reviewerNeed(model: any,options: any,profile: any,measured: any,{signal,dir=engineDir()}: any) {
-    const draft=review.draftFile(options);
-    if(options.fit!=='on'||options.device==='cpu'||options.cpuMoe||options.moeCacheMib)return need(model,review.memoryArgs(options,profile),measured,{draft,signal,dir});
+    const draft=review.draftFile(options),vision=params.visionMode(model,profile,'reviewer');
+    if(options.fit!=='on'||options.device==='cpu'||options.cpuMoe||options.moeCacheMib)return need(model,review.memoryArgs(options,profile),measured,{draft,vision,signal,dir});
     let plan: any=null;
     try{
       const file=path.join(dir,process.platform==='win32'?'llama-fit-params.exe':'llama-fit-params');
@@ -96,7 +100,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
       if(again&&again.ngl!=='0')hint=`nenhuma camada coube na GPU; com --no-op-offload nos argumentos extras caberiam ${again.ngl==='all'?'todas':again.ngl}: teste qual é mais rápido`;
     }catch(error){if(signal?.aborted)throw error;}
     // spilled: o plano deixa tensores na CPU (num MoE, os especialistas).
-    return plan?{...await need(model,review.plannedArgs(options,profile,plan),measured,{draft,signal,dir}),spilled:/=CPU/i.test(plan.ot||''),hint}
+    return plan?{...await need(model,review.plannedArgs(options,profile,plan),measured,{draft,vision,signal,dir}),spilled:/=CPU/i.test(plan.ot||''),hint}
       :resources.unknownNeed('o llama-fit-params não calculou o ajuste deste modelo');
   }
   async function reviewerOptions(model: any,options: any,profile: any,measured: any,signal?: AbortSignal,dir?: string) {
@@ -106,7 +110,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
     const estimate=async(device: string)=>{
       const kind=device==='cpu'?'cpu':measured.devices.find((d: any)=>d.name===device)?.kind;
       if(!kind)throw Error(`O motor não encontrou o dispositivo ${device}.`);
-      const fitTarget=wanted.fit==='on'&&kind!=='cpu'?resources.adjustedTarget({device},measured):null;
+      const fitTarget=wanted.fit==='on'&&kind!=='cpu'?resources.adjustedTarget({device},measured,params.visionMode(model,profile,'reviewer')==='gpu'?sizeMiB(model.projector):0):null;
       const placed={device,fit:wanted.fit,cpuMoe:wanted.cpuMoe,moeCacheMib:wanted.moeCacheMib,...(fitTarget===null?{}:{fitTarget})};
       return {device,kind,placed,need:await reviewerNeed(model,{...wanted,...placed},profile,measured,{signal,dir})};
     };
@@ -122,7 +126,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
     const card=measured.devices.filter((d: any)=>d.kind==='dedicated'&&d.free!==null&&/^CUDA/i.test(d.name)).sort((a: any,b: any)=>b.free-a.free)[0];
     if(!card||!(modelInfo(model)?.expertCount>0)||!await supportsMoeCache(dir))return null;
     const placed={device:card.name,fit:'off',cpuMoe:'999',moeCacheMib:''};
-    const needed=await need(model,review.memoryArgs({...wanted,...placed},profile),measured,{draft:review.draftFile(wanted),signal,dir});
+    const needed=await need(model,review.memoryArgs({...wanted,...placed},profile),measured,{draft:review.draftFile(wanted),vision:params.visionMode(model,profile,'reviewer'),signal,dir});
     if(needed.unknown||needed.vram[card.name]===undefined)return null;
     const room=Math.min(card.free-needed.vram[card.name]-MOE_CACHE.margin,(model.size||0)/resources.MIB);
     const cache=Math.floor(room/MOE_CACHE.step)*MOE_CACHE.step;
@@ -132,7 +136,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
   // O modelo inteiro cabe em alguma placa dedicada? Só consulta o --fit-print, que é rápido.
   async function fitsWhole(model: any,wanted: any,profile: any,measured: any,signal?: AbortSignal,dir?: string) {
     for(const card of measured.devices)if(card.kind==='dedicated') {
-      const needed=await need(model,review.memoryArgs({...wanted,device:card.name,fit:'off'},profile),measured,{draft:review.draftFile(wanted),signal,dir});
+      const needed=await need(model,review.memoryArgs({...wanted,device:card.name,fit:'off'},profile),measured,{draft:review.draftFile(wanted),vision:params.visionMode(model,profile,'reviewer'),signal,dir});
       if(['ok','tight'].includes(resources.assess([needed],measured).level))return true;
     }
     return false;
@@ -188,8 +192,8 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
         if(whole) {
           // Contexto automático cresce até o orçamento do -fit: reserva esse teto.
           if(!profile.context)for(const name of Object.keys(needed.vram))needed.vram[name]=measured.devices.find((d: any)=>d.name===name).budget-margin;
-          const projector=sizeMiB(model.projector),first=Object.keys(needed.vram)[0];
-          if(first)needed.vram[first]+=projector;else needed.ram+=projector;
+          const vision=params.visionMode(model,profile),projector=vision==='off'?0:sizeMiB(model.projector),first=Object.keys(needed.vram)[0];
+          if(first&&vision==='gpu')needed.vram[first]+=projector;else needed.ram+=projector;
           mains.push({...base,need:needed});
         }
       }
@@ -203,7 +207,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
     const shared=measured.devices.find((d: any)=>d.kind==='shared')?.name||'cpu';
     for(const [rank,model] of decisionModels.entries()) {
       const small=decisions.runsWellOnCpu(model),deciderDevice=small?'cpu':shared;
-      const needed=await need(model,[...decisions.memoryArgs({...decisions.DEFAULTS,device:deciderDevice}),'-fit','off'],measured,{projector:true});
+      const needed=await need(model,[...decisions.memoryArgs({...decisions.DEFAULTS,device:deciderDevice}),'-fit','off'],measured,{vision:'gpu'});
       if(!needed.unknown)deciders.push({path:model.path,name:model.name,device:deciderDevice,small,rank,need:needed});
     }
     const best=resources.suggestTrio({mains,reviewers,deciders,snapshot:measured});

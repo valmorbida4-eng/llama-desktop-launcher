@@ -44,10 +44,36 @@ function setArg(args: string[],key: string,value: string,distribution: string): 
   return [...out,flags[0],value];
 }
 const filled=(v: unknown)=>String(v??'').trim()!=='';
-function changes(settings: any) {return Object.keys(ARG_FIELDS).some(key=>filled(settings?.[key]))||filled(settings?.strataEnv);}
+function changes(settings: any) {return Object.keys(ARG_FIELDS).some(key=>filled(settings?.[key]))||filled(settings?.strataEnv)||filled(settings?.strataVision);}
+// Leitor de imagens da configuração: a seção "vision" (Strata e PolyStrata) ou, no Hy4-Flash, só --vision <arquivo> nos args.
+// cpu: dá para passar da placa para a CPU (a AMD traz outro programa em cpu_exe; na NVIDIA e no Mac é o mesmo).
+function visionOf(cfg: any): {gpu: boolean; cpu: boolean}|null {
+  const v=cfg?.vision,args=Array.isArray(cfg?.args)?cfg.args.map(String):[];
+  if(!v||typeof v!=='object')return args.includes('--vision')?{gpu:true,cpu:false}:null;
+  return {gpu:!!v.gpu,cpu:!!v.gpu&&(!!v.cpu_exe||SAME_READER.test(String(v.exe||'')))};
+}
+const SAME_READER=/(?:^|[\\/:])strata-vision(?:\.exe)?$/i;
+function setVision(cfg: any,value: string): any {
+  const has=visionOf(cfg);
+  if(!has)return cfg; // modelo sem leitor de imagens: nada a mudar
+  const out={...cfg};
+  if(value==='off'){
+    delete out.vision;
+    const args=Array.isArray(cfg.args)?cfg.args.map(String):[],at=args.indexOf('--vision');
+    // No Hy4-Flash (--engram) a opção leva o arquivo; nos outros é um sinal sozinho.
+    if(at>=0)args.splice(at,args.includes('--engram')?2:1);
+    out.args=args;
+  } else if(value==='cpu'&&has.gpu) {
+    if(!has.cpu)throw Error('Este motor não tem leitor de imagens para a CPU: deixe em automático ou desligue.');
+    const {cpu_exe:cpuExe,elastic:_e,elastic_mib:_m,elastic_idle_s:_i,elastic_release_after_encode:_r,...rest}=cfg.vision;
+    out.vision={...rest,exe:cpuExe||rest.exe,gpu:false};
+  }
+  return out;
+}
 
 // source: pasta da configuração; engine: pasta do motor que vai rodar (a mesma, ou outra versão instalada).
 function build(cfg: any,{source,engine,settings,distribution,exists=fs.existsSync}: {source: string; engine: string; settings: any; distribution: string; exists?: (p: string)=>boolean}) {
+  if(filled(settings?.strataVision))cfg=setVision(cfg,String(settings.strataVision).trim());
   let args=Array.isArray(cfg.args)?cfg.args.map(String):[];
   for(const key of Object.keys(ARG_FIELDS))if(filled(settings?.[key]))args=setArg(args,key,String(settings[key]).trim(),distribution);
   const out: any={...cfg,args};
@@ -105,4 +131,4 @@ function portable(cfg: any,{distribution,version}: {distribution: string; versio
   const env=portableEnv(cfg?.env);if(env)settings.strataEnv=env;
   return {distribution,version,gguf:at>=0&&args[at+1]?args[at+1].split(/[\\/]/).pop()||'':'',settings,flags:args.filter((a: string)=>/^--[a-z0-9-]+$/i.test(a)&&!SECRET.test(a.toUpperCase())).slice(0,60)};
 }
-module.exports={ARG_FIELDS,parseEnv,portableEnv,valueOf,changes,build,write,describe,label,portable};
+module.exports={ARG_FIELDS,visionOf,parseEnv,portableEnv,valueOf,changes,build,write,describe,label,portable};

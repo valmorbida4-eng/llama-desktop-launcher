@@ -218,6 +218,8 @@ For GGUF:
 - On the **Models** screen, use **Explorar todos os GGUF**, **Buscar quantizados**, **Buscar MoE** or **Buscar densos F16** to open Hugging Face in the browser. Q4_K_M is a good starting point for the balance between memory and quality. On old processors without AVX (generally from before 2011) and with no graphics card, prefer **Q4_0**: on a Core i3-540 it was almost twice as fast.
 - Check the license, memory requirements and the author's instructions before downloading.
 - If the model uses a multimodal projector, keep a single `mmproj*.gguf` in the same folder; it is attached automatically.
+- In **Configurações > 03** (Settings), the **Imagens** (images) group has the **Leitura de imagens** (image reading) field, saved in each model's profile: **Ligada na GPU** (on the GPU), **Ligada na CPU** (on the CPU: uses no VRAM, but each image takes longer) or **Desligada** (off: frees the reader's memory). In automatic mode, the main model reads images and the reviewer does not. In models with audio, the choice also applies to audio. The decider does not use this field.
+- In Strata and PolyStrata, the field is available when the model's configuration already has an image reader. **Desligada** and, if the engine allows it, **Ligada na CPU** apply to a copy of the configuration; the installer's file does not change. The launcher does not install the reader. The VRAM reserve stays the same: lower it in the profile to use that space.
 - Keep all shards of a split model together.
 
 GGUF describes the format, but does not guarantee compatibility with `b12359`; some models need a newer engine. The app does not accept model folders inside the installation or inside its internal data folder.

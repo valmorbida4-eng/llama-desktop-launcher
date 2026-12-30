@@ -58,8 +58,9 @@ function askConfirm(text: string, ok='Confirmar'): Promise<boolean>{
   dialog.returnValue='';dialog.addEventListener('close',()=>resolve(dialog.returnValue==='ok'),{once:true});dialog.showModal();return promise;
 }
 async function discardEdits(){return !dirty||askConfirm(`Os ajustes de ${editing||'este modelo'} em Configurações › 03 ainda não foram salvos. Descartar e trocar?`,'Descartar');}
-function optionLabel(f: ParameterField,value: string){if(f.kind==='toggle')return toggleText[value]||value;if(f.key==='effort')return effortText[value]||value;if(f.kind==='model'){const m=snapshot?.models?.find(x=>x.path===value);return m?m.name:value.split(/[\\/]/).pop();}return value;}
-function autoText(f: ParameterField){if(!f.auto)return 'Automático: o motor decide.';const shown=f.kind==='toggle'?(toggleText[f.auto.value]||f.auto.value):f.auto.value;return `Automático: ${shown} · ${f.auto.source}`;}
+const visionText: Record<string,string>={on:'Ligada na GPU',cpu:'Ligada na CPU',off:'Desligada'};
+function optionLabel(f: ParameterField,value: string){if(f.kind==='toggle')return toggleText[value]||value;if(f.key==='effort')return effortText[value]||value;if(['vision','strataVision'].includes(f.key))return visionText[value]||value;if(f.kind==='model'){const m=snapshot?.models?.find(x=>x.path===value);return m?m.name:value.split(/[\\/]/).pop();}return value;}
+function autoText(f: ParameterField){if(!f.auto)return 'Automático: o motor decide.';const shown=['toggle','select'].includes(f.kind)&&f.key!=='effort'?optionLabel(f,f.auto.value):f.auto.value;return `Automático: ${shown} · ${f.auto.source}`;}
 function buildControl(f: ParameterField,value: string,blank=false){
   let control: HTMLInputElement|HTMLSelectElement;
   const choices=f.kind==='toggle'?['on','off']:f.options&&['select','model'].includes(f.kind)?f.options:null;
