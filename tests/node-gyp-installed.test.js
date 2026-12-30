@@ -11,7 +11,7 @@ const { createRequire } = require('node:module');
 test('installed node-gyp extracts headers, validates the full checksum, and rolls back failures', async t => {
   const req = createRequire(require.resolve('node-gyp/package.json'));
   assert.equal(req('./package.json').version, '12.4.0');
-  assert.equal(req('tar/package.json').version, '8.1.8');
+  assert.equal(req('tar/package.json').version, '8.2.2');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gyp-installed-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.mkdirSync(path.join(dir, 'headers'));
