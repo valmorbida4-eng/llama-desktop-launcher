@@ -70,5 +70,10 @@ test('--no-mmproj-offload nos extras vale como leitor na CPU e não combina com 
   // No Revisor valem os extras do card, não os do perfil.
   assert.equal(params.visionMode(model, { vision: 'on', extraArgs }, 'reviewer'), 'gpu');
   assert.equal(params.visionMode(model, { vision: 'on' }, 'reviewer', extraArgs), 'cpu'); assert.equal(params.visionMode(model, {}, 'reviewer', extraArgs), 'off');
-  assert.equal(count(review.serverArgs(model, { device: 'CUDA0', extraArgs }, 8081, { vision: 'on' })), 1);
+  assert.equal(count(review.serverArgs(model, { device: 'CUDA0', extraArgs }, 8081, { vision: 'cpu' })), 1);
+  assert.throws(() => review.serverArgs(model, { device: 'CUDA0', extraArgs }, 8081, { vision: 'on' }), /Ligada na GPU/);
+  review.serverArgs({ ...model, projector: null }, { device: 'CUDA0', extraArgs }, 8081, { vision: 'on' });
+  // A tela mostra onde o leitor vai ficar de verdade.
+  const auto = settings => params.schemaFor({ engine: 'llamacpp', settings, projector: '/m/p' }).fields.find(f => f.key === 'vision').auto.value;
+  assert.equal(auto({ extraArgs }), 'cpu'); assert.equal(auto({}), 'on');
 });

@@ -271,7 +271,7 @@ function validateParams(settings: any,c: Ctx) {
   if(c.engine==='vllm'&&settings.vllmSpec==='mtp'&&knownInfo(c)&&!c.info.nextnLayers) throw Error('Este modelo não tem camadas MTP.');
   for(const field of fieldsFor(c.engine)) validateField(field,settings[field.key],ctx);
   if(c.engine==='llamacpp') {
-    if(settings.vision==='on'&&visionOnCpu(settings.extraArgs)) throw Error('Leitura de imagens está em Ligada na GPU, mas os argumentos extras têm --no-mmproj-offload, que a põe na CPU. Apague esse argumento ou escolha Ligada na CPU.');
+    checkVision(settings,settings.extraArgs);
     const batch=String(settings.batch??''),ubatch=String(settings.ubatch??'');
     if(Number(ubatch)>Number(batch||2048)&&ubatch!=='') throw Error('Microbatch não pode exceder batch.');
     if(QUANTIZED_CACHE.has(String(settings.cacheV||''))&&settings.flash==='off') throw Error('Cache V quantizado exige Flash Attention ligado ou automático.');
@@ -310,6 +310,9 @@ function typedPlacement(settings: any): {ngl?: string; cmoe: boolean; lazy: bool
   return out;
 }
 function visionOnCpu(extra: any): boolean {try{return splitExtraArgs(String(extra||'')).includes('--no-mmproj-offload');}catch{return false;}}
+function checkVision(settings: any,extra: any): void {
+  if(settings?.vision==='on'&&visionOnCpu(extra))throw Error('Leitura de imagens está em Ligada na GPU, mas os argumentos extras têm --no-mmproj-offload, que a põe na CPU. Apague esse argumento ou escolha Ligada na CPU.');
+}
 // Onde fica o leitor de imagens (mmproj): 'gpu', 'cpu' ou 'off'. Em automático, o Principal o carrega e o Revisor não.
 // extra: argumentos digitados da função (no Principal, os do perfil). --no-mmproj-offload neles põe o leitor na CPU.
 function visionMode(model: any,settings: any,role='main',extra: any=role==='main'?settings?.extraArgs:''): 'gpu'|'cpu'|'off' {
@@ -426,7 +429,7 @@ function autoValues(c: Ctx,fit: any=null) {
     put('batch',2048,'padrão do llama.cpp');put('ubatch',512,'padrão do llama.cpp');
     put('cacheK','f16','padrão do llama.cpp');put('cacheV','f16','padrão do llama.cpp');put('flash','auto','o llama.cpp liga quando o backend suporta');
     put('swaFull','off','padrão do llama.cpp');put('ctxCheckpoints',32,'padrão do llama.cpp');put('cacheReuse',0,'desligado');
-    put('effort','padrão do modelo','template');put('reasoningBudget','sem limite','padrão do llama.cpp');put('kvUnified','off','o launcher fixa as sessões');put('vision','on','só no Principal');put('specType','none','padrão do llama.cpp');put('draftMax',3,'padrão do llama.cpp');
+    put('effort','padrão do modelo','template');put('reasoningBudget','sem limite','padrão do llama.cpp');put('kvUnified','off','o launcher fixa as sessões');if(visionOnCpu(c.settings?.extraArgs))put('vision','cpu','--no-mmproj-offload nos argumentos extras');else put('vision','on','só no Principal');put('specType','none','padrão do llama.cpp');put('draftMax',3,'padrão do llama.cpp');
   }
   if(c.engine==='vllm') {
     put('context',info.contextLength,'max_position_embeddings do modelo');put('gpuMemoryUtilization','memória livre após o aquecimento','cache KV extensível do vLLM 0.34');
@@ -549,5 +552,5 @@ function parseRuntimeLog(engine: string,text: string) {
   }
   return out;
 }
-module.exports={visionMode,visionArgs,basaltArgs,ninferArgs,isIntegratedGpu,vulkanUma,manualPlacement,typedPlacement,effortArgs,reasoningArgs,validateReasoning,splitExtraArgs,parseExtraEnv,llamaEnv,MANAGED_ARGS,autoMoeCpuShare,PINNED_LOAD_MODES,parseRuntimeLog,PROFILE_VERSION,CACHE_TYPES,QUANTIZED_CACHE,SPEC_TYPES,VLLM_KV_DTYPES,FIELDS,fieldsFor,isAuto,migrateProfile,validateParams,llamaArgs,vllmArgs,strataArgs,
+module.exports={checkVision,visionMode,visionArgs,basaltArgs,ninferArgs,isIntegratedGpu,vulkanUma,manualPlacement,typedPlacement,effortArgs,reasoningArgs,validateReasoning,splitExtraArgs,parseExtraEnv,llamaEnv,MANAGED_ARGS,autoMoeCpuShare,PINNED_LOAD_MODES,parseRuntimeLog,PROFILE_VERSION,CACHE_TYPES,QUANTIZED_CACHE,SPEC_TYPES,VLLM_KV_DTYPES,FIELDS,fieldsFor,isAuto,migrateProfile,validateParams,llamaArgs,vllmArgs,strataArgs,
   autoValues,schemaFor,parseFitOutput,parseDevices};

@@ -101,6 +101,7 @@ function serverArgs(model: any,options: any,port: number,profile: any={},keyPath
   // O esforço e o limite do raciocínio ficam fora de memoryArgs: o llama-fit-params não conhece essas opções.
   const {host,extraArgs}=validateOptions(options);
   if(host!==HOST&&!keyPath)throw Error('Chave de API obrigatória na rede.');
+  if(model.projector)params.checkVision(profile,extraArgs);
   return ['-m',model.path,...params.reasoningArgs(profile,extraTokens(extraArgs)),...memoryArgs(options,profile,true),...params.visionArgs(model,profile,'reviewer',extraArgs),'--parallel','1','--alias',ALIAS,'--host',host,'--port',String(port),...(host!==HOST?['--api-key-file',keyPath]:[])];
 }
 

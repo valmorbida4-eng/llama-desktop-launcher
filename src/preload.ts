@@ -1,6 +1,7 @@
 'use strict';
 const {contextBridge,ipcRenderer}=require('electron');
-const invoke=(name,...args)=>ipcRenderer.invoke(name,...args);
+// O Electron põe um prefixo técnico na mensagem de erro; a tela mostra só o motivo.
+const invoke=(name,...args)=>ipcRenderer.invoke(name,...args).catch(e=>{throw Error(String(e?.message||e).replace(/^Error invoking remote method '[^']+': (?:Error: )?/,''));});
 contextBridge.exposeInMainWorld('llama',{
   escolherVideoLocal:()=>invoke('choose-video-local'),
   abrirVideoLocal:()=>invoke('abrir-video-local'),
