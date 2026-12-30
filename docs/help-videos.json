@@ -6,6 +6,34 @@
         "pt-BR": "Apresentação completa do Llama Desktop Launcher",
         "en": "Complete Llama Desktop Launcher walkthrough"
       },
+      "duration": 206,
+      "version": "0.53.0",
+      "release": "videos-ajuda-0.53",
+      "files": {
+        "pt-BR": "llama-desktop-launcher-v0.53.0-github-10mb.mp4",
+        "en": "llama-desktop-launcher-v0.53.0-sub-EN-github-10mb.mp4"
+      }
+    },
+    {
+      "id": "ep07-novidades-v053",
+      "title": {
+        "pt-BR": "07 · Novidades v0.45 a v0.53: Revezamento, Imagens e Compactar",
+        "en": "07 · What's new in v0.45–v0.53: Relay, Image reading & Compact"
+      },
+      "duration": 113,
+      "version": "0.53.0",
+      "release": "videos-ajuda-0.53",
+      "files": {
+        "pt-BR": "ep07-novidades-v053-v0.53.0-pt-BR.mp4",
+        "en": "ep07-novidades-v053-v0.53.0-sub-EN.mp4"
+      }
+    },
+    {
+      "id": "apresentacao-completa",
+      "title": {
+        "pt-BR": "Apresentação completa do Llama Desktop Launcher",
+        "en": "Complete Llama Desktop Launcher walkthrough"
+      },
       "duration": 201,
       "version": "0.44.0",
       "release": "videos-ajuda-0.44",

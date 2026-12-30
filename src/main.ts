@@ -46,6 +46,7 @@ const control=require('./control_api');
 const monitor=require('./monitor');
 const monitorLinux=require('./monitor_linux');
 const conjuntoMod=require('./conjunto');
+const relayMod=require('./relay');
 const apiChatMod=require('./api_chat');
 const apiProviders=require('./api_providers');
 const apiKeys=require('./api_keys');
@@ -68,13 +69,14 @@ const assistantModel=require('./assistant_model');
 const {onboardingSteps}=require('./onboarding');
 const zoomMod=require('./zoom');
 let audioGguf: any[]=[];
+let relay: any=null,relayStarting=false;
 let conjunto: any=null,conjuntoActive: any=null,conjuntoStarting=false,conjuntoCounts={direto:0,conferido:0,refeito:0};
 const sockets=monitor.createSocketTracker();
 const review=require('./reviewer');
 const roleEngines=require('./role_engines');
 const combos=require('./combinations');
 const {createPlanner}=require('./admission');
-const {createStarts,untilAborted}=require('./starts');
+const {createStarts,createClosing,untilAborted}=require('./starts');
 const {createRoleStatus}=require('./role_status');
 // API local de controle (DepTriagem): desligada por padrão; liga só pelas Configurações.
 let controlServer: any=null,controlError: string | null=null;
@@ -121,6 +123,7 @@ function originRole(role: any): OriginRole {if(!ORIGIN_ROLES.includes(role))thro
 // Papéis com início pendente (checagem de memória, fila ou carga): chat, decider, reviewer e conversation.
 const starts=createStarts(()=>send('control-changed',null));
 const roleStatus=createRoleStatus();
+const closing=createClosing(hasExited,waitExit);
 // Início de uma função com a situação registrada: erro fica no selo (vermelho); cancelar não é falha.
 async function startRole<T>(role: OriginRole,task: (signal: AbortSignal)=>Promise<T>): Promise<T> {
   if(!starts.has(role))roleStatus.starting(role);
@@ -272,7 +275,7 @@ function strataFacts(model: any,settings: any) {
   return {reserve:/^\d+$/.test(reserve)?Number(reserve):null,threads:Number(settings?.strataThreads)||Number(strataRun.valueOf(args,'strataThreads'))||core.detectHardware().physicalCores,mirror:model.distribution==='PolyStrata'?runHints.mirrorHint(bytes,hostMemory.total(),env):''};
 }
 function strataFolders() {const ready=engines.strataInstalls(strataDirs());return strataDirs().map(dir=>{const i=ready.find((x: any)=>roleEngines.samePath(x.dir,dir));return {dir,label:i?i.label+(i.borrowed?' · usa o Python de outra pasta':''):'Instalação não encontrada',ready:!!i};});}
-function state() {const found=catalog.current(),modelsLoading=!found,models=modelList(found||{gguf:[],hf:[],basalt:[],ninfer:[]});const s={modelsLoading,strataFolders:strataFolders(),runHints:currentHints(),guard:guardState(),appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),web:webState(),browser:browserState(),folders:foldersState(),config:stateConfig(models,modelsLoading),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),roles:Object.fromEntries(ORIGIN_ROLES.map(r=>[r,roleStatus.of(r,roleBusy(r),!!activeOf(r))])),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),conjunto:conjuntoState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
+function state() {const found=catalog.current(),modelsLoading=!found,models=modelList(found||{gguf:[],hf:[],basalt:[],ninfer:[]});const s={modelsLoading,strataFolders:strataFolders(),runHints:currentHints(),guard:guardState(),appVersion:app.getVersion(),llamaEngines:installedEngines(),mainEngineKey:mainKey(),enginesRoot:enginesRoot(),profileDefaults:profileStore.DEFAULTS,roleEngines:roleEngineState(),controlApi:controlApiState(),web:webState(),browser:browserState(),folders:foldersState(),config:stateConfig(models,modelsLoading),models,audio:audioState(),engines:engineStatus(),hardware:core.detectHardware(),platform:process.platform,backendOptions:engine.backendOptions(),engineReady:llamaReady(),running:serverBusy(),roles:Object.fromEntries(ORIGIN_ROLES.map(r=>[r,roleStatus.of(r,roleBusy(r),!!activeOf(r))])),chatRunning:chatBusy(),chatReady:!!conversation||!!apiChat,accessOptions:network.accessOptions(),active,update:updateInfo,decider:deciderState(),reviewer:reviewerState(),conjunto:conjuntoState(),relay:relayState(),assistant:assistantState(),origins:originsState(),cliPrograms:cliProgramsState(),apiProviders:apiProviders.PROVIDERS.map(({id,label,envVar}: any)=>({id,label,envVar}))};return {...s,onboarding:onboardingSteps(s)};}
 function freePort(host: string='127.0.0.1',first=0,last=0): Promise<number> {return new Promise<number>((resolve,reject)=>{let port=first;const tryNext=()=>{const s=net.createServer();s.once('error',e=>{if(e.code==='EADDRINUSE'&&port<last){port++;tryNext();}else reject(e);});s.listen(port,host,()=>{const found=s.address().port;s.close(()=>resolve(found));});};tryNext();});}
 // 8081–8089 são do revisor e 8090–8098 do decisor: com a 8080 ocupada, o principal vai para 8100–8180.
 async function mainPort(host: string) {
@@ -465,7 +468,7 @@ else app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimize
 require('./system_ca').trustSystem();
 app.whenReady().then(()=>{if(!singleInstance)return;cliRun.sweepOldTempDirs();load();catalog.refresh().catch(()=>{});keyStore=apiKeys.createKeyStore({file:path.join(app.getPath('userData'),'api-keys.json'),cipher:keyCipher(),env:process.env});webKeys=webTools.createWebKeyStore(path.join(app.getPath('userData'),'web-search-key.json'),keyCipher());modelBrowser=modelBrowserModule.createModelBrowser(browserConfig);modelFolders=modelFoldersModule.createModelFolders(foldersConfig);launcherMcp=require('./launcher_mcp').createLauncherMcp({web:webApi,browser:modelBrowser,folders:modelFolders,version:app.getVersion()});if(!headless)createWindow();refreshControlApi().catch(()=>{}).then(()=>{if(headless){console.log(headlessMode.banner(controlApiState(),controlTokenPath()));if(!controlServer)app.exit(1);}});refreshBuild().catch(()=>{});refreshDocker().then(()=>send('engines-changed',null)).catch(()=>{});app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin'&&!headless) app.quit();});
-app.on('before-quit',()=>{stopGuard();modelBrowser?.close();conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}cliRun.cleanupLeftovers();});
+app.on('before-quit',()=>{stopRelay();stopGuard();modelBrowser?.close();conjunto?.close();conjunto=null;conjuntoActive=null;assistantDownload?.abort();assistantProcess?.kill();assistant.stop().catch(()=>{});starts.cancelAll();reviewerProcess?.kill();controlServer?.close();controlServer=null;tuneAbort?.abort();shareProxy?.close();shareProxy=null;proxy?.close();conversation?.stop();apiChat?.chat.stop();stopContainer();if(server)server.kill();if(deciderProcess)deciderProcess.kill();for(const role of ORIGIN_ROLES){apiOrigins[role]?.close();apiOrigins[role]=null;}cliRun.cleanupLeftovers();});
 
 ipcMain.handle('choose-video-local',async e=>{
   validateSender(e);
@@ -757,6 +760,7 @@ handleWithModels('launch',async(e,modelPath,settings,options: {host?: string; pa
 // persist:false (API de controle) não grava endereço nem sessões escolhidos na tela. keepHost: o endereço gravado está fora do
 // ar (Tailscale desligado, por exemplo) e este início usa outro só desta vez.
 async function startServer(modelPath: string,settings: any,options: {host?: string; parallel?: number; openBrowser?: boolean; persist?: boolean; keepHost?: boolean}={}) {
+  await closing.wait('chat',()=>server);
   if(!(server&&active)) {
     if(serverBusy()||chatBusy()||tuneAbort||engineBusy)throw Error('Pare a execução atual antes de iniciar outra.');
     const model=selectedModel(modelPath);requireGenerative(model);
@@ -860,7 +864,7 @@ function stopContainer(name: string | null=serverContainer) {
   if(!name)return;
   try{const command=engines.stopCommand({containerName:name});spawn(command.file,command.args,{windowsHide:true,stdio:'ignore'}).on('error',()=>{});}catch{}
 }
-function stopServer(): Promise<void> {if(serverBusy())roleStatus.stopRequested('chat');const pending=starts.cancel('chat');shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;stopContainer();server?.kill();stopApiOrigin('chat');return pending;}
+function stopServer(): Promise<void> {closing.stop('chat',server);if(serverBusy())roleStatus.stopRequested('chat');const pending=starts.cancel('chat');shareProxy?.close();shareProxy=null;proxy?.close();proxy=null;stopContainer();server?.kill();stopApiOrigin('chat');return pending;}
 ipcMain.handle('stop',e=>{validateSender(e);stopServer();return true;});
 function deciderLogText(text: string) {deciderLog.append(text);send('decider-log',text);}
 ipcMain.handle('decider-devices',async(e,role='decider')=>{validateSender(e);if(role==='main')return (await llamaDevices(configuration.engineDir))||[];if(!roleEngines.ROLES.includes(role))throw Error('Papel inválido.');return (await llamaDevices(roleEngineDir(role)))||[];});
@@ -877,6 +881,7 @@ ipcMain.handle('set-role-engine',(e,role,dir)=>{
 });
 handleWithModels('decider-start',async(e,modelPath,options: any={})=>{validateSender(e);return startDecider(modelPath,options);});
 async function startDecider(modelPath: string,options: any={},persist=true) {
+  await closing.wait('decider',()=>deciderProcess);
   if(deciderBusy())throw Error('O decisor já está em execução.');
   if(tuneAbort)throw Error('Aguarde o fim do teste de desempenho.');
   if(!llamaReady())throw Error('Instale ou selecione o llama.cpp primeiro.');
@@ -919,7 +924,7 @@ async function launchDecider(model: any,opts: any,access: any,persist: boolean,s
   } catch(error) {deciderLogText(`\n[launcher] Falha ao iniciar o decisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);
     const hint=signal.aborted?'':decisions.loadHint(deciderLog.text(),roleEngines.describe(dir).release||(roleEngines.samePath(dir,configuration.engineDir)?configuration.engineVersion:''));throw hint?Error(hint):signal.aborted?error:engineDevices.withReason(error,deciderLog.text());}
 }
-function stopDecider(): Promise<void> {if(deciderBusy())roleStatus.stopRequested('decider');const pending=starts.cancel('decider');deciderProcess?.kill();stopApiOrigin('decider');return pending;}
+function stopDecider(): Promise<void> {closing.stop('decider',deciderProcess);if(deciderBusy())roleStatus.stopRequested('decider');const pending=starts.cancel('decider');deciderProcess?.kill();stopApiOrigin('decider');return pending;}
 ipcMain.handle('decider-stop',e=>{validateSender(e);stopDecider();return true;});
 ipcMain.handle('copy-decider-endpoint',e=>{validateSender(e);if(!deciderActive)throw Error('Inicie o decisor primeiro.');clipboard.writeText(deciderActive.endpoint);return deciderActive.endpoint;});
 // Teste da tela: o renderer não acessa a rede (CSP), então o pedido sai daqui, com a chave quando na rede.
@@ -940,6 +945,7 @@ ipcMain.handle('decider-test',async(e,input)=>{
 function reviewerLogText(text: string) {reviewerLog.append(text);send('reviewer-log',text);}
 function requireLlamaReady() {if(!llamaReady())throw Error('Instale ou selecione o llama.cpp primeiro.');}
 async function startReviewer(modelPath: string,options: any={},persist=true) {
+  await closing.wait('reviewer',()=>reviewerProcess);
   if(reviewerBusy())throw Error('O revisor já está em execução.');
   if(tuneAbort)throw Error('Aguarde o fim do teste de desempenho.');
   const model=selectedModel(modelPath);review.requireModel(model);if(model.engine==='llamacpp')requireLlamaReady();
@@ -992,7 +998,7 @@ async function launchReviewer(model: any,opts: any,access: any,persist: boolean,
     startGuard();
   } catch(error) {reviewerLogText(`\n[launcher] Falha ao iniciar o revisor: ${error.message}\n`);try{child.kill();}catch{}cleanup(null);await waitExit(child);throw signal.aborted?error:engineDevices.withReason(error,reviewerLog.text());}
 }
-function stopReviewer(): Promise<void> {if(reviewerBusy())roleStatus.stopRequested('reviewer');const pending=starts.cancel('reviewer');reviewerProcess?.kill();stopApiOrigin('reviewer');return pending;}
+function stopReviewer(): Promise<void> {closing.stop('reviewer',reviewerProcess);if(reviewerBusy())roleStatus.stopRequested('reviewer');const pending=starts.cancel('reviewer');reviewerProcess?.kill();stopApiOrigin('reviewer');return pending;}
 handleWithModels('reviewer-start',(e,modelPath,options: any={})=>{validateSender(e);return startReviewer(modelPath,options);});
 ipcMain.handle('reviewer-stop',e=>{validateSender(e);stopReviewer();return true;});
 
@@ -1328,6 +1334,7 @@ handleWithModels('combinations-start',async(e,name,choices={},overwrite=false,op
   return {...state(),comboNote:picked.missing?`O endereço ${picked.missing} não está disponível agora (Tailscale ou rede desligados?): o Principal iniciou em ${picked.host}.`:''};});
 // Parar tudo: Revisor, Decisor e Principal (ordem inversa da partida), cada um só se estiver ligado ou subindo; local ou nuvem.
 ipcMain.handle('combinations-stop',async e=>{validateSender(e);comboCancel=true;roleStatus.clear();
+  stopRelay();
   if(reviewerBusy())await stopReviewer();
   if(deciderBusy())await stopDecider();
   if(serverBusy())await stopServer();
@@ -1727,6 +1734,7 @@ async function controlStart(role: string,model: any,options: any={}) {
   // Já rodando: opções novas não mudam o modelo carregado, então o pedido é recusado em vez de ignorado.
   const changed=Object.keys(options).length>0,same=(a: any)=>{if(changed&&a)throw controlConflict('Este papel já está em execução. Pare-o antes de iniciar com outras opções.');};
   try {
+    await closing.wait(role,()=>role==='reviewer'?reviewerProcess:role==='decider'?deciderProcess:server);
     if(role==='reviewer') {
       if(reviewerActive?.modelPath===model.path&&reviewerActive.host===control.HOST){same(reviewerActive);return;}
       if(reviewerBusy())throw controlConflict(reviewerActive?'O revisor já está em execução com outro modelo ou na rede. Pare-o antes.':'O revisor está iniciando.');
@@ -1865,6 +1873,7 @@ function stopConjunto(reason: string) {
 }
 ipcMain.handle('conjunto-start',async(e,opts)=>{
   validateSender(e);
+  if(relay)throw Error('Desligue o revezamento primeiro: ele descarrega um modelo para carregar o outro.');
   if(conjunto||conjuntoStarting)throw Error(conjunto?'O conjunto já está ligado.':'O conjunto já está sendo ligado.');
   const useDecider=!!opts?.useDecider,useReviewer=!!opts?.useReviewer;
   const check=()=>{
@@ -1906,6 +1915,79 @@ ipcMain.handle('conjunto-start',async(e,opts)=>{
 ipcMain.handle('conjunto-stop',e=>{validateSender(e);if(conjunto){conjunto.close();conjunto=null;conjuntoActive=null;endApiChat('O conjunto foi desligado.','conjunto');}return state();});
 ipcMain.handle('conjunto-copy-endpoint',e=>{validateSender(e);if(!conjuntoActive)throw Error('Ligue o conjunto primeiro.');clipboard.writeText(conjuntoActive.endpoint);return conjuntoActive.endpoint;});
 ipcMain.handle('monitor-cancel-conjunto',(e,id)=>{validateSender(e);if(!conjunto)throw Error('O conjunto está desligado.');if(!conjunto.cancel(Number(id)))throw Error('O pedido já terminou.');return true;});
+
+// ---- Revezamento: Principal e Revisor na mesma conversa (relay.ts) ----
+function relayState() {return {running:!!relay,...(relay?relay.core.status():{})};}
+function stopRelay() {if(!relay)return;const old=relay;relay=null;old.core.close();old.server.close();old.server.closeAllConnections?.();send('control-changed',null);}
+// O Revisor pode entrar sem descarregar o Principal só quando a conta mostra folga e ele fica inteiro na placa
+// (ou onde o usuário mandou). Sem medição (Strata, vLLM) ou com parte na CPU, é um de cada vez.
+async function relayKeeps(role: string,spec: any): Promise<boolean> {
+  if(role==='chat')return isRemote(originConfig('chat'));
+  const model=selectedModel(spec.modelPath);if(model.engine==='strata')return false;
+  const opts=review.validateOptions(spec.options),dir=roleEngineDir('reviewer');
+  if(opts.device&&opts.fit==='on')return false;
+  const measured=await planner.snapshot([],dir);
+  // Com a placa cheia, a conta exata do llama-fit-params leva mais de 40 s. O arquivo já não caber na VRAM livre basta para saber.
+  const cards=measured.devices.filter((d: any)=>opts.device?d.name===opts.device:d.kind==='dedicated');
+  if(cards.length&&cards.every((d: any)=>d.kind==='dedicated'&&d.free!==null&&(model.size||0)/1048576>d.free))return false;
+  const plan=await planner.reviewer(model,opts,savedProfile(model,dir),measured,undefined,dir);
+  if(plan.result.level!=='ok')return false;
+  if(opts.device)return true;
+  const kind=measured.devices.find((d: any)=>d.name===plan.device)?.kind;
+  return kind==='dedicated'&&plan.fit!=='on'&&!plan.cpuMoe;
+}
+handleWithModels('relay-start',async(_e,input: any)=>{
+  if(relay||relayStarting)throw Error('O revezamento já está ligado.');
+  if(conjunto||conjuntoStarting)throw Error('Desligue o modo conjunto primeiro: ele precisa dos modelos ligados ao mesmo tempo.');
+  const role={main:'chat',reviewer:'reviewer'} as Record<string,OriginRole>;
+  const remote=(r: string)=>isRemote(activeOf(role[r]))||(!activeOf(role[r])&&isRemote(originConfig(role[r])));
+  const main={modelPath:String(input?.main?.modelPath||''),host:String(input?.main?.host||'127.0.0.1'),parallel:Number(input?.main?.parallel)||1,keepHost:!!input?.main?.keepHost};
+  const reviewer={modelPath:String(input?.reviewer?.modelPath||''),options:input?.reviewer?.options||{}};
+  if(!active&&!remote('main')){if(!main.modelPath)throw Error('Escolha o modelo do Principal.');requireGenerative(selectedModel(main.modelPath));}
+  if(active&&!isRemote(active))main.modelPath=active.modelPath;
+  if(!reviewerActive&&!remote('reviewer')){if(!reviewer.modelPath)throw Error('Escolha o modelo do Revisor no card dele.');review.requireModel(selectedModel(reviewer.modelPath));review.validateOptions(reviewer.options);}
+  if(reviewerActive&&!isRemote(reviewerActive))reviewer.modelPath=reviewerActive.modelPath;
+  for(const r of ['main','reviewer'])if(remote(r)&&!activeOf(role[r]))throw Error(`Inicie o ${relayMod.LABELS[r]} por API ou CLI antes de abrir o revezamento.`);
+  const names=new Map<string,string>();
+  const nameOf=(file: string)=>{if(!names.has(file)){let name='Modelo local';try{name=selectedModel(file).name;}catch{}names.set(file,name);}return names.get(file)!;};
+  const info=(r: string)=>{
+    const on=activeOf(role[r]),spec: any=r==='main'?main:reviewer;
+    if(on?.origin)return {name:on.name||on.sourceModel||'Modelo por API',context:Number(on.context)||null,tools:false};
+    const file=on?.modelPath||spec.modelPath;let context=Number(on?.context)||0,tools=true;
+    try{const model=selectedModel(file);tools=engines.engineInfo(model.engine).tools!==false;
+      if(!context)context=model.engine==='strata'?Number(savedProfile(model).strataContext)||model.context||0:Number(r==='main'?savedProfile(model).context:spec.options.context)||0;}catch{}
+    return {name:nameOf(file),context:context||null,tools};
+  };
+  // O estado é lido a cada segundo pela página: a descrição de cada modelo só é refeita quando ele muda.
+  const cached: any={},cheap=(r: string)=>{const on=activeOf(role[r]),mark=on||'off';if(cached[r]?.mark!==mark)cached[r]={mark,value:info(r)};return cached[r].value;};
+  relayStarting=true;let core: any=null;
+  try{
+    core=relayMod.createRelay({
+      info:cheap,remote,
+      target:(r: string)=>{const on=activeOf(role[r]);return on?{host:on.host,port:on.port,key:on.scope==='Local'&&!on.origin?null:network.ensureKey(apiKeyPath())}:null;},
+      start:(r: string)=>r==='main'?startServer(main.modelPath,null,{host:main.host,parallel:main.parallel,keepHost:main.keepHost,openBrowser:false,persist:false}):startReviewer(reviewer.modelPath,reviewer.options),
+      stop:(r: string)=>controlStop(role[r]),cancel:(r: string)=>starts.cancel(role[r]),
+      why:(r: string)=>roleStatus.of(role[r],false,false).text,
+      keeps:(r: string)=>relayKeeps(role[r],r==='main'?main:reviewer),
+      onChange:()=>send('control-changed',null)});
+    const port=await freePort('127.0.0.1',relayMod.PORTS.first,relayMod.PORTS.last),token=crypto.randomBytes(24).toString('hex');
+    const chatPage={model:null,engine:'launcher',web:webApi,browser:modelBrowser,folders:modelFolders,tools:true,monitor:false,relay:true};
+    const created=await network.createProxy('127.0.0.1',0,null,port,token,{chatPage,relay:core});
+    sockets.watch(created,'proxy');
+    relay={core,server:created,url:`http://127.0.0.1:${port}/?token=${token}`};core=null;
+  }catch(error){core?.close();throw error;}finally{relayStarting=false;}
+  // Ninguém carregado: a página abre já acompanhando a carga do Principal.
+  if(!active&&!reviewerActive)relay.core.switchTo('main');
+  return openRelay();
+});
+async function openRelay() {
+  if(!relay)throw Error('O revezamento está desligado.');
+  let browserOpened=false;
+  if(network.hasBrowser())try{await shell.openExternal(relay.url);browserOpened=true;}catch{}
+  return {...state(),relayOpened:browserOpened,relayRemote:browserOpened?null:network.remoteBrowserHelp(relay.url)};
+}
+ipcMain.handle('relay-open',e=>{validateSender(e);return openRelay();});
+ipcMain.handle('relay-stop',e=>{validateSender(e);stopRelay();return state();});
 
 ipcMain.handle('open-in-voz',async(e,key)=>{
   validateSender(e);

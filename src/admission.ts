@@ -84,7 +84,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
 
   // Com o -fit ligado, a conta é a do plano que ele escolheria; o --fit-print sozinho conta o modelo inteiro na placa.
   async function reviewerNeed(model: any,options: any,profile: any,measured: any,{signal,dir=engineDir()}: any) {
-    const draft=review.draftFile(options),vision=params.visionMode(model,profile,'reviewer');
+    const draft=review.draftFile(options),vision=params.visionMode(model,profile,'reviewer',options.extraArgs);
     if(options.fit!=='on'||options.device==='cpu'||options.cpuMoe||options.moeCacheMib)return need(model,review.memoryArgs(options,profile),measured,{draft,vision,signal,dir});
     let plan: any=null;
     try{
@@ -110,7 +110,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
     const estimate=async(device: string)=>{
       const kind=device==='cpu'?'cpu':measured.devices.find((d: any)=>d.name===device)?.kind;
       if(!kind)throw Error(`O motor não encontrou o dispositivo ${device}.`);
-      const fitTarget=wanted.fit==='on'&&kind!=='cpu'?resources.adjustedTarget({device},measured,params.visionMode(model,profile,'reviewer')==='gpu'?sizeMiB(model.projector):0):null;
+      const fitTarget=wanted.fit==='on'&&kind!=='cpu'?resources.adjustedTarget({device},measured,params.visionMode(model,profile,'reviewer',wanted.extraArgs)==='gpu'?sizeMiB(model.projector):0):null;
       const placed={device,fit:wanted.fit,cpuMoe:wanted.cpuMoe,moeCacheMib:wanted.moeCacheMib,...(fitTarget===null?{}:{fitTarget})};
       return {device,kind,placed,need:await reviewerNeed(model,{...wanted,...placed},profile,measured,{signal,dir})};
     };
@@ -126,7 +126,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
     const card=measured.devices.filter((d: any)=>d.kind==='dedicated'&&d.free!==null&&/^CUDA/i.test(d.name)).sort((a: any,b: any)=>b.free-a.free)[0];
     if(!card||!(modelInfo(model)?.expertCount>0)||!await supportsMoeCache(dir))return null;
     const placed={device:card.name,fit:'off',cpuMoe:'999',moeCacheMib:''};
-    const needed=await need(model,review.memoryArgs({...wanted,...placed},profile),measured,{draft:review.draftFile(wanted),vision:params.visionMode(model,profile,'reviewer'),signal,dir});
+    const needed=await need(model,review.memoryArgs({...wanted,...placed},profile),measured,{draft:review.draftFile(wanted),vision:params.visionMode(model,profile,'reviewer',wanted.extraArgs),signal,dir});
     if(needed.unknown||needed.vram[card.name]===undefined)return null;
     const room=Math.min(card.free-needed.vram[card.name]-MOE_CACHE.margin,(model.size||0)/resources.MIB);
     const cache=Math.floor(room/MOE_CACHE.step)*MOE_CACHE.step;
@@ -136,7 +136,7 @@ function createPlanner({engineDir,run=benchmark.execute,measure=resources.measur
   // O modelo inteiro cabe em alguma placa dedicada? Só consulta o --fit-print, que é rápido.
   async function fitsWhole(model: any,wanted: any,profile: any,measured: any,signal?: AbortSignal,dir?: string) {
     for(const card of measured.devices)if(card.kind==='dedicated') {
-      const needed=await need(model,review.memoryArgs({...wanted,device:card.name,fit:'off'},profile),measured,{draft:review.draftFile(wanted),vision:params.visionMode(model,profile,'reviewer'),signal,dir});
+      const needed=await need(model,review.memoryArgs({...wanted,device:card.name,fit:'off'},profile),measured,{draft:review.draftFile(wanted),vision:params.visionMode(model,profile,'reviewer',wanted.extraArgs),signal,dir});
       if(['ok','tight'].includes(resources.assess([needed],measured).level))return true;
     }
     return false;

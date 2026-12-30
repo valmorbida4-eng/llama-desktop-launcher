@@ -20,8 +20,8 @@ function chatPageHeaders(nonce: string): Record<string,string> {
   };
 }
 
-function chatPage(nonce: string,options: {model?: string|null; engine?: string; monitor?: boolean; tools?: boolean; monitorLabel?: string|null}={}): string {
-  const config=jsonForScript({model:options.model||null,engine:options.engine||'Strata',monitor:options.monitor!==false?MONITOR_PATH:null,tools:options.tools!==false,monitorLabel:options.monitorLabel||null,toolDefs:require('./model_tools').toolDefs()});
+function chatPage(nonce: string,options: {model?: string|null; engine?: string; monitor?: boolean; tools?: boolean; monitorLabel?: string|null; relay?: boolean}={}): string {
+  const config=jsonForScript({model:options.model||null,engine:options.engine||'Strata',monitor:options.monitor!==false?MONITOR_PATH:null,tools:options.tools!==false,relay:!!options.relay,monitorLabel:options.monitorLabel||null,toolDefs:require('./model_tools').toolDefs()});
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -212,6 +212,17 @@ dialog .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.3re
 .mark button{font-size:.75rem;padding:.15rem .5rem}
 .mark details{margin-top:.4rem}
 .mark details .body{margin-top:.5rem;color:var(--text)}
+.by{color:var(--muted);font-size:.8rem;font-weight:600;margin-bottom:.35rem}
+.by.reviewer{color:var(--accent)}
+#relay{max-width:760px;margin:0 auto .5rem;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-size:.85rem}
+#relay button{padding:.35rem .65rem}
+#relay .turns{display:flex;gap:.3rem;min-width:0}
+#relay .turns button{min-width:0;max-width:230px}
+#relay .turns button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#relay .turns button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+#relay button:disabled,#relay select:disabled{opacity:.55;cursor:default}
+#relay label{color:var(--muted);margin-left:auto;display:flex;gap:.35rem;align-items:center}
+#relay select{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:.3rem .4rem}
 .copying .code-head{display:none}
 .copy-area{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0}
 @media (max-width:760px){
@@ -252,6 +263,11 @@ dialog .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.3re
   <div id="log" tabindex="-1"><div class="column" id="messages"></div></div>
   <button id="to-end" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Ir para o fim</button>
   <form id="composer">
+    <div id="relay" role="group" aria-label="Revezamento dos modelos" hidden>
+      <div class="turns"><button id="turn-main" type="button" aria-pressed="false"><span></span></button><button id="turn-reviewer" type="button" aria-pressed="false"><span></span></button></div>
+      <button id="handoff" type="button"></button>
+      <label for="relay-rounds">Revisão automática <select id="relay-rounds" title="Depois de cada resposta do Principal, o Revisor confere e o Principal corrige. Para antes se o Revisor aprovar."><option value="0">Desligada</option><option value="1">Até 1 volta</option><option value="2">Até 2 voltas</option><option value="3">Até 3 voltas</option></select></label>
+    </div>
     <div class="box">
       <div id="editing" hidden><span>Editando a mensagem. Ao enviar, a conversa recomeça a partir dela.</span><button id="cancel-edit" class="quiet" type="button">Cancelar</button></div>
       <div id="files" aria-live="polite"></div>
@@ -385,6 +401,8 @@ function renderMessage(m,live,index,isLast){
   if(m.role==='mark')return renderMark(m,index);
   const box=el('div','msg '+(m.role==='user'?'user':'bot'));
   if(editing&&index!=null&&index>=editing.index)box.classList.add('stale');
+  if(m.role==='user'&&m.handoff){
+    box.className='mark';box.setAttribute('role','note');const d=el('details');d.append(el('summary',null,(m.handoff==='review'?'Passada ao Revisor para conferir':'Devolvida ao Principal para corrigir')+(m.to?' · '+m.to:'')),el('div','body',m.content));box.append(d);return box;}
   if(m.role==='user'){
     if(!m.files||!m.files.length)box.append(el('div','body',m.content));
     else{const st=el('div','stack'),at=el('div','attached');
@@ -392,6 +410,7 @@ function renderMessage(m,live,index,isLast){
       st.append(at);if(m.content)st.append(el('div','body',m.content));box.append(st);}
     if(index!=null&&!editing){const acts=el('div','acts');if(m.at)acts.append(whenEl(m.at));acts.append(actButton('Editar','data-edit',index));box.append(acts);}
     return box;}
+  if(m.by)box.append(el('div','by '+m.by.role,ROLE[m.by.role]+' · '+m.by.name));
   if(m.steps&&m.steps.length){
     const ul=el('ul','steps');ul.setAttribute('aria-label','Passos de pesquisa e navegação');
     for(const s of m.steps){const li=el('li',s.error?'err':null);
@@ -462,11 +481,11 @@ function render(){
   if(!c||!c.messages.length){
     const local=location.hostname==='localhost'||location.hostname==='[::1]'||location.hostname.startsWith('127.');
     const where=(local?'Roda no '+CONFIG.engine+' deste computador':'Roda no '+CONFIG.engine+' do computador que compartilhou esta página')+(maxContext?', com contexto de '+maxContext.toLocaleString('pt-BR')+' tokens.':'.');
-    const e=el('div','empty');e.append(el('p',null,where),el('p',null,'Anexe textos, código'+(vision?', imagens':'')+' ou PDF para perguntar sobre eles.'));
+    const e=el('div','empty');e.append(el('p',null,CONFIG.relay?'Principal e Revisor se revezam nesta conversa. Se os dois não couberem juntos na placa, o launcher descarrega um para carregar o outro.':where),el('p',null,'Anexe textos, código'+(vision?', imagens':'')+' ou PDF para perguntar sobre eles.'));
     box.append(e);
   }else c.messages.forEach((m,i)=>box.append(renderMessage(m,false,i,i===c.messages.length-1)));
   requestAnimationFrame(()=>{scrollDown(true);syncToEnd();});
-  updateCtx();showProfile();
+  updateCtx();showProfile();drawRelay();
 }
 const toEnd=$('to-end');
 function nearEnd(){const log=$('log');return log.scrollHeight-log.scrollTop-log.clientHeight<120;}
@@ -528,8 +547,93 @@ async function send(text,files){
   if(!c){c={id:newId(),title:'',messages:[],trabalho:fdWork||''};state.list.unshift(c);state.current=c.id;}
   if(!c.title)c.title=(text||files[0].name).replace(/\\s+/g,' ').slice(0,60);
   c.messages.push(files?{role:'user',content:text,files,at:Date.now()}:{role:'user',content:text,at:Date.now()});
-  return generate(c);
+  return answerAndReview(c);
 }
+// ---- revezamento: Principal e Revisor na mesma conversa, um de cada vez quando não cabem juntos ----
+let relay=null,readFor='';
+const ROLE={main:'Principal',reviewer:'Revisor'};
+const REVIEW_ASK='Agora você é o revisor desta conversa. A última resposta acima foi escrita por outro modelo, não por você. Confira se ela atende ao que o usuário pediu: erros de fato, de lógica ou de código, partes que faltam e restrições ignoradas. Liste só problemas reais, do mais grave ao menos grave, cada um com a correção. Não reescreva a resposta inteira. Termine com uma linha só: VEREDITO: APROVADO, se não há nada importante a corrigir, ou VEREDITO: CORRIGIR, se há.';
+const FIX_ASK='A mensagem acima é a revisão que outro modelo fez da sua última resposta. Avalie cada ponto: corrija os que procedem e mantenha o que já estava certo. Escreva a resposta final completa ao pedido do usuário, sem comentar a revisão. Se algum ponto da revisão estiver errado, diga qual em uma linha no fim.';
+// Vale o último veredito escrito; sem nenhum, conta como pedido de correção.
+function approved(text){const all=String(text||'').match(/VEREDITO[^A-Za-z]*(APROVADO|CORRIGIR)/gi);return !!all&&/APROVADO$/i.test(all[all.length-1]);}
+function goodAnswer(m){return !!m&&m.role==='assistant'&&!!m.content&&!m.error&&!m.stopped&&!m.cut;}
+// O que o botão faz agora: conferir a resposta do Principal, devolver a revisão, ou nada.
+function nextHandoff(messages){const n=messages.length,last=messages[n-1];if(!last||last.role!=='assistant'||!last.content||last.error)return '';
+  if(!last.by||last.by.role==='main')return 'review';return messages[n-2]&&messages[n-2].handoff==='review'?'fix':'';}
+function withoutImages(m){const gone=(m.files||[]).filter(f=>f.kind==='image');if(!gone.length)return m;
+  return Object.assign({},m,{files:m.files.filter(f=>f.kind!=='image'),content:(m.content||'')+'\\n\\n[Imagem anexada que você não consegue ver: '+gone.map(f=>f.name).join(', ')+']'});}
+function drawRelay(){
+  if(!CONFIG.relay)return;$('relay').hidden=false;const on=!!controller||!!editing,c=current();
+  for(const role of ['main','reviewer']){const b=$('turn-'+role),r=relay&&relay.roles[role];b.firstElementChild.textContent=ROLE[role]+(r?' · '+r.name:'');
+    const turn=!!r&&relay.current===role&&r.ready;b.setAttribute('aria-pressed',String(turn));b.disabled=on||!r;
+    b.title=!r?'':r.name+(turn?': está na vez e responde às próximas mensagens.':r.ready?': carregado. Clique para passar a vez a ele.':': descarregado. Clique para carregar e passar a vez a ele.');}
+  const what=c?nextHandoff(c.messages):'',h=$('handoff');h.textContent=what==='fix'?'Corrigir com o Principal':'Passar para o Revisor';h.disabled=on||!what||!relay;
+  h.title=what==='fix'?'O Principal lê a revisão e escreve a resposta final.':what?'O Revisor lê a conversa e confere a última resposta.':'Disponível depois de uma resposta do Principal.';
+  const s=$('relay-rounds');s.value=String(prefs.relayRounds||0);s.disabled=on;
+}
+async function relayCall(path,body){
+  const r=await fetch('/_chat/relay'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined);
+  let j={};try{j=await r.json();}catch{}
+  if(!r.ok)throw Error(typeof j.error==='string'?j.error:'O launcher não respondeu. Confira se o revezamento continua ligado.');
+  relay=j;return j;
+}
+// O modelo parou sem ninguém pedir (vigia, falha): o processo leva um instante para sumir, e só então o launcher sabe o motivo.
+async function goneReason(role){
+  for(let i=0;i<4;i++){await new Promise(done=>setTimeout(done,700));try{await relayCall('');}catch(e){return e.message;}
+    if(!relay.roles[role].ready)return relay.roles[role].why||'O '+ROLE[role]+' parou de responder. Veja o registro dele no launcher.';}
+  return 'A resposta foi cortada antes do fim.';}
+// Troca quem está na vez e acompanha a carga. Devolve o motivo quando não deu certo. ask=false: só acompanha uma troca já em andamento.
+async function takeTurn(role,ask){
+  const mine=controller=new AbortController();busy(true);let asked=false,failed='';const began=Date.now();
+  try{
+    if(ask!==false)await relayCall('/switch',{role});
+    while(relay.switching){
+      setStatus('Carregando o '+ROLE[role]+' ('+relay.roles[role].name+')… '+Math.max(relay.switching.seconds,Math.round((Date.now()-began)/1000))+' s','busy');
+      if(mine.signal.aborted&&!asked){asked=true;await relayCall('/cancel',{});}
+      await new Promise(done=>setTimeout(done,700));await relayCall('');
+    }
+    if(relay.error)failed=relay.error;
+    else if(relay.current!==role||!relay.roles[role].ready)failed='O '+ROLE[role]+' não ficou pronto.';
+    if(relay.roles[relay.current].ready)await readTurn();
+  }catch(e){failed=/^\\d{3}$/.test(e.message)?await goneReason(role):e.message||'Falha na troca.';}
+  finally{controller=null;busy(false);}
+  setStatus(failed||ROLE[role]+' na vez.',failed?'err':'ok');return failed;
+}
+async function readTurn(){
+  model=null;vision=audio=tools=reasoningCap=imageGen=false;maxContext=0;CONFIG.tools=relay.roles[relay.current].tools;
+  await readModel();readFor=relay.current+relay.roles[relay.current].name;showWeb();showBrowser();updateCtx();}
+async function ensureRole(role){
+  try{await relayCall('');}catch(e){return e.message;}
+  if(relay.switching)return 'Aguarde a troca em andamento.';
+  return relay.current===role&&relay.roles[role].ready&&readFor===role+relay.roles[role].name?'':takeTurn(role);}
+async function handoff(kind,c){
+  const role=kind==='review'?'reviewer':'main',r=relay.roles[role],size=tokensOf(prefs.system)+sentMessages(c.messages).reduce((n,m)=>n+msgTokens(m),0);
+  // Antes de gastar a troca: a conversa precisa caber no contexto de quem vai ler.
+  if(r.context&&size+600>r.context*0.9){setStatus('A conversa tem cerca de '+size.toLocaleString('pt-BR')+' tokens e o '+ROLE[role]+' aceita '+r.context.toLocaleString('pt-BR')+'. Compacte a conversa ou aumente o contexto dele no launcher.','err');return null;}
+  const failed=await ensureRole(role);if(failed){setStatus(failed,'err');return null;}
+  c.messages.push({role:'user',handoff:kind,to:r.name,content:kind==='review'?REVIEW_ASK:FIX_ASK,at:Date.now()});
+  await generate(c);return c.messages[c.messages.length-1];
+}
+// Resposta normal e, com a revisão automática ligada, as voltas Revisor → Principal até aprovar ou acabar o limite.
+async function answerAndReview(c){
+  const asked=c.messages[c.messages.length-1];await generate(c);
+  if(!CONFIG.relay||!prefs.relayRounds||asked.handoff)return;
+  for(let n=0;n<prefs.relayRounds;n++){
+    if(!goodAnswer(c.messages[c.messages.length-1]))return;
+    const review=await handoff('review',c);if(!goodAnswer(review))return;
+    if(approved(review.content)){if(!await ensureRole('main'))setStatus('O Revisor aprovou a resposta. Principal na vez.','ok');return;}
+    if(!goodAnswer(await handoff('fix',c)))return;
+  }
+  setStatus('Revisão automática concluída.','ok');
+}
+for(const role of ['main','reviewer'])$('turn-'+role).onclick=()=>{if(!controller&&relay)takeTurn(role);};
+$('handoff').onclick=()=>{const c=current();if(controller||editing||!c||!relay)return;const what=nextHandoff(c.messages);if(what)handoff(what,c);};
+$('relay-rounds').onchange=()=>{prefs.relayRounds=Number($('relay-rounds').value)||0;savePrefs();setStatus(prefs.relayRounds?'Revisão automática ligada: vale para as próximas respostas.':'Revisão automática desligada.','ok');};
+async function startRelay(){
+  await relayCall('');render();
+  if(relay.switching)await takeTurn(relay.switching.role,false);
+  else if(relay.roles[relay.current].ready){await readTurn();setStatus('Pronto','ok');}
+  else setStatus(relay.error||'Nenhum modelo carregado. Escolha quem fica na vez.','err');}
 // gera a resposta para o fim atual da conversa (nova pergunta, Gerar de novo ou mensagem editada)
 // ---- pesquisa na web: o modelo pede pelas ferramentas e quem busca e lê as páginas é o launcher ----
 const WEB_TOOLS=CONFIG.toolDefs.web;
@@ -619,17 +723,24 @@ async function runTool(call,signal,maxChars){
 }
 async function generate(c){
   const answer={role:'assistant',content:'',reasoning:'',tokens:0};
+  if(CONFIG.relay){
+    const asked=c.messages[c.messages.length-1],role=asked&&asked.handoff==='review'?'reviewer':asked&&asked.handoff==='fix'||prefs.relayRounds?'main':relay?relay.current:'main';
+    persist();render();
+    const failed=await ensureRole(role);
+    if(failed){c.messages.push({role:'assistant',content:'',error:failed,at:Date.now()});persist();render();return;}
+    state.current=c.id;answer.by={role,name:relay.roles[role].name};
+  }
   persist();render();
   let nodeRef=renderMessage(answer,true);$('messages').append(nodeRef);scrollDown(true);
   const useWeb=webOn&&webCfg.enabled,useBrowser=brOn&&brCfg.enabled&&brCfg.allowed,useFolders=fdOn&&fdCfg.enabled&&fdCfg.allowed;if(useWeb||useBrowser||useFolders)answer.steps=[];
   const toolList=(useWeb?WEB_TOOLS:[]).concat(useBrowser?BROWSER_TOOLS:[],useFolders?FOLDER_TOOLS:[]);const maxRounds=useBrowser||useFolders?BROWSER_ROUNDS:WEB_ROUNDS;
   const history=[];const sys=[prefs.system.trim(),summaryPrompt(c.messages),useWeb?webPrompt():'',useBrowser?browserPrompt():'',useFolders?foldersPrompt():'',limitPrompt(responseLimit(prefs.maxTokens,maxContext),maxContext)].filter(Boolean).join('\\n\\n');
   if(sys)history.push({role:'system',content:sys});
-  for(const m of sentMessages(c.messages))history.push({role:m.role,content:m.role==='user'?apiContent(m):m.content});
+  for(const m of sentMessages(c.messages))history.push({role:m.role,content:m.role==='user'?apiContent(CONFIG.relay&&!vision?withoutImages(m):m):m.content});
   controller=new AbortController();busy(true);
   // Parar vale até a mensagem do usuário: o recomeço vai agora, não na primeira ferramenta (que pode vir depois de Parar).
   if(useBrowser)try{await fetch('/_chat/browser/act',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tool:'reset',conversa:c.id})});}catch{}
-  const started=performance.now();let first=0,chunks=0,done=0,usage=null,finish=null,last=0,used=0;
+  const started=performance.now();let first=0,chunks=0,done=0,usage=null,finish=null,last=0,used=0,gone='';
   // páginas cabem no contexto que sobra; com menos de ~4 mil tokens livres o modelo para de pesquisar e responde
   const room=()=>maxContext?maxContext-used:Infinity;
   const paint=(force)=>{const now=performance.now();if(!force&&now-last<60)return;last=now;answer.tokens=done+(usage?.completion_tokens||chunks);
@@ -664,6 +775,7 @@ async function generate(c){
           paint();
         }
       }
+      if(CONFIG.relay&&!finish)throw Error('cortada');
       if(usage&&usage.prompt_tokens)used=usage.prompt_tokens+(usage.completion_tokens||chunks);
       const asked=calls.filter(x=>x&&x.name);
       if(!tools||!asked.length)break;
@@ -685,6 +797,7 @@ async function generate(c){
   }catch(e){
     if(e.name==='AbortError')answer.stopped=true;
     else if(e.name==='BrowserStopped'){answer.stopped=true;if(answer.steps)answer.steps.push({kind:'browser',label:'Navegador',error:'Você parou o navegador do modelo.'});}
+    else if(CONFIG.relay&&(e.message==='cortada'||e instanceof TypeError||/respondeu 502/.test(e.message))){gone=await goneReason(answer.by.role);if(answer.content)answer.stopped=true;else answer.error=gone;}
     else answer.error=answer.content?null:(e.message||'Falha na conexão com o servidor.');
   }finally{
     clearInterval(clock);delete answer.waited;answer.at=Date.now();
@@ -696,8 +809,8 @@ async function generate(c){
     answer.cut=finish==='length';if(answer.cut)answer.cutLimit=responseLimit(prefs.maxTokens,maxContext)||0;
     c.messages.push(answer);persist();
     nodeRef.replaceWith(renderMessage(answer,false,c.messages.length-1,true));scrollDown();
-    controller=null;busy(false);updateCtx();
-    setStatus(answer.error?'Erro na última resposta':answer.steps&&answer.steps.some(s=>s.error==='Você parou o navegador do modelo.')?'Você parou o navegador do modelo.':'Pronto',answer.error?'err':'ok');
+    controller=null;busy(false);updateCtx();drawRelay();
+    setStatus(gone?gone:answer.error?'Erro na última resposta':answer.steps&&answer.steps.some(s=>s.error==='Você parou o navegador do modelo.')?'Você parou o navegador do modelo.':'Pronto',gone||answer.error?'err':'ok');
   }
 }
 // ---- anexos: textos e código entram na mensagem; imagens só quando o motor lê imagens ----
@@ -811,15 +924,16 @@ function exportConversation(){
   const out=['# '+(c.title||'Conversa'),'',(model?'Modelo: '+model+'. ':'')+'Exportada em '+new Date().toLocaleString('pt-BR')+'.',''];
   for(const m of c.messages){
     if(m.role==='mark'){out.push(m.kind==='compact'?'> Conversa compactada neste ponto. Resumo enviado ao modelo:':'> Contexto limpo neste ponto.','');if(m.content)out.push(m.content,'');}
+    else if(m.handoff)out.push(m.handoff==='review'?'> Passada ao Revisor para conferir.':'> Devolvida ao Principal para corrigir.','');
     else if(m.role==='user'){out.push('## Você','');for(const f of m.files||[])out.push('> Anexo: '+f.name);if(m.files&&m.files.length)out.push('');out.push(m.content||'','');}
-    else{out.push('## '+(model||'Modelo'),'',m.error?'> Erro: '+m.error:(m.content||''),'');
+    else{out.push('## '+(m.by?ROLE[m.by.role]+' · '+m.by.name:model||'Modelo'),'',m.error?'> Erro: '+m.error:(m.content||''),'');
       const s=speedText(m),info=[s&&s.replace('.',',')+' tok/s',s&&m.tokens+' tokens',m.totalSecs&&'levou '+durationText(m.totalSecs),m.at&&new Date(m.at).toLocaleString('pt-BR')].filter(Boolean).join(', ');if(info)out.push('_'+info+'_','');}
   }
   const url=URL.createObjectURL(new Blob([out.join('\\n')],{type:'text/markdown;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download=((c.title||'conversa').replace(/[\\\\/:*?"<>|]+/g,' ').trim().slice(0,60)||'conversa')+'.md';
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
-function busy(on){const b=$('send');b.textContent=on?'Parar':'Enviar';b.className=on?'stop':'primary';$('new').disabled=on;$('compact').disabled=on;$('clear-context').disabled=on;}
+function busy(on){const b=$('send');b.textContent=on?'Parar':'Enviar';b.className=on?'stop':'primary';$('new').disabled=on;$('compact').disabled=on;$('clear-context').disabled=on;drawRelay();}
 
 // ---- eventos ----
 const input=$('input');
@@ -854,7 +968,7 @@ document.addEventListener('drop',e=>{dragDepth=0;document.body.classList.remove(
 $('new').onclick=()=>{refreshModel();if(editing)endEdit(true);state.current=null;webOn=!!webCfg.defaultOn;showWeb();brOn=!!brCfg.defaultOn;fdOn=!!(fdCfg.defaultOn&&fdCfg.allowed);fdWork=fdCfg.trabalho||'';brMode=initialMode();showBrowser();persist();render();closeMenu();input.focus();};
 // Motor sem ferramentas (vLLM): os botões aparecem desligados, com o motivo.
 const NO_TOOLS_WHY='O vLLM só aceita ferramentas com um ajuste próprio para cada família de modelo.';
-function noTools(b){if(CONFIG.tools===false){b.disabled=true;b.setAttribute('aria-pressed','false');b.title=NO_TOOLS_WHY;}}
+function noTools(b){if(CONFIG.tools===false){b.disabled=true;b.setAttribute('aria-pressed','false');b.title=NO_TOOLS_WHY;}else b.disabled=false;}
 function showWeb(){if(CONFIG.tools===false)webOn=false;const b=$('web-toggle');b.hidden=!webCfg.enabled;b.setAttribute('aria-pressed',String(!!webOn&&!!webCfg.enabled));
   b.title=webOn?'Pesquisa na web ligada nesta conversa ('+(webCfg.providerLabel||'')+'). Clique para desligar.':'Deixar o modelo pesquisar na internet nesta conversa';noTools(b);}
 // O modo (Aprovar/Automático) vale para o navegador e para as pastas; começa em Automático só se todos os liberados estão em Automático.
@@ -889,7 +1003,7 @@ $('messages').addEventListener('click',async e=>{
   if(t.hasAttribute('data-continue')){if(!controller)send('Continue exatamente de onde a resposta anterior parou, sem repetir o que já foi escrito.');return;}
   if(t.hasAttribute('data-regen')){if(controller)return;const c=current();if(!c)return;
     if(c.messages.length&&c.messages[c.messages.length-1].role==='assistant')c.messages.pop();
-    if(c.messages.length&&c.messages[c.messages.length-1].role==='user'){persist();generate(c);}return;}
+    if(c.messages.length&&c.messages[c.messages.length-1].role==='user'){persist();answerAndReview(c);}return;}
   let text=null;
   if(t.hasAttribute('data-copy'))text=t.closest('.code').querySelector('code').textContent;
   else if(t.hasAttribute('data-copy-message')){const body=t.closest('.msg').querySelector('.body');body.classList.add('copying');text=body.innerText;body.classList.remove('copying');}
@@ -918,7 +1032,7 @@ $('profile-delete').onclick=()=>{const name=$('profile').value;if(!confirm('Excl
 $('settings').onclick=()=>{fillProfiles(profileFor(prefs.system)||'');$('system').value=prefs.system;$('temperature').value=prefs.temperature;$('max-tokens').value=prefs.maxTokens||'';$('show-thinking').checked=prefs.showThinking;$('options').showModal();};
 $('options').addEventListener('close',()=>{if($('options').returnValue!=='save')return;
   const t=Number($('temperature').value),m=Number($('max-tokens').value);
-  prefs={profiles:prefs.profiles||[],system:$('system').value,temperature:Number.isFinite(t)?Math.min(2,Math.max(0,t)):0.7,maxTokens:Number.isFinite(m)&&m>=16?Math.round(m):0,limitChosen:true,showThinking:$('show-thinking').checked};
+  prefs={relayRounds:prefs.relayRounds||0,profiles:prefs.profiles||[],system:$('system').value,temperature:Number.isFinite(t)?Math.min(2,Math.max(0,t)):0.7,maxTokens:Number.isFinite(m)&&m>=16?Math.round(m):0,limitChosen:true,showThinking:$('show-thinking').checked};
   try{localStorage.setItem(PREFS,JSON.stringify(prefs));}catch{}render();});
 // o monitor abre dentro da página (a conversa continua, inclusive uma resposta em andamento) e o mesmo botão volta
 if(CONFIG.monitor){const b=$('monitor'),frame=$('monitor-frame'),label=CONFIG.monitorLabel||'Monitor do '+CONFIG.engine,setLabel=s=>{b.querySelector('.label').textContent=s;b.setAttribute('aria-label',s);};setLabel(label);b.hidden=false;
@@ -928,7 +1042,7 @@ if(CONFIG.monitor){const b=$('monitor'),frame=$('monitor-frame'),label=CONFIG.mo
     setLabel(open?'Voltar à conversa':label);if(!open)$('input').focus();};}
 
 // ---- o que o modelo faz (menu superior) ----
-function capsKey(){return 'llama-chat-raciocinio:'+(model||'');}
+function capsKey(){return 'llama-chat-raciocinio:'+(CONFIG.relay&&relay?relay.roles[relay.current].name:model||'');}
 function showCaps(){
   const list=$('caps');if(!list)return;list.textContent='';
   const seen=reasoningCap||localStorage.getItem(capsKey())==='1';
@@ -945,9 +1059,9 @@ function showCaps(){
 // ---- modelo carregado ----
 // O cabeçalho mostra o modelo que o motor está rodando; se for outro, diz com qual o launcher iniciou.
 function headerText(rodando,iniciado){const n=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');const a=n(rodando),b=n(iniciado);if(!a||!b||a.includes(b)||b.includes(a))return iniciado||rodando||'';return rodando+' · iniciado como '+iniciado;}
-async function refreshModel(){try{const r=await fetch('/_chat/model');if(!r.ok)return;const j=await r.json();$('model').textContent=headerText(j.rodando,j.iniciado||model||'Modelo local');}catch{}}
-async function probe(){
-  try{
+async function refreshModel(){if(CONFIG.relay){if(relay)$('model').textContent=ROLE[relay.current]+' · '+relay.roles[relay.current].name;return;}try{const r=await fetch('/_chat/model');if(!r.ok)return;const j=await r.json();$('model').textContent=headerText(j.rodando,j.iniciado||model||'Modelo local');}catch{}}
+// O que o modelo carregado aceita. No revezamento roda de novo a cada troca.
+async function readModel(){
     const r=await fetch('/v1/models');if(!r.ok)throw Error(String(r.status));
     const j=await r.json();const id=j.data&&j.data[0]&&j.data[0].id;if(id&&!model)model=id;maxContext=Number(j.data&&j.data[0]&&j.data[0].max_model_len)||0;
     $('model').textContent=model||'Modelo local';setStatus('Pronto','ok');refreshModel();
@@ -957,12 +1071,16 @@ async function probe(){
       vision=vision||!!mo.vision;audio=!!mo.audio;tools=tools||!!(ct.supports_tools||ct.supports_tool_calls);reasoningCap=!!(ct.supports_reasoning||ct.supports_thinking);
       if(!maxContext)maxContext=Number(j.default_generation_settings&&j.default_generation_settings.n_ctx)||0;}}catch{}
     showCaps();
+    $('attach').title=vision?'Anexar textos, código, PDF ou imagens':'Anexar textos, código ou PDF';
+}
+async function probe(){
+  try{
+    if(CONFIG.relay)await startRelay();else await readModel();
     try{const w=await fetch('/_chat/web/config');if(w.ok){webCfg=await w.json();webOn=!!webCfg.defaultOn;}}catch{}
     showWeb();
     try{const b=await fetch('/_chat/browser/config');if(b.ok){brCfg=await b.json();brOn=!!(brCfg.defaultOn&&brCfg.allowed);}}catch{}
     try{const f=await fetch('/_chat/folders/config');if(f.ok){fdCfg=await f.json();fdOn=!!(fdCfg.defaultOn&&fdCfg.allowed);fdWork=fdCfg.trabalho||'';}}catch{}
     brMode=initialMode();showBrowser();
-    $('attach').title=vision?'Anexar textos, código, PDF ou imagens':'Anexar textos, código ou PDF';
   }catch{$('model').textContent=model||'Modelo local';setStatus('Servidor sem resposta. Confira se ele continua rodando no launcher.','err');}
   render();
 }

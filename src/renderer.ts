@@ -275,7 +275,7 @@ function showConnection(result){$('sharing-controls').hidden=!result?.sharingEnd
   if(result)showAddresses(result);
   if(fwSource)$('firewall-range').value=fwSource.scope==='Tailscale'?'100.64.0.0/10':fwSource.host.split('.').slice(0,3).join('.')+'.0/24';}
 async function refresh(preferred?: string){snapshot=await window.llama.state();const s=snapshot;showMemoryWarning();renderAudio(s);$('app-version').textContent='· v'+s.appVersion;$('update-check').checked=s.config.updateCheck!==false;showUpdate(s.update);const old=preferred||s.config.selectedModelPath||$('model').value;
-  renderOnboarding(s);renderConjunto(s);
+  renderOnboarding(s);renderConjunto(s);renderRelay(s);
   if(currentView===null)showView(s.config.firstRun?'onboarding':(!anyEngineReady(s)||(!s.models.length&&!s.modelsLoading)||!s.config.selectedModelPath)?'settings':'llama');
   $('memory').textContent=bytes(s.hardware.memoryBytes);$('cpu').textContent=`${s.hardware.logicalCores} threads`;$('models-memory').textContent=bytes(s.hardware.memoryBytes);$('models-cpu').textContent=`${s.hardware.logicalCores} threads`;$('local-count').textContent=String(s.models.length);
   $('firewall-rules-card').hidden=s.platform!=='win32';$('platform').textContent=({win32:'Windows',linux:'Linux',darwin:'macOS'})[s.platform]||s.platform;$('engine-status').textContent=s.engineReady?'Pronto':'Pendente';$('settings-engine-status').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('engine-badge').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('settings-engine-badge').textContent=s.engineReady?'Pronto':'Pendente';$('engine-path').textContent=s.config.engineDir||'Nenhuma pasta selecionada';{const llama=s.engines?.find(e=>e.id==='llamacpp');$('engine-build').textContent=llama?.build?`Motor principal: ${llama.version}`:'';$('engine-build').hidden=!llama?.build;}fillBackends(s);fillInstalledEngines(s);$('folder-0').textContent=s.config.modelDirs[0]||'Não configurado';$('folder-1').textContent=s.config.modelDirs[1]||'Não configurado';
@@ -884,7 +884,7 @@ function fillControlApi(s: any){const c=s.controlApi||{};$('control-api').checke
   address.textContent=c.error?c.error:c.running?`${c.address}/v1/control`:'Desligada: nenhuma porta aberta.';
   $('control-api-detail').textContent=c.tokenSource==='env'?`Token: variável ${c.envVar} deste usuário (o cliente precisa ter o mesmo valor). Para trocar, mude a variável e reabra o launcher.`:`Token: gerado pelo launcher. Copie-o e defina ${c.envVar} com esse valor no DepTriagem.`;
   $('rotate-control-token').disabled=c.tokenSource==='env';}
-const WEB_DETAIL: Record<string,string>={duckduckgo:'Sem chave e sem cadastro, mas o DuckDuckGo costuma recusar a busca completa vinda de programas: aí só vêm respostas rápidas (resumos da Wikipédia e sites oficiais). Para resultados completos, use a Brave Search ou o SearXNG.',brave:'Crie a chave gratuita em api-dashboard.search.brave.com (plano Free). A chave fica cifrada neste computador e só vai para a Brave.',searxng:'Seu próprio buscador, por exemplo no Docker: docker run -d -p 8888:8080 searxng/searxng. No settings.yml dele, inclua json em search.formats.'};
+const WEB_DETAIL: Record<string,string>={duckduckgo:'Sem chave e sem cadastro, mas o DuckDuckGo costuma recusar a busca completa vinda de programas: aí só vêm respostas rápidas (resumos da Wikipédia e sites oficiais). Para resultados completos, use a Brave Search ou o SearXNG.',brave:'Crie a chave em api-dashboard.search.brave.com: a Brave dá um crédito grátis por mês, cobra o que passar dele e pede cartão de crédito. A chave fica cifrada neste computador e só vai para a Brave.',searxng:'Seu próprio buscador, por exemplo no Docker: docker run -d -p 8888:8080 searxng/searxng. No settings.yml dele, inclua json em search.formats.'};
 // Vigia: liga/desliga, limites e a última leitura. Os campos não são sobrescritos enquanto a pessoa digita.
 const GUARD_FIELDS: [string,string][]=[['min-ram','minRamFreeMb'],['min-commit','minCommitFreeMb'],['min-vram','minVramFreeMb'],['min-shared','minGpuSharedFreeMb'],['max-temp','maxGpuTempC'],['warn-temp','warnGpuTempC'],['timeout-chat','chatTimeoutSec'],['timeout-reviewer','reviewerTimeoutSec'],['timeout-decider','deciderTimeoutSec']];
 function guardMessage(text: string,error=false){const box=$('guard-message');box.textContent=text;box.classList.toggle('error',error);}
@@ -1039,6 +1039,24 @@ async function monitorTick(force=false){
   if(currentView==='monitor'&&$('monitor-auto').checked)monitorTimer=setTimeout(()=>monitorTick(),3000);
 }
 $('monitor-refresh').onclick=()=>monitorTick(true);$('monitor-auto').onchange=()=>monitorTick(true);
+// ---- Revezamento: Principal e Revisor na mesma conversa, um de cada vez ----
+let relayShown: any=null;
+function relayMessage(text: string,error=false){const box=$('relay-message');box.textContent=text;box.classList.toggle('error',error);}
+function renderRelay(st: any){const r=st?.relay;if(!r)return;relayShown=st;
+  const badge=$('relay-badge');badge.textContent=r.running?'Ligado':'Desligado';badge.classList.toggle('off',!r.running);
+  $('relay-start').hidden=r.running;$('relay-open').hidden=$('relay-stop').hidden=!r.running;
+  const LABEL: Record<string,string>={main:'Principal',reviewer:'Revisor'};
+  const reviewerName=(st.models||[]).find((m: any)=>m.path===$('reviewer-model').value)?.name;
+  $('relay-roles').textContent=r.running?(r.switching?`Carregando o ${LABEL[r.switching.role]}: ${r.roles[r.switching.role].name}`:`Na vez: ${LABEL[r.current]}, ${r.roles[r.current].name}${r.roles[r.current].ready?'':' (descarregado)'}`)
+    :`Principal: ${st.active?.sourceModel||selected()?.name||'escolha acima'}. Revisor: ${st.reviewer?.active?.name||reviewerName||'escolha no card dele'}.`;
+}
+const relayAction=(fn: ()=>Promise<any>)=>async()=>{relayMessage('');try{await fn();}catch(e){relayMessage(plainError(e),true);}finally{refresh().catch(()=>{});}};
+function relayOpened(result: any){const r=result?.relayRemote;relayMessage(r?`Não há navegador nesta máquina. Abra ${r.url} no seu computador depois de criar o túnel: ${r.tunnel} (troque usuario@servidor pelo seu acesso SSH).`:'Conversa aberta no navegador.');}
+// Sem isto, a linha só citaria os modelos escolhidos na próxima atualização da tela.
+for(const id of ['model','reviewer-model'])$(id).addEventListener('change',()=>setTimeout(()=>renderRelay(relayShown)));
+$('relay-start').onclick=relayAction(async()=>{$('relay-start').disabled=true;try{relayOpened(await window.llama.relayStart({main:{modelPath:selected()?.path||'',host:$('access-host').value,parallel:Number($('parallel').value),keepHost:savedHostMissing()},reviewer:{modelPath:$('reviewer-model').value,options:reviewerOptions()}}));}finally{$('relay-start').disabled=false;}});
+$('relay-open').onclick=relayAction(async()=>relayOpened(await window.llama.relayOpen()));
+$('relay-stop').onclick=relayAction(async()=>{await window.llama.relayStop();relayMessage('Revezamento desligado. Modelo que estiver carregado continua no ar.');});
 // ---- Modo conjunto ----
 function conjuntoMessage(text: string,error=false){const box=$('conjunto-message');box.textContent=text;box.classList.toggle('error',error);}
 function renderConjunto(st: any){const c=st?.conjunto;if(!c)return;
@@ -1275,6 +1293,7 @@ const runText=(card: OriginCard)=>$(`${card}-badge`).classList.contains('loading
 makeCollapsible('main-card',{defaultOpen:true,summary:()=>`${runText('main')}: ${pickedText('model')} · ${pickedText('main-engine').split(' · ').slice(0,2).join(' · ')}`});
 makeCollapsible('reviewer-card',{summary:()=>`${runText('reviewer')}: ${pickedText('reviewer-model')}`});
 makeCollapsible('decider-card',{summary:()=>`${runText('decider')}: ${pickedText('decider-model')}`});
+makeCollapsible('relay-card',{summary:()=>'Revezamento ligado: '+$('relay-roles').textContent});
 makeCollapsible('conjunto-card',{summary:()=>{const d=($('conjunto-decider') as HTMLInputElement).checked,r=($('conjunto-reviewer') as HTMLInputElement).checked;return `Em execução: conjunto · ${[d&&'Decisor','Principal',r&&'Revisor'].filter(Boolean).join(' + ')}`;}});
 makeCollapsible('assistant-card');
 // Abre o cartão que contém o elemento (se estiver recolhido) e rola até o elemento.

@@ -121,6 +121,13 @@
       <details class="decider-models local-only"><summary>Modelos de decisão sugeridos</summary><div id="decider-models" class="suggestion-list"></div></details>
       <details class="log-accordion"><summary>Registro do decisor</summary><pre id="decider-log">Nenhum registro ainda.</pre></details>
     </section>
+    <section id="relay-card" class="card model-card">
+      <div class="section-head"><div><span class="eyebrow">REVEZAMENTO · UMA CONVERSA</span><h2>Principal e Revisor, um de cada vez</h2></div><span id="relay-badge" class="badge off">Desligado</span></div>
+      <p>Uma conversa em que o Revisor confere a resposta do Principal e devolve para ele corrigir. Se os dois não couberem juntos na placa, o launcher descarrega um para carregar o outro; cada troca leva o tempo de carga do modelo. Funciona só neste computador.</p>
+      <small id="relay-roles"></small>
+      <div class="actions"><button id="relay-start" class="primary">Abrir conversa em revezamento</button><button id="relay-open" class="secondary" hidden>Abrir a conversa de novo</button><button id="relay-stop" class="danger" hidden>Desligar</button></div>
+      <div id="relay-message" class="message" role="status"></div>
+    </section>
     <section id="conjunto-card" class="card model-card">
       <div class="section-head"><div><span class="eyebrow">MODO CONJUNTO · UM ENDEREÇO</span><h2>Decisor, Principal e Revisor juntos</h2></div><span id="conjunto-badge" class="badge">Desligado</span></div>
       <p>Um quarto servidor, sem modelo, num só endereço (modelo <code>conjunto</code>): cada pedido passa pelas funções já iniciadas e volta uma resposta só, conferida quando preciso. Exige a chave do launcher.</p>
