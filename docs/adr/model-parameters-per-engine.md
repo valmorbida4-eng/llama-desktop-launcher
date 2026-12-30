@@ -152,3 +152,13 @@ instalador deles e o servidor não tem ferramenta de benchmark.
   - geração: tokens/s de geração + tokens/s de prompt ÷ 100;
   - prompt longo: tokens/s de prompt + tokens/s de geração ÷ 10;
   - equilíbrio: média geométrica dos dois.
+
+## 6. Leitura de imagens (v0.52.0)
+
+- Um campo por perfil. No llama.cpp, `--mmproj` e `--no-mmproj-offload`; no Strata/PolyStrata, a seção `vision` numa
+  cópia da configuração. Basalt e NInfer já tinham campo próprio.
+- Automático não muda nada: o Principal carrega o `mmproj` da pasta e o Revisor não.
+- O launcher não liga imagens numa configuração do Strata que não as tem: faltariam o `mmproj` e o programa leitor,
+  que são do instalador.
+- O vLLM ficou de fora: a documentação lida não diz se desligar imagens libera memória nem o que acontece num modelo
+  só de texto.

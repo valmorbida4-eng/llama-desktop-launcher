@@ -1,25 +1,27 @@
 # User manual — Llama Desktop Launcher
 
-Version 0.9.0 · English
+Version 0.53.0 · English
 
 This is the first of three guides. The **Integration guide** (`INTEGRATION-en`) explains how to connect OpenCode, other clients and your own applications to the API. The **Diagnostics guide** (`DIAGNOSTICS-en`) covers common problems, the app's messages and the support report. All three are linked in the app footer and live in the repository's `docs/` folder.
 
 ## 1. What the application does
 
-Llama Desktop Launcher prepares and starts a language model server on your computer and exposes it as an OpenAI-compatible API. It works with three engines:
+Llama Desktop Launcher prepares and starts a language model server on your computer and exposes it as an OpenAI-compatible API. It works with these engines:
 
 - **[llama.cpp](https://github.com/ggml-org/llama.cpp)** (tested build `b12359`) for **GGUF** files. It is the main engine: it has the integrated chat, the terminal CLI, settings suggestions and the benchmark.
 - **[vLLM](https://github.com/vllm-project/vllm)** `0.34.0` for **Hugging Face folders** (`config.json` and `.safetensors` weights, including AWQ and GPTQ). It runs on Linux through a launcher-managed Python environment and on Windows through Docker Desktop.
 - **[Strata](https://github.com/Niko1221/Strata) and [PolyStrata](https://github.com/simplexai-labs/PolyStrata)** for the models those projects install. You install them with their official installer; the launcher only starts the server.
+- **Basalt and NInfer**, only on NVIDIA Blackwell cards, built or downloaded by you (section 7).
 
 You choose the access: this computer only, local network (LAN) or Tailscale. Outside this computer the API requires a key, and you can share the model with revocable links and commands.
 
 The application installer **does not include models or engines**. The app downloads llama.cpp itself; vLLM and Strata have their own setup (sections 6 and 7).
 
-The interface has three screens, reachable from the top navigation:
+The interface has four screens, reachable from the top navigation:
 
 - **Llama:** choose the model, start the server, the reviewer and the decider, chat and copy client setups.
 - **Models:** recommendations for your hardware and links to find models for each engine.
+- **Monitor:** memory, processes, requests and connections of the running models.
 - **Settings:** engines, model folders, profiles, import, updates, diagnostics and, on Windows, the firewall rules created by the launcher.
 
 The launcher version appears in the header, next to “llama.cpp no seu computador”. Each engine has its own version.
@@ -218,6 +220,8 @@ For GGUF:
 - On the **Models** screen, use **Explorar todos os GGUF**, **Buscar quantizados**, **Buscar MoE** or **Buscar densos F16** to open Hugging Face in the browser. Q4_K_M is a good starting point for the balance between memory and quality. On old processors without AVX (generally from before 2011) and with no graphics card, prefer **Q4_0**: on a Core i3-540 it was almost twice as fast.
 - Check the license, memory requirements and the author's instructions before downloading.
 - If the model uses a multimodal projector, keep a single `mmproj*.gguf` in the same folder; it is attached automatically.
+- In **Configurações > 03** (Settings), the **Imagens** (images) group has the **Leitura de imagens** (image reading) field, saved in each model's profile: **Ligada na GPU** (on the GPU), **Ligada na CPU** (on the CPU: uses no VRAM, but each image takes longer) or **Desligada** (off: frees the reader's memory). In automatic mode, the main model reads images and the reviewer does not. In models with audio, the choice also applies to audio. The decider does not use this field. The extra argument `--no-mmproj-offload` is the same as **Ligada na CPU**; combined with **Ligada na GPU**, the launcher reports the conflict and does not start.
+- In Strata and PolyStrata, the field is available when the model's configuration already has an image reader. **Desligada** and, if the engine allows it, **Ligada na CPU** apply to a copy of the configuration; the installer's file does not change. The launcher does not install the reader. The VRAM reserve stays the same: lower it in the profile to use that space.
 - Keep all shards of a split model together.
 
 GGUF describes the format, but does not guarantee compatibility with `b12359`; some models need a newer engine. The app does not accept model folders inside the installation or inside its internal data folder.
@@ -285,6 +289,39 @@ A very small decider (file of up to 256 MiB, such as Julia-1) is suggested on th
 
 With another launcher model loaded, the main model, the chat, the CLI and the decider also go through the check. The main model may then start with fewer GPU layers to fit beside the others; the saved profile does not change. Starts happen one at a time: the next waits for the previous one to finish loading, and **Parar** (stop) cancels a queued start. The check is a snapshot: it does not count programs opened later, or models in the separate terminal CLI.
 
+### Taking turns: Main and Reviewer in the same conversation
+
+For computers with little video memory: the **Principal e Revisor, um de cada vez** (Main and Reviewer, one at a time) card opens a conversation in which the two models take turns. The Main model answers, the Reviewer checks and the Main model corrects. If both do not fit together, the launcher unloads one to load the other, so each model has the whole card on its turn.
+
+1. Choose the Main model and, in the **Modelo revisor** card, the Reviewer's model and context. You do not need to start either of them.
+2. In the turns card, click **Abrir conversa em revezamento** (open a taking-turns conversation). The page opens in the browser and follows the Main model as it loads.
+3. Ask your question. When the answer is finished, click **Passar para o Revisor** (hand over to the Reviewer): it reads the conversation, lists the problems and ends with **VEREDITO: APROVADO** (approved) or **VEREDITO: CORRIGIR** (fix).
+4. Click **Corrigir com o Principal** (correct with the Main model) to bring it back to write the final answer.
+
+The controls sit above the message box:
+
+- **Principal** and **Revisor:** show whose turn it is. Click the other one to pass the turn without asking for a review; the next messages go to it.
+- **Revisão automática** (automatic review): with 1, 2 or 3 rounds, each Main answer goes through the Reviewer and back for correction on its own. It stops early if the Reviewer approves, and the Main model has the turn at the end.
+- **Parar** (stop) interrupts the answer or the switch in progress. If the switch stops after a model has left the card, click the one that should come back.
+
+Each answer shows the role and the name of the model that wrote it.
+
+**Time:** each switch reloads the model and rereads the conversation. It ranges from seconds with small models to more than a minute with files of 20 GB or more; one automatic round takes at least two switches. When both fit on the card with room to spare, neither is unloaded and the switch is immediate. Strata and PolyStrata have no memory estimate, so it is always one at a time unless you have already started both.
+
+**Keep in mind:**
+
+- The conversation must fit in the context of the model that will read it. If it does not, the page says so before switching: use **Compactar** (compact) or increase the Reviewer's context.
+- A model that does not read images receives only the name of the attached image. In llama.cpp, the Reviewer reads images only with **Leitura de imagens** (image reading) turned on in its profile.
+- If a model stops midway (by the guard, for lack of memory, or after a failure), the conversation shows the reason. Close other programs and click the role to load it again.
+- The Reviewer makes mistakes too. Check the correction when the subject matters.
+- When switching, other programs using the Main model or the Reviewer lose their connection.
+- An **API** or **CLI** model can take part: start it first. It does not use the card.
+- The page works only on this computer, and conversations are saved in the browser (port 8420 and up). Joint mode must be off.
+
+**Desligar** (turn off) closes the page and leaves the model whose turn it was loaded. **Parar tudo** (stop all), in Combinations, also ends the turns.
+
+**Taking turns or joint mode?** Taking turns is a conversation in the browser, one model at a time, in which you follow each step. Joint mode gives other programs an address and needs the models loaded at the same time.
+
 ### Joint mode: one address for the three roles
 
 The **Decisor, Principal e Revisor juntos** (Decider, Main and Reviewer together) card starts a fourth server, with no model, that gives clients such as OpenCode and Aider a single address. Each request goes through the roles already started and comes back as one answer, checked when needed. The published model is `conjunto`, on the first free port between 8200 and 8209. The Main model and the ticked roles must be running; if one is missing, the message says which to start (the **Combinações** strip has **Iniciar tudo**).
@@ -346,12 +383,12 @@ Each role card (Main, Reviewer and Decider) has an **Origin** selector: **Local*
 
 ### Chat page and model tools
 
-Strata, PolyStrata and vLLM have no chat interface of their own. For them, **Abrir no navegador** (Open in browser) opens the launcher's chat page. llama.cpp keeps its own interface.
+Strata, PolyStrata and vLLM have no chat interface of their own. For them, **Abrir no navegador** (Open in browser) opens the launcher's chat page. llama.cpp keeps its own interface, except in **taking turns**, which uses the launcher page with any engine.
 
 On the chat page:
 
 - **Header:** shows the model the engine is actually running. If it was switched outside the launcher, the header also shows the model the launcher started (`<running> · iniciado como <started>`).
-- **Conversations:** saved in the browser. The page always opens at the same local address (port 8300 and up for llama.cpp, 8340 for Strata, 8380 for vLLM), so conversations are still there after restarting the server or the launcher.
+- **Conversations:** saved in the browser. The page always opens at the same local address (port 8300 and up for llama.cpp, 8340 for Strata, 8380 for vLLM, 8420 for taking turns), so conversations are still there after restarting the server or the launcher.
 - **Anexar** (Attach): text, code, PDF and, when the model supports them, images.
 - **Compactar** (compact) asks the model to summarize the conversation. From then on it receives the summary and the last exchange, which frees context. **Limpar contexto** (clear context) makes the model forget what came before, with no summary. In both cases the whole conversation stays on screen, with a line where the change happened; **Desfazer** (undo) gives the model back what was above. The summary may lose details: check it in **Ver o resumo** (view summary).
 - **Exportar** saves the conversation as Markdown. **Ajustes** keeps temperature, the response limit and instruction profiles. With **Máximo de tokens na resposta** (maximum response tokens) empty, the response can use whatever is left of the context. The launcher tells the model the limit and asks it to split anything that does not fit in one response into parts; ask it to continue to get the next part. Some models ignore this: if the response is still cut, use **Continuar** (continue) below it.
@@ -361,7 +398,7 @@ On the chat page:
 
 The three buttons below the message box only appear after they are allowed in **Settings**. Each conversation turns each one on or off.
 
-- **Web** (**09 · Pesquisa na web**): the model searches and reads pages before answering. The source can be DuckDuckGo (no key), Brave Search (free key) or your own SearXNG server. The launcher does the internet access, on public addresses only.
+- **Web** (**09 · Pesquisa na web**): the model searches and reads pages before answering. The source can be DuckDuckGo (no key), Brave Search (with a key) or your own SearXNG server. Without a key, DuckDuckGo usually returns only instant answers: rates, prices and news may come back empty. Brave gives a free monthly credit, charges for usage above it and requires a credit card; check the prices on its site. The launcher does the internet access, on public addresses only.
 - **Navegador** (**10 · Navegador do modelo**): the model opens sites in a launcher window, reads, clicks and types while you watch. The window has its own profile, without your accounts, and forgets everything when the launcher closes. **Parar** stops the model at once.
 - **Pastas** (**11 · Pastas do modelo**): the model lists, reads and searches text files in the chosen folders (up to 20). In folders with write access it also creates folders and writes files; when it replaces a file, the previous version goes to the Recycle Bin. It never deletes or moves anything and never leaves the chosen folders. The page shows only each folder's name, not the full path.
 
@@ -513,6 +550,23 @@ Whoever receives a link or command with access can use the model, but cannot rea
 ### Local control API
 
 In **Settings > 07 · API de controle**, the **Ativar a API de controle local** box lets another program on this computer (such as DepTriagem, formerly DevTools) list models, start and stop the main server, the reviewer and the decider, and close the launcher through `http://127.0.0.1:8787`. Requests need the control token: copy it with **Copiar token** or set the `DEPTRIAGEM_LAUNCHER_TOKEN` variable (the old name, `DEVTOOLS_LAUNCHER_TOKEN`, is still accepted). Services started this way listen only on `127.0.0.1` and use the saved profile unless the request sets another device, context or memory split. The full contract is in section 11 of the **Integration guide**.
+
+### Monitor and guard
+
+The **Monitor** screen shows memory and CPU, each process with the RAM and VRAM it uses, requests in progress with tokens per second, connected clients, cloud roles and joint mode. From there you can cancel requests, drop connections and end a server.
+
+The **guard** (**Configurações > 12 · Vigia**) is on by default. While a local model is up, every few seconds it checks RAM, VRAM, the card's temperature and the video driver. At the limit it stops the Reviewer first, then the Decider and, if things are still critical, the Main model. A role it stopped shows the **Parado pelo vigia** (stopped by the guard) badge. The limits can be changed in the same card; 0 turns that check off.
+
+### Fragmented memory (Linux)
+
+After hours of uptime, Linux can end up with its free memory split into small pieces. On one measured machine, the same model dropped from 74 to 66 tok/s and went back to 78 after the memory was reorganized. That is a single case: on other machines and models the effect may be smaller or absent.
+
+- **Warning:** the **Llama** screen warns when less than 50% of free memory is in large blocks (2 MB or more). The warning does not stop you from starting the model. It does not appear when almost all available memory is file cache, because the number means little then. The 50% limit is provisional.
+- **Monitor:** the **Memória e CPU** (Memory and CPU) card shows this number and the **Reorganizar memória** (Reorganize memory) button.
+- **Reorganizar memória:** stop the models first. The system asks for the administrator password in its own window; the launcher never sees it. The first step keeps the file cache. If memory is still fragmented, **Limpar o cache e reorganizar** (Clear the cache and reorganize) appears; it is what was tested in the measurement above, but makes the next model load slower, especially from a hard disk.
+- **Without the password window** (common in remote access), use **Copiar comando** (Copy command) and paste it in a terminal.
+
+Memory fragments again with use. The feature does not exist on Windows, macOS or in containers. With `--no-window`, the warning goes only to the log.
 
 ### Run without a window (server, VPS or container)
 

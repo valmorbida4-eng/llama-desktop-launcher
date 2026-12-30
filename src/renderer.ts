@@ -12,7 +12,7 @@ function showView(view){
   $('nav-models').classList.toggle('active',view==='models');
   $('nav-settings').classList.toggle('active',view==='settings');
   $('nav-monitor').classList.toggle('active',view==='monitor');
-  monitorTick();
+  monitorTick();if(view==='llama')showMemoryWarning();
 }
 function message(text,error=false){const box=currentView==='onboarding'?$('onboarding-message'):currentView==='settings'?$('settings-message'):currentView==='monitor'?$('monitor-message'):$('message');box.textContent=text;box.classList.toggle('error',error);}
 async function action(fn){try{await fn();}catch(e){message(plainError(e),true);}}
@@ -58,8 +58,9 @@ function askConfirm(text: string, ok='Confirmar'): Promise<boolean>{
   dialog.returnValue='';dialog.addEventListener('close',()=>resolve(dialog.returnValue==='ok'),{once:true});dialog.showModal();return promise;
 }
 async function discardEdits(){return !dirty||askConfirm(`Os ajustes de ${editing||'este modelo'} em Configurações › 03 ainda não foram salvos. Descartar e trocar?`,'Descartar');}
-function optionLabel(f: ParameterField,value: string){if(f.kind==='toggle')return toggleText[value]||value;if(f.key==='effort')return effortText[value]||value;if(f.kind==='model'){const m=snapshot?.models?.find(x=>x.path===value);return m?m.name:value.split(/[\\/]/).pop();}return value;}
-function autoText(f: ParameterField){if(!f.auto)return 'Automático: o motor decide.';const shown=f.kind==='toggle'?(toggleText[f.auto.value]||f.auto.value):f.auto.value;return `Automático: ${shown} · ${f.auto.source}`;}
+const visionText: Record<string,string>={on:'Ligada na GPU',cpu:'Ligada na CPU',off:'Desligada'};
+function optionLabel(f: ParameterField,value: string){if(f.kind==='toggle')return toggleText[value]||value;if(f.key==='effort')return effortText[value]||value;if(['vision','strataVision'].includes(f.key))return visionText[value]||value;if(f.kind==='model'){const m=snapshot?.models?.find(x=>x.path===value);return m?m.name:value.split(/[\\/]/).pop();}return value;}
+function autoText(f: ParameterField){if(!f.auto)return 'Automático: o motor decide.';const shown=['toggle','select'].includes(f.kind)&&f.key!=='effort'?optionLabel(f,f.auto.value):f.auto.value;return `Automático: ${shown} · ${f.auto.source}`;}
 function buildControl(f: ParameterField,value: string,blank=false){
   let control: HTMLInputElement|HTMLSelectElement;
   const choices=f.kind==='toggle'?['on','off']:f.options&&['select','model'].includes(f.kind)?f.options:null;
@@ -273,8 +274,8 @@ function showAddresses(result){
 function showConnection(result){$('sharing-controls').hidden=!result?.sharingEndpoint;$('sharing-endpoint').textContent=result?.sharingEndpoint?'API compartilhada: '+result.sharingEndpoint:'';$('connection').hidden=!result;const cloudRole=['reviewer','decider'].map(k=>snapshot?.[k]?.active).find(a=>(a?.origin==='api'||a?.origin==='cli')&&a.scope&&a.scope!=='Local'),fwSource=result&&result.scope!=='Local'?result:cloudRole;$('firewall-controls').hidden=snapshot?.platform!=='win32'||!fwSource;$('runtime-values').hidden=!result?.runtime||!Object.keys(result.runtime).length;if(result?.runtime){const r=result.runtime,parts=[r.context?`contexto ${r.context}`:'',r.gpuLayers?`camadas na GPU ${r.gpuLayers}`:'',r.slots?`sessões ${r.slots}`:'',r.ubatch?`microbatch ${r.ubatch}`:'',r.kvTokens?`cache KV ${r.kvTokens} tokens`:'',r.concurrency?`concorrência máxima ${r.concurrency}x`:''].filter(Boolean);$('runtime-values').textContent=parts.length?`Em uso: ${parts.join(' · ')}`:'';}
   if(result)showAddresses(result);
   if(fwSource)$('firewall-range').value=fwSource.scope==='Tailscale'?'100.64.0.0/10':fwSource.host.split('.').slice(0,3).join('.')+'.0/24';}
-async function refresh(preferred?: string){snapshot=await window.llama.state();const s=snapshot;renderAudio(s);$('app-version').textContent='· v'+s.appVersion;$('update-check').checked=s.config.updateCheck!==false;showUpdate(s.update);const old=preferred||s.config.selectedModelPath||$('model').value;
-  renderOnboarding(s);renderConjunto(s);
+async function refresh(preferred?: string){snapshot=await window.llama.state();const s=snapshot;showMemoryWarning();renderAudio(s);$('app-version').textContent='· v'+s.appVersion;$('update-check').checked=s.config.updateCheck!==false;showUpdate(s.update);const old=preferred||s.config.selectedModelPath||$('model').value;
+  renderOnboarding(s);renderConjunto(s);renderRelay(s);
   if(currentView===null)showView(s.config.firstRun?'onboarding':(!anyEngineReady(s)||(!s.models.length&&!s.modelsLoading)||!s.config.selectedModelPath)?'settings':'llama');
   $('memory').textContent=bytes(s.hardware.memoryBytes);$('cpu').textContent=`${s.hardware.logicalCores} threads`;$('models-memory').textContent=bytes(s.hardware.memoryBytes);$('models-cpu').textContent=`${s.hardware.logicalCores} threads`;$('local-count').textContent=String(s.models.length);
   $('firewall-rules-card').hidden=s.platform!=='win32';$('platform').textContent=({win32:'Windows',linux:'Linux',darwin:'macOS'})[s.platform]||s.platform;$('engine-status').textContent=s.engineReady?'Pronto':'Pendente';$('settings-engine-status').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('engine-badge').textContent=s.engineReady?'Motor pronto':'Motor pendente';$('settings-engine-badge').textContent=s.engineReady?'Pronto':'Pendente';$('engine-path').textContent=s.config.engineDir||'Nenhuma pasta selecionada';{const llama=s.engines?.find(e=>e.id==='llamacpp');$('engine-build').textContent=llama?.build?`Motor principal: ${llama.version}`:'';$('engine-build').hidden=!llama?.build;}fillBackends(s);fillInstalledEngines(s);$('folder-0').textContent=s.config.modelDirs[0]||'Não configurado';$('folder-1').textContent=s.config.modelDirs[1]||'Não configurado';
@@ -507,6 +508,30 @@ $('main-device-auto').onclick=async()=>{
     fillEngineSelects();message('Dispositivo em Automático no perfil deste modelo.');
   }catch(e){message(e.message,true);}finally{$('main-device-auto').disabled=false;}
 };
+// Memória fragmentada (Linux). O aviso não bloqueia nada; a leitura é só de /proc, barata.
+let memoryBusy=false;
+const percentText=(v: number|null)=>v==null?'—':`${Math.round(v*100)}%`;
+async function showMemoryWarning(){
+  if(snapshot?.platform!=='linux')return;
+  try{const f=await window.llama.memoryFragmentation();$('memory-warning').hidden=!f.warning;$('memory-warning-text').textContent=f.warning;}catch{$('memory-warning').hidden=true;}
+}
+const MEMORY_BUTTONS=['memory-warning-fix','monitor-memory-fix','memory-full'];
+async function reorganizeMemory(mode: 'compact'|'full'){
+  if(memoryBusy)return;memoryBusy=true;for(const id of MEMORY_BUTTONS)$(id).disabled=true;
+  message('Aguardando a senha do sistema para reorganizar a memória…');
+  try{
+    const r=await window.llama.memoryReorganize(mode),still=r.action==='done'&&r.after.low;
+    const text=r.action==='done'?`Memória reorganizada: de ${percentText(r.before.index)} para ${percentText(r.after.index)} em blocos grandes.`:r.message;
+    const more=still&&mode==='compact';
+    $('memory-result').hidden=r.action==='cancelled';$('memory-result').className=`resources ${r.action==='failed'?'no':still?'tight':'ok'}`;
+    $('memory-result-text').textContent=text+(more?' Ainda está fragmentada. Limpar o cache de arquivos pode ajudar, mas a próxima carga de modelo pode demorar.':'');
+    $('memory-full').hidden=!more;$('memory-copy').hidden=!r.command;
+    if(more||r.command)showView('monitor');message(text,r.action==='failed');
+  }catch(e){message(e.message,true);}
+  finally{memoryBusy=false;for(const id of MEMORY_BUTTONS)$(id).disabled=false;showMemoryWarning();if(currentView==='monitor')monitorTick(true);}
+}
+$('memory-warning-fix').onclick=$('monitor-memory-fix').onclick=()=>reorganizeMemory('compact');$('memory-full').onclick=()=>reorganizeMemory('full');
+$('memory-copy').onclick=async()=>{if(await window.llama.copyMemoryCommand())message('Comando copiado. Cole no terminal; ele pede a senha de administrador.');};
 function loadRoleDevices(s: any,role: Role|'main'){
   const dir=role==='main'?String(s.config?.engineDir||''):roleEngineDir(s,role),entry=roleDevices[role];
   if(entry.dir!==dir){entry.dir=dir;entry.list=null;}
@@ -859,7 +884,7 @@ function fillControlApi(s: any){const c=s.controlApi||{};$('control-api').checke
   address.textContent=c.error?c.error:c.running?`${c.address}/v1/control`:'Desligada: nenhuma porta aberta.';
   $('control-api-detail').textContent=c.tokenSource==='env'?`Token: variável ${c.envVar} deste usuário (o cliente precisa ter o mesmo valor). Para trocar, mude a variável e reabra o launcher.`:`Token: gerado pelo launcher. Copie-o e defina ${c.envVar} com esse valor no DepTriagem.`;
   $('rotate-control-token').disabled=c.tokenSource==='env';}
-const WEB_DETAIL: Record<string,string>={duckduckgo:'Sem chave e sem cadastro, mas o DuckDuckGo costuma recusar a busca completa vinda de programas: aí só vêm respostas rápidas (resumos da Wikipédia e sites oficiais). Para resultados completos, use a Brave Search ou o SearXNG.',brave:'Crie a chave gratuita em api-dashboard.search.brave.com (plano Free). A chave fica cifrada neste computador e só vai para a Brave.',searxng:'Seu próprio buscador, por exemplo no Docker: docker run -d -p 8888:8080 searxng/searxng. No settings.yml dele, inclua json em search.formats.'};
+const WEB_DETAIL: Record<string,string>={duckduckgo:'Sem chave e sem cadastro, mas o DuckDuckGo costuma recusar a busca completa vinda de programas: aí só vêm respostas rápidas (resumos da Wikipédia e sites oficiais). Para resultados completos, use a Brave Search ou o SearXNG.',brave:'Crie a chave em api-dashboard.search.brave.com: a Brave dá um crédito grátis por mês, cobra o que passar dele e pede cartão de crédito. A chave fica cifrada neste computador e só vai para a Brave.',searxng:'Seu próprio buscador, por exemplo no Docker: docker run -d -p 8888:8080 searxng/searxng. No settings.yml dele, inclua json em search.formats.'};
 // Vigia: liga/desliga, limites e a última leitura. Os campos não são sobrescritos enquanto a pessoa digita.
 const GUARD_FIELDS: [string,string][]=[['min-ram','minRamFreeMb'],['min-commit','minCommitFreeMb'],['min-vram','minVramFreeMb'],['min-shared','minGpuSharedFreeMb'],['max-temp','maxGpuTempC'],['warn-temp','warnGpuTempC'],['timeout-chat','chatTimeoutSec'],['timeout-reviewer','reviewerTimeoutSec'],['timeout-decider','deciderTimeoutSec']];
 function guardMessage(text: string,error=false){const box=$('guard-message');box.textContent=text;box.classList.toggle('error',error);}
@@ -981,7 +1006,8 @@ function tile(title,value,detail,ratio){const box=document.createElement('div');
 function emptyRow(body,cols,text){const r=document.createElement('tr');const td=cell(r,text);td.colSpan=cols;td.style.textAlign='left';body.appendChild(r);}
 function renderMonitor(m){
   $('monitor-time').textContent=`Lido às ${new Date(m.at).toLocaleTimeString()}`;$('monitor-note').textContent=m.note||'';
-  const res=$('monitor-resources');res.replaceChildren();
+  const res=$('monitor-resources'),frag=m.fragmentation;res.replaceChildren();
+  $('monitor-memory').hidden=!frag?.supported;if(frag?.supported)$('monitor-memory-text').textContent=`Memória livre em blocos grandes: ${percentText(frag.index)} de ${mb(frag.freeMiB)} livres.${frag.low&&!frag.warn?' Quase tudo está em cache de arquivos; este número diz pouco agora.':frag.warn?' Está fragmentada.':''}`;
   if(m.ram)res.appendChild(tile('RAM',`${mb(m.ram.used)} de ${mb(m.ram.total)}`,null,m.ram.used/m.ram.total));
   if(m.cpu!=null)res.appendChild(tile('CPU',`${Math.round(m.cpu)}%`,null,m.cpu/100));
   for(const a of m.adapters){const parts=[a.total>0?`de ${mb(a.total)}`:null,a.shared!=null?`compartilhada em uso ${mb(a.shared)}`:null,a.util!=null?`uso ${Math.round(a.util)}%`:null].filter(Boolean);res.appendChild(tile(a.name,a.dedicated!=null?`${mb(a.dedicated)} dedicada`:a.util!=null?`${Math.round(a.util)}% em uso`:'—',parts.join(' · ')||null,a.total>0&&a.dedicated!=null?a.dedicated/a.total:a.util!=null?a.util/100:null));}
@@ -1013,6 +1039,24 @@ async function monitorTick(force=false){
   if(currentView==='monitor'&&$('monitor-auto').checked)monitorTimer=setTimeout(()=>monitorTick(),3000);
 }
 $('monitor-refresh').onclick=()=>monitorTick(true);$('monitor-auto').onchange=()=>monitorTick(true);
+// ---- Revezamento: Principal e Revisor na mesma conversa, um de cada vez ----
+let relayShown: any=null;
+function relayMessage(text: string,error=false){const box=$('relay-message');box.textContent=text;box.classList.toggle('error',error);}
+function renderRelay(st: any){const r=st?.relay;if(!r)return;relayShown=st;
+  const badge=$('relay-badge');badge.textContent=r.running?'Ligado':'Desligado';badge.classList.toggle('off',!r.running);
+  $('relay-start').hidden=r.running;$('relay-open').hidden=$('relay-stop').hidden=!r.running;
+  const LABEL: Record<string,string>={main:'Principal',reviewer:'Revisor'};
+  const reviewerName=(st.models||[]).find((m: any)=>m.path===$('reviewer-model').value)?.name;
+  $('relay-roles').textContent=r.running?(r.switching?`Carregando o ${LABEL[r.switching.role]}: ${r.roles[r.switching.role].name}`:`Na vez: ${LABEL[r.current]}, ${r.roles[r.current].name}${r.roles[r.current].ready?'':' (descarregado)'}`)
+    :`Principal: ${st.active?.sourceModel||selected()?.name||'escolha acima'}. Revisor: ${st.reviewer?.active?.name||reviewerName||'escolha no card dele'}.`;
+}
+const relayAction=(fn: ()=>Promise<any>)=>async()=>{relayMessage('');try{await fn();}catch(e){relayMessage(plainError(e),true);}finally{refresh().catch(()=>{});}};
+function relayOpened(result: any){const r=result?.relayRemote;relayMessage(r?`Não há navegador nesta máquina. Abra ${r.url} no seu computador depois de criar o túnel: ${r.tunnel} (troque usuario@servidor pelo seu acesso SSH).`:'Conversa aberta no navegador.');}
+// Sem isto, a linha só citaria os modelos escolhidos na próxima atualização da tela.
+for(const id of ['model','reviewer-model'])$(id).addEventListener('change',()=>setTimeout(()=>renderRelay(relayShown)));
+$('relay-start').onclick=relayAction(async()=>{$('relay-start').disabled=true;try{relayOpened(await window.llama.relayStart({main:{modelPath:selected()?.path||'',host:$('access-host').value,parallel:Number($('parallel').value),keepHost:savedHostMissing()},reviewer:{modelPath:$('reviewer-model').value,options:reviewerOptions()}}));}finally{$('relay-start').disabled=false;}});
+$('relay-open').onclick=relayAction(async()=>relayOpened(await window.llama.relayOpen()));
+$('relay-stop').onclick=relayAction(async()=>{await window.llama.relayStop();relayMessage('Revezamento desligado. Modelo que estiver carregado continua no ar.');});
 // ---- Modo conjunto ----
 function conjuntoMessage(text: string,error=false){const box=$('conjunto-message');box.textContent=text;box.classList.toggle('error',error);}
 function renderConjunto(st: any){const c=st?.conjunto;if(!c)return;
@@ -1249,6 +1293,7 @@ const runText=(card: OriginCard)=>$(`${card}-badge`).classList.contains('loading
 makeCollapsible('main-card',{defaultOpen:true,summary:()=>`${runText('main')}: ${pickedText('model')} · ${pickedText('main-engine').split(' · ').slice(0,2).join(' · ')}`});
 makeCollapsible('reviewer-card',{summary:()=>`${runText('reviewer')}: ${pickedText('reviewer-model')}`});
 makeCollapsible('decider-card',{summary:()=>`${runText('decider')}: ${pickedText('decider-model')}`});
+makeCollapsible('relay-card',{summary:()=>'Revezamento ligado: '+$('relay-roles').textContent});
 makeCollapsible('conjunto-card',{summary:()=>{const d=($('conjunto-decider') as HTMLInputElement).checked,r=($('conjunto-reviewer') as HTMLInputElement).checked;return `Em execução: conjunto · ${[d&&'Decisor','Principal',r&&'Revisor'].filter(Boolean).join(' + ')}`;}});
 makeCollapsible('assistant-card');
 // Abre o cartão que contém o elemento (se estiver recolhido) e rola até o elemento.

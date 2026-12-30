@@ -14,7 +14,7 @@ type Result={title: string; url: string; snippet: string};
 
 const PROVIDERS: {id: Provider; label: string}[]=[
   {id:'duckduckgo',label:'DuckDuckGo (sem chave, resultados limitados)'},
-  {id:'brave',label:'Brave Search (chave gratuita)'},
+  {id:'brave',label:'Brave Search (com chave, crédito mensal grátis)'},
   {id:'searxng',label:'SearXNG (seu servidor)'},
 ];
 const DEFAULTS: WebConfig={enabled:false,defaultOn:false,provider:'duckduckgo',searxngUrl:'http://127.0.0.1:8888'};
@@ -224,7 +224,7 @@ async function search(query: any,o: {config: WebConfig; braveKey?: string|null; 
   const a=await get('https://api.duckduckgo.com/?format=json&no_html=1&skip_disambig=1&q='+encodeURIComponent(q),{headers:{accept:'application/json'},maxBytes:1024*1024,signal:o.signal});
   let instant: Result[]=[];try{instant=parseDuckDuckGoInstant(JSON.parse(a.body.toString('utf8')));}catch{}
   if(instant.length)return instant;
-  if(r.status!==200||/anomaly|captcha|challenge/i.test(html))throw Error('O DuckDuckGo não libera a busca completa para programas e não tem resposta rápida para "'+q+'". Para resultados completos, use a Brave Search (chave grátis) ou o SearXNG em Configurações > Pesquisa na web.');
+  if(r.status!==200||/anomaly|captcha|challenge/i.test(html))throw Error('O DuckDuckGo não libera a busca completa para programas e não tem resposta rápida para "'+q+'". Para resultados completos, use a Brave Search (com chave; pede cartão) ou o SearXNG em Configurações > Pesquisa na web.');
   return [];
 }
 function formatResults(q: string,results: Result[]): string {

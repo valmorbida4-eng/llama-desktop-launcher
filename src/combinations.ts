@@ -26,7 +26,7 @@ const ABSOLUTE=/^(?:[A-Za-z]:[\\/]|\\\\|\/)/;
 const MACHINE_KEYS=['platform','arch','cpu','physicalCores','logicalCores','ramBytes','gpu','vramBytes','family','build'];
 
 const {engineName: engineLabel}=require('./role_engines');
-const STRATA_KEYS=[...Object.keys(strataRun.ARG_FIELDS),'strataEnv'];
+const STRATA_KEYS=[...Object.keys(strataRun.ARG_FIELDS),'strataEnv','strataVision'];
 const isObject=(v: any)=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const positive=(v: any)=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 const gb=(bytes: number)=>(bytes/2**30).toFixed(1).replace('.',',');

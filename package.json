@@ -1,6 +1,6 @@
 {
   "name": "llama-desktop-launcher",
-  "version": "0.50.1",
+  "version": "0.53.0",
   "private": true,
   "license": "MIT",
   "author": "valmorbida4-eng <279383975+valmorbida4-eng@users.noreply.github.com>",
@@ -134,7 +134,7 @@
       "node-gyp": "$node-gyp"
     },
     "app-builder-lib": {
-      "tar": "8.1.8",
+      "tar": "8.2.2",
       "semver@~7.7.3": "7.8.6"
     },
     "minimatch@>=7.0.0 <11.0.1": "^11.0.9",

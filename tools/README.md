@@ -38,7 +38,7 @@ já verificadas. O verificador aceita o caminho de bin/npm-cli.js ou o
 lançador bin/npm com destino literal ../lib/node_modules/npm/bin/npm-cli.js.
 O lançador serve apenas para localizar o pacote. Nenhum dos dois é executado.
 O teste exige Linux, Node 22.12.0, npm 11.21.3, node-gyp 12.4.0 do npm
-e tar 8.1.8 do projeto.
+e tar 8.2.2 do projeto.
 
 A cópia ignora .bin e tar na raiz de node_modules do npm, inclui o tar
 do clone e rejeita links simbólicos e arquivos especiais nas entradas
@@ -67,7 +67,7 @@ O pacote local `tools/node-gyp-backport/package` deriva do tarball npm
 `c5651a4fa92942a36cf30e0f043119d4889e26e25f30ae28b8cecc16e705bf29`
 e integridade npm `sha512-OMcPNvqTCFUnNaBlmdgq+lfNqY7gTiSmNRDjY3uAXRyudeKZEZxu3CLtjMQrx4zZxCX2b/mpNqTtwuCJgXhHkw==`.
 As alterações são: adaptação do estágio de extração em lib/install.js,
-acréscimo de lib/extract-stream.js, tar fixado em 8.1.8, undici fixado
+acréscimo de lib/extract-stream.js, tar fixado em 8.2.2, undici fixado
 em 6.29.1 e remoção das dependências e scripts de desenvolvimento do
 manifesto local. O pacote local é usado pelo override de @electron/rebuild.
 O teste de headers instalado simula o transporte e a remoção de rollback;

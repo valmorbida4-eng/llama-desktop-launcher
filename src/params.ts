@@ -20,6 +20,7 @@ type Ctx = {
   devices?: {name: string; description?: string; totalMiB?: number; freeMiB?: number}[] | null;
   gpuCount?: number | null; parallel?: number; hw?: any; draftModels?: {path: string; name: string}[];
   distribution?: string; strataOptions?: string[]; strataEngines?: string[];
+  projector?: string | null; // null = sem mmproj na pasta; ausente = não se sabe
 };
 type Field = {
   key: string; engine: string; group: string; label: string; flag: string; kind: 'int'|'float'|'select'|'toggle'|'text'|'model'|'info';
@@ -106,6 +107,9 @@ const FIELDS: Field[]=[
   {key:'draftMax',engine:'llamacpp',group:'Decodificação especulativa',label:'Tokens por rascunho',flag:'--spec-draft-n-max',kind:'int',min:1,max:64,modes:['server','cli'],
     when:c=>val(c,'specType').startsWith('draft-')?null:'Só para os tipos draft-* (os tipos n-gram usam o próprio limite).'},
 
+  {key:'vision',engine:'llamacpp',group:'Imagens',label:'Leitura de imagens',flag:'--mmproj',kind:'select',options:['on','cpu','off'],modes:['server','cli'],
+    hint:'No Revisor, o automático deixa desligada. Desligada libera a memória do leitor de imagens (mmproj); na CPU, ele não ocupa a placa, mas cada imagem demora mais. Em modelos com áudio, vale também para o áudio.',
+    when:c=>c.projector===null?'Sem leitor de imagens: se o modelo tiver um, deixe um único arquivo mmproj*.gguf na pasta dele.':null},
   // llama.cpp · avançado: opções e variáveis de forks (Avalon, tandem.cpp) ou de builds mais novos.
   {key:'extraArgs',engine:'llamacpp',group:'Avançado',label:'Argumentos extras do llama-server',flag:'(extra)',kind:'text',modes:['server'],
     hint:'Separados por espaço; aspas para valores com espaço. Ex.: --moe-cache-cpu-overlap 2 -ubd 256. Rede, porta, chave, modelo e sessões ficam com o launcher.'},
@@ -140,6 +144,10 @@ const FIELDS: Field[]=[
   {key:'strataThreads',engine:'strata',group:'Processamento',label:'Threads da CPU',flag:'--threads',kind:'int',min:1,max:512,when:strataArg('strataThreads')},
   {key:'strataWindow',engine:'strata',group:'Processamento',label:'Tokens por passada',flag:'--window',kind:'int',min:1,max:256,when:strataArg('strataWindow')},
   {key:'strataBudget',engine:'strata',group:'Raciocínio',label:'Limite do raciocínio (tokens)',flag:'--reasoning-budget-tokens',kind:'int',min:1,max:9999999,hint:'O modelo para de pensar neste ponto e responde.',when:strataHas('--reasoning-budget-tokens')},
+  {key:'strataVision',engine:'strata',group:'Imagens',label:'Leitura de imagens',flag:'vision',kind:'select',
+    options:c=>[...(!knownInfo(c)||c.info.vision?.cpu?['cpu']:[]),'off'],
+    hint:'Automático segue a configuração do modelo. Desligada não carrega o leitor de imagens; a reserva de VRAM continua a mesma e pode ser reduzida acima.',
+    when:c=>knownInfo(c)&&!c.info.vision?'A configuração deste modelo não tem leitor de imagens. Ele é incluído pelo instalador do motor, não pelo launcher.':null},
   {key:'strataEnv',engine:'strata',group:'Avançado',label:'Variáveis de ambiente',flag:'env',kind:'text',hint:'NOME=valor;NOME2=valor. Ex.: STRATA_POLY_MIRROR=0 quando o modelo é grande para a RAM.'},
   {key:'strataGpu',engine:'strata',group:'Servidor',label:'GPU(s)',flag:'--gpu',kind:'text',pattern:/^\d{1,2}(,\d{1,2}){0,7}$/,hint:'Números do nvidia-smi; vários dividem as camadas.',when:strataHas('--gpu')},
   {key:'strataMaxQueue',engine:'strata',group:'Servidor',label:'Fila máxima de pedidos',flag:'--max-queue',kind:'int',min:0,max:100000,when:strataHas('--max-queue')},
@@ -263,6 +271,7 @@ function validateParams(settings: any,c: Ctx) {
   if(c.engine==='vllm'&&settings.vllmSpec==='mtp'&&knownInfo(c)&&!c.info.nextnLayers) throw Error('Este modelo não tem camadas MTP.');
   for(const field of fieldsFor(c.engine)) validateField(field,settings[field.key],ctx);
   if(c.engine==='llamacpp') {
+    checkVision(settings,settings.extraArgs);
     const batch=String(settings.batch??''),ubatch=String(settings.ubatch??'');
     if(Number(ubatch)>Number(batch||2048)&&ubatch!=='') throw Error('Microbatch não pode exceder batch.');
     if(QUANTIZED_CACHE.has(String(settings.cacheV||''))&&settings.flash==='off') throw Error('Cache V quantizado exige Flash Attention ligado ou automático.');
@@ -300,6 +309,22 @@ function typedPlacement(settings: any): {ngl?: string; cmoe: boolean; lazy: bool
     if(flag==='--lazy-mode')out.lazy=true;});
   return out;
 }
+function visionOnCpu(extra: any): boolean {try{return splitExtraArgs(String(extra||'')).includes('--no-mmproj-offload');}catch{return false;}}
+function checkVision(settings: any,extra: any): void {
+  if(settings?.vision==='on'&&visionOnCpu(extra))throw Error('Leitura de imagens está em Ligada na GPU, mas os argumentos extras têm --no-mmproj-offload, que a põe na CPU. Apague esse argumento ou escolha Ligada na CPU.');
+}
+// Onde fica o leitor de imagens (mmproj): 'gpu', 'cpu' ou 'off'. Em automático, o Principal o carrega e o Revisor não.
+// extra: argumentos digitados da função (no Principal, os do perfil). --no-mmproj-offload neles põe o leitor na CPU.
+function visionMode(model: any,settings: any,role='main',extra: any=role==='main'?settings?.extraArgs:''): 'gpu'|'cpu'|'off' {
+  if(!model?.projector)return 'off';
+  const value=String(settings?.vision??'').trim();
+  if(value==='off'||!value&&role!=='main')return 'off';
+  return value==='cpu'||visionOnCpu(extra)?'cpu':'gpu';
+}
+function visionArgs(model: any,settings: any,role='main',extra?: any): string[] {
+  const typed=extra===undefined&&role==='main'?settings?.extraArgs:extra,mode=visionMode(model,settings,role,typed);
+  return mode==='off'?[]:['--mmproj',model.projector,...(mode==='cpu'&&!visionOnCpu(typed)?['--no-mmproj-offload']:[])];
+}
 // Argumentos do llama.cpp. mode: 'server' | 'cli' | 'fit' (llama-fit-params aceita só as opções comuns).
 function llamaArgs(settings: any,mode='server') {
   const a: string[]=[];let extra: string[]=[];
@@ -319,7 +344,7 @@ function llamaArgs(settings: any,mode='server') {
     }
     if(field.key==='specType'&&text==='none') continue;
     if(['draftModel','draftMax'].includes(field.key)&&!drafting) continue;
-    if(field.key==='extraEnv') continue;
+    if(field.key==='extraEnv'||field.key==='vision') continue;
     if(field.key==='extraArgs') {extra=splitExtraArgs(text);continue;}
     if(REASONING_KEYS.includes(field.key)) continue;
     a.push(field.flag,text);
@@ -356,7 +381,7 @@ function vllmArgs(settings: any) {
   return a;
 }
 // Campos que vão na cópia da configuração, não na linha de comando do servidor.
-const STRATA_COPY=new Set(['strataEngine','strataEnv',...Object.keys(strataRun.ARG_FIELDS)]);
+const STRATA_COPY=new Set(['strataEngine','strataEnv','strataVision',...Object.keys(strataRun.ARG_FIELDS)]);
 function strataArgs(settings: any,options: string[]=[]) {
   const a: string[]=[];
   for(const field of fieldsFor('strata')) {
@@ -404,7 +429,7 @@ function autoValues(c: Ctx,fit: any=null) {
     put('batch',2048,'padrão do llama.cpp');put('ubatch',512,'padrão do llama.cpp');
     put('cacheK','f16','padrão do llama.cpp');put('cacheV','f16','padrão do llama.cpp');put('flash','auto','o llama.cpp liga quando o backend suporta');
     put('swaFull','off','padrão do llama.cpp');put('ctxCheckpoints',32,'padrão do llama.cpp');put('cacheReuse',0,'desligado');
-    put('effort','padrão do modelo','template');put('reasoningBudget','sem limite','padrão do llama.cpp');put('kvUnified','off','o launcher fixa as sessões');put('specType','none','padrão do llama.cpp');put('draftMax',3,'padrão do llama.cpp');
+    put('effort','padrão do modelo','template');put('reasoningBudget','sem limite','padrão do llama.cpp');put('kvUnified','off','o launcher fixa as sessões');if(visionOnCpu(c.settings?.extraArgs))put('vision','cpu','--no-mmproj-offload nos argumentos extras');else put('vision','on','só no Principal');put('specType','none','padrão do llama.cpp');put('draftMax',3,'padrão do llama.cpp');
   }
   if(c.engine==='vllm') {
     put('context',info.contextLength,'max_position_embeddings do modelo');put('gpuMemoryUtilization','memória livre após o aquecimento','cache KV extensível do vLLM 0.34');
@@ -424,6 +449,7 @@ function autoValues(c: Ctx,fit: any=null) {
   if(c.engine==='strata') {
     for(const key of Object.keys(strataRun.ARG_FIELDS))put(key,strataRun.valueOf(info.args,key)||'padrão do motor',strataRun.valueOf(info.args,key)?'configuração do modelo':'padrão do motor');
     put('strataEnv',Object.entries(info.env||{}).map(([k,v])=>`${k}=${v}`).join(';')||'nenhuma','configuração do modelo');put('strataBudget',info.budget||'sem limite','configuração do modelo');
+    if(info.vision)put('strataVision',info.vision.gpu?'on':'cpu','configuração do modelo');
     put('strataEngine','a da configuração','pasta do modelo');
     put('strataGpu',info.gpu??'0','configuração do Strata');put('strataMaxQueue','sem limite','padrão do Strata');
     put('strataIdleUnload','nunca','padrão do Strata');put('strataMinFreeVram','sempre carrega','padrão do Strata');
@@ -526,5 +552,5 @@ function parseRuntimeLog(engine: string,text: string) {
   }
   return out;
 }
-module.exports={basaltArgs,ninferArgs,isIntegratedGpu,vulkanUma,manualPlacement,typedPlacement,effortArgs,reasoningArgs,validateReasoning,splitExtraArgs,parseExtraEnv,llamaEnv,MANAGED_ARGS,autoMoeCpuShare,PINNED_LOAD_MODES,parseRuntimeLog,PROFILE_VERSION,CACHE_TYPES,QUANTIZED_CACHE,SPEC_TYPES,VLLM_KV_DTYPES,FIELDS,fieldsFor,isAuto,migrateProfile,validateParams,llamaArgs,vllmArgs,strataArgs,
+module.exports={checkVision,visionMode,visionArgs,basaltArgs,ninferArgs,isIntegratedGpu,vulkanUma,manualPlacement,typedPlacement,effortArgs,reasoningArgs,validateReasoning,splitExtraArgs,parseExtraEnv,llamaEnv,MANAGED_ARGS,autoMoeCpuShare,PINNED_LOAD_MODES,parseRuntimeLog,PROFILE_VERSION,CACHE_TYPES,QUANTIZED_CACHE,SPEC_TYPES,VLLM_KV_DTYPES,FIELDS,fieldsFor,isAuto,migrateProfile,validateParams,llamaArgs,vllmArgs,strataArgs,
   autoValues,schemaFor,parseFitOutput,parseDevices};

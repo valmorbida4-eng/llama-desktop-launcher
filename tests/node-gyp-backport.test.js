@@ -43,7 +43,7 @@ test('offline verifier rejects linked sources and unapproved packages', {
   await reject(/11\.21\.3/);
   manifest('npm', 'npm', '11.21.3');
   manifest('npm/node_modules/node-gyp', 'node-gyp', '12.4.0');
-  manifest('node_modules/tar', 'tar', '8.1.8');
+  manifest('node_modules/tar', 'tar', '8.2.2');
   await reject(/unexpected dependency tree/);
   for (const [link, destination] of [
     [path.join(lib, 'install.js'), target],

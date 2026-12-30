@@ -69,11 +69,14 @@ function upstreamRequestDetails(request,localPort,authority,key) {
   return {path:url.pathname+url.search,headers};
 }
 // chatPage: o motor não tem página de conversa (Strata); a raiz mostra a do launcher e o monitor do motor vai para /monitor.
-function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,options: {chatPage?: {model?: string|null; engine?: string; web?: any; browser?: any; folders?: any; [k: string]: any}|null; mcp?: any}={}) {
+function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,options: {chatPage?: {model?: string|null; engine?: string; web?: any; browser?: any; folders?: any; [k: string]: any}|null; mcp?: any; relay?: any}={}) {
   const scope=scopeOf(targetHost);
   if(key?!['LAN','Tailscale'].includes(scope):scope!=='Local')throw Error('Destino remoto inválido.');
   const authority=`${targetHost}:${targetPort}`;
+  // Revezamento: o destino muda com a vez; sem ninguém carregado, só as rotas da página respondem.
+  const relay=options.relay||null;
   const proxy=http.createServer((req,res)=>{
+    const to=relay?relay.target():{host:targetHost,port:targetPort,key};
     if(!allowLocalRequest(req,localPort,sessionToken)){
       res.writeHead(403,{'content-type':'text/plain; charset=utf-8'});
       res.end('Acesso negado: chave ou token de sessão local ausente ou inválido.');
@@ -89,15 +92,19 @@ function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,optio
     }
     let path,headers;
     try{
-      ({path,headers}=upstreamRequestDetails(req,localPort,authority,key));
+      ({path,headers}=upstreamRequestDetails(req,localPort,relay&&to?`${to.host}:${to.port}`:authority,to?to.key:null));
     }catch{
       res.writeHead(400,{'content-type':'text/plain; charset=utf-8','connection':'close'});
       res.end('Pedido inválido.');
       return;
     }
     if(options.mcp&&handleLauncherMcp(req,res,path,options.mcp,'local',`http://127.0.0.1:${localPort}/_launcher/mcp`,{host:targetHost,port:targetPort,headers}))return;
+    if(relay){
+      if(handleRelay(req,res,path,relay))return;
+      if(modelAdminGuard(req.method,path)){jsonReply(res,403,{error:{type:'permission_error',message:MODEL_ADMIN}});return;}
+    }
     if(options.chatPage){
-      if(req.method==='GET'&&String(path).split('?')[0]==='/_chat/model'){handleChatModel(res,options.chatPage,{host:targetHost,port:targetPort,headers});return;}
+      if(!relay&&req.method==='GET'&&String(path).split('?')[0]==='/_chat/model'){handleChatModel(res,options.chatPage,{host:targetHost,port:targetPort,headers});return;}
       const web=chatWebRoute(req.method,path);
       if(web){handleChatWeb(req,res,web,options.chatPage.web);return;}
       const browserRoute=chatBrowserRoute(req.method,path);
@@ -111,15 +118,17 @@ function createProxy(targetHost,targetPort,key,localPort,sessionToken=null,optio
       if(page==='asset'){sendChatAsset(res,path,req.method);return;}
       if(page==='monitor')path=options.chatPage.monitorPath||'/';
     }
-    const upstream=http.request({hostname:targetHost,port:targetPort,method:req.method,path,headers},incoming=>{
+    if(!to){req.resume();jsonReply(res,409,{error:{message:'Nenhum modelo carregado no revezamento. Escolha quem fica na vez.'}});return;}
+    if(relay&&req.method==='POST'){relay.track(1);res.once('close',()=>relay.track(-1));}
+    const upstream=http.request({hostname:to.host,port:to.port,method:req.method,path,headers},incoming=>{
       const outgoing={...incoming.headers};delete outgoing['access-control-allow-origin'];delete outgoing['access-control-allow-credentials'];
       if(setCookieHeader) outgoing['set-cookie']=setCookieHeader;
       res.writeHead(incoming.statusCode||502,outgoing);incoming.pipe(res);
     });
-    upstream.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end();});req.on('aborted',()=>upstream.destroy());req.pipe(upstream);
+    upstream.on('error',()=>{if(relay&&!res.headersSent){jsonReply(res,502,{error:{message:'O modelo parou de responder.'}});return;}if(!res.headersSent)res.writeHead(502);res.end();});req.on('aborted',()=>upstream.destroy());if(relay)res.on('close',()=>upstream.destroy());req.pipe(upstream);
   });
   proxy.on('upgrade',(req,client,head)=>{
-    if(!allowLocalRequest(req,localPort,sessionToken)){client.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');return;}
+    if(relay||!allowLocalRequest(req,localPort,sessionToken)){client.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');return;}
     let path,headers;
     try{
       ({path,headers}=upstreamRequestDetails(req,localPort,authority,key));
@@ -334,12 +343,23 @@ function handleChatFolders(req,res,route,folders,origem: 'local'|'rede') {
     }
   },3*1024*1024);
 }
+// Revezamento: GET mostra quem está na vez; POST troca (responde na hora; a página acompanha pelo GET) ou interrompe.
+function handleRelay(req,res,path,relay): boolean {
+  const p=String(path||'').split('?')[0];
+  if(p==='/_chat/relay'&&req.method==='GET'){jsonReply(res,200,relay.status());return true;}
+  if(req.method!=='POST'||(p!=='/_chat/relay/switch'&&p!=='/_chat/relay/cancel'))return false;
+  readJsonBody(req,res,input=>{
+    try{if(p==='/_chat/relay/switch')relay.switchTo(input.role);else relay.cancel();jsonReply(res,202,relay.status());}
+    catch(e){jsonReply(res,409,{error:String(e.message)});}
+  });
+  return true;
+}
 function sendChatPage(res,options,setCookie=null) {
   const page=require('./chat_page');
   const nonce=crypto.randomBytes(16).toString('base64');
   const headers=page.chatPageHeaders(nonce);
   if(setCookie)headers['set-cookie']=setCookie;
-  res.writeHead(200,headers);res.end(page.chatPage(nonce,{model:options?.model||null,engine:options?.engine||'Strata',tools:options?.tools!==false,monitorLabel:options?.monitorLabel||null}));
+  res.writeHead(200,headers);res.end(page.chatPage(nonce,{model:options?.model||null,engine:options?.engine||'Strata',tools:options?.tools!==false,monitorLabel:options?.monitorLabel||null,monitor:options?.monitor,relay:!!options?.relay}));
 }
 // Sem navegador na máquina (VPS, Colab, VM sem interface): o que mostrar para abrir a interface de outro computador.
 // A interface sempre escuta em 127.0.0.1 (com a chave, por um proxy local com token na URL), então o túnel

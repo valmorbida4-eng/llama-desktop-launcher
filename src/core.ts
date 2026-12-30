@@ -15,7 +15,7 @@ function validateSettings(s: any, engine='llamacpp', ctx: any={}) {
 function argsForModel(model: any, settings: any, mode: string, port=0, serverOptions: {host?: string; parallel?: number; keyPath?: string}={}) {
   validateSettings(settings);
   const a = ['-m',model.path,'-fit',params.manualPlacement(settings,mode)?'off':'on',...params.llamaArgs(settings,mode)];
-  if (model.projector) a.push('--mmproj',model.projector);
+  a.push(...params.visionArgs(model,settings));
   if (mode === 'server') {
     a.push('--alias',apiModelId);
     const host=serverOptions.host||'127.0.0.1';

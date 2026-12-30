@@ -6,13 +6,13 @@
 
 **[Baixar a versão mais recente / Download the latest release](https://github.com/valmorbida4-eng/llama-desktop-launcher/releases/latest)**
 
-**Vídeo de apresentação (v0.44.0, 3 min 21 s):** instalação com SHA-256, cartões recolhíveis, Vídeos de ajuda, motores (llama.cpp, forks, vLLM, Strata, Basalt e NInfer), perfis e autotuning, teste de contexto cheio, Principal, Revisor e Decisor com origem Local, API ou CLI, integrações, rede, Monitor com Vigia e as ferramentas do modelo (Pesquisa na web, Navegador e Pastas).
+**Vídeo de apresentação (v0.53.0, 3 min 26 s):** instalação com SHA-256, cartões recolhíveis, Vídeos de ajuda, motores (llama.cpp, forks, vLLM, Strata, Basalt e NInfer), perfis e autotuning, teste de contexto cheio, Principal, Revisor e Decisor com origem Local, API ou CLI, Revezamento, leitura de imagens, integrações, rede, Monitor com Vigia e as ferramentas do modelo (Pesquisa na web, Navegador e Pastas).
 
-https://github.com/user-attachments/assets/57fce8b2-35d2-48f3-b7dd-a6f4b1caa04f
+https://github.com/user-attachments/assets/f90ee007-6930-45a2-801b-cdf45d6684a3
 
-**Vídeo com legendas em inglês / Video with English subtitles (3 min 21 s):**
+**Vídeo com legendas em inglês / Video with English subtitles (3 min 26 s):**
 
-https://github.com/user-attachments/assets/f9040d18-eee7-4ed8-bddd-9832189fc058
+https://github.com/user-attachments/assets/c2c9c8e0-d888-42f8-8fee-b2d8b7a8cb67
 
 **Documentação:**
 
@@ -106,6 +106,9 @@ As versões oficiais de Linux são construídas em Ubuntu; a compatibilidade com
 
 ## Histórico de versões
 
+- **v0.53.0:** novo **Revezamento**: o Principal e o Revisor se alternam na mesma conversa. O Revisor confere a resposta, o Principal corrige e, se os dois não couberem juntos na placa, o launcher descarrega um para carregar o outro. Dá para passar a vez por botão ou ligar a revisão automática, com até 3 voltas. Os manuais ganham as seções do revezamento, do Monitor e do vigia.
+- **v0.52.0:** novo campo **Leitura de imagens** no perfil de cada modelo: ligada na GPU, na CPU ou desligada, para liberar memória da placa. Vale no llama.cpp, no Strata e no PolyStrata, para o Principal e o Revisor.
+- **v0.51.0:** no Linux, o launcher avisa quando a memória RAM livre está fragmentada, o que pode deixar o modelo mais lento, e o botão **Reorganizar memória** corrige pedindo a senha pela janela do sistema. O aviso não impede de iniciar o modelo, e o **Monitor** mostra o número a qualquer momento.
 - **v0.50.1:** quando o perfil do Principal ou o ajuste do Decisor aponta para uma placa que o motor não tem, o launcher diz qual é e oferece **Usar Automático**, em vez de falhar sem motivo. Se o motor fecha ao iniciar, a mensagem traz a linha de erro dele. Na conversa do Strata, do PolyStrata e dos outros motores que usam a página do launcher, cada mensagem mostra o horário, a duração aparece em minutos e o tempo vai contando durante a resposta.
 - **v0.50.0:** o Revisor passa a rodar também no Strata e no PolyStrata, e aceita contexto acima de 131.072 tokens. Dá para ter várias pastas do Strata/PolyStrata, com a versão ao lado do nome, e mudar no perfil a reserva de VRAM, o contexto, o KV, as threads e o limite do raciocínio sem alterar a configuração do instalador; o que foi criado com `strata launch` pode ser importado. Combinações do PolyStrata abrem em outra máquina, e motores de outros projetos ganham nome e página, que vão junto. A tela avisa quando as threads somadas passam dos núcleos e quando o motor ainda está aquecendo. A API de controle aceita dispositivo, contexto e divisão de memória, e tem uma rota que só faz a conta. Novo modo sem tela (`--sem-tela`) para servidor e VPS; em contêiner, a memória é a do limite dele. O Basalt ganha a reserva de VRAM, e o vigia respeita a reserva do Strata.
 - **v0.47.2:** a leitura dos modelos passa a ser feita em segundo plano, sem travar a janela com disco lento ou muitos arquivos. O que já foi lido fica guardado e só é relido se o arquivo mudar, o que deixa as próximas aberturas mais rápidas. Com mais de 200 modelos, o launcher não relê todos a cada atualização da tela.

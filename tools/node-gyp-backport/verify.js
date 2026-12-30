@@ -66,7 +66,7 @@ async function verify(t, launcher) {
   const source = path.join(npm, 'node_modules');
   checkPackage(path.join(source, 'node-gyp'), 'node-gyp', '12.4.0');
   const projectTar = path.resolve(__dirname, '../../node_modules/tar');
-  checkPackage(projectTar, 'tar', '8.1.8');
+  checkPackage(projectTar, 'tar', '8.2.2');
   const adapter = path.join(__dirname, 'extract-stream.js');
   checkPath(adapter);
   assert.ok(fs.lstatSync(adapter).isFile());
@@ -92,7 +92,7 @@ async function verify(t, launcher) {
   copyTree(source, modules, hash);
   copyTree(projectTar, path.join(modules, 'tar'), hash, 'tar');
   // Local baseline documented in tools/README.md, not a publisher signature.
-  assert.equal(hash.digest('hex'), 'd2ed6bc5fa762458cdd648bcd1b279ceb5c1b9ae15d772c071e125e9b767f1b5', 'unexpected dependency tree');
+  assert.equal(hash.digest('hex'), '50ce31af286f4220269ed9d116b32c443ae999729ef482d13a7a1f934654548a', 'unexpected dependency tree');
   const lib = path.join(modules, 'node-gyp', 'lib');
   const file = path.join(lib, 'install.js');
   const local = createRequire(file);
