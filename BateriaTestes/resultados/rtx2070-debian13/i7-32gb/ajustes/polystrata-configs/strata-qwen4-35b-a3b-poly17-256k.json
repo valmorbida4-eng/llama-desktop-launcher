@@ -1,5 +1,5 @@
 {
- "exe": "~/.local/share/polystrata/novo-poly17/x/strata-poly-wrap",
+ "exe": "~/.local/share/polystrata/novo-poly17/x/strata-poly",
  "args": [
   "--model",
   "~/Models/GGUF/Qwen4-Unsloth-IQ4/Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
@@ -23,5 +23,13 @@
   "~/.local/share/polystrata/base-0.1.83/engine"
  ],
  "parallel": 1,
- "log": "~/.local/state/strata/launch/qwen4-35b-a3b-poly17-256k.engine.log"
+ "log": "~/.local/state/strata/launch/qwen4-35b-a3b-poly17-256k.engine.log",
+ "vision": {
+  "exe": "~/.local/share/polystrata/novo-poly17/x/strata-vision",
+  "mmproj": "~/Models/GGUF/Qwen4-Unsloth-IQ4/mmproj-Qwen4-35B-F16.gguf",
+  "model": "~/Models/GGUF/Qwen4-Unsloth-IQ4/Qwen4-35B-A3B-Unsloth-UD-IQ4_XS-2-sessoes-16K-00001-of-00002.gguf",
+  "gpu": false,
+  "threads": 8,
+  "max_tokens": 1024
+ }
 }

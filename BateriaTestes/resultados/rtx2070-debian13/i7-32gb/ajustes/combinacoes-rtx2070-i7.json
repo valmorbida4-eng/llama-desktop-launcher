@@ -3,7 +3,7 @@
   "versao": 1,
   "combinacoes": [
     {
-      "name": "Qwen4 sozinho (2 sessões × 64K, cache de especialistas)",
+      "name": "Qwen4 35B · 2 × 64K · Sessões = 2",
       "note": "Usar com Sessões = 2 (64K por conversa). KV q4_0, -ub 768, cache de especialistas 2700 MiB, 7,4 GB de VRAM. Prompt de 52 mil tokens: leitura 519 tok/s, geração 23,5. Antes (2×16K, q8, ub1024, cache 3600): 33,9/267 sozinho e 21,0 cada com duas conversas. i7-9700K, 32 GB (23/12): cache de 3100 para 2700 MiB, porque com 3100 faltava memória da placa. Bateria v1 16/16 (revisada), v2 longa 24/24 em 8 min.",
       "createdAt": "2026-12-14T20:30:20.584Z",
       "measurements": [
@@ -67,10 +67,12 @@
           "moeCacheMib": "2700",
           "moeCacheCpuShare": "0.95",
           "ubatch": "768",
-          "version": 2
+          "version": 2,
+          "vision": "cpu"
         },
         "family": "cuda",
-        "build": "b13023"
+        "build": "b13023",
+        "parallel": 2
       },
       "machine": {
         "platform": "linux",
@@ -86,7 +88,7 @@
       }
     },
     {
-      "name": "Inkling 2 sozinho (PolyStrata)",
+      "name": "Inkling 2 (PolyStrata) · 1 × 32K · Sessões = 1",
       "note": "Sem decisor e sem revisor. GSQ-RCO IQ3_S, PolyStrata v0.2.20-poly.15, 32K, 1 sessão.",
       "createdAt": "2026-12-14T20:30:20.584Z",
       "measurements": [
@@ -118,7 +120,7 @@
       }
     },
     {
-      "name": "Qwen4 + decisor",
+      "name": "Qwen4 35B + decisor lev · 2 × 64K · Sessões = 2",
       "note": "Sem revisor. Usar com Sessões = 2 (2×64K). Decisor lev na CPU (~3,4 s por decisão). Principal com o mesmo ajuste do Qwen4 sozinho. i7-9700K, 32 GB (23/12): cache de 3100 para 2700 MiB, porque com 3100 faltava memória da placa. Bateria v1 16/16 (revisada), v2 longa 24/24 em 12,6 min.",
       "createdAt": "2026-12-14T22:54:24.028Z",
       "measurements": [
@@ -153,10 +155,12 @@
           "moeCacheMib": "2700",
           "moeCacheCpuShare": "0.95",
           "ubatch": "768",
-          "version": 2
+          "version": 2,
+          "vision": "cpu"
         },
         "family": "cuda",
-        "build": "b13023"
+        "build": "b13023",
+        "parallel": 2
       },
       "machine": {
         "platform": "linux",
@@ -178,14 +182,13 @@
         },
         "options": {
           "device": "cpu",
-          "context": "4096",
-          "host": "IP-DA-MAQUINA-REMOTA"
+          "context": "4096"
         },
         "family": "cpu"
       }
     },
     {
-      "name": "Inkling 2 + decisor (PolyStrata)",
+      "name": "Inkling 2 (PolyStrata) + decisor lev · 1 × 32K · Sessões = 1",
       "note": "Sem revisor. Decisor lev na CPU (~3,4 s por decisão).",
       "createdAt": "2026-12-14T22:54:24.028Z",
       "measurements": [
@@ -225,14 +228,13 @@
         },
         "options": {
           "device": "cpu",
-          "context": "4096",
-          "host": "IP-DA-MAQUINA-REMOTA"
+          "context": "4096"
         },
         "family": "cpu"
       }
     },
     {
-      "name": "Inkling 2 + revisor Qwen3-4B (CPU)",
+      "name": "Inkling 2 (PolyStrata) + revisor Qwen3-4B na CPU · 1 × 32K · Sessões = 1",
       "note": "Revisor Qwen3-4B na CPU: ~5,4 tok/s, prompt ~41 tok/s. Principal quase sem perda.",
       "createdAt": "2026-12-14T22:54:24.028Z",
       "measurements": [
@@ -281,7 +283,6 @@
         "options": {
           "device": "cpu",
           "context": "8192",
-          "host": "IP-DA-MAQUINA-REMOTA",
           "fit": "off",
           "cpuMoe": "",
           "moeCacheMib": ""
@@ -290,7 +291,7 @@
       }
     },
     {
-      "name": "Qwen4 + revisor Qwen3-4B (CPU)",
+      "name": "Qwen4 35B + revisor Qwen3-4B na CPU · 2 × 64K · Sessões = 2",
       "note": "Usar com Sessões = 2 (2×64K). Revisor Qwen3-4B na CPU: ~5,4 tok/s. Logo depois de o revisor trabalhar, o principal cai para ~19 tok/s até a RAM se acomodar. i7-9700K, 32 GB (23/12): cache de 3100 para 2700 MiB, porque com 3100 faltava memória da placa.",
       "createdAt": "2026-12-14T22:54:24.028Z",
       "measurements": [
@@ -341,10 +342,12 @@
           "moeCacheMib": "2700",
           "moeCacheCpuShare": "0.95",
           "ubatch": "768",
-          "version": 2
+          "version": 2,
+          "vision": "cpu"
         },
         "family": "cuda",
-        "build": "b13023"
+        "build": "b13023",
+        "parallel": 2
       },
       "machine": {
         "platform": "linux",
@@ -367,7 +370,6 @@
         "options": {
           "device": "cpu",
           "context": "8192",
-          "host": "IP-DA-MAQUINA-REMOTA",
           "fit": "off",
           "cpuMoe": "",
           "moeCacheMib": ""
@@ -376,7 +378,7 @@
       }
     },
     {
-      "name": "Qwen4 + revisor Qwen3-4B (GPU)",
+      "name": "Qwen4 35B + revisor Qwen3-4B na GPU · 1 × 32K · Sessões = 1",
       "note": "Revisor rápido na GPU (~72 tok/s, prompt ~1900). Principal com -ncmoe 40 e cache 1000 MiB: ~20 tok/s. Revisor com 12K de contexto: cache K/V q8_0 e flash on no perfil do Qwen3-4B (CUDA).",
       "createdAt": "2026-12-16T11:03:51.032Z",
       "measurements": [
@@ -419,10 +421,12 @@
           "moeCacheMib": "1000",
           "moeCacheCpuShare": "0.95",
           "ubatch": "1024",
-          "version": 2
+          "version": 2,
+          "vision": "cpu"
         },
         "family": "cuda",
-        "build": "b13023"
+        "build": "b13023",
+        "parallel": 1
       },
       "machine": {
         "platform": "linux",
@@ -445,7 +449,6 @@
         "options": {
           "device": "CUDA0",
           "context": "12288",
-          "host": "IP-DA-MAQUINA-REMOTA",
           "fit": "off",
           "cpuMoe": "",
           "moeCacheMib": ""
@@ -454,7 +457,7 @@
       }
     },
     {
-      "name": "Qwen4 LoRA sozinho (1 sessão, 128K)",
+      "name": "Qwen4 35B LoRA · 1 × 128K · Sessões = 1",
       "note": "Use Sessões = 1. LoRA Multilingual-Fix, KV q4_0, -ub 512, -ncmoe 38, cache de especialistas 2700 MiB (fração 0,95), MTP desligado (com LoRA e cache, o MTP derrubou para 16 tok/s).",
       "createdAt": "2026-12-15T15:52:24.825Z",
       "measurements": [
@@ -471,7 +474,6 @@
           "source": "teste",
           "promptTps": 529.5,
           "generationTps": 37.19,
-          "context": "131072",
           "note": "i7-9700K · 32 GB · RTX 2070 8 GB: lote -ub 1024 -b 2048. Prompt de 91K: leitura 454, geração 23,8 tok/s (antes 312 / 23,0). VRAM 7,75 GB."
         }
       ],
@@ -497,10 +499,12 @@
           "moeCacheMib": "2700",
           "moeCacheCpuShare": "0.95",
           "ubatch": "1024",
-          "version": 2
+          "version": 2,
+          "vision": "cpu"
         },
         "family": "cuda",
-        "build": "b13023"
+        "build": "b13023",
+        "parallel": 1
       },
       "machine": {
         "platform": "linux",
@@ -516,7 +520,7 @@
       }
     },
     {
-      "name": "Qwen3-4B sozinho (32K, cache f16)",
+      "name": "Qwen3-4B · 1 × 32K · Sessões = 1",
       "note": "Usar com Sessões = 1. Inteiro na GPU, 32K, KV f16, -ub 1024: 7,3 GB de VRAM, ~89 tok/s, leitura ~2500 tok/s; com 26K de prompt, 53 tok/s. KV q8 caía para 33 tok/s com prompt longo. Raciocínio limitado a 1024 tokens: na bateria v1 subiu de 12/16 para 14/16 e de 3,3 para 2,3 min (nenhuma resposta cortada).",
       "createdAt": "2026-12-17T12:14:05.208Z",
       "measurements": [
@@ -569,7 +573,8 @@
           "version": 2
         },
         "family": "cuda",
-        "build": "b13023"
+        "build": "b13023",
+        "parallel": 1
       },
       "machine": {
         "platform": "linux",
@@ -585,7 +590,7 @@
       }
     },
     {
-      "name": "Qwen2.5-Coder-7B sozinho (32K, cache f16)",
+      "name": "Qwen2.5-Coder 7B · 1 × 32K · Sessões = 1",
       "note": "Usar com Sessões = 1. Inteiro na GPU, 32K, KV f16, -ub 1024: 6,5 GB de VRAM, ~67 tok/s, leitura ~1660 tok/s; com 26K de prompt, 56 tok/s (com KV q8: 60 e 35 tok/s).",
       "createdAt": "2026-12-17T12:14:05.208Z",
       "measurements": [
@@ -631,7 +636,8 @@
           "version": 2
         },
         "family": "cuda",
-        "build": "b13023"
+        "build": "b13023",
+        "parallel": 1
       },
       "machine": {
         "platform": "linux",
@@ -647,7 +653,7 @@
       }
     },
     {
-      "name": "Jan-Nano sozinho (16K, cache f16)",
+      "name": "Jan-Nano 8B · 1 × 16K · Sessões = 1",
       "note": "Usar com Sessões = 1. Inteiro na GPU (CUDA), 16K, KV f16, -ub 1024: 6,7 GB de VRAM, ~62 tok/s, leitura ~1600 tok/s; com 13K de prompt, 52 tok/s. 24K f16 não cabe; 32K q8 cai para 28 tok/s com prompt longo.",
       "createdAt": "2026-12-17T12:14:05.208Z",
       "measurements": [
@@ -693,7 +699,8 @@
           "version": 2
         },
         "family": "cuda",
-        "build": "b13023"
+        "build": "b13023",
+        "parallel": 1
       },
       "machine": {
         "platform": "linux",
@@ -709,7 +716,7 @@
       }
     },
     {
-      "name": "Qwen3-Coder-30B sozinho (64K)",
+      "name": "Qwen3-Coder 30B · 1 × 64K · Sessões = 1",
       "note": "Usar com Sessões = 1. 64K, -ncmoe 25, KV q4_0, -ub 768: 7,6 GB de VRAM (no limite: -ncmoe 23 ou cache de especialistas não cabem), ~28 tok/s, leitura ~600 tok/s; com 53K de prompt, 12 tok/s. Alternativa: 32K com -ncmoe 23 dá ~30 tok/s.",
       "createdAt": "2026-12-17T12:14:05.208Z",
       "measurements": [
@@ -755,7 +762,8 @@
           "version": 2
         },
         "family": "cuda",
-        "build": "b13023"
+        "build": "b13023",
+        "parallel": 1
       },
       "machine": {
         "platform": "linux",
@@ -771,7 +779,7 @@
       }
     },
     {
-      "name": "Ornith 1.5 sozinho (64K, cache de especialistas)",
+      "name": "Ornith 35B · 1 × 64K · Sessões = 1",
       "note": "Usar com Sessões = 1. -ncmoe 38, cache de especialistas 3100 MiB, KV q4_0, -ub 768: 6,2 GB de VRAM, 45 tok/s (33 com 45K de prompt). Bateria v1 15/16 em 3,2 min; v2 longa 23/24 em 11,7 min (43 tok/s). O MTP deixou mais lento (32 tok/s) e não melhorou a nota.",
       "createdAt": "2026-12-17T22:24:39.431Z",
       "measurements": [
@@ -812,10 +820,12 @@
           "moeCacheMib": "3100",
           "moeCacheCpuShare": "0.95",
           "ubatch": "768",
-          "version": 2
+          "version": 2,
+          "vision": "cpu"
         },
         "family": "cuda",
-        "build": "b13023"
+        "build": "b13023",
+        "parallel": 1
       },
       "machine": {
         "platform": "linux",
@@ -831,7 +841,7 @@
       }
     },
     {
-      "name": "Gemma 4 E4B sozinho (32K, cache f16)",
+      "name": "Gemma E4B · 1 × 32K · Sessões = 1",
       "note": "Usar com Sessões = 1. Inteiro na GPU, KV f16, -ub 1024: 3,9 GB de VRAM, 78 tok/s (68 com 22K de prompt). Bateria v1 16/16 em 2,2 min; v2 longa 20/24 em 5,1 min. Melhor opção leve.",
       "createdAt": "2026-12-17T22:24:39.431Z",
       "measurements": [
@@ -872,10 +882,12 @@
           "moeCacheMib": "",
           "moeCacheCpuShare": "",
           "ubatch": "1024",
-          "version": 2
+          "version": 2,
+          "vision": "cpu"
         },
         "family": "cuda",
-        "build": "b13023"
+        "build": "b13023",
+        "parallel": 1
       },
       "machine": {
         "platform": "linux",
@@ -891,7 +903,7 @@
       }
     },
     {
-      "name": "Tiel Coder 35B sozinho (64K, cache de especialistas)",
+      "name": "Tiel-Coder 35B · 1 × 64K · Sessões = 1",
       "note": "Usar com Sessões = 1. UD-IQ3_XXS, -ncmoe 38, cache de especialistas 3100 MiB, KV q4_0, -ub 768: 6,2 GB de VRAM, 45 tok/s (33 com 45K de prompt). Bateria v1 14/16 em 3,0 min; v2 longa 21/24 em 10,6 min. Abaixo do Ornith 1.5 (23/24), do qual é derivado.",
       "createdAt": "2026-12-17T23:20:33.311Z",
       "measurements": [
@@ -914,7 +926,6 @@
           "source": "teste",
           "promptTps": 708.4,
           "generationTps": 56.44,
-          "context": "65536",
           "note": "i7-9700K · 32 GB · RTX 2070 8 GB: lote -ub 1024 -b 2048. Prompt de 45K: leitura 651, geração 39,3 tok/s (antes 501 / 37,5)."
         }
       ],
@@ -940,10 +951,12 @@
           "moeCacheMib": "3100",
           "moeCacheCpuShare": "0.95",
           "ubatch": "1024",
-          "version": 2
+          "version": 2,
+          "vision": "cpu"
         },
         "family": "cuda",
-        "build": "b13023"
+        "build": "b13023",
+        "parallel": 1
       },
       "machine": {
         "platform": "linux",
@@ -959,7 +972,7 @@
       }
     },
     {
-      "name": "Ornith 1.5 sozinho (2 sessões × 256K)",
+      "name": "Ornith 35B · 2 × 256K · Sessões = 2",
       "note": "Usar com Sessões = 2 (256K por conversa). 7,4 GB de VRAM. Ajuste vindo da VM Ubuntu, testado no i7-9700K. Bateria v1 16/16 (revisada). Para mais velocidade com texto menor, use o perfil de 64K. Janela de 256K cheia não testada neste perfil.",
       "createdAt": "2026-12-23T17:13:27.869Z",
       "measurements": [
@@ -1009,10 +1022,12 @@
           "moeCacheCpuShare": "0.95",
           "ubatch": "512",
           "version": 2,
-          "ctxCheckpoints": "8"
+          "ctxCheckpoints": "8",
+          "vision": "cpu"
         },
         "family": "cuda",
-        "build": "b13023"
+        "build": "b13023",
+        "parallel": 2
       },
       "machine": {
         "platform": "linux",
@@ -1028,7 +1043,7 @@
       }
     },
     {
-      "name": "Gemma 4 E4B sozinho (4 sessões × 128K)",
+      "name": "Gemma E4B · 4 × 128K · Sessões = 4",
       "note": "Usar com Sessões = 4 (128K por conversa). 7,7 GB de VRAM. Ajuste vindo da VM Ubuntu, testado no i7-9700K. Bateria v1 15/16. Janela de 128K cheia não testada neste perfil.",
       "createdAt": "2026-12-23T17:13:27.869Z",
       "measurements": [
@@ -1078,10 +1093,12 @@
           "moeCacheCpuShare": "",
           "ubatch": "256",
           "version": 2,
-          "ctxCheckpoints": "8"
+          "ctxCheckpoints": "8",
+          "vision": "cpu"
         },
         "family": "cuda",
-        "build": "b13023"
+        "build": "b13023",
+        "parallel": 4
       },
       "machine": {
         "platform": "linux",
@@ -1097,7 +1114,7 @@
       }
     },
     {
-      "name": "Qwen4 sozinho (PolyStrata, 128K)",
+      "name": "Qwen4 35B (PolyStrata) · 1 × 128K · Sessões = 1",
       "note": "UD-IQ4_XS, PolyStrata poly.17, 1 sessão, cache q8. v2 curta 12/12; 3 códigos em 123 mil tokens: 3/3.",
       "createdAt": "2026-12-25T01:15:30.283Z",
       "measurements": [
@@ -1143,7 +1160,7 @@
       }
     },
     {
-      "name": "Tiel Coder 35B sozinho (PolyStrata, 64K)",
+      "name": "Tiel-Coder 35B (PolyStrata) · 1 × 64K · Sessões = 1",
       "note": "UD-IQ3_XXS, PolyStrata poly.17, 1 sessão. v2 curta 12/12.",
       "createdAt": "2026-12-25T01:15:30.283Z",
       "measurements": [
@@ -1181,7 +1198,7 @@
       }
     },
     {
-      "name": "Ornith 1.5 sozinho (PolyStrata, 64K)",
+      "name": "Ornith 35B (PolyStrata) · 1 × 64K · Sessões = 1",
       "note": "APEX I-Compact, PolyStrata poly.17, 1 sessão. v2 curta 12/12.",
       "createdAt": "2026-12-25T01:15:30.283Z",
       "measurements": [
@@ -1219,8 +1236,8 @@
       }
     },
     {
-      "name": "Qwen4 + decisor (PolyStrata, 128K)",
-      "note": "Melhor combinação com decisor, sem revisor. PolyStrata poly.17, 1 sessão. Decisor lev na CPU. 25/12/2026: v2 longa 24/24 em 10,2 min; v1 16/16 (revisada). Para 2 sessões, usar \"Qwen4 + decisor\".",
+      "name": "Qwen4 35B (PolyStrata) + decisor lev · 1 × 128K · Sessões = 1",
+      "note": "Melhor combinação com decisor, sem revisor. PolyStrata poly.17, 1 sessão. Decisor lev na CPU. 25/12/2026: v2 longa 24/24 em 10,2 min; v1 16/16 (revisada). Para 2 sessões, usar \"Qwen4 35B + decisor lev · 2 × 64K · Sessões = 2\".",
       "createdAt": "2026-12-25T11:19:55.288Z",
       "measurements": [
         {
@@ -1256,14 +1273,13 @@
         },
         "options": {
           "device": "cpu",
-          "context": "4096",
-          "host": "IP-DA-MAQUINA-REMOTA"
+          "context": "4096"
         },
         "family": "cpu"
       }
     },
     {
-      "name": "Mistral 5 Nano sozinho (PolyStrata, 128K)",
+      "name": "Nano 95B (PolyStrata) · 1 × 128K · Sessões = 1",
       "note": "Para código difícil. UD-IQ2_XXS, PolyStrata poly.18, 1 sessão, nível high (padrão). Programação 8/8 em 63 min e difíceis 8/10, medidos com janela de 40K; baterias 51/52. Lê devagar: cerca de 90 tok/s, 22 min para encher os 128K. Para o dia a dia, use o Qwen4.",
       "createdAt": "2026-12-28T06:57:54.030Z",
       "measurements": [
@@ -1309,7 +1325,7 @@
       }
     },
     {
-      "name": "Qwen4 + decisor (PolyStrata, 256K)",
+      "name": "Qwen4 35B (PolyStrata) + decisor lev · 1 × 256K · Sessões = 1",
       "note": "Igual à de 128K, com o dobro da janela. PolyStrata poly.17, 1 sessão, cache q8, decisor lev na CPU. 3 códigos em 239 mil tokens: 3/3, com 6,5 min de leitura. 512K não cabe na placa.",
       "createdAt": "2026-12-28T06:57:54.030Z",
       "measurements": [
@@ -1361,14 +1377,13 @@
         },
         "options": {
           "device": "cpu",
-          "context": "4096",
-          "host": "IP-DA-MAQUINA-REMOTA"
+          "context": "4096"
         },
         "family": "cpu"
       }
     },
     {
-      "name": "Bonsai 2.5 27B sozinho (40K)",
+      "name": "Bonsai 27B · 1 × 40K · Sessões = 1",
       "note": "Para problemas difíceis de raciocínio: 9/10 nos difíceis (sem limite) e 51/52 nas baterias. Programação 4/8 com raciocínio limitado a 22.500 tokens, como aqui. PTQ1_0, motor da PrismML b12397, 1 sessão, KV q8_0. Aplicar troca o motor principal; as outras combinações voltam para o CUDA ao serem aplicadas.",
       "createdAt": "2026-12-28T06:57:54.030Z",
       "measurements": [
@@ -1404,10 +1419,12 @@
           "ubatch": "512",
           "batch": "512",
           "extraArgs": "--reasoning-budget 22500",
-          "version": 2
+          "version": 2,
+          "vision": "cpu"
         },
         "family": "prism",
-        "build": "prism-b12397"
+        "build": "prism-b12397",
+        "parallel": 1
       },
       "machine": {
         "platform": "linux",
@@ -1420,6 +1437,29 @@
         "vramBytes": 8589934592,
         "family": "prism",
         "build": "prism-b12397"
+      }
+    },
+    {
+      "name": "Nano 95B com imagens (PolyStrata) · 1 × 128K · Sessões = 1",
+      "note": "Nano que também lê imagens (leitor na CPU, até 1024 tokens por imagem). Documentos limpos: 65 a 68 de 71 campos certos, 38 a 91 s por imagem. Confira pesos (41.380 pode virar 41,38), datas e números. Não usar com notas gastas. Para ler documentos, o Qwen4 acerta mais.",
+      "createdAt": "2026-12-29T15:40:55.000Z",
+      "measurements": [],
+      "main": {
+        "model": {
+          "file": "strata-mistral-5-nano-95b-poly18-128k-imagens.json",
+          "engine": "strata"
+        },
+        "settings": {}
+      },
+      "machine": {
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+        "physicalCores": 8,
+        "logicalCores": 8,
+        "ramBytes": 33498689536,
+        "gpu": "NVIDIA GeForce RTX 2070",
+        "vramBytes": 8589934592
       }
     }
   ]

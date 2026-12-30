@@ -1,5 +1,5 @@
 {
- "exe": "~/.local/share/polystrata/novo-poly17/x/strata-poly-wrap",
+ "exe": "~/.local/share/polystrata/novo-poly17/x/strata-poly",
  "args": [
   "--model",
   "~/Models/GGUF/Tiel/Tiel-Coder-35B-A3B-MTP-UD-IQ3_XXS.gguf",
@@ -17,5 +17,13 @@
   "~/.local/share/polystrata/base-0.1.83/engine"
  ],
  "parallel": 1,
- "log": "~/.local/state/strata/launch/tiel-coder-35b-a3b-poly17-64k.engine.log"
+ "log": "~/.local/state/strata/launch/tiel-coder-35b-a3b-poly17-64k.engine.log",
+ "vision": {
+  "exe": "~/.local/share/polystrata/novo-poly17/x/strata-vision",
+  "mmproj": "~/Models/GGUF/Tiel/mmproj-Tiel-Coder-35B-BF16.gguf",
+  "model": "~/Models/GGUF/Tiel/Tiel-Coder-35B-A3B-MTP-UD-IQ3_XXS.gguf",
+  "gpu": false,
+  "threads": 8,
+  "max_tokens": 1024
+ }
 }

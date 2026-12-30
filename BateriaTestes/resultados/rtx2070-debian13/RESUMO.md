@@ -201,7 +201,33 @@ O código foi achado em todos os perfis em que a resposta ficou registrada. As j
 
 ### Combinações salvas no launcher, i7 (`i7-32gb/ajustes/combinacoes-rtx2070-i7.json`)
 
-Exportação das 24 combinações atuais (28/12/2026). As do PolyStrata poly.17 (Qwen4 128K, Tiel 64K, Ornith 64K, Qwen4 128K + decisor e Qwen4 256K + decisor) e a do poly.18 (Mistral 5 Nano 128K) só abrem com o motor instalado e com os arquivos de `i7-32gb/ajustes/polystrata-configs/` na pasta do PolyStrata do launcher, com os caminhos ajustados. Diferenças para `ajustes/combinacoes-rtx2070.json`: Qwen4 com cache de 2700 MiB nas três que usavam 3100, e os perfis novos Ornith 2 × 256K e Gemma 4 E4B 4 × 128K. O IP foi trocado por `IP-DA-MAQUINA-REMOTA`: ponha o seu antes de importar. "Sessões simultâneas" é um ajuste global do launcher; o número certo está no nome ou na nota.
+Exportação das 25 combinações atuais (30/12/2026, launcher 0.53.0). Os nomes seguem o padrão `Modelo (Motor) + decisor/revisor · N × contexto · Sessões = N`. As tabelas abaixo de 28/12/2026 usam os nomes antigos: o Mistral 5 Nano agora aparece como "Nano 95B". As do PolyStrata poly.17 (Qwen4 128K, Tiel 64K, Ornith 64K, Qwen4 128K + decisor e Qwen4 256K + decisor) e a do poly.18 (Mistral 5 Nano 128K) só abrem com o motor instalado e com os arquivos de `i7-32gb/ajustes/polystrata-configs/` na pasta do PolyStrata do launcher, com os caminhos ajustados. Diferenças para `ajustes/combinacoes-rtx2070.json`: Qwen4 com cache de 2700 MiB nas três que usavam 3100, e os perfis novos Ornith 2 × 256K e Gemma 4 E4B 4 × 128K. O arquivo não traz endereço de rede: decisor e revisor abrem em `127.0.0.1`. "Sessões simultâneas" é um ajuste global do launcher; o número certo está no nome ou na nota.
+
+#### Leitura de imagens (30/12/2026)
+
+Ligada em 20 das 25 combinações, com o leitor (`mmproj`) no processador para não gastar memória da placa. No llama.cpp, o `mmproj` fica na pasta do modelo e o ajuste é `vision: cpu`; no PolyStrata, é a seção `vision` dos arquivos de `polystrata-configs/`. Ficam só com texto: Nano 95B comum, Qwen3-4B, Qwen2.5-Coder 7B, Jan-Nano 8B e Qwen3-Coder 30B.
+
+Um romaneio limpo, em imagem e em foto (36 campos), uma rodada, raciocínio desligado no pedido, aberto com os argumentos do launcher:
+
+| Combinação | Campos certos | Tempo por imagem | VRAM máxima |
+|---|---|---|---|
+| Qwen4 35B, 2 × 64K | 36/36 | 12 a 16 s | 7.369 MiB |
+| Qwen4 35B LoRA, 1 × 128K | 36/36 | 14 a 17 s | 7.737 MiB |
+| Qwen4 35B (PolyStrata), 1 × 128K | 36/36 | 7 a 13 s | 7.541 MiB |
+| Qwen4 35B (PolyStrata) + decisor lev, 1 × 256K | 36/36 | 7 a 13 s | 7.539 MiB |
+| Tiel-Coder 35B, 1 × 64K | 36/36 | 10 a 14 s | 6.329 MiB |
+| Tiel-Coder 35B (PolyStrata), 1 × 64K | 36/36 | 7 a 12 s | 7.577 MiB |
+| Ornith 35B, 1 × 64K | 36/36 | 10 a 14 s | 6.267 MiB |
+| Ornith 35B, 2 × 256K | 36/36 | 12 a 16 s | 7.319 MiB |
+| Ornith 35B (PolyStrata), 1 × 64K | 36/36 | 8 a 13 s | 7.581 MiB |
+| Nano 95B com imagens (PolyStrata), 1 × 128K | 32/36 | 39 a 60 s | 7.497 MiB |
+| Bonsai 27B, 1 × 40K | 31/36 | 12 a 16 s | 7.311 MiB |
+| Gemma E4B, 1 × 32K e 4 × 128K | 29/36 | 5 a 7 s | 3.989 e 7.645 MiB |
+| Inkling 2 (PolyStrata), 1 × 32K | 27/36 | 9 a 11 s | 7.727 MiB |
+
+- O erro comum do Nano, Bonsai, Gemma e Inkling 2 é o ponto de milhar: 41.380 kg vira 41,38.
+- Não testados: documentos gastos nestas combinações (menos o Nano), anexar pela janela do launcher e as combinações com revisor abertas em conjunto. As demais com imagem usam o mesmo principal de uma das testadas.
+- **PolyStrata:** o servidor do Control 0.1.83 não passa imagens ao `strata-poly`. O arquivo `launcher-venv-bin-python.sh` agora abre com o servidor do poly.18 também as configurações do poly.17 e do Inkling 2, e o `exe` precisa se chamar `strata-poly`. No Inkling 2 foi preciso extrair o vocabulário do próprio GGUF (`tok-inkling`).
 
 Novas em 28/12/2026, com a placa em 165 W. Cada uma foi aberta pelo comando do launcher e respondeu a 3 perguntas curtas; nenhuma foi aplicada pela janela dele, e o decisor não foi aberto nessa conferência:
 
