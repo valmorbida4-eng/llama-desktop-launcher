@@ -48,6 +48,9 @@ interface RendererApi {
   onAssistantStopped(callback: (info: { reason: 'yield' | 'idle'; role: string | null }) => void): void;
   onAssistantDownloadProgress(callback: (progress: { done: number; total: number }) => void): void;
   monitorSnapshot(): Promise<any>;
+  memoryFragmentation(): Promise<{ supported: boolean; index: number | null; freeMiB: number; availableMiB: number | null; low: boolean; warn: boolean; warning: string }>;
+  memoryReorganize(mode: 'compact' | 'full'): Promise<{ action: 'done' | 'cancelled' | 'failed'; message: string; command?: string; before: { index: number | null }; after: { index: number | null; low: boolean } }>;
+  copyMemoryCommand(): Promise<boolean>;
   monitorDropConnection(id: number): Promise<boolean>;
   monitorEraseSlot(role: string, id: number): Promise<{ ok: boolean; status: number; text: string }>;
   monitorKill(pid: number): Promise<boolean>;

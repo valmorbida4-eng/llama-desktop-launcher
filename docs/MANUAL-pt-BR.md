@@ -514,6 +514,17 @@ Quem recebe um link ou comando com acesso pode usar o modelo, mas não acessa os
 
 Em **Configurações > 07 · API de controle**, a caixa **Ativar a API de controle local** deixa outro programa deste computador (como o DepTriagem, antigo DevTools) listar os modelos, iniciar e parar o servidor principal, o revisor e o decisor e fechar o launcher, por `http://127.0.0.1:8787`. Os pedidos precisam do token de controle: copie-o com **Copiar token** ou defina a variável `DEPTRIAGEM_LAUNCHER_TOKEN` (o nome antigo, `DEVTOOLS_LAUNCHER_TOKEN`, ainda é aceito). Os serviços iniciados assim escutam só em `127.0.0.1` e usam o perfil salvo, a menos que o pedido traga outro dispositivo, contexto ou divisão de memória. O contrato completo está na seção 11 do **Guia de integração**.
 
+### Memória fragmentada (Linux)
+
+Depois de horas ligado, o Linux pode ficar com a memória livre picada em pedaços pequenos. Numa máquina medida, o mesmo modelo caiu de 74 para 66 tok/s e voltou a 78 depois de reorganizar a memória. É um caso só: em outras máquinas e modelos o efeito pode ser menor ou nenhum.
+
+- **Aviso:** a tela **Llama** avisa quando menos de 50% da memória livre está em blocos grandes (2 MB ou mais). O aviso não impede de iniciar o modelo. Ele não aparece quando quase toda a memória disponível está em cache de arquivos, porque aí o número diz pouco. O limite de 50% é provisório.
+- **Monitor:** o cartão **Memória e CPU** mostra esse número e o botão **Reorganizar memória**.
+- **Reorganizar memória:** pare os modelos antes. O sistema pede a senha de administrador na janela dele; o launcher não vê a senha. O primeiro passo mantém o cache de arquivos. Se a memória continuar fragmentada, aparece **Limpar o cache e reorganizar**, que foi o testado na medida acima, mas deixa a próxima carga de modelo mais demorada, principalmente em HD.
+- **Sem a janela de senha** (comum em acesso remoto), use **Copiar comando** e cole no terminal.
+
+A memória volta a fragmentar com o uso. A função não existe no Windows, no macOS nem em contêiner. Com `--sem-tela`, o aviso vai só para o log.
+
 ### Rodar sem tela (servidor, VPS ou contêiner)
 
 Inicie pelo terminal com `--sem-tela`: nenhuma janela abre, e a API de controle fica ligada só nessa execução.
