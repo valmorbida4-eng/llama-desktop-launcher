@@ -6,13 +6,13 @@
 
 **[Baixar a versão mais recente / Download the latest release](https://github.com/valmorbida4-eng/llama-desktop-launcher/releases/latest)**
 
-**Vídeo de apresentação (v0.44.0, 3 min 21 s):** instalação com SHA-256, cartões recolhíveis, Vídeos de ajuda, motores (llama.cpp, forks, vLLM, Strata, Basalt e NInfer), perfis e autotuning, teste de contexto cheio, Principal, Revisor e Decisor com origem Local, API ou CLI, integrações, rede, Monitor com Vigia e as ferramentas do modelo (Pesquisa na web, Navegador e Pastas).
+**Vídeo de apresentação (v0.53.0, 3 min 26 s):** instalação com SHA-256, cartões recolhíveis, Vídeos de ajuda, motores (llama.cpp, forks, vLLM, Strata, Basalt e NInfer), perfis e autotuning, teste de contexto cheio, Principal, Revisor e Decisor com origem Local, API ou CLI, Revezamento, leitura de imagens, integrações, rede, Monitor com Vigia e as ferramentas do modelo (Pesquisa na web, Navegador e Pastas).
 
-https://github.com/user-attachments/assets/57fce8b2-35d2-48f3-b7dd-a6f4b1caa04f
+https://github.com/user-attachments/assets/f90ee007-6930-45a2-801b-cdf45d6684a3
 
-**Vídeo com legendas em inglês / Video with English subtitles (3 min 21 s):**
+**Vídeo com legendas em inglês / Video with English subtitles (3 min 26 s):**
 
-https://github.com/user-attachments/assets/f9040d18-eee7-4ed8-bddd-9832189fc058
+https://github.com/user-attachments/assets/c2c9c8e0-d888-42f8-8fee-b2d8b7a8cb67
 
 **Documentação:**
 
