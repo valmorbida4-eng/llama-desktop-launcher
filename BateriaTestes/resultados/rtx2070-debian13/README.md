@@ -18,6 +18,7 @@ Parciais, salvos para revisão antes de subir para a `main`. Launcher 0.31.3, mo
 - `i7-32gb/qwen4-programacao/`: Qwen4 original nos testes de programação, 6/8, e a comparação nas quatro máquinas (27/12/2026).
 - `i7-32gb/programacao/`: Mistral 5 Nano 8/8, Inkling 2 6/8 e outros quatro modelos em programação (28/12/2026).
 - `i7-32gb/contexto-maximo-e-sessoes/`: contexto máximo e várias conversas no Qwen4 Fable-5, no Agent-Venus e no Bonsai (28/12/2026).
+- `i7-32gb/cubo-com-ferramentas/`: Qwen4 criando um cubo 3D com ferramentas, pelo OpenCode, em 256K: funciona, arrastar 90 de 108 (31/12/2026).
 - `RESUMO.md`: tabela e revisão dos erros da primeira rodada.
 
 Os erros "Camberra", "23" na conta e "100 minutos" na explicação são falsos erros do corretor da v1; a v2 corrige isso.

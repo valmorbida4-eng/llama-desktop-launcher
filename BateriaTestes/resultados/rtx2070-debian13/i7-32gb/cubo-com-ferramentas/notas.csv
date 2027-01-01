@@ -1,0 +1,4 @@
+tentativa,versao,contexto,temperatura,minutos,tokens_gerados,tok_s_medio,menor_tok_s_acima_de_300_tokens,pedidos_concluidos,giros_api,botoes,teclas,arrastar_resolvido,arrastar_embaralhado_1,arrastar_embaralhado_2,outra_camada,direcao_errada,termino
+256K,v1,262144,0.7,34.7,140741,74.0,57.8,21,18/18,6/6,12/12,45/108,45/108,45/108,18,45,sozinho
+256K,v2,262144,0.7,84,334522,80.7,49.7,34,18/18,6/6,12/12,90/108,90/108,90/108,18,0,sozinho
+256K,v3,262144,0.7,120,467927,72.2,54.3,35,18/18,6/6,12/12,90/108,90/108,90/108,18,0,limite de tempo; arquivo igual ao da v2
