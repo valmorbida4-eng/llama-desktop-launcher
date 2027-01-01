@@ -1,0 +1,41 @@
+serie,modelo,motor,rodada,contexto,tokens,minutos,tok_s,termino,vale,passou,arrastar,observacao
+principal,Qwen4-35B-UD-IQ4_XS,PolyStrata poly.17,1,131072,88462,20.5,72,sozinho,sim,não,0/108,mostra uma peça só; giros 0/18
+principal,Tiel-Coder-35B-IQ3_XXS,PolyStrata poly.17,1,131072,100000,47,35.5,limite de tokens,não: refeito,-,-,teto de 100 mil tokens
+principal,Ornith-1.5-35B-I-Compact,PolyStrata poly.17,1,131072,100000,33.6,49.7,limite de tokens,não: refeito,-,-,teto de 100 mil tokens
+principal,Inkling-2-Mini-IQ3_S,PolyStrata poly.17,1,131072,41729,18.1,38.5,sozinho,sim,não,-,"lógica certa, desenho para no primeiro quadro"
+principal,Bonsai-2.5-27B-PTQ1_0,llama-prism-b12397,1,65536,61440,37.5,27.3,limite de tokens,sim,não,-,nenhum arquivo: só raciocínio
+principal,Qwen3.6-35B-Q4_K_M,PolyStrata poly.17,1,131072,33248,12.1,45.8,sozinho,sim,não,-,tela sem cubo
+principal,Flint-v1.1-Q3_K_XL,PolyStrata poly.17,1,131072,21530,8,45.1,sozinho,sim,não,-,não abre: erro de sintaxe
+principal,Gemma-4-E4B-Q4_K_M,llama-b13591,1,131072,7839,1.9,68.6,sozinho,sim,não,-,cubo não aparece
+principal,Qwen3-4B-Q4_K_M,llama-b13591,1,40960,15720,4.5,57.8,sozinho,sim,não,-,não abre: erro de sintaxe
+principal,Qwen3-Coder-30B-Q2_K,llama-b13591,1,65536,2,0,2,sozinho,sim,não,-,parou ao abrir o bloco de código
+principal,Qwen2.5-Coder-7B-Q4_K_M,llama-b13591,1,32768,12,0,12,sozinho,não: refeito,-,-,rodou com KV q4_0 em vez de f16
+principal,Jan-Nano-2x4B-Q4_K_M,llama-b13591,1,40960,36864,19.4,31.8,limite de tokens,sim,não,-,arquivo cortado por repetição
+principal,Loyal-6GB,llama-loyal,1,65536,56640,75.1,12.6,passou de 75 min,sim,não,-,nenhum arquivo: raciocínio sem fim
+principal,Tiel-Coder-35B-IQ3_XXS,PolyStrata poly.17,1,131072,112635,54.3,34.6,sozinho,sim,não,-,não abre: erro de sintaxe
+principal,Ornith-1.5-35B-I-Compact,PolyStrata poly.17,1,131072,113367,54.7,34.5,sozinho,sim,não,-,não abre: erro de sintaxe
+principal,Qwen2.5-Coder-7B-Q4_K_M,llama-b13591,1,32768,651,0.2,66.4,sozinho,sim,não,-,só um esboço
+principal,Qwen4-35B-UD-IQ4_XS,PolyStrata poly.17,2,131072,74131,19,66.4,sozinho,sim,não,-,"para ao abrir, sem cubo"
+principal,Tiel-Coder-35B-IQ3_XXS,PolyStrata poly.17,2,131072,91684,41,37.7,sozinho,sim,não,-,"para ao abrir, sem cubo"
+principal,Ornith-1.5-35B-I-Compact,PolyStrata poly.17,2,131072,93720,41.5,38,sozinho,sim,não,-,arquivo incompleto
+principal,Inkling-2-Mini-IQ3_S,PolyStrata poly.17,2,131072,97622,60.2,27.3,sozinho,sim,não,0/108,cubo na tela e lógica certa; não arrasta
+principal,Bonsai-2.5-27B-PTQ1_0,llama-prism-b12397,2,65536,64380,40.3,26.7,limite de tokens,sim,não,-,nenhum arquivo: só raciocínio
+principal,Qwen3.6-35B-Q4_K_M,PolyStrata poly.17,2,131072,26055,16.3,28,sozinho,sim,não,-,tela sem cubo; giros 3/18
+principal,Flint-v1.1-Q3_K_XL,PolyStrata poly.17,2,131072,6564,2.4,48.6,sozinho,sim,não,-,só esqueleto
+principal,Gemma-4-E4B-Q4_K_M,llama-b13591,2,131072,8125,2.3,61.2,sozinho,sim,não,-,só simulação
+principal,Qwen3-4B-Q4_K_M,llama-b13591,2,40960,7934,2.2,59.9,sozinho,sim,não,-,só esqueleto
+principal,Qwen3-Coder-30B-Q2_K,llama-b13591,2,65536,6106,3,34.3,interrompido: repetição,sim,não,-,arquivo cortado por repetição
+principal,Qwen2.5-Coder-7B-Q4_K_M,llama-b13591,2,32768,1279,0.4,64.6,sozinho,sim,não,-,só esboço
+principal,Jan-Nano-2x4B-Q4_K_M,llama-b13591,2,40960,36571,20.9,29.3,limite de tokens,sim,não,-,arquivo cortado por repetição
+principal,Loyal-6GB,llama-loyal,2,65536,55855,75.1,12.4,passou de 75 min,sim,não,-,nenhum arquivo: raciocínio sem fim
+principal,Qwen4-35B-UD-IQ4_XS,PolyStrata poly.17,3,131072,44124,10.5,72.4,sozinho,sim,não,90/108,lógica certa; arraste incompleto
+principal,Tiel-Coder-35B-IQ3_XXS,PolyStrata poly.17,3,131072,12058,4,55.1,interrompido: repetição,sim,não,-,nenhum arquivo: repetição no raciocínio
+principal,Inkling-2-Mini-IQ3_S,PolyStrata poly.17,3,131072,14067,7,36.6,interrompido: repetição,sim,não,-,nenhum arquivo: repetição no raciocínio
+principal,Qwen3.6-35B-Q4_K_M,PolyStrata poly.17,3,131072,56198,27,35.1,interrompido: repetição,sim,não,-,nenhum arquivo: repetição no raciocínio
+Qwen4 com amostragem,Qwen4-35B-UD-IQ4_XS,PolyStrata poly.17,1,131072,69300,15.2,75.9,sozinho,sim,não,-,cubo não aparece
+Qwen4 com amostragem,Qwen4-35B-UD-IQ4_XS,PolyStrata poly.17,2,131072,27496,6.5,75.2,sozinho,sim,não,-,lógica certa; imagem quebrada
+Qwen4 com amostragem,Qwen4-35B-UD-IQ4_XS,PolyStrata poly.17,3,131072,94600,21.5,74.8,sozinho,sim,não,78/108,lógica certa; a câmera gira junto no arraste
+Qwen4 com amostragem (extra),Qwen4-35B-UD-IQ4_XS,PolyStrata poly.17,4,131072,35858,8.6,73.5,sozinho,sim,não,78/108 (três cores),câmera corrigida; piso e sombra sumiram
+Qwen4 com amostragem (extra),Qwen4-35B-UD-IQ4_XS,PolyStrata poly.17,5,131072,42460,9.8,75.6,sozinho,sim,não,90/108 (três cores),piso e sombra voltaram; face branca falha
+Qwen4 com amostragem (extra),Qwen4-35B-UD-IQ4_XS,PolyStrata poly.17,6,131072,94716,23.2,69.4,sozinho,sim,não,54/108 (três cores),"camada certa, sentido ignorado"
+Qwen4 com amostragem (extra),Qwen4-35B-UD-IQ4_XS,PolyStrata poly.17,7,131072,45694,10.3,77,sozinho,sim,não,108/108 (três cores),três das seis cores não respondem ao arraste
