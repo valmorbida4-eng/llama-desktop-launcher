@@ -26,6 +26,18 @@ Para passar, tudo precisa funcionar: cubo na tela, giros, botões, teclas, desfa
 
 Tokens, tempo e velocidade de cada rodada estão em `rodadas.csv`.
 
+### Defeitos que restam no melhor cubo (Qwen4, 3ª rodada)
+
+Conferidos em 01/01/2027, sem nova rodada do modelo.
+
+- **Arrastar, 90 de 108:** erra nos adesivos do meio de cada borda, em uma das direções. Gira a própria face tocada, em vez da camada. Em uma cópia com essa opção excluída, foram 108 de 108 em um embaralhamento. Isso confirma a causa e não muda a nota do modelo.
+- **Botões:** cobrem a fileira de baixo do cubo, também no computador.
+- **Tela estreita (375 px):** o cubo sai cortado dos lados.
+- **Acabamento:** pequenos triângulos cinza nos cantos das peças.
+- **Recorde falso:** desfazer até o fim grava um recorde. O Resolver não grava.
+
+Cronômetro, vitória e recorde funcionam quando a pessoa resolve com os próprios giros.
+
 ## Qwen4 com a amostragem certa, sete rodadas
 
 Na série acima, o Qwen4 rodou sem sorteio (como temperatura 0), por falha da configuração do teste. A repetição usou temperatura 1,0, top_p 0,95 e top_k 20, o padrão do launcher. As rodadas 4 a 7 são extras. **Também não passou.**
