@@ -10,7 +10,7 @@ OK formato-json              8.5s   231 tok stop
 OK formato-lista             8.1s   204 tok stop 
 OK extracao                 24.2s   803 tok stop 
 OK ferramenta                2.9s    61 tok tool_calls 
-XX codigo-cpf               73.7s  2501 tok stop |     return False |     ^^^^^^ | IndentationError: expected an indented block after 'if' statement on line 3
+XX codigo-cpf               73.7s  2501 tok stop | IndentationError
 OK codigo-bug               42.7s  1476 tok stop | OK
 OK codigo-sql                 19s   633 tok stop | OK
 OK contexto-longo           22.2s   386 tok stop 

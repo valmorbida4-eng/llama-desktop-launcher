@@ -26,7 +26,7 @@
    "toks": 3341,
    "pensamento_chars": 0,
    "fim": "stop",
-   "erro": "RecursionError('maximum recursion depth exceeded')",
+   "erro": "RecursionError",
    "ok": false
   },
   {

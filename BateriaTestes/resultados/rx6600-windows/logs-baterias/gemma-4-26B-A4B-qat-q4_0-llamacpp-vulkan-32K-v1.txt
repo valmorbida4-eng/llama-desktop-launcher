@@ -10,7 +10,7 @@ OK formato-json             15.9s   258 tok stop
 OK formato-lista             9.7s   169 tok stop 
 OK extracao                 27.2s   443 tok stop 
 OK ferramenta                6.7s    77 tok tool_calls 
-XX codigo-cpf              173.6s  3000 tok length |     assert is_valid_cpf("529.982.247-25") |            ^^^^^^^^^^^^ | NameError: name 'is_valid_cpf' is not defined
+XX codigo-cpf              173.6s  3000 tok length | NameError
 OK codigo-bug               68.1s  1177 tok stop | OK
 OK codigo-sql               41.6s   695 tok stop | OK
 OK contexto-longo           66.2s   267 tok stop 
