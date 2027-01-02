@@ -10,7 +10,7 @@ OK formato-json              1.9s    50 tok stop
 OK formato-lista             1.6s    38 tok stop 
 OK extracao                  5.7s   217 tok stop 
 OK ferramenta                3.1s    53 tok tool_calls 
-XX codigo-cpf               58.2s  2469 tok stop |     assert is_valid_cpf("529.982.247-25") |            ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^ | AssertionError
+XX codigo-cpf               58.2s  2469 tok stop | AssertionError
 OK codigo-bug                8.8s   345 tok stop | OK
 OK codigo-sql                5.8s   230 tok stop | OK
 OK contexto-longo           13.2s   109 tok stop 
