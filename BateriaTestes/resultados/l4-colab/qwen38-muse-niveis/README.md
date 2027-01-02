@@ -16,7 +16,7 @@ Uma rodada das baterias (nota do corretor) e duas dos 5 testes novos (900 s e 30
 
 - **Muse Glimmer:** o nível pesa muito nos testes novos. O `high` empata com o `xhigh` em menos tempo, nas baterias e nos testes novos.
 - **Qwen 3.8 27B no `xhigh` (padrão):** 50/52 e 8/10; notas em `../testes-novos-qwen3.8-27b-notas.csv`.
-- **Qwen desligado:** 49/52 na nota revisada, porque o corretor recusou "Camberra".
+- **Qwen desligado:** 49/52 na nota revisada, porque o corretor recusou uma grafia em português.
 - Poucas rodadas por nível: diferença de 1 ou 2 acertos pode ser acaso.
 
 ## Testes novos

@@ -47,10 +47,10 @@ Com duas rodadas por teste, um ponto de diferença não separa os dois Bonsai.
 
 ## Erros reais das baterias (respostas lidas)
 
-- `codigo-cpf`: os dois Bonsai e o UD-Q2_K_XL (este, na repetição). `logica-letras`: os dois Qwen responderam 4, o certo é 5.
+- `codigo-cpf`: os dois Bonsai e o UD-Q2_K_XL (este, na repetição). `logica-letras`: os dois Qwen erraram.
 - `c-conhecimento`: o UD-IQ3_S atribuiu a Lei Áurea a Pedro II.
 - `l-codigo-expr` estourou tempo ou tokens nos quatro; ficou certo na repetição dos três que foram refeitos.
-- Falso erro do corretor: "Camberra" em `formato-json` (UD-Q2_K_XL).
+- Falso erro do corretor: grafia em português em `formato-json` (UD-Q2_K_XL).
 - E-mail, comunicado, traduções e resumos: bons nos quatro. O UD-Q2_K_XL traduz pior alguns termos ("anulação manual", "interruptor de transferência").
 
 ## Arquivos

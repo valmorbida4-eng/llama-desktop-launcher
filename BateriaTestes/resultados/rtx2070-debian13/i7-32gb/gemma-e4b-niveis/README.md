@@ -10,7 +10,7 @@ Uma rodada das baterias (nota do corretor) e duas dos 5 testes novos (900 s e 30
 | Gemma 4 E4B Q4_K_M | ligado (padrão) | 16/16 | 12/12 | 20/24 | **48/52** | **1/10** | 0 | 0 | 13,4 | 66 |
 
 - **Manter o raciocínio ligado (padrão):** desligado, perde 7 pontos na nota do corretor (5 na revisada).
-- **Nota revisada:** 43/52 desligado e 48/52 ligado. No desligado, o corretor recusou "Camberra" no `formato-json` e a resposta final 7, certa, no `mat-problema`. O JSON traz a nota automática.
+- **Nota revisada:** 43/52 desligado e 48/52 ligado. No desligado, o corretor recusou uma grafia em português no `formato-json` e a resposta certa do `mat-problema`. O JSON traz a nota automática.
 - **`l-instr-restricoes` no ligado** contou como erro porque as iniciais vieram em negrito; é o mesmo critério das outras máquinas.
 - Nenhuma resposta dos testes novos foi cortada nem esgotou o tempo.
 - Poucas rodadas por nível: diferença de 1 ou 2 acertos pode ser acaso.

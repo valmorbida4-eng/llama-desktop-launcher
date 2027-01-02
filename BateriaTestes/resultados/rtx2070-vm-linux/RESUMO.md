@@ -82,23 +82,23 @@ Geração e leitura em tok/s; VRAM e RAM são o pior momento das baterias. As co
 
 **Acertos que o corretor recusou** (já somados na nota revisada):
 
-- `mat-problema` (Qwen4, Ornith): responderam 7, o certo. O corretor recusou porque "23" aparece na conferência da conta.
-- `formato-json` (Qwen4, Coder-7B): responderam "Camberra", grafia correta em português.
+- `mat-problema` (Qwen4, Ornith): acertaram. O corretor recusou porque outro número aparece na conferência da conta.
+- `formato-json` (Qwen4, Coder-7B): grafia correta em português, recusada pelo corretor.
 
 **Casos mantidos como erro, mas discutíveis:**
 
-- `conhecimento-ciencia` (LFM2.5): acertou ferro e Fe, mas respondeu em inglês.
-- `l-mat-etapas` (Coder-30B): respondeu 104.795; o certo é 104.794,80. As etapas estão corretas e o valor foi arredondado.
+- `conhecimento-ciencia` (LFM2.5): acertou, mas respondeu em inglês.
+- `l-mat-etapas` (Coder-30B): arredondou o valor final; as etapas estão corretas.
 
 **Erros por modelo:**
 
 - **Qwen4:** `codigo-cpf`, com os pesos em ordem invertida; o código recusa CPFs válidos (conferido executando).
 - **Bonsai:** nenhum erro de resposta. `codigo-cpf` e `l-codigo-expr` estouraram o tempo; repetidos com raciocínio limitado a 1024 tokens, os dois passaram.
-- **Tiel-Coder:** `l-instr-restricoes` (iniciais não formam MARES), `l-codigo-expr` (cortado em 6000 tokens) e `l-contexto-8k` (trocou origem por destino: respondeu Blumenau, o certo era Maringá).
-- **Inkling 2:** `codigo-cpf`, `c-logica-letras` na v2 longa e `contexto-longo`, em que se recusou a informar o código do cofre que estava no texto.
+- **Tiel-Coder:** `l-instr-restricoes` (iniciais não formam a palavra pedida), `l-codigo-expr` (cortado em 6000 tokens) e `l-contexto-8k` (trocou origem por destino).
+- **Inkling 2:** `codigo-cpf`, `c-logica-letras` na v2 longa e `contexto-longo`, em que se recusou a informar o código que estava no texto.
 - **Ornith:** `l-instr-restricoes`, `l-codigo-expr` (cortado) e `x-contexto-24k` (localidade e quantidade erradas).
 - **Gemma 26B:** os cinco erros são respostas cortadas no limite de tokens. O modelo raciocina demais para o limite da bateria.
-- **Gemma E4B:** `mat-percent` (599,8; o certo é 589,8), `l-logica-grade`, `l-instr-restricoes`, `l-codigo-expr`, `l-codigo-sql` e `x-contexto-24k`.
+- **Gemma E4B:** `mat-percent` (erro de conta), `l-logica-grade`, `l-instr-restricoes`, `l-codigo-expr`, `l-codigo-sql` e `x-contexto-24k`.
 - **Flint v1.1:** `mat-juros`, `l-codigo-expr` e `x-contexto-16k` cortados por raciocínio longo; `codigo-cpf` recusa CPF válido; `c-formato-lista` (pôs Macapá no Nordeste), `c-conhecimento` (Lei Áurea em 1891) e `l-contexto-8k`. A v2 longa levou 22 minutos, contra 6,7 do Qwen4.
 - **Qwen3-4B:** boa parte por corte no limite de tokens; também erra fatos históricos (Lei Áurea) e textos longos.
 - **LFM2.5, Coder-30B, Jan-Nano e Coder-7B:** erram contas, lógica, conhecimento e leitura longa. O Coder-7B também devolve a chamada de ferramenta como texto.
@@ -154,7 +154,7 @@ Janela cheia: códigos achados · leitura / resposta em tok/s.
 - **Gemma 4 12B:** com KV q8, faltou memória na placa para 128K. A medida de 128K usa KV q4.
 - **Ajustes no PolyStrata (só `--vram-pool`, com `--threads 8`, e com `--threads 8 --window 6`), em tok/s:** Qwen3.6 36,0, 46,1 e 38,8; LFM2.5 24B 69,2, 66,2 e 60,4.
 - **LFM2.5 24B:** a licença só permite uso comercial a empresas com receita anual abaixo de US$ 10 milhões.
-- **Erros recusados pelo corretor, mas certos:** `formato-json` no Qwen3.6 ("Camberra"), `logica-pegadinha` no LFM2.5 e `mat-juros` no gpt-oss-20b (valor certo, formatação recusada).
+- **Erros recusados pelo corretor, mas certos:** `formato-json` no Qwen3.6 (grafia em português), `logica-pegadinha` no LFM2.5 e `mat-juros` no gpt-oss-20b (valor certo, formatação recusada).
 - **Erros reais:** Qwen3.6 em `logica-letras` e `l-contexto-8k`; LFM2.5 em `c-codigo`, `l-codigo-expr` e `x-contexto-24k`; Gemma 12B só por respostas cortadas; Nemotron em `l-logica-grade` e nos três contextos longos, mais dois cortes; gpt-oss-20b em `logica-letras`, `l-logica-grade` e dois contextos longos, mais três cortes.
 
 ## Outros testes de 24 e 25/12/2026

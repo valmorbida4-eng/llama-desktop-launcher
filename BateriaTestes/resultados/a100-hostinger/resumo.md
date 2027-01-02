@@ -18,7 +18,7 @@ VM com 2 núcleos de CPU, 64 GB de RAM, Ubuntu 24.04, driver 580.173.02, 179 cr�
 
 - **Geração:** pela mediana, o Magnitude fica uns 5% atrás do llama.cpp sem MTP, e o llama.cpp com MTP gera uns 22% mais rápido que o Magnitude. São 12 rodadas do Magnitude, 9 do llama.cpp sem MTP e 6 com MTP. O campo `genTps` de `results.jsonl` guarda a melhor de 3 rodadas; todas estão em `runs`. A primeira rodada com MTP (72,2) inclui uma pausa de 6 s na primeira execução.
 - **Acelerador:** o Magnitude não encontrou um acelerador compatível com este GGUF e rodou sem ele. A comparação de motor para motor é com o llama.cpp sem MTP.
-- **v1:** o Magnitude perdeu `formato-json` por escrever "Camberra", grafia correta em português que o corretor não aceita. O llama.cpp perdeu `codigo-cpf` porque bateu no limite de 3000 tokens ainda raciocinando.
+- **v1:** o Magnitude perdeu `formato-json` por escrever uma grafia correta que o corretor não aceita. O llama.cpp perdeu `codigo-cpf` porque bateu no limite de 3000 tokens ainda raciocinando.
 - **Contexto longo:** a geração depois de 130 e 248 mil tokens foi medida em respostas de menos de 30 tokens, então serve só como indicação: Magnitude 68 e 48; llama.cpp sem MTP 85 e 62.
 - **Configuração:** o llama.cpp usou cache KV em 8 bits (`q8_0`), `-b 2048 -ub 2048`, 2 threads. O formato do cache do Magnitude não foi conferido.
 - **Primeira execução:** o Magnitude levou 7 min 22 s até o primeiro token, calibrando a GPU. O llama.cpp levou cerca de 1 min até o primeiro token, provavelmente compilando os kernels.

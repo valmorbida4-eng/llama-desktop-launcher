@@ -27,7 +27,7 @@ Mesmo arquivo, motor e ajuste da primeira tabela, com 64K de contexto. O nível 
 | `max` | 10/10 | 16/16 | 12/12 | 24/24 | 128.074 | 27,0 | 38.761 |
 
 - **Nos testes novos os níveis empatam na prática.** Uma questão em dez pode ser só variação entre rodadas.
-- **`low` gasta 37% menos tokens que `high`** nos testes novos e errou duas questões das baterias: em uma escreveu "Camberra", e o corretor só aceita "Canberra"; na outra não cumpriu uma restrição do texto.
+- **`low` gasta 37% menos tokens que `high`** nos testes novos e errou duas questões das baterias: em uma usou uma grafia que o corretor não aceita; na outra não cumpriu uma restrição do texto.
 - **`max` gasta 42% mais tokens que `high`** sem ganho demonstrado: as baterias já estavam em 52/52.
 - Custo da rodada (`low` e `max`): US$ 0,46 em 82 min. Resultados em `rtx3090-24gb-nano-niveis`.
 
@@ -67,7 +67,7 @@ Mesmo motor e mesmo ajuste, em **outras quatro máquinas**; a de 8 GB é uma RTX
 ## Cuidados ao ler
 
 - Processador e PCIe mudam entre as máquinas, e o modelo usa a RAM do computador. A diferença entre placas não é só da placa: RTX 3070 Ti com i7-8700 e PCIe 3; RTX 3060 com Ryzen 7 5700X e PCIe 4; RTX 5070 Ti com Xeon E5-2680 v4 e PCIe 3; RTX 3090 com i7-9700K e PCIe 3.
-- A falha da v1 na RTX 5070 Ti é a grafia "Camberra", certa em português; o corretor da v1 só aceita "Canberra".
+- A falha da v1 na RTX 5070 Ti é uma grafia certa em português que o corretor da v1 não aceita.
 - Nos 5 testes novos, o PolyStrata encerrou o raciocínio em 22.500 tokens nas duas rodadas do `l-mcdc`. Uma saiu certa e a outra é a única falha.
 - O rascunho MTP não foi medido: exigiria parar a fila, e a documentação do PolyStrata diz que ele não acelera este modelo.
 - Não testado: várias sessões ao mesmo tempo e computador com menos de 64 GB de RAM.

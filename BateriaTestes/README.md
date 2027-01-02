@@ -1,5 +1,7 @@
 # Bateria de testes de capacidade
 
+> Os enunciados, os corretores e as respostas dos modelos não ficam neste repositório, só as notas, as medidas e os resumos. Os comandos abaixo valem para quem tem a cópia privada da bateria.
+
 Testa o modelo que está rodando num `llama-server` (por exemplo, o iniciado pelo launcher) com 19 perguntas em 11 áreas:
 matemática, lógica, conhecimento, seguir instruções, extração, uso de ferramentas, programação (Python e SQL),
 contexto longo, escrita, tradução e resumo.

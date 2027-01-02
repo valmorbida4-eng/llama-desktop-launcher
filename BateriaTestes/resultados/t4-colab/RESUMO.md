@@ -72,7 +72,7 @@ Tempo até a primeira palavra com 118 mil tokens: Gemma E4B 101 s, heretic 107 s
 **Acertos que o corretor recusou** (já somados na nota revisada):
 
 - `l-instr-restricoes` (os dois Gemma E4B): o texto cumpre todas as regras, mas as iniciais vieram em negrito (`**M**ar`) e o corretor leu o asterisco como marcador. Sem os asteriscos, o próprio corretor aprova as duas respostas.
-- `formato-json` (Coder-7B): respondeu "Camberra", grafia correta em português.
+- `formato-json` (Coder-7B): grafia correta em português, recusada pelo corretor.
 
 **Mantidos como erro, mas discutíveis:**
 
@@ -82,7 +82,7 @@ Tempo até a primeira palavra com 118 mil tokens: Gemma E4B 101 s, heretic 107 s
 **Erros por modelo:**
 
 - **Muse-Glimmer:** `mat-juros` voltou vazia: raciocinou e encerrou sem escrever a resposta. `l-codigo-expr` estourou 300 s e passou na repetição com raciocínio limitado.
-- **Gemma 4 12B:** `codigo-cpf` cortado em 3000 tokens; `l-instr-restricoes` e `l-codigo-expr` estouraram 300 s. Na repetição, o código passou e o texto errou de verdade: as iniciais formaram MORES, não MARES. O motor caiu uma vez no fim da v2 longa, e as seis perguntas pendentes foram refeitas.
+- **Gemma 4 12B:** `codigo-cpf` cortado em 3000 tokens; `l-instr-restricoes` e `l-codigo-expr` estouraram 300 s. Na repetição, o código passou e o texto errou de verdade: as iniciais não formaram a palavra pedida. O motor caiu uma vez no fim da v2 longa, e as seis perguntas pendentes foram refeitas.
 - **Gemma 4 E4B:** `logica-letras`, `l-logica-grade`, `l-codigo-expr` e `x-contexto-24k`.
 - **Gemma heretic:** `codigo-cpf` (pesos errados, recusa CPF válido), `l-logica-grade`, `l-codigo-expr`; `x-contexto-16k` e `x-contexto-24k` cortados em 2000 tokens.
 - **Qwen3-4B:** cinco das onze falhas são respostas cortadas no limite de tokens. Também atribuiu a Lei Áurea a Deodoro, errou a data da sexta-feira, inventou uma coluna no SQL e errou o texto de 24K.

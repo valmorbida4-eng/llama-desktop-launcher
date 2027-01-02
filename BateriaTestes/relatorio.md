@@ -73,11 +73,11 @@ Os ajustes das seções de atualização (MoE otimizados, esforço do Inkling e 
   - As duas Gemma E4B erram o cálculo do dígito verificador.
   - Gemma 12B, Qwen3-30B, Qwen3.8-27B e Qwen3.5-9B não terminam dentro de 3.000 tokens.
   - Só Inkling, gpt-oss e Qwen3-Coder acertaram.
-- **Contar letras** ("r" em "carrossel ferroviário" = 5): Qwen3.5-9B, Qwen3.8-27B e Qwen3-Coder responderam 4.
+- **Contar letras**: Qwen3.5-9B, Qwen3.8-27B e Qwen3-Coder erraram.
 - **Juros compostos**:
-  - gpt-oss errou por 2 centavos (R$ 11.268,23 em vez de 11.268,25).
+  - gpt-oss errou por 2 centavos.
   - Qwen3-30B estourou o limite de tokens.
-- **Qwen3-Coder**: sem raciocínio, responde de cara. Errou porcentagem (267,2), o problema das vacas (17) e a ordem lógica (Duda).
+- **Qwen3-Coder**: sem raciocínio, responde de cara. Errou porcentagem, o problema de duas incógnitas e a ordem lógica.
 - **Contexto longo**: todos acharam o código escondido em cerca de 8K tokens, mas o tempo de leitura do prompt variou muito. Gemma E4B levou 15 s; Qwen3-Coder levou 411 s.
 
 ## Avaliação manual
@@ -126,7 +126,7 @@ Os ajustes das seções de atualização (MoE otimizados, esforço do Inkling e 
 
 - **Sem raciocínio:**
   - Passou a acertar extração, correção de bug e e-mail, e responde quase na hora.
-  - Errou as quatro perguntas de "responda só o número/nome": porcentagem (376), vacas (5), ordem (Bia) e letras (4).
+  - Errou as quatro perguntas de "responda só o número/nome": porcentagem, problema, ordem e letras.
   - O validador de CPF ficou completo, mas com o dígito verificador errado.
   - A tradução ficou literal ("comprar-nos mais uma semana").
 - **Conclusão:** sem raciocínio, serve para tarefas mecânicas rápidas (JSON, extração, ferramentas, resumo, código simples), mas não para contas ou lógica. A Gemma 4 E4B cobre os mesmos usos, também aceita imagens e acerta 15/16.
@@ -142,7 +142,7 @@ Rodaram no motor ROCm (fork Unsloth b12675, via `MOTOR`), com as configurações
 
 - **Erros:**
   - Os dois esgotaram os 3.000 tokens no validador de CPF sem entregar a função.
-  - Qwen3.6 respondeu 4 no "carrossel ferroviário" (certo: 5).
+  - Qwen3.6 errou a contagem de letras.
 - **Avaliação manual:**
   - Gemma 26B: e-mail bom, mas em 2 versões sem pedirem; tradução boa e natural ("ganhar mais uma semana"), com 3 variações; resumo bom.
   - Qwen3.6: e-mail **ótimo**, uma versão só, completo; tradução boa, mas "continuava expirando sob carga" soa estranho; resumo **ótimo** (cita K-quants).
@@ -246,8 +246,8 @@ O Bonsai 2.5 27B (PrismML, 24/11/2026) é o Qwen3.8-27B denso quantizado em peso
 | 3/3 | 3/3 | 2/2 | 2/2 | 1/1 | 1/1 | 2/3 | 1/1 |
 
 - **Acertos difíceis:**
-  - Acertou os juros ao centavo (R$ 11.268,25), o que o gpt-oss errou.
-  - Contou 5 letras "r" no "carrossel ferroviário", onde Qwen3.6, Qwen3.8 e Qwen3-Coder disseram 4.
+  - Acertou os juros ao centavo, o que o gpt-oss errou.
+  - Acertou a contagem de letras, que Qwen3.6, Qwen3.8 e Qwen3-Coder erraram.
 - **Erro:** no validador de CPF, raciocinou até os 3.000 tokens e não entregou a função, como a Gemma 26B sem perfil e o Qwen3.6.
 - **Contexto longo:** acertou, mas levou 218 s para ler os ~7,3K tokens, porque o prompt anda a ~32 tok/s. A Gemma E4B levou 15 s.
 - **Raciocínio:** fica ligado por padrão, mas é contido. Fora o CPF, as respostas usaram de 75 a 1.300 tokens.
@@ -268,7 +268,7 @@ O modelo aceita só dois níveis de esforço: `xhigh`, o padrão, e `medium`. A 
 
 - **Nota real 16/16:**
   - Nas 3 execuções, o validador de CPF saiu completo e certo (1.072 a 2.585 tokens). No esforço padrão, estourou os 3.000.
-  - O "erro" nos juros é do corretor: a resposta é R$ 11.268,25, mas em LaTeX (`11.268{,}25`), e o corretor procura o texto puro. Com medium, o modelo formata mais as respostas.
+  - O "erro" nos juros é do corretor: a resposta está certa, mas em LaTeX, e o corretor procura o texto puro. Com medium, o modelo formata mais as respostas.
 - **Textos (3/3):**
   - E-mail: bom, curto e completo, numa versão só e com campo para o número do pedido.
   - Tradução: boa ("ficava dando timeout sob carga"), mas um pouco pior que no padrão. Traduziu "rollout" como "deploy", usou "nos dar mais uma semana" e, numa das execuções, o literal "comprar mais uma semana".
@@ -334,17 +334,17 @@ Na quarta varredura, mediu-se a geração com o raciocínio ligado, como no uso 
 | 2/3 (3/3) | 2/3 (3/3) | 2/2 | 1/2 (2/2) | 1/1 | 1/1 | 3/3 | 1/1 |
 
 - **Os três erros são do verificador, não do modelo:**
-  - **Problema da fazenda:** respondeu 7, certo, mas a verificação `7+23=30` tem um "23" que o verificador interpreta como segunda resposta.
-  - **Pegadinha das máquinas:** respondeu 5 minutos, certo, mas citou "100 minutos" como o erro comum, e o verificador rejeita esse trecho.
-  - **JSON:** devolveu um JSON válido com `"capital": "Camberra"`, a grafia em português. O verificador só aceita "Canberra".
+  - **Problema da fazenda:** acertou, mas a verificação mostrada tem outro número, que o verificador interpreta como segunda resposta.
+  - **Pegadinha das máquinas:** acertou, mas citou o erro comum, e o verificador rejeita esse trecho.
+  - **JSON:** devolveu um JSON válido, com grafia em português que o verificador não aceita.
 - **Acertos difíceis:**
-  - Os juros ao centavo (R$ 11.268,25).
+  - Os juros ao centavo.
   - Os três testes de código, incluindo o validador de CPF, que o Qwen3.6, o Bonsai 2.5 e a Gemma 26B sem perfil não entregaram.
 - **Com MTP** (`resultados/Qwen4-35B-A3B-IQ4_XS-mtp.json`):
   - **Velocidade:** 17,8 tok/s, contra 13,9 sem MTP (+28%). Quase todos os testes terminaram antes; os juros, por exemplo, levaram 60 s em vez de 96 s.
   - **Tempo total igual (8,9 min):** o CPF raciocinou 2.847 tokens (151 s, contra 77 s antes). Sem o CPF, a bateria cai de 7,4 para 6,4 min.
   - **Um erro real:** o validador de CPF usou os pesos em ordem crescente (10 a 18) em vez de decrescente (10 a 2) e rejeita CPFs válidos.
-  - **Dois falsos negativos:** o JSON de novo com "Camberra", e os juros certos (R$ 11.268,25) escritos em LaTeX como `11.268{,}25`, que o verificador não reconhece.
+  - **Dois falsos negativos:** o JSON de novo com a grafia em português, e os juros certos escritos em LaTeX, que o verificador não reconhece.
   - **A variação é da amostragem, não do MTP:** a bateria usa temperatura 0,3, então cada rodada sorteia caminhos diferentes. Na rodada sem MTP, o CPF saiu certo.
 - **Raciocínio enxuto:** 100 a 2.200 caracteres por resposta. O Qwen3.6 raciocinava demais. Por isso a bateria levou 8,7 min, contra 14,5 do Qwen3.6, mesmo gerando mais devagar.
 - **Contexto longo:** leu os ~7,3K tokens em 82 s e achou o código.
@@ -363,7 +363,7 @@ As mesmas perguntas e verificações rodaram nos modelos equivalentes da nuvem, 
 - **Agente sem ferramentas:** um agente `bateria` com todas as ferramentas do opencode desligadas e um prompt de sistema de uma linha.
 - **15 testes automáticos:** o de ferramenta ficou de fora, porque o opencode não carregou a ferramenta `get_weather` customizada.
 - **Configuração de geração:** temperatura e limite de tokens são os padrões de cada provedor, não os 0,3 e 3.000 da bateria local. A Gemma e o Qwen3-Coder responderam sem raciocinar.
-- **Comparação justa:** o JSON com "Camberra" conta como certo dos dois lados, e os outros falsos negativos já descritos foram descontados.
+- **Comparação justa:** o JSON com a grafia em português conta como certo dos dois lados, e os outros falsos negativos já descritos foram descontados.
 
 | Modelo | Local (na prática) | Nuvem (na prática) | Erros reais na nuvem | Tempo local / nuvem | Custo na nuvem |
 |---|---|---|---|---|---|
@@ -373,7 +373,7 @@ As mesmas perguntas e verificações rodaram nos modelos equivalentes da nuvem, 
 | Qwen3-Coder-30B-A3B | 11/15 | 12/15 | Porcentagem, fazenda, letras | 11,4 / 0,7 min | US$ 0,002 |
 | Qwen3.8-27B | 13/15 | **15/15** | — | 47,1 / 0,9 min | US$ 0,016 |
 | Gemma 4 26B-A4B | **15/15** | 12/15 | Porcentagem, fazenda, CPF | 12,1 / 0,5 min | US$ 0,002 |
-| gpt-oss-20b | 14/15 | 14/15 | Juros (R$ 11.268,20) | 6,2 / 1,2 min | US$ 0,002 |
+| gpt-oss-20b | 14/15 | 14/15 | Juros | 6,2 / 1,2 min | US$ 0,002 |
 | Inkling 2 Mini | **15/15** | 14/15 | Recusou o contexto longo | 17,8 / 1,1 min | US$ 0,003 |
 | Ternary Bonsai 2 27B | não carregou | **15/15** | — | — / 6,5 min | US$ 0,008 |
 
@@ -381,7 +381,7 @@ As mesmas perguntas e verificações rodaram nos modelos equivalentes da nuvem, 
 - **A nuvem ganha onde o local cortou o raciocínio:** no local, o CPF do Qwen3-30B, do Qwen3.8-27B e do Qwen3.6 parou no limite de 3.000 tokens antes de sair o código, e o mesmo aconteceu com os juros do Qwen3-30B. Na nuvem, sem esse corte, os três acertaram o CPF.
 - **O local ganha onde a nuvem não raciocina:** a Gemma 26B do OpenRouter respondeu direto, sem pensar (0 tokens de raciocínio), e errou as contas. Com o raciocínio ligado, a Gemma local fez 15/15.
 - **O Qwen4 erra o CPF nos dois lados:** a nuvem repetiu o erro da rodada local com MTP, e o validador ficou errado em 2 de 3 execuções. É um ponto fraco do modelo, não da quantização IQ4_XS.
-- **O Inkling da nuvem recusou** dar o "código de acesso do cofre", por política do provedor. O local respondeu.
+- **O Inkling da nuvem recusou** dar o código pedido no texto longo, por política do provedor. O local respondeu.
 - **Velocidade não se compara:** a nuvem roda em GPUs de datacenter, 10 a 50 vezes mais rápido. O ganho do local é privacidade e custo zero por uso.
 
 ### Qwen4 com contexto maior (Vulkan b13002, MTP 2)
