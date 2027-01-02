@@ -26,7 +26,7 @@
    "toks": 5483,
    "pensamento_chars": 13548,
    "fim": "stop",
-   "erro": "idar\r\n    assert not torres[destino] or torres[destino][-1] > disco, \"disco maior sobre menor\"\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: disco maior sobre menor\r\n",
+   "erro": "falhou",
    "ok": false
   },
   {

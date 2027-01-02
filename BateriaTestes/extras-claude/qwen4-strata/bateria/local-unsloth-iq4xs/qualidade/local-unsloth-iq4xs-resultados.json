@@ -26,7 +26,7 @@
    "toks": 12000,
    "pensamento_chars": 29827,
    "fim": "length",
-   "erro": "  File \"<temp>\\hanoi_43364_1796521242194.py\", line 1\r\n    ```python\r\n    ^\r\nSyntaxError: invalid syntax\r\n",
+   "erro": "falhou",
    "ok": false
   },
   {
@@ -35,7 +35,7 @@
    "toks": 8709,
    "pensamento_chars": 22237,
    "fim": "stop",
-   "erro": ".py\", line 86, in _verificar\r\n    assert not torres[d] or torres[d][-1] > disco, \"disco maior sobre menor\"\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: disco maior sobre menor\r\n",
+   "erro": "falhou",
    "ok": false
   }
  ]
