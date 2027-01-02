@@ -602,6 +602,17 @@ async function takeTurn(role,ask){
 async function readTurn(){
   model=null;vision=audio=tools=reasoningCap=imageGen=false;maxContext=0;CONFIG.tools=relay.roles[relay.current].tools;
   await readModel();readFor=relay.current+relay.roles[relay.current].name;showWeb();showBrowser();updateCtx();}
+// Outro navegador pode ter passado a vez: a página parada confere de tempos em tempos e acompanha.
+async function syncTurn(){
+  if(controller||editing||document.hidden||!relay)return;
+  let now;try{const r=await fetch('/_chat/relay');if(!r.ok)return;now=await r.json();}catch{return;}
+  if(controller||editing)return; // a resposta chegou depois de o usuário agir: vale o que ele pediu
+  const before=relay.current+relay.roles[relay.current].name+relay.roles[relay.current].ready;relay=now;
+  if(now.switching){await takeTurn(now.switching.role,false);return;}
+  const r=now.roles[now.current];if(before===now.current+r.name+r.ready)return;
+  drawRelay();if(!r.ready){setStatus(r.why||ROLE[now.current]+' descarregado. Escolha quem fica na vez.','err');return;}
+  await readTurn();drawRelay();setStatus(ROLE[now.current]+' na vez.','ok');
+}
 async function ensureRole(role){
   try{await relayCall('');}catch(e){return e.message;}
   if(relay.switching)return 'Aguarde a troca em andamento.';
@@ -630,6 +641,7 @@ for(const role of ['main','reviewer'])$('turn-'+role).onclick=()=>{if(!controlle
 $('handoff').onclick=()=>{const c=current();if(controller||editing||!c||!relay)return;const what=nextHandoff(c.messages);if(what)handoff(what,c);};
 $('relay-rounds').onchange=()=>{prefs.relayRounds=Number($('relay-rounds').value)||0;savePrefs();setStatus(prefs.relayRounds?'Revisão automática ligada: vale para as próximas respostas.':'Revisão automática desligada.','ok');};
 async function startRelay(){
+  setInterval(syncTurn,4000);
   await relayCall('');render();
   if(relay.switching)await takeTurn(relay.switching.role,false);
   else if(relay.roles[relay.current].ready){await readTurn();setStatus('Pronto','ok');}

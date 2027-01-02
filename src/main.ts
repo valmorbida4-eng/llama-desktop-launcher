@@ -1558,7 +1558,7 @@ ipcMain.handle('send-chat',(e,value)=>{
 ipcMain.handle('stop-chat',e=>{validateSender(e);starts.cancel('conversation');conversation?.stop();endApiChat('encerrada');return true;});
 ipcMain.handle('get-key',e=>{validateSender(e);return network.ensureKey(apiKeyPath());});
 ipcMain.handle('copy-key',e=>{validateSender(e);clipboard.writeText(network.ensureKey(apiKeyPath()));return true;});
-ipcMain.handle('rotate-key',e=>{validateSender(e);if(serverBusy()||deciderBusy()||reviewerBusy())throw Error('Pare o servidor, o decisor e o revisor antes de gerar outra chave.');return network.rotateKey(apiKeyPath());});
+ipcMain.handle('rotate-key',e=>{validateSender(e);if(serverBusy()||deciderBusy()||reviewerBusy())throw Error('Pare o servidor, o decisor e o revisor antes de gerar outra chave.');if(relay)throw Error('Desligue o revezamento antes de gerar outra chave.');return network.rotateKey(apiKeyPath());});
 ipcMain.handle('copy-endpoint',e=>{validateSender(e);if(!active)throw Error('Inicie o servidor primeiro.');clipboard.writeText(active.endpoint);return active.endpoint;});
 // Itens avulsos do bloco "Usar em programas": modelo, endereço Anthropic e teste de conexão. Sem a chave no texto copiado.
 ipcMain.handle('copy-connection-value',async(e,kind)=>{validateSender(e);if(!active)throw Error('Inicie o servidor primeiro.');
@@ -1605,6 +1605,7 @@ ipcMain.handle('create-firewall-rule',async(e,remoteAddress)=>{
   for(const role of ORIGIN_ROLES){const a=activeOf(role);if(apiOrigins[role]&&a&&a.scope!=='Local')targets.push({host:a.host,scope:a.scope,rule:{program:process.execPath,port:a.port,origin:true}});}
   if(shareProxy&&active&&active.scope!=='Local')targets.push({host:active.host,scope:active.scope,rule:{program:process.execPath,port:shareProxy.port,sharing:true}});
   if(conjunto&&conjuntoActive&&conjuntoActive.scope!=='Local')targets.push({host:conjuntoActive.host,scope:conjuntoActive.scope,rule:{program:process.execPath,port:conjuntoActive.port,sharing:true}});
+  if(relay?.share)targets.push({host:relay.share.host,scope:relay.share.scope,rule:{program:process.execPath,port:relay.share.proxy.port,sharing:true}});
   if(process.platform!=='win32'||!targets.length)throw Error('Inicie um servidor LAN ou Tailscale no Windows primeiro.');
   const range=firewall.validateRemoteAddress(remoteAddress);
   const rangeScope=network.scopeOf(range.split('/')[0]);
@@ -1656,7 +1657,7 @@ async function diagnosticData() {
     run:{server:!!server,chat:!!conversation,benchmark:!!tuneAbort,engineBusy,active:active?{engineLabel:active.engineLabel,scope:active.scope,host:active.host,port:active.port,modelId:active.modelId,context:active.context,parallel:active.parallel,sharing:!!active.sharingEndpoint,container:active.containerName}:null},
     update:{enabled:configuration.updateCheck!==false,lastCheck:configuration.lastUpdateCheck?new Date(configuration.lastUpdateCheck).toISOString():null,checked:!!updateInfo,available:!!updateInfo?.available,version:updateInfo?.version||null},
     log:engineLog.text(),
-    secrets:[apiKey,shareProxy?.accessKey?.()||null],
+    secrets:[apiKey,shareProxy?.accessKey?.()||null,relay?.share?.proxy.accessKey()||null],
     home:app.getPath('home')
   };
 }
@@ -1917,8 +1918,10 @@ ipcMain.handle('conjunto-copy-endpoint',e=>{validateSender(e);if(!conjuntoActive
 ipcMain.handle('monitor-cancel-conjunto',(e,id)=>{validateSender(e);if(!conjunto)throw Error('O conjunto está desligado.');if(!conjunto.cancel(Number(id)))throw Error('O pedido já terminou.');return true;});
 
 // ---- Revezamento: Principal e Revisor na mesma conversa (relay.ts) ----
-function relayState() {return {running:!!relay,...(relay?relay.core.status():{})};}
-function stopRelay() {if(!relay)return;const old=relay;relay=null;old.core.close();old.server.close();old.server.closeAllConnections?.();send('control-changed',null);}
+function relayState() {const s=relay?.share;return {running:!!relay,...(relay?relay.core.status():{}),network:s?{host:s.host,scope:s.scope,port:s.proxy.port,url:`http://${s.host}:${s.proxy.port}/`}:null};}
+// O acesso pela rede é à parte: desligá-lo derruba quem entrou por ele e mantém a conversa deste computador.
+function stopRelayShare() {if(!relay?.share)return;const old=relay.share;relay.share=null;old.proxy.close();}
+function stopRelay() {if(!relay)return;stopRelayShare();const old=relay;relay=null;old.core.close();old.server.close();old.server.closeAllConnections?.();send('control-changed',null);}
 // O Revisor pode entrar sem descarregar o Principal só quando a conta mostra folga e ele fica inteiro na placa
 // (ou onde o usuário mandou). Sem medição (Strata, vLLM) ou com parte na CPU, é um de cada vez.
 async function relayKeeps(role: string,spec: any): Promise<boolean> {
@@ -1974,7 +1977,7 @@ handleWithModels('relay-start',async(_e,input: any)=>{
     const chatPage={model:null,engine:'launcher',web:webApi,browser:modelBrowser,folders:modelFolders,tools:true,monitor:false,relay:true};
     const created=await network.createProxy('127.0.0.1',0,null,port,token,{chatPage,relay:core});
     sockets.watch(created,'proxy');
-    relay={core,server:created,url:`http://127.0.0.1:${port}/?token=${token}`};core=null;
+    relay={core,server:created,chatPage,share:null,url:`http://127.0.0.1:${port}/?token=${token}`};core=null;
   }catch(error){core?.close();throw error;}finally{relayStarting=false;}
   // Ninguém carregado: a página abre já acompanhando a carga do Principal.
   if(!active&&!reviewerActive)relay.core.switchTo('main');
@@ -1988,6 +1991,27 @@ async function openRelay() {
 }
 ipcMain.handle('relay-open',e=>{validateSender(e);return openRelay();});
 ipcMain.handle('relay-stop',e=>{validateSender(e);stopRelay();return state();});
+// Conversa do revezamento pela rede: nunca liga sozinha, porque quem entra pode trocar o modelo carregado neste computador.
+let relaySharing=false;
+ipcMain.handle('relay-share',async(e,host)=>{
+  validateSender(e);
+  if(!relay)throw Error('Abra a conversa em revezamento primeiro.');
+  if(relay.share||relaySharing)throw Error('O acesso pela rede já está ligado.');
+  const access=network.accessOptions().find((item: any)=>item.host===host);
+  if(!access||network.scopeOf(access.host)==='Local')throw Error('Escolha um endereço da rede local ou do Tailscale.');
+  const mine=relay;relaySharing=true;
+  try{
+    const port=await freePort(access.host,relayMod.SHARE_PORTS.first,relayMod.SHARE_PORTS.last);
+    const proxy=await sharing.createShareProxy(access.host,0,network.ensureKey(apiKeyPath()),port,{chatPage:mine.chatPage,relay:mine.core});
+    if(relay!==mine){proxy.close();throw Error('O revezamento foi desligado.');}
+    sockets.watch(proxy.server,'share');
+    mine.share={proxy,host:access.host,scope:network.scopeOf(access.host)};
+  }finally{relaySharing=false;}
+  return state();
+});
+ipcMain.handle('relay-unshare',e=>{validateSender(e);stopRelayShare();return state();});
+ipcMain.handle('relay-copy-link',e=>{validateSender(e);if(!relay?.share)throw Error('Libere o acesso pela rede primeiro.');clipboard.writeText(relay.share.proxy.link());return true;});
+ipcMain.handle('relay-revoke',e=>{validateSender(e);if(!relay?.share)throw Error('Libere o acesso pela rede primeiro.');relay.share.proxy.revoke();return true;});
 
 ipcMain.handle('open-in-voz',async(e,key)=>{
   validateSender(e);

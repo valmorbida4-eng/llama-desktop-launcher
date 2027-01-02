@@ -123,9 +123,16 @@
     </section>
     <section id="relay-card" class="card model-card">
       <div class="section-head"><div><span class="eyebrow">REVEZAMENTO · UMA CONVERSA</span><h2>Principal e Revisor, um de cada vez</h2></div><span id="relay-badge" class="badge off">Desligado</span></div>
-      <p>Uma conversa em que o Revisor confere a resposta do Principal e devolve para ele corrigir. Se os dois não couberem juntos na placa, o launcher descarrega um para carregar o outro; cada troca leva o tempo de carga do modelo. Funciona só neste computador.</p>
+      <p>Uma conversa em que o Revisor confere a resposta do Principal e devolve para ele corrigir. Se os dois não couberem juntos na placa, o launcher descarrega um para carregar o outro; cada troca leva o tempo de carga do modelo. A conversa abre neste computador e, se você liberar, também pela rede.</p>
       <small id="relay-roles"></small>
       <div class="actions"><button id="relay-start" class="primary">Abrir conversa em revezamento</button><button id="relay-open" class="secondary" hidden>Abrir a conversa de novo</button><button id="relay-stop" class="danger" hidden>Desligar</button></div>
+      <div id="relay-net" class="relay-net" hidden>
+        <h3>Abrir em outro aparelho</h3>
+        <p>O acesso pela rede só liga quando você libera. Entra quem tem o link ou a chave de acesso. <strong>Quem entra pode trocar o modelo carregado neste computador.</strong></p>
+        <div id="relay-net-off"><label>Endereço<select id="relay-host"></select></label><div class="actions"><button id="relay-share" class="secondary">Liberar pela rede</button></div></div>
+        <div id="relay-net-on" hidden><div class="path" id="relay-net-url"></div><div class="actions"><button id="relay-copy-link" class="secondary small">Copiar link com acesso</button><button id="relay-copy-key" class="secondary small">Copiar chave</button><button id="relay-revoke" class="secondary small">Revogar links</button><button id="relay-unshare" class="danger small">Encerrar acesso pela rede</button></div><p id="relay-net-firewall" hidden></p></div>
+        <p id="relay-net-none" hidden>Nenhuma rede local ou Tailscale encontrada neste computador.</p>
+      </div>
       <div id="relay-message" class="message" role="status"></div>
     </section>
     <section id="conjunto-card" class="card model-card">

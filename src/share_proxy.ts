@@ -18,7 +18,9 @@ try{if(await login({key:$('key').value.trim()})){location.replace('/');return;}s
 (async()=>{const token=new URLSearchParams(location.hash.slice(1)).get('token');history.replaceState(null,'','/');if(!token){ask();return;}
 try{if(await login({token})){location.replace('/');return;}say('Este link expirou ou foi revogado. Peça um novo ou entre com a chave.',true);}catch{say('O launcher não respondeu. Confira se o servidor continua ligado.',true);}ask();})();
 })();</script></body></html>`;}
-function createShareProxy(host,targetPort,key,port=0,options: {chatPage?: {model?: string|null; engine?: string; web?: any; browser?: any; folders?: any; [k: string]: any}|null; mcp?: any}={}){
+function createShareProxy(host,targetPort,key,port=0,options: {chatPage?: {model?: string|null; engine?: string; web?: any; browser?: any; folders?: any; [k: string]: any}|null; mcp?: any; relay?: any}={}){
+  // Revezamento: o destino muda com a vez; sem ninguém carregado, só as rotas da página respondem.
+  const relay=options.relay||null;
   if(!['LAN','Tailscale'].includes(network.scopeOf(host)))throw Error('Compartilhamento exige LAN ou Tailscale.');
   let token=crypto.randomBytes(32).toString('base64url');
   let actualPort=port;
@@ -35,7 +37,7 @@ function createShareProxy(host,targetPort,key,port=0,options: {chatPage?: {model
     return valid(bearer)||valid(cookie?.slice('llama_share='.length));
   }
   function deny(res,status=403){res.writeHead(status,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});res.end('Acesso compartilhado ausente, expirado ou revogado. Copie um novo link no launcher ou abra o endereço no navegador e entre com a chave.');}
-  function details(req){const d=network.upstreamRequestDetails(req,actualPort,`${host}:${targetPort}`,key);if(d.headers.cookie){const c=d.headers.cookie.split(';').map(x=>x.trim()).filter(x=>!x.startsWith('llama_share='));if(c.length)d.headers.cookie=c.join('; ');else delete d.headers.cookie;}return d;}
+  function details(req,to={host,port:targetPort,key}){const d=network.upstreamRequestDetails(req,actualPort,`${to.host}:${to.port}`,to.key);if(d.headers.cookie){const c=d.headers.cookie.split(';').map(x=>x.trim()).filter(x=>!x.startsWith('llama_share='));if(c.length)d.headers.cookie=c.join('; ');else delete d.headers.cookie;}return d;}
   const server=http.createServer((req,res)=>{
     if(!trusted(req)){deny(res);return;}
     if(req.url==='/_share/login'&&req.method==='POST'){
@@ -52,17 +54,24 @@ function createShareProxy(host,targetPort,key,port=0,options: {chatPage?: {model
       }
       deny(res);return;
     }
-    let d;try{d=details(req);}catch{deny(res,400);return;}
+    const to=relay?relay.target():{host,port:targetPort,key};
+    let d;try{d=details(req,to||{host,port:targetPort,key:null});}catch{deny(res,400);return;}
+    if(relay){
+      if(network.handleRelay(req,res,d.path,relay))return;
+      if(network.modelAdminGuard(req.method,d.path)){network.jsonReply(res,403,{error:{type:'permission_error',message:network.MODEL_ADMIN}});return;}
+    }
     if(options.mcp&&network.handleLauncherMcp(req,res,d.path,options.mcp,'rede',origin()+'/_launcher/mcp',{host,port:targetPort,headers:d.headers}))return;
-    if(options.chatPage){if(req.method==='GET'&&String(d.path).split('?')[0]==='/_chat/model'){network.handleChatModel(res,options.chatPage,{host,port:targetPort,headers:d.headers});return;}const web=network.chatWebRoute(req.method,d.path);if(web){network.handleChatWeb(req,res,web,options.chatPage.web);return;}const browserRoute=network.chatBrowserRoute(req.method,d.path);if(browserRoute){network.handleChatBrowser(req,res,browserRoute,options.chatPage.browser,'rede');return;}const foldersRoute=network.chatFoldersRoute(req.method,d.path);if(foldersRoute){network.handleChatFolders(req,res,foldersRoute,options.chatPage.folders,'rede');return;}const guard=network.chatEngineGuard(req.method,d.path);if(guard){network.handleChatEngineGuard(res,guard);return;}const page=network.chatRoute(req.method,d.path);if(page==='chat'){network.sendChatPage(res,options.chatPage);return;}if(page==='asset'){network.sendChatAsset(res,d.path,req.method);return;}if(page==='monitor')d.path=options.chatPage.monitorPath||'/';}
-    const upstream=http.request({hostname:host,port:targetPort,method:req.method,path:d.path,headers:d.headers},incoming=>{
+    if(options.chatPage){if(!relay&&req.method==='GET'&&String(d.path).split('?')[0]==='/_chat/model'){network.handleChatModel(res,options.chatPage,{host,port:targetPort,headers:d.headers});return;}const web=network.chatWebRoute(req.method,d.path);if(web){network.handleChatWeb(req,res,web,options.chatPage.web);return;}const browserRoute=network.chatBrowserRoute(req.method,d.path);if(browserRoute){network.handleChatBrowser(req,res,browserRoute,options.chatPage.browser,'rede');return;}const foldersRoute=network.chatFoldersRoute(req.method,d.path);if(foldersRoute){network.handleChatFolders(req,res,foldersRoute,options.chatPage.folders,'rede');return;}const guard=network.chatEngineGuard(req.method,d.path);if(guard){network.handleChatEngineGuard(res,guard);return;}const page=network.chatRoute(req.method,d.path);if(page==='chat'){network.sendChatPage(res,options.chatPage);return;}if(page==='asset'){network.sendChatAsset(res,d.path,req.method);return;}if(page==='monitor')d.path=options.chatPage.monitorPath||'/';}
+    if(!to){req.resume();network.jsonReply(res,409,{error:{message:'Nenhum modelo carregado no revezamento. Escolha quem fica na vez.'}});return;}
+    if(relay&&req.method==='POST'){relay.track(1);res.once('close',()=>relay.track(-1));}
+    const upstream=http.request({hostname:to.host,port:to.port,method:req.method,path:d.path,headers:d.headers},incoming=>{
       const headers={...incoming.headers,'cache-control':'no-store','referrer-policy':'no-referrer'};delete headers['access-control-allow-origin'];delete headers['access-control-allow-credentials'];delete headers['set-cookie'];
       res.writeHead(incoming.statusCode||502,headers);incoming.pipe(res);
-    });upstream.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end();});req.on('aborted',()=>upstream.destroy());res.on('close',()=>upstream.destroy());req.pipe(upstream);
+    });upstream.on('error',()=>{if(relay&&!res.headersSent){network.jsonReply(res,502,{error:{message:'O modelo parou de responder.'}});return;}if(!res.headersSent)res.writeHead(502);res.end();});req.on('aborted',()=>upstream.destroy());res.on('close',()=>upstream.destroy());req.pipe(upstream);
   });
   server.on('connection',socket=>{sockets.add(socket);socket.once('close',()=>sockets.delete(socket));});
   server.on('upgrade',(req,client,head)=>{
-    if(!trusted(req)||!authorized(req)){client.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');return;}
+    if(relay||!trusted(req)||!authorized(req)){client.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');return;}
     let d;try{d=details(req);}catch{client.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');return;}
     const upstream=net.connect(targetPort,host,()=>{upstream.write(`${req.method} ${d.path} HTTP/1.1\r\n`);for(const [name,value] of Object.entries(d.headers))if(!['host','authorization','connection'].includes(name))upstream.write(`${name}: ${value}\r\n`);upstream.write(`Host: ${host}:${targetPort}\r\nAuthorization: Bearer ${key}\r\nConnection: Upgrade\r\n\r\n`);if(head.length)upstream.write(head);client.pipe(upstream).pipe(client);});client.on('close',()=>upstream.destroy());client.on('error',()=>upstream.destroy());upstream.on('error',()=>client.destroy());
   });

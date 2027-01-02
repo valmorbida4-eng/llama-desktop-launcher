@@ -131,3 +131,67 @@ test('imagem vira aviso em texto para o modelo que não a lê',()=>{
 test('sem revezamento a página não mostra a barra nem muda de comportamento',()=>{
   const html=page.chatPage('n',{model:'x'});assert.match(html,/"relay":false/);assert.match(html,/id="relay"[^>]* hidden/);
 });
+
+// ---- pela rede ----
+const {createShareProxy}=require('../build/app/share_proxy.js');
+async function sharedRelay(over={}){
+  const seen=[],engines={};for(const r of ['main','reviewer'])engines[r]=http.createServer((req,res)=>{seen.push(req.headers);req.resume();if(over.hold)return;res.end(r);});
+  const ports={main:await listen(engines.main),reviewer:await listen(engines.reviewer)};
+  const s=setup({ports}),folders={permission:()=>({enabled:true,allowed:false})};
+  const original=network.scopeOf;network.scopeOf=h=>h==='127.0.0.1'?'LAN':original(h);
+  let share;try{share=await createShareProxy('127.0.0.1',0,'chave-de-teste',0,{chatPage:{engine:'launcher',monitor:false,relay:true,folders},relay:s.relay});}finally{network.scopeOf=original;}
+  const origin='http://127.0.0.1:'+share.port;
+  const login=async body=>(await call(share.port,'POST','/_share/login',{origin,body}));
+  return {...s,share,origin,login,seen,engines,close(){share.close();for(const e of Object.values(engines)){e.close();e.closeAllConnections();}}};
+}
+test('pela rede: sem credencial não lê, não conversa e não troca o modelo',async()=>{
+  const f=await sharedRelay();try{
+    for(const [m,p,b] of [['GET','/_chat/relay'],['POST','/_chat/relay/switch',{role:'reviewer'}],['POST','/_chat/relay/cancel',{}],['POST','/v1/chat/completions',{}]])
+      assert.equal((await call(f.share.port,m,p,{origin:f.origin,body:b})).status,403,p);
+    assert.match((await call(f.share.port,'GET','/',{})).body,/Chave de acesso/);
+    assert.deepEqual(f.log,[]);assert.equal(f.seen.length,0);
+  }finally{f.close();}
+});
+test('pela rede: quem entra conversa com quem está na vez e troca; revogar derruba a sessão',async()=>{
+  const f=await sharedRelay();try{
+    const entry=await f.login({key:'chave-de-teste'});assert.equal(entry.status,204);
+    const cookie='llama_share='+f.share.accessKey(),post=(p,b)=>call(f.share.port,'POST',p,{cookie,origin:f.origin,body:b});
+    assert.match((await call(f.share.port,'GET','/',{cookie})).body,/"relay":true/);
+    assert.equal((await post('/v1/chat/completions',{})).body,'main');
+    assert.equal(f.seen[0].cookie,undefined,'a credencial da rede não vai para o motor');assert.equal(f.seen[0].authorization,undefined);
+    assert.equal((await call(f.share.port,'POST','/_chat/relay/switch',{cookie,origin:'http://exemplo.com',body:{role:'reviewer'}})).status,403);
+    assert.equal((await post('/_chat/relay/switch',{role:'reviewer'})).status,202);
+    for(let i=0;i<50&&f.relay.status().switching;i++)await new Promise(r=>setTimeout(r,10));
+    assert.equal((await post('/v1/chat/completions',{})).body,'reviewer');
+    assert.equal((await post('/models/unload',{})).status,403);
+    f.loaded.clear();const none=await post('/v1/chat/completions',{});assert.equal(none.status,409);assert.match(none.body,/Nenhum modelo carregado/);
+    f.share.revoke();await new Promise(r=>setTimeout(r,50)); // o cliente larga as conexões derrubadas
+    assert.equal((await post('/_chat/relay/switch',{role:'main'})).status,403);
+  }finally{f.close();}
+});
+test('pela rede: resposta em andamento segura a troca, e revogar no meio solta a vez',async()=>{
+  const f=await sharedRelay({hold:true});try{
+    const cookie='llama_share='+f.share.accessKey();
+    const pending=call(f.share.port,'POST','/v1/chat/completions',{cookie,origin:f.origin,body:{}}).catch(()=>null);
+    for(let i=0;i<100&&!f.seen.length;i++)await new Promise(r=>setTimeout(r,10));
+    assert.throws(()=>f.relay.switchTo('reviewer'),/ainda está respondendo/);
+    f.share.revoke();await pending;await new Promise(r=>setTimeout(r,50));
+    await f.relay.switchTo('reviewer');assert.equal(f.relay.status().current,'reviewer');
+  }finally{f.close();}
+});
+test('porta da rede cabe na regra de firewall do compartilhamento',()=>{
+  assert.ok(relayMod.SHARE_PORTS.first>=8210&&relayMod.SHARE_PORTS.last<=8280);
+});
+test('página parada acompanha a troca feita em outro navegador, mas não passa por cima do usuário',async()=>{
+  const src=script.match(/^async function syncTurn\(\)\{[\s\S]*?^\}$/m)[0];
+  const st=(current,switching=null)=>({current,switching,roles:{main:{name:'A',ready:current==='main'},reviewer:{name:'B',ready:current==='reviewer'}}});
+  const run=async(next,during)=>{const did=[];
+    const f=new Function('next','did','during',`let relay=${JSON.stringify(st('main'))},controller=null,editing=null;const ROLE={main:'Principal',reviewer:'Revisor'},document={hidden:false};
+      const fetch=async()=>{if(during)controller={};return {ok:true,json:async()=>next};};const takeTurn=async(r,a)=>did.push('segue '+r+' '+a),readTurn=async()=>did.push('lê'),drawRelay=()=>{},setStatus=t=>did.push(t);
+      ${src};return syncTurn().then(()=>relay);`);
+    return {did,relay:await f(next,did,during)};};
+  assert.deepEqual((await run(st('reviewer'))).did,['lê','Revisor na vez.']);
+  assert.deepEqual((await run(st('main'))).did,[]);
+  assert.deepEqual((await run(st('main',{role:'reviewer',seconds:1}))).did,['segue reviewer false']);
+  const late=await run(st('reviewer'),true);assert.deepEqual(late.did,[]);assert.equal(late.relay.current,'main');
+});
