@@ -60,13 +60,13 @@ Geração e leitura em tok/s. A VRAM é o pico na medida do ajuste, com contexto
 
 **Acertos que o corretor recusou** (já somados na nota revisada):
 
-- `formato-json` (Nemotron Super 120B e Qwen3.8 Flash Next): responderam "Camberra", grafia correta em português.
+- `formato-json` (Nemotron Super 120B e Qwen3.8 Flash Next): grafia correta em português, recusada pelo corretor.
 
 **Erros por modelo:**
 
 - **NemoChonk 95B:** nenhum.
 - **Nemotron Super 120B:** nenhum depois da revisão.
-- **Ornith 122B:** `l-instr-restricoes`, as iniciais dos versos formam MAROS, e o pedido era MARES.
+- **Ornith 122B:** `l-instr-restricoes`, as iniciais dos versos não formam a palavra pedida.
 - **Qwen3.8 Flash Next:** `l-codigo-expr` cortada em 6000 tokens.
 - **Laguna S 2.1:** `codigo-bug`, usou `<` em vez de `<=` e deixou de unir intervalos encostados; `c-conhecimento`, atribuiu a Lei Áurea a Dom Pedro II nas duas baterias; `l-codigo-expr` cortada em 6000 tokens.
 - **Nemotron Bolt 74B:** `formato-json` e `c-formato-json` com as chaves em inglês (`country`, `currency`), a segunda nas duas baterias; `c-conhecimento`, também atribuiu a Lei Áurea a Dom Pedro II nas duas; `c-logica-letras` errada na v2 longa e certa na curta. O texto livre `l-escrita`, que não entra na nota, ficou sem resposta: 6000 tokens só de raciocínio.

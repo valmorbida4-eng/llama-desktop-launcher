@@ -33,17 +33,17 @@ A correção automática da v1 marcava como erro algumas respostas certas. A v2 
 
 | Falso erro da v1 | Como a v2 trata |
 |---|---|
-| "Camberra" (grafia pt-BR) recusada; só aceitava "Canberra" | Aceita as grafias legítimas, sem diferenciar acentos |
-| Problema das vacas reprovado porque o "23" aparecia na conta | Lê só a linha `Resposta:` ou a última linha |
-| Pegadinha reprovada porque a explicação citava "100 minutos" | A explicação não conta contra |
+| Grafia pt-BR recusada | Aceita as grafias legítimas, sem diferenciar acentos |
+| Problema reprovado porque outro número aparecia na conta | Lê só a linha `Resposta:` ou a última linha |
+| Pegadinha reprovada porque a explicação citava o erro comum | A explicação não conta contra |
 
 Outras mudanças:
 
 - Resposta cortada pelo limite de tokens (`finish=length`) aparece como **CT (cortada)**, separada de **XX (errada)**.
 - Só o `content` é corrigido. O raciocínio (`reasoning_content` ou `<think>`) fica de fora.
-- Números são aceitos em vários formatos: `1.730,50`, `1730.5`, `R$`, negrito e `\boxed{}`.
+- Números são aceitos em vários formatos: `1.234,50`, `1234.5`, `R$`, negrito e `\boxed{}`.
 - Chamada de ferramenta escrita como texto conta como erro. Vale só o `tool_calls` da API.
-- **Autoteste:** `AUTOTESTE=1` roda cada corretor contra respostas certas e erradas de exemplo, sem precisar de servidor. Na entrega do Fable passaram 150 de 150 casos. Depois do primeiro teste real, acrescentei "zł" e "PLN" como moedas válidas da Polônia, porque a Gemma respondeu "zł" e foi recusada à toa. O total passou a 152 de 152.
+- **Autoteste:** `AUTOTESTE=1` roda cada corretor contra respostas certas e erradas de exemplo, sem precisar de servidor. Na entrega do Fable passaram 150 de 150 casos. Depois do primeiro teste real, acrescentei outras grafias válidas de uma resposta, porque a Gemma usou uma delas e foi recusada à toa. O total passou a 152 de 152.
 
 ## Como rodar
 
@@ -89,7 +89,7 @@ A conversão da RX 6600 para este PC usa a razão do Qwen4, que foi medido nas d
 | Gemma 4 E4B Q4_K_M | 11/12 | **12/12** | 1,2 min | 1,4 min |
 | LFM2.5-8B-A1B Q4_K_M | 9/12 | 9/12 | 0,5 min | 0,3 min |
 
-- **Gemma E4B:** o único XX foi a moeda "zł", que está certa (o corretor foi ajustado depois).
+- **Gemma E4B:** o único XX foi uma grafia que está certa (o corretor foi ajustado depois).
 - **LFM2.5:** os três erros são reais:
   - disse que não sabia o ano da Lei Áurea;
   - pôs uma lista de seis países no campo `pais`;

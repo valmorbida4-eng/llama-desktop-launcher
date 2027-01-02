@@ -36,7 +36,7 @@ Clock sob carga: clock em carga: medio 1859, maior 1950, limite da placa 2100 MH
 - **`high`, para comparar:** 9/10 nos testes novos em 17,6 min, com 90.270 tokens, e 52/52 nas baterias. Foi medido em 25/12/2026 em outra RTX 3090 (pasta `rtx3090-24gb-nano-q4`); os tempos não são da mesma máquina, os tokens podem ser comparados.
 - **Nos testes novos os três níveis empatam na prática:** 10/10 em `low`, 9/10 em `high` e 10/10 em `max`. Uma questão em dez pode ser só variação entre rodadas.
 - **O que muda é o gasto:** nos testes novos, `max` usou 128.074 tokens e 27,0 min; `low`, 56.650 tokens e 12,5 min.
-- **Falhas do `low` nas baterias (50/52):** em `formato-json` a resposta veio no formato pedido, mas com a grafia "Camberra", e o corretor só aceita "Canberra"; em `l-instr-restricoes` as iniciais das linhas não formaram a palavra pedida. A nota não foi alterada.
+- **Falhas do `low` nas baterias (50/52):** em `formato-json` a resposta veio no formato pedido, mas com uma grafia que o corretor não aceita; em `l-instr-restricoes` as iniciais das linhas não formaram a palavra pedida. A nota não foi alterada.
 - **Raciocínio encerrado pelo motor:** o PolyStrata encerra o raciocínio perto de 22.500 tokens (75% do limite de 30.000) e força a resposta. Isso ocorreu em 2 respostas do `max`, as duas certas, e em nenhuma do `low`.
 - Houve uma queda do túnel SSH durante a v1 do `max`; a fila reconectou sozinha e a bateria terminou completa.
 - Não foram medidos velocidade em perguntas comuns nem contexto longo nesta rodada; esses números estão nas pastas `rtx3090-24gb-nano-q4` e `rtx3090-24gb-nano-ctx`.

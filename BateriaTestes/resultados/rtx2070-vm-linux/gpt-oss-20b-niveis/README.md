@@ -13,7 +13,7 @@ Uma rodada das baterias (nota do corretor) e duas dos 5 testes novos (900 s e 30
 - **Ficar no `medium` (padrão):** é o melhor nas baterias e o único com acertos nos testes novos.
 - **`high`:** 10 dos 14 erros das baterias são respostas cortadas no limite de tokens, e 7 das 10 dos testes novos esgotaram os 900 s. A nota mede o nível dentro destes limites, não o que ele faria sem eles.
 - **Nota revisada:** 45/52 no `medium`; `low` e `high` não mudam.
-- As baterias do `medium` são as já publicadas nesta máquina, em [v1](../v1/), [v2-curta](../v2-curta/) e [v2-longa](../v2-longa/); aqui só entram as dos outros níveis.
+- As baterias do `medium` são as já publicadas nesta máquina, em v1, v2-curta e v2-longa; aqui só entram as dos outros níveis.
 - Poucas rodadas por nível: diferença de 1 ou 2 acertos pode ser acaso.
 
 ## Testes novos

@@ -10,7 +10,7 @@
 | Programação | 2/8 | [6/8](../qwen4-programacao/README.md) |
 
 - **Vai bem nas perguntas comuns e fica atrás nas difíceis.** Somando notebook, RX 6600, VM e este PC, nos testes novos o Fable-5 fez 14 de 40 e o original, 24.
-- **Revisão:** o corretor recusou duas respostas certas, a grafia "Camberra" e uma explicação que citava outro número.
+- **Revisão:** o corretor recusou duas respostas certas, uma grafia válida e uma explicação que citava outro número.
 - **VRAM:** 7.489 a 7.549 MiB.
 
 ## Contexto cheio, teste dos 3 códigos

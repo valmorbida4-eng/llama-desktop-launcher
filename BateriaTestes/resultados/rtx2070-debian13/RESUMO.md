@@ -16,9 +16,9 @@ Executor: `../rodar-linux.js`. Ele usa os ajustes das combinações salvas e as 
 ## Revisão dos erros
 
 Erros da bateria que, revisados, são acertos:
-- **formato-json (Qwen4, LoRA e Coder-7B):** a resposta traz "Camberra", grafia correta em português. A correção automática só aceita "Canberra".
-- **mat-problema (LoRA):** a resposta é "7" e a conta está certa. A correção reprova porque o número 23 aparece no meio da conta.
-- **logica-pegadinha (LoRA):** a resposta é "5 minutos". A correção reprova porque o texto também cita "100 minutos" ao explicar.
+- **formato-json (Qwen4, LoRA e Coder-7B):** a resposta traz uma grafia correta em português. A correção automática não a aceita.
+- **mat-problema (LoRA):** a resposta e a conta estão certas. A correção reprova porque outro número aparece no meio da conta.
+- **logica-pegadinha (LoRA):** a resposta está certa; o texto só cita o erro comum ao explicar.
 
 Erros reais:
 - **Qwen3-4B:** mat-juros, codigo-cpf e codigo-bug foram cortadas em 3000 tokens (finish=length) sem resposta final. O modelo raciocina demais para o limite da bateria.
@@ -118,7 +118,7 @@ CPU limitada a 70 W por temperatura. As combinações do Qwen4 usam cache de esp
 
 ### v1 nas combinações
 
-"Revisada" aceita os erros falsos do corretor: "Camberra", "100 minutos" citado na explicação e "23" na conta.
+"Revisada" aceita os erros falsos do corretor: grafia em português, erro comum citado na explicação e outro número na conta.
 
 | Combinação | Corretor | Revisada | Tempo |
 |---|---|---|---|
@@ -270,7 +270,7 @@ Notas da correção automática, uma rodada em cada máquina.
 | Tiel IQ3_XXS 64K | poly.17 | 15/16 | 15/16 | 76 tok/s | 2,0 min |
 | Ornith I-Compact 64K | poly.17 | 13/16 | 15/16 | 71 tok/s | 1,6 min |
 
-No llama.cpp, com a placa em 150 W, o Tiel fez 50 tok/s e o Ornith 52 tok/s na mesma bateria. Falsos erros do Ornith: "23 galinhas e 7 vacas" e a explicação da pegadinha; o erro do CPF é do modelo. O JSON do Ornith não traz os dados da máquina porque o PC reiniciou sozinho logo depois da última resposta.
+No llama.cpp, com a placa em 150 W, o Tiel fez 50 tok/s e o Ornith 52 tok/s na mesma bateria. Falsos erros do Ornith: a conta mostrada no `mat-problema` e a explicação da pegadinha; o erro do CPF é do modelo. O JSON do Ornith não traz os dados da máquina porque o PC reiniciou sozinho logo depois da última resposta.
 
 Não testados: v2 longa no PolyStrata e o Strata 0.2.41. O PC reiniciou sozinho pela terceira vez em 23/12, agora com a placa em 125 W; os testes pararam até a verificação da fonte.
 
@@ -335,6 +335,6 @@ Decisor `lev` Q4_K_M na CPU. CPU em 70 W e 75% da velocidade, placa em 125 W. Um
 | Ornith 64K + decisor (PolyStrata) | 15/16 | 15/16 | 22/24 | 11,2 min | 72,9 | restrições, contexto de 24K |
 | Tiel 64K + decisor (PolyStrata) | 14/16 | 14/16 | 22/24 | 11,5 min | 77,4 | restrições, contexto de 24K |
 
-Falsos erros do Qwen4 na v1: "589,80" (o corretor só aceita 589,8), "23 galinhas" na conta, "100 minutos" na explicação e "Camberra". Os erros de CPF do Ornith e do Tiel e a contagem de letras do Tiel são dos modelos.
+Falsos erros do Qwen4 na v1: um zero a mais no decimal, outro número na conta, erro comum citado na explicação e grafia em português. Os erros de CPF do Ornith e do Tiel e a contagem de letras do Tiel são dos modelos.
 
 As questões de código foram corrigidas depois, sobre as mesmas respostas: na execução faltou o Python no caminho e elas saíram como erro.

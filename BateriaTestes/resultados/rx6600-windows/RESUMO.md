@@ -102,7 +102,7 @@ Baterias sem modificação da branch `testes`. Os limites seguem o [LIMITES.md](
 
 PolyStrata 0.2.20-poly.15, com a mesma configuração final. Docker fechado e os outros programas também; antes de carregar havia de 20 a 21 GB de RAM livre.
 
-**Qwen4 IQ4_XS, segunda rodada:** v1 14/16, v2 curta 12/12 e v2 longa 24/24, iguais às de 19/12. As duas falhas da v1 são do corretor nas duas rodadas: as respostas "7 vacas" (com a conta mostrada) e "Camberra" estão certas. Lida uma a uma, a v1 dá 16/16. A geração teve mediana de 32,7 tok/s (27 a 40), e a RAM livre caiu até 3,1 GB. Arquivos com o sufixo `-rodada2`.
+**Qwen4 IQ4_XS, segunda rodada:** v1 14/16, v2 curta 12/12 e v2 longa 24/24, iguais às de 19/12. As duas falhas da v1 são do corretor nas duas rodadas: as respostas do `mat-problema` (com a conta mostrada) e a grafia em português estão certas. Lida uma a uma, a v1 dá 16/16. A geração teve mediana de 32,7 tok/s (27 a 40), e a RAM livre caiu até 3,1 GB. Arquivos com o sufixo `-rodada2`.
 
 **Contexto com 3 códigos** (cerca de 90% da janela, uma rodada por janela, pasta `contexto-3codigos/`):
 

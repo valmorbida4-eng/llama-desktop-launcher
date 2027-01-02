@@ -22,4 +22,4 @@ Parciais, salvos para revisão antes de subir para a `main`. Launcher 0.31.3, mo
 - `i7-32gb/cubo-sem-ferramentas/`: o mesmo cubo 3D em 13 modelos, sem ferramentas e com até três rodadas: nenhum passou; o melhor foi o Qwen4, com arrastar 90 de 108 (30 e 31/12/2026).
 - `RESUMO.md`: tabela e revisão dos erros da primeira rodada.
 
-Os erros "Camberra", "23" na conta e "100 minutos" na explicação são falsos erros do corretor da v1; a v2 corrige isso.
+Os erros de grafia em português, outro número na conta e erro comum citado na explicação são falsos erros do corretor da v1; a v2 corrige isso.

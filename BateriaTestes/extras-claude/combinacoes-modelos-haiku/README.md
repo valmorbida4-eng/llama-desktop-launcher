@@ -2,7 +2,7 @@
 
 Testes de 02 a 04/12/2026 dos três papéis do launcher trabalhando juntos: **chat** (GPU), **decisor** (`/v1/systemone`, CPU)
 e **revisor** (CPU). O objetivo foi achar a melhor combinação para uso real e comparar com o Claude Haiku (esforço medium)
-em cada papel. O relatório completo está em [`relatorio.html`](relatorio.html).
+em cada papel. O relatório completo está em `relatorio.html`.
 
 ## Máquina do teste
 

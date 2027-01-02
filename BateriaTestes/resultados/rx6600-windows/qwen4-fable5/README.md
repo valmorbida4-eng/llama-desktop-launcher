@@ -12,7 +12,7 @@ RX 6600 8 GB (Windows, Ryzen 5 PRO 4650G, 32 GB), 27/12/2026. Arquivo IQ4_XS de 
 | Contexto 32K, 3 códigos | 3/3 (30 tok/s) | 3/3 (25 tok/s) |
 
 - **5 testes novos:** ficou 6 acertos atrás do original.
-- **v1:** as 4 falhas são do corretor, que não aceitou o formato: "7" vacas com a conta mostrada, R$ 11.268,25 escrito em LaTeX, "5 minutos" com a explicação e "Camberra", a grafia em português.
+- **v1:** as 4 falhas são do corretor, que não aceitou o formato: `mat-problema` com a conta mostrada, os juros escritos em LaTeX, a pegadinha com a explicação e a grafia em português.
 - **v2 longa:** a falha é real (`l-codigo-sql`).
 - **Contexto 64K:** passou, 3/3, com 57.317 tokens lidos a 762 tok/s e geração a 29 tok/s. A primeira tentativa havia parado na trava de 1,5 GB de RAM livre do teste; na repetição, o mínimo foi 4,1 GB.
 

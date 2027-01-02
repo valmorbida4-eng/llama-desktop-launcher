@@ -50,10 +50,10 @@ Clock sob carga: clock em carga: medio 2665, maior 2670, limite da placa 3105 MH
 ## Observações
 
 - Falhas da v1 lidas uma a uma. As notas acima não foram alteradas, mas em três casos a resposta estava certa e o corretor recusou:
-  - Qwen4, `logica-pegadinha`: respondeu "5 minutos", que é o certo; o corretor recusou porque o texto cita "100 minutos" ao explicar o erro comum.
-  - Qwen4, `formato-json`: respondeu "Camberra", grafia correta em português; o corretor só aceita "Canberra".
-  - Ornith, `mat-problema`: respondeu "7 vacas", que é o certo; o corretor recusou porque a conferência mostrada cita o 23 das galinhas.
-  - São erros de verdade: Gemma E4B em `mat-percent` (respondeu 599,8) e Inkling 2 em `codigo-cpf` (o código recusa um CPF válido).
+  - Qwen4, `logica-pegadinha`: acertou; o corretor recusou porque o texto cita o erro comum ao explicar.
+  - Qwen4, `formato-json`: grafia correta em português, recusada pelo corretor.
+  - Ornith, `mat-problema`: acertou; o corretor recusou porque a conferência mostrada cita outro número.
+  - São erros de verdade: Gemma E4B em `mat-percent` (erro de conta) e Inkling 2 em `codigo-cpf` (o código recusa um CPF válido).
 - Nemotron: 7 das 10 respostas dos 5 testes foram cortadas nos 30.000 tokens, ainda pensando. Só uma foi errada de fato. A nota mede mais o limite de tokens do que o acerto.
 - gpt-oss 20B: das 9 respostas sem acerto, 1 foi cortada e 8 foram erradas.
 - Primeira máquina escolhida (Reino Unido) não ligou, por porta já ocupada no servidor do dono; foi destruída em 2 minutos, sem custo, e trocada pela de Massachusetts.
