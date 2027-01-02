@@ -53,7 +53,7 @@ Os cinco erros nos limpos vieram todos da foto do romaneio. Nos gastos, só com 
 
 **Acertos que o corretor recusou** (já somados na nota revisada):
 
-- `formato-json` (Gemma 4 31B): respondeu "Camberra", grafia correta em português.
+- `formato-json` (Gemma 4 31B): grafia correta em português, recusada pelo corretor.
 - `contexto-longo` (North Mini Code): achou o código certo, mas o escreveu com hifens especiais (U+2011). Quem copiar e colar esse código pode ter problema.
 
 **Acerto indevido** (a nota não foi reduzida):
@@ -62,7 +62,7 @@ Os cinco erros nos limpos vieram todos da foto do romaneio. Nos gastos, só com 
 
 **Mantido como erro, mas discutível:**
 
-- `l-ferramentas-seq` (Flint): deu o total certo, R$ 1.730,50, mas buscou o cliente por "Padaria Trigo Dourada" em vez de "Dourado". Num sistema real, a busca poderia falhar.
+- `l-ferramentas-seq` (Flint): deu o total certo, mas buscou o cliente com o nome trocado em uma letra. Num sistema real, a busca poderia falhar.
 
 **Erros por modelo:**
 

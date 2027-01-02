@@ -9,7 +9,7 @@ OK c-formato-json           23.2s   809 tok stop
 OK c-formato-lista          17.5s   599 tok stop 
 OK c-extracao               30.6s  1139 tok stop 
 OK c-ferramenta              3.9s    87 tok tool_calls 
-XX c-codigo                 22.4s   707 tok stop |            ^^^^^^^^^ | NameError: name 'comprimir' is not defined
+XX c-codigo                 22.4s   707 tok stop | NameError
 OK c-contexto-2k            19.1s   537 tok stop 
 
 Resumo: 11/12 certos · 1 errados · 0 cortados · 0 com erro · 0 para avaliação manual · 0 pulados · 3.9 min

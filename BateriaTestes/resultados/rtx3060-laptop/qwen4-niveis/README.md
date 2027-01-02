@@ -13,7 +13,7 @@ Uma rodada das baterias e duas dos 5 testes novos (900 s e 30.000 tokens). `high
 
 **Recomendação:** manter o `high`. O `xhigh` demora mais e não provou ganho. O `low` serve para perguntas simples. Desligar o pensamento custa cerca de 10 pontos nas baterias e quase todos os testes novos.
 
-- **Revisada:** aceita respostas certas que o corretor da v1 recusou: "Camberra", "100 minutos" citado na explicação e "23" na conta da fazenda. Os JSON trazem a nota sem correção.
+- **Revisada:** aceita respostas certas que o corretor da v1 recusou: grafia em português, erro comum citado na explicação e outro número na conta. Os JSON trazem a nota sem correção.
 - O `xhigh` errou de fato só `codigo-cpf`; o `high`, só `c-codigo`; o `low`, `l-logica-grade` e `l-codigo-expr`.
 - Uma rodada por nível: diferença de 1 ou 2 pontos pode ser acaso.
 

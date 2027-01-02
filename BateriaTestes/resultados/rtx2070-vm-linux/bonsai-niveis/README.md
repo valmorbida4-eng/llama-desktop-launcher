@@ -12,7 +12,7 @@ Uma rodada das baterias (nota do corretor) e duas dos 5 testes novos (900 s e 30
 
 - **O `medium` teve a melhor nota**, mas a vantagem cabe no acaso.
 - **A nota dos testes novos mede a lentidão:** toda resposta que terminou acertou; as outras esgotaram os 900 s.
-- As baterias do `xhigh` (padrão) são as já publicadas nesta máquina, em [v1](../v1/), [v2-curta](../v2-curta/) e [v2-longa](../v2-longa/).
+- As baterias do `xhigh` (padrão) são as já publicadas nesta máquina, em v1, v2-curta e v2-longa.
 - Poucas rodadas por nível: diferença de 1 ou 2 acertos pode ser acaso.
 
 ## Testes novos

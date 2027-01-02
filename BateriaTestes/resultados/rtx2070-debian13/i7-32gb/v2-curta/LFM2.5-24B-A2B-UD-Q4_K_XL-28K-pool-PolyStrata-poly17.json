@@ -182,7 +182,7 @@
    "nivel": "curta",
    "verdict": false,
    "status": "errado",
-   "detail": "           ^^^^^^^^^ | NameError: name 'comprimir' is not defined",
+   "detail": "NameError",
    "secs": 11.4,
    "tokens": 772,
    "promptTokens": 91,

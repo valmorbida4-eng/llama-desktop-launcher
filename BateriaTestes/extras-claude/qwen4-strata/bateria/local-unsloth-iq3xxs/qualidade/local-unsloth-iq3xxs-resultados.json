@@ -26,7 +26,7 @@
    "toks": 12000,
    "pensamento_chars": 31137,
    "fim": "length",
-   "erro": "NameError(\"name 'hanoi' is not defined\")",
+   "erro": "NameError",
    "ok": false
   },
   {
@@ -35,7 +35,7 @@
    "toks": 12000,
    "pensamento_chars": 32234,
    "fim": "length",
-   "erro": "NameError(\"name 'hanoi' is not defined\")",
+   "erro": "NameError",
    "ok": false
   }
  ]

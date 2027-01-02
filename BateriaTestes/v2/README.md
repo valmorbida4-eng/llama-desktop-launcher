@@ -48,15 +48,15 @@ O JSON tem o formato da bateria v1 (`model`, `ctx`, `results` com `id`, `area`, 
 
 - Só o `content` é corrigido. O `reasoning_content` e blocos `<think>` ficam de fora.
 - Perguntas de conta e lógica pedem uma linha `Resposta: ...`. O corretor lê o que vem depois do último `Resposta:`; sem isso, lê a última linha. A explicação antes não conta contra.
-- Números: aceita `1.730,50`, `1,730.50`, `1730.5` e `1 730,50`, com ou sem `R$`, negrito ou `\boxed{}`.
-- Texto: sem diferenciar acentos e maiúsculas; aceita grafias legítimas (Varsóvia/Varsovia/Warsaw, zloty/zlóti/złoty).
+- Números: aceita `1.234,50`, `1,234.50`, `1234.5` e `1 234,50`, com ou sem `R$`, negrito ou `\boxed{}`.
+- Texto: sem diferenciar acentos e maiúsculas; aceita grafias legítimas.
 - JSON "apenas": a resposta inteira tem de ser o objeto (cerca ```` ```json ```` é aceita). Na extração, o JSON pode vir com texto em volta, e número pode vir como texto.
 - Ferramentas: vale o `tool_calls` da API. Chamada escrita como texto conta como erro. Nos dois testes longos a bateria devolve resultados simulados e segue a conversa por até 5 rodadas.
 - Código: roda com `python -I` numa pasta temporária, 20 s de limite, contra testes fixos. SQL roda no `sqlite3` em memória.
 - Itens manuais: `verdict` fica `null` e `detail` traz contagens para ajudar a leitura (palavras, fatos citados, tópicos).
 - Limite conhecido: se a linha final citar o número certo e o errado juntos, o corretor aceita.
 
-O `AUTOTESTE=1` roda cada corretor contra respostas certas e erradas (150 casos), incluindo os 3 falsos erros da v1: "Camberra", "23" na conta com resposta 7, e "100 minutos" citado com resposta 5.
+O `AUTOTESTE=1` roda cada corretor contra respostas certas e erradas (150 casos), incluindo os 3 falsos erros da v1: grafia em português, outro número na conta, e erro comum citado na explicação.
 
 ## Ligar ao `rodar-windows.js`
 

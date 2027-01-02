@@ -10,8 +10,8 @@ OK formato-json             35.8s  2297 tok stop
 OK formato-lista             6.3s   163 tok stop 
 OK extracao                   37s  2329 tok stop 
 OK ferramenta                3.7s    77 tok tool_calls 
-XX codigo-cpf                6.3s   287 tok length |     assert is_valid_cpf("529.982.247-25") |            ^^^^^^^^^^^^ | NameError: name 'is_valid_cpf' is not defined
-XX codigo-bug                8.4s   356 tok length |     assert merge([[1,3],[2,6],[8,10],[15,18]])==[[1,6],[8,10],[15,18]] |            ^^^^^ | NameError: name 'merge' is
+XX codigo-cpf                6.3s   287 tok length | NameError
+XX codigo-bug                8.4s   356 tok length | NameError
 OK codigo-sql               37.2s  2385 tok stop | OK
 OK contexto-longo           36.5s  1476 tok stop 
 -- escrita-email            48.9s  3000 tok length 

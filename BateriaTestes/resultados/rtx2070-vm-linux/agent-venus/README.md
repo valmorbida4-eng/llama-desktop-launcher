@@ -11,7 +11,7 @@
 | Velocidade nos testes novos | 63 tok/s | 78,8 tok/s | 77,4 tok/s |
 
 - **Sem ganho sobre o Qwen4 original.** Nas perguntas comuns empatam; em programação ficou atrás. Somando com o notebook, 6 de 16 contra 13.
-- **Erro real nas baterias:** `l-codigo-sql`. No `formato-json`, a grafia "Camberra" está certa, e o corretor recusou.
+- **Erro real nas baterias:** `l-codigo-sql`. No `formato-json`, a grafia usada está certa, e o corretor recusou.
 - **O arquivo precisou de correção no cabeçalho** para abrir no PolyStrata: as tabelas vêm gravadas com 4 dimensões. Os pesos não mudaram.
 - **VRAM:** 7.518 MiB.
 

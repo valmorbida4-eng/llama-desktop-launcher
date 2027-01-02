@@ -26,7 +26,7 @@
    "toks": 20869,
    "pensamento_chars": 0,
    "fim": "stop",
-   "erro": "96484217388.py\", line 1\r\n    O teste falhou no meu pr�prio la�o (combo imposs�vel 2 discos/2 torres, que a fun��o corretamente rejeita). Corrigindo o teste:\r\n      ^^^^^\r\nSyntaxError: invalid syntax\r\n",
+   "erro": "falhou",
    "ok": false
   },
   {
@@ -35,7 +35,7 @@
    "toks": 0,
    "pensamento_chars": 0,
    "fim": "stop",
-   "erro": "NameError(\"name 'hanoi' is not defined\")",
+   "erro": "NameError",
    "ok": false
   }
  ]

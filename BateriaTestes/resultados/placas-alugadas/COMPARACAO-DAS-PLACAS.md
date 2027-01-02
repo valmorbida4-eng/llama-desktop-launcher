@@ -57,7 +57,7 @@ Medido em 24/12/2026, das 14:49 às 15:44; a RTX 5080, em 25/12/2026. A coluna d
 | RTX PRO 4000 24 GB (a) | STQ 4,0 bits | 273 / 188 | 323 / 290 | 198 (PS 83) | 141 (PS 59) | passa, 333 (PS 200) | 11/12, 23/24, 13/16 (b) | idem |
 
 - (a) O PolyStrata rodou em outra máquina, com outro processador (e, na RTX PRO 4000, com a placa em 135 W em vez de 145 W). Só as RTX 5070 e 5080 usaram a mesma máquina nos dois motores.
-- (b) O corretor da v1 recusou respostas certas ("Camberra", contas mostradas, citação de "100 minutos"). Lidas uma a uma, as notas são 15, 16, 16, 15 e 16 de 16, na ordem da tabela (sem a RTX 5080, que não fez a v1).
+- (b) O corretor da v1 recusou respostas certas (grafia em português, contas mostradas, citação do erro comum). Lidas uma a uma, as notas são 15, 16, 16, 15 e 16 de 16, na ordem da tabela (sem a RTX 5080, que não fez a v1).
 - (c) Máquina diferente da RTX 5080 da tabela principal; o PolyStrata foi medido de novo nela.
 - (d) Uma medida só, mais lenta que com 4 sessões: não concluir nada dela.
 - PS = PolyStrata. Nas RTX 5060 e 5060 Ti as sessões do PolyStrata foram medidas com o Tiel Coder, então não há comparação.
