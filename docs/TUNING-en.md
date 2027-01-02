@@ -7,6 +7,8 @@ This guide collects engine and parameter settings measured on three real machine
 
 Use the launcher's **Auto tune** to reach your own numbers; the values here are a starting point.
 
+Results by model and by GPU are in the separate [testes-modelos-locais](https://github.com/valmorbida4-eng/testes-modelos-locais) repository (in Portuguese).
+
 ## Machines measured
 
 | Machine | CPU and RAM | GPU | OS | Main engine |

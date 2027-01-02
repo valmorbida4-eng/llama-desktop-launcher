@@ -22,6 +22,8 @@ https://github.com/user-attachments/assets/c2c9c8e0-d888-42f8-8fee-b2d8b7a8cb67
 | Integração: API, chaves, OpenCode e outros clientes, rede e firewall | [Guia de integração](docs/INTEGRATION-pt-BR.md) | [Integration guide](docs/INTEGRATION-en.md) |
 | Diagnóstico: problemas por motor, mensagens, dados e relatório | [Guia de diagnóstico](docs/DIAGNOSTICS-pt-BR.md) | [Diagnostics guide](docs/DIAGNOSTICS-en.md) |
 
+**Testes de modelos / Model tests:** resultados, velocidades por placa e scripts ficam em um repositório separado: [site](https://valmorbida4-eng.github.io/testes-modelos-locais/) · [testes-modelos-locais](https://github.com/valmorbida4-eng/testes-modelos-locais).
+
 As versões PDF ficam em `docs/`, acompanham o instalador e abrem pelo rodapé do aplicativo.
 
 Os motores são [llama.cpp](https://github.com/ggml-org/llama.cpp) (GGUF), [vLLM](https://github.com/vllm-project/vllm) (pastas Hugging Face), [Strata](https://github.com/Niko1221/Strata)/[PolyStrata](https://github.com/simplexai-labs/PolyStrata), [Basalt](https://github.com/jesdga95/basalt) e [NInfer](https://github.com/igorls/ninfer). O aplicativo é derivado das ideias e dos ajustes do launcher WinForms feito para Célio em `Laucher Ollama.cpp com vulkan`. Este aplicativo **não é o Ollama** e não é um produto oficial da ggml-org, do vLLM ou do Strata.

@@ -84,6 +84,8 @@ A janela não tem menu nativo (Arquivo, Editar…): tudo fica nas abas **Llama**
 
 **Vídeos de ajuda.** O botão **Vídeos de ajuda**, ao lado de **Primeiros passos**, e o link no rodapé abrem a lista de vídeos, separada por versão do launcher, com o mais novo no alto. Clique em um vídeo para assistir na própria janela. **Baixar vídeo** salva o arquivo para assistir depois, sem internet. Os vídeos ficam no GitHub e são atualizados a cada versão sem precisar atualizar o launcher. Quando um vídeo mostra uma versão mais nova que a instalada, aparece um aviso para atualizar. Sem internet, a janela mostra os manuais (Uso, Integração e Diagnóstico), que vêm com o aplicativo.
 
+**Testes de modelos.** O link **Testes de modelos**, no rodapé, abre no navegador o site com as notas e as velocidades dos modelos por placa. Os testes ficam em um repositório separado, [testes-modelos-locais](https://github.com/valmorbida4-eng/testes-modelos-locais).
+
 ## 5. Motor llama.cpp
 
 Em **Configurações > 01 · Motor**, escolha uma das opções:
