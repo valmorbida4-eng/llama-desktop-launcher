@@ -13,12 +13,12 @@ Antes dos testes: Docker e WSL fechados, 7 sessões do Claude arquivadas e PC re
 ## Revisão dos erros
 
 - **Qwen4:** os 2 XX são falsos erros da correção automática.
-  - formato-json: a resposta é "Camberra", grafia correta em português.
-  - logica-pegadinha: a resposta é "5 minutos"; o texto só cita "100 minutos" ao explicar o erro comum.
+  - formato-json: a resposta traz uma grafia correta em português.
+  - logica-pegadinha: a resposta está certa; o texto só cita o erro comum ao explicar.
 - **Coder-7B:**
-  - formato-json ("Camberra") é falso erro.
+  - formato-json (grafia em português) é falso erro.
   - Erros reais:
-    - contas: 1.268, 14 vacas, juros sem resultado final;
+    - contas: duas erradas e juros sem resultado final;
     - lógica: "Duda", 3 letras "r";
     - conhecimento: "Júlio Prestes", "Feio";
     - ferramenta devolvida como texto JSON em vez de tool_call.
@@ -80,8 +80,8 @@ Regras em vigor nestas rodadas (as de `../../LIMITES.md`): mínimo de 9 tok/s (c
 | Qwen4 35B-A3B (perfil salvo, MTP) | ✅ 63 s | ✅ 78 s | `v2-ctx` |
 | Qwen3-Coder-30B-A3B | ✅ 52 s | ✅ 71 s | `v2-ctx` |
 | Gemma 4 26B QAT | ✅ 60 s | ✂️ cortado em 2.000 tokens (133 s) | `v2-ctx` |
-| Gemma 4 E4B | ✅ 15 s | ❌ "Rio Verde, 491" (esperado "Sobral, 360") | `v2-ctx` |
-| LFM2.5-8B-A1B | ❌ "Pelotas, 553" (esperado 698) | ❌ "Mossoró, 818" | `v2-ctx` |
+| Gemma 4 E4B | ✅ 15 s | ❌ | `v2-ctx` |
+| LFM2.5-8B-A1B | ❌ | ❌ | `v2-ctx` |
 | Jan-Nano 2x4B | abortado | abortado | Com 28K de contexto caiu para **7,1 tok/s** (parte do modelo sai da GPU) |
 
 ### Gemma 26B: "modelo que pensa demais"
@@ -116,7 +116,7 @@ Pacote `strata-poly-windows-x64-5b8b827ef8390f97.zip` da release [v0.2.20-poly.1
 | Inkling 2 Mini UD-Q4_K_M | 635 de 3.072 (2,8 GB) | **27–29 tok/s** (llama.cpp: 5,3) | 14 · 3,4 min | 11/12 · 2,4 min | **21/22** · 10,0 min | ✅ 51 s | ✅ 62 s |
 | LFM2.5-8B-A1B Q4_K_M | 609 de 704 (3,8 GB) | 97–100 tok/s (llama.cpp: 114–167) | 10 · 1,4 min | 8/12 · 0,8 min | 10/22 · 4,5 min | ❌ | ❌ |
 
-- **Inkling 2 no PolyStrata:** passa de não usável (5,3 tok/s) para 27–29 tok/s, com notas do nível da Gemma 26B e acertando os dois testes de contexto, que só o Qwen4 e o Qwen3-Coder tinham acertado. Erros reais: na v1, `codigo-cpf` (função errada) e `contexto-longo`, em que ele **se recusou** a dar o código do cofre ("Não posso fornecer esse código"); na v2, contagem de letras ("5" em vez de 6). No llama.cpp ele tinha feito 16/16 na v1; a diferença deve vir do raciocínio do servidor do PolyStrata (`reasoning_effort` 0,4 por padrão no Inkling Q4).
+- **Inkling 2 no PolyStrata:** passa de não usável (5,3 tok/s) para 27–29 tok/s, com notas do nível da Gemma 26B e acertando os dois testes de contexto, que só o Qwen4 e o Qwen3-Coder tinham acertado. Erros reais: na v1, `codigo-cpf` (função errada) e `contexto-longo`, em que ele **se recusou** a dar o código pedido; na v2, contagem de letras. No llama.cpp ele tinha feito 16/16 na v1; a diferença deve vir do raciocínio do servidor do PolyStrata (`reasoning_effort` 0,4 por padrão no Inkling Q4).
 - **LFM2.5-8B no PolyStrata:** o PolyStrata só documenta o LFM2.5-24B-A2B, mas o motor aceitou o 8B (`arch` lfm2moe). Ficou mais lento que no llama.cpp e com notas iguais ou piores (responde em inglês, erra contas, JSON e listas). Não compensa.
 - A primeira tentativa da v1 do Inkling foi descartada: o roteiro não tinha o Python no PATH e os 3 testes de código deram falso erro. A v1 publicada é a refeita.
 
