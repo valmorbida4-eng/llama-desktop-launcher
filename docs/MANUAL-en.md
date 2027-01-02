@@ -1,6 +1,6 @@
 # User manual — Llama Desktop Launcher
 
-Version 0.53.0 · English
+Version 0.54.0 · English
 
 This is the first of three guides. The **Integration guide** (`INTEGRATION-en`) explains how to connect OpenCode, other clients and your own applications to the API. The **Diagnostics guide** (`DIAGNOSTICS-en`) covers common problems, the app's messages and the support report. All three are linked in the app footer and live in the repository's `docs/` folder.
 
@@ -318,9 +318,26 @@ Each answer shows the role and the name of the model that wrote it.
 - The Reviewer makes mistakes too. Check the correction when the subject matters.
 - When switching, other programs using the Main model or the Reviewer lose their connection.
 - An **API** or **CLI** model can take part: start it first. It does not use the card.
-- The page works only on this computer, and conversations are saved in the browser (port 8420 and up). Joint mode must be off.
+- Conversations are saved in the browser of each device (port 8420 and up on this computer, 8240 and up over the network): one started on your phone does not show up on the computer. Joint mode must be off.
 
-**Desligar** (turn off) closes the page and leaves the model whose turn it was loaded. **Parar tudo** (stop all), in Combinations, also ends the turns.
+#### Opening the conversation on another device
+
+Network access is off by default and has to be allowed each time you turn the feature on.
+
+1. With the taking-turns conversation open, go to its card in the launcher, under **Abrir em outro aparelho** (open on another device).
+2. Choose the address: the local network one, for devices on the same network, or the Tailscale one, for your own devices anywhere.
+3. Click **Liberar pela rede** (allow over the network). The address appears in the card.
+4. On the other device, open the address and paste the access key (**Copiar chave**, copy key), or use **Copiar link com acesso** (copy access link), which signs in without asking for the key.
+
+On Windows, if the address does not open, create the rule under **Firewall do Windows**, on the same screen.
+
+- **Anyone who signs in can change the model loaded on this computer.** Allow only people you trust.
+- There is a single turn for everyone: if someone switches, the other pages follow within seconds. Nobody can switch while a model is answering.
+- The connection is HTTP, with no encryption of its own. Use it on a trusted network or through Tailscale, which encrypts the traffic.
+- The model's browser and folders work over the network only if you allow it in Settings.
+- **Revogar links** (revoke links) disconnects everyone and invalidates the links; anyone with the key can still sign in. **Encerrar acesso pela rede** (end network access) closes the address and keeps the conversation on this computer.
+
+**Desligar** (turn off) closes the page, including over the network, and leaves the model whose turn it was loaded. **Parar tudo** (stop all), in Combinations, also ends the turns.
 
 **Taking turns or joint mode?** Taking turns is a conversation in the browser, one model at a time, in which you follow each step. Joint mode gives other programs an address and needs the models loaded at the same time.
 
@@ -390,7 +407,7 @@ Strata, PolyStrata and vLLM have no chat interface of their own. For them, **Abr
 On the chat page:
 
 - **Header:** shows the model the engine is actually running. If it was switched outside the launcher, the header also shows the model the launcher started (`<running> · iniciado como <started>`).
-- **Conversations:** saved in the browser. The page always opens at the same local address (port 8300 and up for llama.cpp, 8340 for Strata, 8380 for vLLM, 8420 for taking turns), so conversations are still there after restarting the server or the launcher.
+- **Conversations:** saved in the browser. The page always opens at the same local address (port 8300 and up for llama.cpp, 8340 for Strata, 8380 for vLLM, 8420 for taking turns; over the network, taking turns uses 8240), so conversations are still there after restarting the server or the launcher.
 - **Anexar** (Attach): text, code, PDF and, when the model supports them, images.
 - **Compactar** (compact) asks the model to summarize the conversation. From then on it receives the summary and the last exchange, which frees context. **Limpar contexto** (clear context) makes the model forget what came before, with no summary. In both cases the whole conversation stays on screen, with a line where the change happened; **Desfazer** (undo) gives the model back what was above. The summary may lose details: check it in **Ver o resumo** (view summary).
 - **Exportar** saves the conversation as Markdown. **Ajustes** keeps temperature, the response limit and instruction profiles. With **Máximo de tokens na resposta** (maximum response tokens) empty, the response can use whatever is left of the context. The launcher tells the model the limit and asks it to split anything that does not fit in one response into parts; ask it to continue to get the next part. Some models ignore this: if the response is still cut, use **Continuar** (continue) below it.

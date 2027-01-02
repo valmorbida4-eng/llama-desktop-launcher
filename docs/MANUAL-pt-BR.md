@@ -1,6 +1,6 @@
 # Manual de uso — Llama Desktop Launcher
 
-Versão 0.53.0 · Português (Brasil)
+Versão 0.54.0 · Português (Brasil)
 
 Este é o primeiro de três guias. O **Guia de integração** (`INTEGRATION-pt-BR`) explica como conectar OpenCode, outros clientes e seus próprios aplicativos à API. O **Guia de diagnóstico** (`DIAGNOSTICS-pt-BR`) reúne problemas comuns, mensagens do aplicativo e o relatório para suporte. Os três estão no rodapé do aplicativo e na pasta `docs/` do repositório.
 
@@ -318,9 +318,26 @@ Cada resposta mostra a função e o nome do modelo que a escreveu.
 - O Revisor também erra. Confira a correção quando o assunto for importante.
 - Ao trocar, quem estiver usando o Principal ou o Revisor por outro programa perde a conexão.
 - Um modelo por **API** ou **CLI** pode entrar no revezamento: inicie-o antes. Ele não ocupa a placa.
-- A página funciona só neste computador, e as conversas ficam salvas no navegador (porta 8420 em diante). O modo conjunto precisa estar desligado.
+- As conversas ficam salvas no navegador de cada aparelho (porta 8420 em diante neste computador, 8240 em diante pela rede): uma conversa aberta no celular não aparece no computador. O modo conjunto precisa estar desligado.
 
-**Desligar** encerra a página e deixa carregado o modelo que estava na vez. **Parar tudo**, nas Combinações, encerra também o revezamento.
+#### Abrir o revezamento em outro aparelho
+
+O acesso pela rede vem desligado e precisa ser liberado a cada vez que o revezamento é ligado.
+
+1. Com a conversa em revezamento aberta, vá ao card dela no launcher, em **Abrir em outro aparelho**.
+2. Escolha o endereço: o da rede local, para aparelhos na mesma rede, ou o do Tailscale, para aparelhos da sua conta em qualquer lugar.
+3. Clique em **Liberar pela rede**. O endereço aparece no card.
+4. No outro aparelho, abra o endereço e cole a chave de acesso (**Copiar chave**), ou use **Copiar link com acesso**, que entra sem pedir a chave.
+
+No Windows, se o endereço não abrir, crie a regra em **Firewall do Windows**, na mesma tela.
+
+- **Quem entra pode trocar o modelo carregado neste computador.** Libere só para quem você confia.
+- A vez é uma só para todos: se alguém troca, as outras páginas acompanham em alguns segundos. Enquanto um modelo responde, ninguém consegue trocar.
+- A conexão é HTTP, sem criptografia própria. Use em rede de confiança ou pelo Tailscale, que cifra o tráfego.
+- O navegador e as pastas do modelo só funcionam pela rede se você liberar isso em Configurações.
+- **Revogar links** derruba quem está conectado e invalida os links; quem tem a chave ainda entra. **Encerrar acesso pela rede** fecha o endereço e mantém a conversa neste computador.
+
+**Desligar** encerra a página, inclusive pela rede, e deixa carregado o modelo que estava na vez. **Parar tudo**, nas Combinações, encerra também o revezamento.
 
 **Revezamento ou modo conjunto?** O revezamento é uma conversa no navegador, com um modelo de cada vez, em que você acompanha cada etapa. O modo conjunto dá um endereço para outros programas e exige os modelos carregados ao mesmo tempo.
 
@@ -390,7 +407,7 @@ Strata, PolyStrata e vLLM não têm interface própria de conversa. Para eles, *
 Na página de conversa:
 
 - **Cabeçalho:** mostra o modelo que o motor está rodando. Se ele foi trocado fora do launcher, aparece também com qual modelo o launcher iniciou (`<rodando> · iniciado como <iniciado>`).
-- **Conversas:** ficam salvas no navegador. A página abre sempre no mesmo endereço local (porta 8300 em diante no llama.cpp, 8340 no Strata, 8380 no vLLM e 8420 no revezamento), então as conversas continuam lá depois de reiniciar o servidor ou o launcher.
+- **Conversas:** ficam salvas no navegador. A página abre sempre no mesmo endereço local (porta 8300 em diante no llama.cpp, 8340 no Strata, 8380 no vLLM e 8420 no revezamento; pela rede, o revezamento usa a 8240), então as conversas continuam lá depois de reiniciar o servidor ou o launcher.
 - **Anexar:** textos, código, PDF e, quando o modelo aceita, imagens.
 - **Compactar** pede ao modelo um resumo da conversa. Dali em diante ele recebe o resumo e a última troca, e sobra contexto. **Limpar contexto** faz o modelo esquecer o que veio antes, sem resumo. Nos dois casos, a conversa inteira continua na tela, com uma linha no ponto da mudança; **Desfazer** devolve ao modelo o que estava acima. O resumo pode perder detalhes: confira em **Ver o resumo**.
 - **Exportar** salva a conversa em Markdown. **Ajustes** guarda temperatura, limite de resposta e perfis de instrução. Com **Máximo de tokens na resposta** vazio, a resposta pode usar o que sobrar do contexto. O launcher informa o limite ao modelo e pede que ele divida em partes o que não couber numa resposta; para receber a parte seguinte, peça para continuar. Alguns modelos não seguem esse pedido: se a resposta for cortada mesmo assim, use **Continuar**, embaixo dela.

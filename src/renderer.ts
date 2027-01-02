@@ -271,7 +271,7 @@ function showAddresses(result){
   const port=new URL(result.endpoint).port;
   $('api-screen-hint').hidden=cloud||result.engine==='llamacpp';$('api-screen-hint').textContent=result.engine==='strata'?`No navegador, a porta ${port} abre o monitor do motor, não a conversa. Não troque o modelo por ele: o launcher não fica sabendo.`:`A porta ${port} é só para programas. Para conversar, use os endereços acima.`;
 }
-function showConnection(result){$('sharing-controls').hidden=!result?.sharingEndpoint;$('sharing-endpoint').textContent=result?.sharingEndpoint?'API compartilhada: '+result.sharingEndpoint:'';$('connection').hidden=!result;const cloudRole=['reviewer','decider'].map(k=>snapshot?.[k]?.active).find(a=>(a?.origin==='api'||a?.origin==='cli')&&a.scope&&a.scope!=='Local'),fwSource=result&&result.scope!=='Local'?result:cloudRole;$('firewall-controls').hidden=snapshot?.platform!=='win32'||!fwSource;$('runtime-values').hidden=!result?.runtime||!Object.keys(result.runtime).length;if(result?.runtime){const r=result.runtime,parts=[r.context?`contexto ${r.context}`:'',r.gpuLayers?`camadas na GPU ${r.gpuLayers}`:'',r.slots?`sessões ${r.slots}`:'',r.ubatch?`microbatch ${r.ubatch}`:'',r.kvTokens?`cache KV ${r.kvTokens} tokens`:'',r.concurrency?`concorrência máxima ${r.concurrency}x`:''].filter(Boolean);$('runtime-values').textContent=parts.length?`Em uso: ${parts.join(' · ')}`:'';}
+function showConnection(result){$('sharing-controls').hidden=!result?.sharingEndpoint;$('sharing-endpoint').textContent=result?.sharingEndpoint?'API compartilhada: '+result.sharingEndpoint:'';$('connection').hidden=!result;const cloudRole=['reviewer','decider'].map(k=>snapshot?.[k]?.active).find(a=>(a?.origin==='api'||a?.origin==='cli')&&a.scope&&a.scope!=='Local'),fwSource=result&&result.scope!=='Local'?result:cloudRole||snapshot?.relay?.network;$('firewall-controls').hidden=snapshot?.platform!=='win32'||!fwSource;$('runtime-values').hidden=!result?.runtime||!Object.keys(result.runtime).length;if(result?.runtime){const r=result.runtime,parts=[r.context?`contexto ${r.context}`:'',r.gpuLayers?`camadas na GPU ${r.gpuLayers}`:'',r.slots?`sessões ${r.slots}`:'',r.ubatch?`microbatch ${r.ubatch}`:'',r.kvTokens?`cache KV ${r.kvTokens} tokens`:'',r.concurrency?`concorrência máxima ${r.concurrency}x`:''].filter(Boolean);$('runtime-values').textContent=parts.length?`Em uso: ${parts.join(' · ')}`:'';}
   if(result)showAddresses(result);
   if(fwSource)$('firewall-range').value=fwSource.scope==='Tailscale'?'100.64.0.0/10':fwSource.host.split('.').slice(0,3).join('.')+'.0/24';}
 async function refresh(preferred?: string){snapshot=await window.llama.state();const s=snapshot;showMemoryWarning();renderAudio(s);$('app-version').textContent='· v'+s.appVersion;$('update-check').checked=s.config.updateCheck!==false;showUpdate(s.update);const old=preferred||s.config.selectedModelPath||$('model').value;
@@ -1042,7 +1042,7 @@ $('monitor-refresh').onclick=()=>monitorTick(true);$('monitor-auto').onchange=()
 // ---- Revezamento: Principal e Revisor na mesma conversa, um de cada vez ----
 let relayShown: any=null;
 function relayMessage(text: string,error=false){const box=$('relay-message');box.textContent=text;box.classList.toggle('error',error);}
-function renderRelay(st: any){const r=st?.relay;if(!r)return;relayShown=st;
+function renderRelay(st: any){const r=st?.relay;if(!r)return;relayShown=st;renderRelayNetwork(st);
   const badge=$('relay-badge');badge.textContent=r.running?'Ligado':'Desligado';badge.classList.toggle('off',!r.running);
   $('relay-start').hidden=r.running;$('relay-open').hidden=$('relay-stop').hidden=!r.running;
   const LABEL: Record<string,string>={main:'Principal',reviewer:'Revisor'};
@@ -1050,12 +1050,25 @@ function renderRelay(st: any){const r=st?.relay;if(!r)return;relayShown=st;
   $('relay-roles').textContent=r.running?(r.switching?`Carregando o ${LABEL[r.switching.role]}: ${r.roles[r.switching.role].name}`:`Na vez: ${LABEL[r.current]}, ${r.roles[r.current].name}${r.roles[r.current].ready?'':' (descarregado)'}`)
     :`Principal: ${st.active?.sourceModel||selected()?.name||'escolha acima'}. Revisor: ${st.reviewer?.active?.name||reviewerName||'escolha no card dele'}.`;
 }
+// Acesso pela rede: só aparece com o revezamento ligado e nunca liga sozinho.
+function renderRelayNetwork(st: any){const r=st.relay,net=r.network,select=$('relay-host'),hosts=(st.accessOptions||[]).filter((x: any)=>x.host!=='127.0.0.1');
+  $('relay-net').hidden=!r.running;$('relay-net-on').hidden=!net;$('relay-net-off').hidden=!!net||!hosts.length;$('relay-net-none').hidden=!!net||!!hosts.length;
+  const chosen=select.value;select.replaceChildren(...hosts.map((x: any)=>{const o=document.createElement('option');o.value=x.host;o.textContent=x.name;return o;}));
+  if(hosts.some((x: any)=>x.host===chosen))select.value=chosen;
+  $('relay-net-url').textContent=net?net.url:'';$('relay-net-firewall').hidden=!net||st.platform!=='win32';
+  $('relay-net-firewall').textContent=net?`Se não abrir no outro aparelho, crie a regra em Firewall do Windows, nesta tela, para liberar a porta ${net.port}.`:'';
+}
 const relayAction=(fn: ()=>Promise<any>)=>async()=>{relayMessage('');try{await fn();}catch(e){relayMessage(plainError(e),true);}finally{refresh().catch(()=>{});}};
 function relayOpened(result: any){const r=result?.relayRemote;relayMessage(r?`Não há navegador nesta máquina. Abra ${r.url} no seu computador depois de criar o túnel: ${r.tunnel} (troque usuario@servidor pelo seu acesso SSH).`:'Conversa aberta no navegador.');}
 // Sem isto, a linha só citaria os modelos escolhidos na próxima atualização da tela.
 for(const id of ['model','reviewer-model'])$(id).addEventListener('change',()=>setTimeout(()=>renderRelay(relayShown)));
 $('relay-start').onclick=relayAction(async()=>{$('relay-start').disabled=true;try{relayOpened(await window.llama.relayStart({main:{modelPath:selected()?.path||'',host:$('access-host').value,parallel:Number($('parallel').value),keepHost:savedHostMissing()},reviewer:{modelPath:$('reviewer-model').value,options:reviewerOptions()}}));}finally{$('relay-start').disabled=false;}});
 $('relay-open').onclick=relayAction(async()=>relayOpened(await window.llama.relayOpen()));
+$('relay-share').onclick=relayAction(async()=>{await window.llama.relayShare($('relay-host').value);relayMessage('Acesso pela rede liberado. Copie o link ou abra o endereço no outro aparelho e cole a chave.');});
+$('relay-unshare').onclick=relayAction(async()=>{await window.llama.relayUnshare();relayMessage('Acesso pela rede encerrado. A conversa neste computador continua.');});
+$('relay-copy-link').onclick=relayAction(async()=>{await window.llama.relayCopyLink();relayMessage('Link copiado. Quem abrir entra sem pedir a chave: envie só a quem você confia.');});
+$('relay-copy-key').onclick=relayAction(async()=>{await window.llama.copyKey();relayMessage('Chave copiada. Evite colá-la em locais públicos.');});
+$('relay-revoke').onclick=relayAction(async()=>{await window.llama.relayRevoke();relayMessage('Links anteriores revogados. Quem tem a chave de acesso ainda entra; para bloquear também, encerre o acesso pela rede.');});
 $('relay-stop').onclick=relayAction(async()=>{await window.llama.relayStop();relayMessage('Revezamento desligado. Modelo que estiver carregado continua no ar.');});
 // ---- Modo conjunto ----
 function conjuntoMessage(text: string,error=false){const box=$('conjunto-message');box.textContent=text;box.classList.toggle('error',error);}

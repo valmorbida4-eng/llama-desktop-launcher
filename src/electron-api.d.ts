@@ -67,6 +67,10 @@ interface RendererApi {
   relayStart(opts: { main: { modelPath: string; host: string; parallel: number; keepHost: boolean }; reviewer: { modelPath: string; options: any } }): Promise<any>;
   relayOpen(): Promise<any>;
   relayStop(): Promise<any>;
+  relayShare(host: string): Promise<any>;
+  relayUnshare(): Promise<any>;
+  relayCopyLink(): Promise<boolean>;
+  relayRevoke(): Promise<boolean>;
   conjuntoCopyEndpoint(): Promise<string>;
   copyConjuntoSetup(application: string, format: 'bash' | 'powershell' | 'config'): Promise<boolean>;
   monitorCancelConjunto(id: number): Promise<boolean>;

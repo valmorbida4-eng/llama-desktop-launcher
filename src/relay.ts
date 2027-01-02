@@ -16,6 +16,8 @@ type Deps={
 };
 // 8300–8419 são dos proxies locais de cada motor: uma faixa própria mantém as conversas salvas no navegador.
 const PORTS=Object.freeze({first:8420,last:8459});
+// Pela rede: dentro da faixa que a regra de firewall do compartilhamento aceita (8181–8280), no fim dela para a porta se repetir.
+const SHARE_PORTS=Object.freeze({first:8240,last:8280});
 const ROLES: Role[]=['main','reviewer'];
 const LABELS: Record<Role,string>={main:'Principal',reviewer:'Revisor'};
 const other=(role: Role): Role=>role==='main'?'reviewer':'main';
@@ -70,4 +72,4 @@ function createRelay(deps: Deps) {
     track(delta: number){inflight=Math.max(0,inflight+delta);},
     close(){closed=true;cancel();}};
 }
-module.exports={createRelay,PORTS,LABELS};
+module.exports={createRelay,PORTS,SHARE_PORTS,LABELS};
