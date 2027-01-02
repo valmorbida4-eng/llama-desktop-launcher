@@ -15,6 +15,7 @@ MAG_VERSION=${MAG_VERSION:-0.3.51}; MAG=${MAG:-$HOME/.magnitude/bin/magnitude}
 T_BATERIA=${T_BATERIA:-1500}; T_NOTAS=${T_NOTAS:-900}   # limites em segundos, por motor
 FIM=${FIM:-9999999999}; MIN_TESTE=${MIN_TESTE:-600}; EXTRAS=${EXTRAS:-gemma12 qwen36 nemochonk}
 REPO=https://github.com/valmorbida4-eng/llama-desktop-launcher
+REPO_TESTES=https://github.com/valmorbida4-eng/testes-modelos-locais
 export HF_XET_HIGH_PERFORMANCE=1 HF_XET_CHUNK_CACHE_SIZE_BYTES=0
 AQUI=$(cd "$(dirname "$0")" && pwd); mkdir -p "$W"/{models,logs,notas}; cd "$W" || exit 1
 NOTAS=${NOTAS:-1}; ORDEM=${ORDEM:-llamacpp magnitude}
@@ -88,7 +89,7 @@ prep(){
   # Um padrão por --include: um segundo nome solto faz o hf ignorar o primeiro.
   (for m in $MODELOS; do usa "$m"; hf download "$REPO_HF" "${INCLUI[@]}" --local-dir "$D" || exit 1; done) > logs/download.log 2>&1 & local dl=$!
   [ -d launcher ] || git clone -q --depth 1 -b developer "$REPO" launcher || exit 2
-  [ -d baterias ] || git clone -q --depth 1 -b resultados-testes "$REPO" baterias || exit 2
+  [ -d baterias ] || git clone -q --depth 1 "$REPO_TESTES" baterias || exit 2
   npx -y esbuild@0.25 launcher/src/context_test.ts --format=cjs --platform=node --outfile=launcher/scripts/gpu-battery/ct/context_test.js --log-level=warning || exit 2
   local f
   for f in "llama-$LLAMA_TAG" "cudart-llama-$LLAMA_TAG"; do

@@ -84,6 +84,8 @@ The window has no native menu (File, Edit…): everything lives in the **Llama**
 
 **Help videos.** The **Vídeos de ajuda** (Help videos) button, next to **Primeiros passos** (Getting started), and the footer link open the video list, grouped by launcher version with the newest on top. Click a video to watch it in the window itself. **Baixar vídeo** (Download video) saves the file to watch later, offline. The videos live on GitHub and are updated with each version without updating the launcher. When a video shows a newer version than the one installed, a note asks you to update. Without internet, the window shows the manuals (Usage, Integration and Diagnostics), which ship with the app.
 
+**Model tests.** The **Testes de modelos** (Model tests) footer link opens, in the browser, the site with model scores and speeds by GPU (in Portuguese). The tests live in a separate repository, [testes-modelos-locais](https://github.com/valmorbida4-eng/testes-modelos-locais).
+
 ## 5. llama.cpp engine
 
 In **Settings > 01 · Motor**, choose one option:

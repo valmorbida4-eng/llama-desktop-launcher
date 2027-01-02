@@ -7,6 +7,8 @@ Este guia reúne ajustes de motor e parâmetros medidos em três máquinas reais
 
 Use o **Ajuste automático** (autotuning) do launcher para chegar ao seu número; os valores daqui são o ponto de partida.
 
+Resultados por modelo e por placa ficam no repositório separado [testes-modelos-locais](https://github.com/valmorbida4-eng/testes-modelos-locais).
+
 ## Máquinas medidas
 
 | Máquina | CPU e RAM | GPU | Sistema | Motor do principal |

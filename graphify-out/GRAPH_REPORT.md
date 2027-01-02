@@ -1,17 +1,17 @@
-# Graph Report - wt-placa  (2026-12-29)
+# Graph Report - wt-testes  (2027-01-02)
 
 ## Corpus Check
-- 652 files · ~817,385 words
+- 652 files · ~817,589 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 77 file(s) not represented in the graph (top: .jsonl 57, (none) 11, .toml 1)
 
 ## Summary
-- 13885 nodes · 26635 edges · 1044 communities (417 shown, 627 thin omitted)
+- 13979 nodes · 26635 edges · 1138 communities (417 shown, 721 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 1243 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ac4aa9b3`
+- Built from commit: `83d55390`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1050,8 +1050,102 @@
 - RegionalImageCache
 - .AdjustLibraries
 - ._ConvertConditionalKeys
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_admission_createplanner
 - signature_Signature
 - Stylesheet
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_api_chat_createapichat
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_api_keys_createkeystore
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_api_origin_createapiorigin
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_api_origin_originlogline
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_createassistant
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_knowledge_loadindex
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_knowledge_search
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_knowledge_splitsections
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_model_candidates
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_model_chosen
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_model_downloadverified
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_model_modelpath
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_model_smallrequestextra
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_prompt_anonymize
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_prompt_buildmessages
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_prompt_summarize
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_benchmark_tune
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_origin_chatrefusal
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_origin_createcliorigin
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_origin_decisionrequest
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_origin_promptfrommessages
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_origin_tojevanswers
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_run_checkisolation
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_run_cleanupleftovers
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_run_clifailure
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_run_listclimodels
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_run_runcli
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_run_sweepoldtempdirs
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_client_commands_anthropicbase
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_client_commands_clientcommand
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_client_commands_clientconfiguration
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_client_commands_connectiontest
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_client_commands_opencodecommand
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_core_argsformodel
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_core_defaults
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_core_iswithin
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_core_keepcontextifmanual
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_core_libcudahint
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_core_nvidialibrarypath
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_core_recommend
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_core_scanmodels
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_core_validatesettings
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_diagnostics_buildreport
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_diagnostics_createlogbuffer
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_diagnostics_redact
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_diagnostics_redacted
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_engine_assetfor
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_engines_enginecatalog
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_filter_proxy_createlocaladdresscheck
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_firewall_buildfirewallscript
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_firewall_createrule
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_firewall_createrules
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_firewall_port_max
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_firewall_port_min
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_firewall_validateremoteaddress
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_firewall_validateruleoptions
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_guidance_buildguidance
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_guidance_engineadvice
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_guidance_enginelinks
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_guidance_gpuvendor
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_guidance_links
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_hardware_detectgpu
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_launcher_mcp_createlaunchermcp
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_model_catalog_createmodelcatalog
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_model_folders_createmodelfolders
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_model_info_ggufinfo
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_model_scan_scan
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_network_createproxy
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_network_upstreamrequestdetails
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_onboarding_onboardingsteps
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_origin_server_createoriginserver
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_origin_server_originlogline
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_profile_import_parselegacyprofiles
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_role_status_createrolestatus
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_share_proxy_createshareproxy
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_starts_createstarts
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_system_ca_explaintls
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_system_ca_trustsystem
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_terminal_cli_openexternalcli
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_terminal_cli_posixscript
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_terminal_cli_powershellscript
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_terminal_cli_psquote
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_terminal_cli_shquote
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_terminal_cli_terminalcommand
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_video_local_resolvevideolocal
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_zoom_clampzoom
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_zoom_max
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_zoom_min
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_zoom_steps
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_zoom_stepzoom
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_zoom_zoomkey
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_zoom_zoomlabel
+- c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_tools_node_gyp_backport_package
 
 ## God Nodes (most connected - your core abstractions)
 1. `XFAObject` - 205 edges
@@ -1080,7 +1174,7 @@
 ## Import Cycles
 - 2-file cycle: `src/api_providers.ts -> src/cli_programs.ts -> src/api_providers.ts`
 
-## Communities (1044 total, 627 thin omitted)
+## Communities (1138 total, 721 thin omitted)
 
 ### Community 2 - "main.ts"
 Cohesion: 0.02
@@ -1104,7 +1198,7 @@ Nodes (17): build, appId, deb, directories, extraResources, files, mac, productN
 
 ### Community 8 - "ref_node_http"
 Cohesion: 0.05
-Nodes (34): build_app_api_chat, build_app_context_test, build_app_control_api, build_app_web_tools, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_api_chat_createapichat, ref_node_http, http, id() (+26 more)
+Nodes (34): build_app_api_chat, build_app_context_test, build_app_control_api, build_app_web_tools, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_api_chat_createapichat, ref_node_http, http, id() (+26 more)
 
 ### Community 9 - "build_manual_pdfs.py"
 Cohesion: 0.15
@@ -1144,7 +1238,7 @@ Nodes (17): Como funciona a opção A, Como funciona a opção B, Desenho: model
 
 ### Community 20 - "model_folders_routes.test.js"
 Cohesion: 0.03
-Nodes (55): build_app_engines, build_app_model_folders, build_app_model_folders_core, build_app_network, build_app_share_proxy, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_engines_enginecatalog, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_model_folders_createmodelfolders, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_share_proxy_createshareproxy (+47 more)
+Nodes (55): build_app_engines, build_app_model_folders, build_app_model_folders_core, build_app_network, build_app_share_proxy, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_engines_enginecatalog, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_model_folders_createmodelfolders, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_share_proxy_createshareproxy (+47 more)
 
 ### Community 21 - "pdf.worker.min.mjs"
 Cohesion: 0.01
@@ -1380,7 +1474,7 @@ Nodes (21): argsForConversation(), core, createSession(), executableName(), exec
 
 ### Community 235 - "v0470.test.js"
 Cohesion: 0.03
-Nodes (52): build_app_admission, build_app_engine_build, build_app_engine_devices, build_app_resources, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_admission_createplanner, assert, build, fs (+44 more)
+Nodes (52): build_app_admission, build_app_engine_build, build_app_engine_devices, build_app_resources, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_admission_createplanner, assert, build, fs (+44 more)
 
 ### Community 236 - "devDependencies"
 Cohesion: 0.29
@@ -1388,7 +1482,7 @@ Nodes (7): devDependencies, electron, electron-builder, node-gyp, temp, @types/n
 
 ### Community 237 - "zoom.test.js"
 Cohesion: 0.14
-Nodes (13): build_app_zoom, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_zoom_clampzoom, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_zoom_max, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_zoom_min, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_zoom_steps, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_zoom_stepzoom, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_zoom_zoomkey, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_zoom_zoomlabel (+5 more)
+Nodes (13): build_app_zoom, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_zoom_clampzoom, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_zoom_max, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_zoom_min, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_zoom_steps, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_zoom_stepzoom, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_zoom_zoomkey, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_zoom_zoomlabel (+5 more)
 
 ### Community 238 - "PDFImage"
 Cohesion: 0.11
@@ -1408,7 +1502,7 @@ Nodes (9): convertBlackAndWhiteToRGBA(), convertRGBToRGBA(), drawImageAtIntegerC
 
 ### Community 280 - "model_catalog.test.js"
 Cohesion: 0.05
-Nodes (32): build_app_decider, build_app_model_catalog, build_app_model_info, build_app_model_scan, build_app_reviewer, build_app_role_status, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_model_catalog_createmodelcatalog, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_model_info_ggufinfo (+24 more)
+Nodes (32): build_app_decider, build_app_model_catalog, build_app_model_info, build_app_model_scan, build_app_reviewer, build_app_role_status, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_model_catalog_createmodelcatalog, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_model_info_ggufinfo (+24 more)
 
 ### Community 281 - "monitor.ts"
 Cohesion: 0.06
@@ -1416,7 +1510,7 @@ Nodes (28): Adapter, AUX_ORDER, Conn, DedicatedGpu, {execFile}, GUARD_DEFAULTS, 
 
 ### Community 282 - "terminal_cli.test.js"
 Cohesion: 0.07
-Nodes (27): build_app_terminal_cli, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_terminal_cli_openexternalcli, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_terminal_cli_posixscript, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_terminal_cli_powershellscript, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_terminal_cli_psquote, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_terminal_cli_shquote, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_terminal_cli_terminalcommand, assert (+19 more)
+Nodes (27): build_app_terminal_cli, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_terminal_cli_openexternalcli, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_terminal_cli_posixscript, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_terminal_cli_powershellscript, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_terminal_cli_psquote, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_terminal_cli_shquote, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_terminal_cli_terminalcommand, assert (+19 more)
 
 ### Community 283 - "DecodeStream"
 Cohesion: 0.07
@@ -1436,7 +1530,7 @@ Nodes (5): buildReport(), escapeRegExp(), gib(), redact(), yes()
 
 ### Community 287 - "cli_run.test.js"
 Cohesion: 0.05
-Nodes (32): build_app_cli_origin, build_app_cli_run, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_origin_chatrefusal, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_origin_createcliorigin, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_origin_decisionrequest, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_origin_promptfrommessages, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_origin_tojevanswers, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_cli_run_checkisolation (+24 more)
+Nodes (32): build_app_cli_origin, build_app_cli_run, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_cli_origin_chatrefusal, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_cli_origin_createcliorigin, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_cli_origin_decisionrequest, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_cli_origin_promptfrommessages, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_cli_origin_tojevanswers, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_cli_run_checkisolation (+24 more)
 
 ### Community 289 - "Changelog"
 Cohesion: 0.04
@@ -1468,7 +1562,7 @@ Nodes (7): agent, bateria, description, mode, prompt, tools, $schema
 
 ### Community 297 - "params.test.js"
 Cohesion: 0.02
-Nodes (91): build_app_benchmark, build_app_cli, build_app_core, build_app_hardware, build_app_params, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_benchmark_tune, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_core_argsformodel, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_core_defaults (+83 more)
+Nodes (91): build_app_benchmark, build_app_cli, build_app_core, build_app_hardware, build_app_params, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_benchmark_tune, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_core_argsformodel, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_core_defaults (+83 more)
 
 ### Community 298 - "role_engines.ts"
 Cohesion: 0.12
@@ -1792,7 +1886,7 @@ Nodes (7): MacPrefixHeader, A class that helps with emulating Xcode's GCC_PREFIX
 
 ### Community 435 - "assistant_model.test.js"
 Cohesion: 0.11
-Nodes (16): build_app_assistant_model, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_model_candidates, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_model_chosen, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_model_downloadverified, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_model_modelpath, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_model_smallrequestextra, assert, crypto (+8 more)
+Nodes (16): build_app_assistant_model, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_assistant_model_candidates, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_assistant_model_chosen, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_assistant_model_downloadverified, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_assistant_model_modelpath, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_assistant_model_smallrequestextra, assert, crypto (+8 more)
 
 ### Community 436 - "network.ts"
 Cohesion: 0.10
@@ -1840,7 +1934,7 @@ Nodes (7): A settings that's a list of strings., Type of settings (Base class).,
 
 ### Community 447 - "api_origin.test.js"
 Cohesion: 0.16
-Nodes (12): build_app_api_origin, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_api_origin_createapiorigin, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_api_origin_originlogline, assert, { createApiOrigin, originLogLine }, decSetup(), fakeProvider(), http (+4 more)
+Nodes (12): build_app_api_origin, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_api_origin_createapiorigin, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_api_origin_originlogline, assert, { createApiOrigin, originLogLine }, decSetup(), fakeProvider(), http (+4 more)
 
 ### Community 448 - "model_info.ts"
 Cohesion: 0.20
@@ -1852,11 +1946,11 @@ Nodes (25): build_app_combinations, build_app_profile_transfer, assert, c, local
 
 ### Community 450 - "bin/node-gyp.js"
 Cohesion: 0.19
-Nodes (12): c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_tools_node_gyp_backport_package, env-paths, ref_os, envPaths, errorMessage(), gyp, homeDir, issueMessage() (+4 more)
+Nodes (12): c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_tools_node_gyp_backport_package, env-paths, ref_os, envPaths, errorMessage(), gyp, homeDir, issueMessage() (+4 more)
 
 ### Community 451 - "firewall.test.js"
 Cohesion: 0.13
-Nodes (15): build_app_firewall, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_firewall_buildfirewallscript, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_firewall_createrule, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_firewall_createrules, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_firewall_port_max, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_firewall_port_min, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_firewall_validateremoteaddress, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_firewall_validateruleoptions (+7 more)
+Nodes (15): build_app_firewall, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_firewall_buildfirewallscript, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_firewall_createrule, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_firewall_createrules, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_firewall_port_max, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_firewall_port_min, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_firewall_validateremoteaddress, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_firewall_validateruleoptions (+7 more)
 
 ### Community 452 - "eclipse.py"
 Cohesion: 0.10
@@ -2048,7 +2142,7 @@ Nodes (7): Abordagens consideradas (Áudio), Desenho — cartões recolhidos, De
 
 ### Community 502 - "origin_server.test.js"
 Cohesion: 0.16
-Nodes (11): build_app_origin_server, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_origin_server_createoriginserver, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_origin_server_originlogline, assert, { createOriginServer, originLogLine }, fakeExecutor(), http, sleep() (+3 more)
+Nodes (11): build_app_origin_server, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_origin_server_createoriginserver, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_origin_server_originlogline, assert, { createOriginServer, originLogLine }, fakeExecutor(), http, sleep() (+3 more)
 
 ### Community 503 - "DOMFilterFactory"
 Cohesion: 0.09
@@ -2336,7 +2430,7 @@ Nodes (18): Global Constraints, Navegador do modelo: plano de construção, Task
 
 ### Community 622 - "ref_node_os"
 Cohesion: 0.04
-Nodes (39): build_app_api_keys, build_app_audio, build_app_video_local, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_api_keys_createkeystore, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_video_local_resolvevideolocal, ref_node_os, fs, mountpoint (+31 more)
+Nodes (39): build_app_api_keys, build_app_audio, build_app_video_local, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_api_keys_createkeystore, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_video_local_resolvevideolocal, ref_node_os, fs, mountpoint (+31 more)
 
 ### Community 624 - "xcode.py"
 Cohesion: 0.12
@@ -2412,7 +2506,7 @@ Nodes (13): benchmark, core, decisions, engineDevices, fs, hardware, {modelInfo:
 
 ### Community 648 - "assistant.test.js"
 Cohesion: 0.18
-Nodes (6): build_app_assistant, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_createassistant, assert, { createAssistant }, MSGS, test
+Nodes (6): build_app_assistant, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_assistant_createassistant, assert, { createAssistant }, MSGS, test
 
 ### Community 649 - "bateria-conjunto.js"
 Cohesion: 0.13
@@ -2444,7 +2538,7 @@ Nodes (5): Returns a list of shell commands that contain the shell commands nece
 
 ### Community 657 - "assistant_knowledge.test.js"
 Cohesion: 0.20
-Nodes (9): build_app_assistant_knowledge, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_knowledge_loadindex, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_knowledge_search, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_assistant_knowledge_splitsections, assert, path, sections, { splitSections, loadIndex, search } (+1 more)
+Nodes (9): build_app_assistant_knowledge, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_assistant_knowledge_loadindex, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_assistant_knowledge_search, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_assistant_knowledge_splitsections, assert, path, sections, { splitSections, loadIndex, search } (+1 more)
 
 ### Community 658 - "createAssistant"
 Cohesion: 0.24
@@ -2464,7 +2558,7 @@ Nodes (13): args, context, ct, fills, fs, genSpeed(), http, modelId() (+5 more)
 
 ### Community 664 - "monitor.test.js"
 Cohesion: 0.05
-Nodes (30): build_app_filter_proxy, build_app_monitor, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_filter_proxy_createlocaladdresscheck, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_network_createproxy, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_network_upstreamrequestdetails, ref_node_net, crypto, http (+22 more)
+Nodes (30): build_app_filter_proxy, build_app_monitor, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_filter_proxy_createlocaladdresscheck, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_network_createproxy, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_network_upstreamrequestdetails, ref_node_net, crypto, http (+22 more)
 
 ### Community 665 - "model_browser_page.ts"
 Cohesion: 0.28
@@ -2556,7 +2650,7 @@ Nodes (8): graphify reference: extra exports and benchmark, Step 6b - Wiki (only
 
 ### Community 693 - "launcher_mcp.test.js"
 Cohesion: 0.23
-Nodes (10): build_app_launcher_mcp, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_placa_build_app_launcher_mcp_createlaunchermcp, assert, {createLauncherMcp}, fakes(), http, start(), init() (+2 more)
+Nodes (10): build_app_launcher_mcp, c_users_celio_appdata_local_temp_claude_s_861070856194_scratchpad_wt_testes_build_app_launcher_mcp_createlaunchermcp, assert, {createLauncherMcp}, fakes(), http, start(), init() (+2 more)
 
 ### Community 694 - "HighlightOutline"
 Cohesion: 0.13
@@ -2752,18 +2846,16 @@ Nodes (4): Given dict the_dict, recursively converts all integers into strings.,
 
 ## Knowledge Gaps
 - **2498 isolated node(s):** `fs`, `path`, `os`, `http`, `{spawnSync}` (+2493 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 6198 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **627 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 6292 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **721 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Task 7: Cartões, Monitor e terminal na tela` connect `Task 7: Cartões, Monitor e terminal na tela` to `Review Focus`, `fillReviewer`, `Review Focus`, `createPlanner`, `Integration guide — Llama Desktop Launcher`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
 - **Why does `Task 4: IPC no processo principal` connect `combinations.ts` to `audio.ts`, `v0470.test.js`, `revisor.js`, `re`, `state`, `core.ts`?**
-  _High betweenness centrality (0.076) - this node is a cross-community bridge._
+  _High betweenness centrality (0.078) - this node is a cross-community bridge._
 - **Why does `replace()` connect `re` to `combinations.ts`?**
-  _High betweenness centrality (0.075) - this node is a cross-community bridge._
+  _High betweenness centrality (0.077) - this node is a cross-community bridge._
 - **What connects `fs`, `path`, `os` to the rest of the system?**
   _2498 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `RendererApi` be split into smaller, more focused modules?**
@@ -2772,3 +2864,5 @@ _Questions this graph is uniquely positioned to answer:_
   _Cohesion score 0.01603346113628442 - nodes in this community are weakly interconnected._
 - **Should `scripts` be split into smaller, more focused modules?**
   _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
+- **Should `User manual — Llama Desktop Launcher` be split into smaller, more focused modules?**
+  _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
