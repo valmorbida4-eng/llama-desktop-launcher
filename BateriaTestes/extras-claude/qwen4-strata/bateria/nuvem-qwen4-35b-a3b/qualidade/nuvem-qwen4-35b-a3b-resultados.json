@@ -40,7 +40,7 @@
    "toks": 12779,
    "pensamento_chars": 0,
    "fim": "stop",
-   "erro": "oi_8848_1796482721783.py\", line 24, in custo\r\n    return min(2 * custo(i, k) + custo(n - i, k - 1)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nValueError: min() iterable argument is empty\r\n",
+   "erro": "falhou",
    "ok": false
   }
  ]

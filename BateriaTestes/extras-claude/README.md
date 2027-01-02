@@ -27,7 +27,7 @@ O resultado fica em `qwen4-strata/bateria/meu-modelo/`. `CTX` muda o contexto (p
 Num servidor que já está no ar, crie uma pasta para o resultado dentro de `bateria` e rode nela:
 
 ```bash
-mkdir meu-modelo && cd meu-modelo && cp ../prompt-hospital.txt .
+mkdir meu-modelo && cd meu-modelo  # traga da cópia privada o enunciado e os corretores
 EXTERNAL_LABEL=meu-modelo PORT=8080 MODEL_NAME=modelo-local MAX_TOKENS=6000 node ../bench.mjs
 BASE=http://127.0.0.1:8080 MODEL=modelo-local ROTULO=meu-modelo TENTATIVAS=2 node ../qwen4-teste.mjs
 ```
@@ -39,7 +39,7 @@ BASE=http://127.0.0.1:8080 MODEL=modelo-local ROTULO=meu-modelo TENTATIVAS=2 nod
 
 ## Como avaliar
 
-- **Hanói:** correção automática por simulação. O ótimo são 23 movimentos.
+- **Hanói:** correção automática por simulação.
 - **Hospital:** leitura humana, 5 critérios de 0 a 2 (raciocínio, trade-offs, dados não inventados, métricas e formato).
   No formato, até 300 palavras vale 2; de 301 a 350, 1; acima disso ou com mistura de idiomas, 0.
 - **Falso erro conhecido:** o corretor de SQL recusa `SUM(v.valor)`, com apelido de tabela, embora esteja certo.

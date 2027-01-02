@@ -23,7 +23,7 @@ Para comparar, o Qwen3.8 Q2_0 gera de 6 a 8 tok/s nesta máquina.
 | Torre de Hanói 5 torres × 8 discos | 0/2. Os dois códigos falham ao rodar (chamada recursiva sem um argumento; tuplas de 3 itens no lugar de 2). Pensou ~6.500 tokens cada, perto do limite de contexto de 8192. |
 | Pergunta simples pelo launcher | Responde em 17 s, mas mistura inglês no texto. |
 
-Comparação com a bateria anterior: só o Claude Haiku resolveu a Hanói 5×8 no ótimo (23 movimentos);
+Comparação com a bateria anterior: só o Claude Haiku resolveu a Hanói 5×8 no ótimo;
 Jan-Nano e Qwen2.5-Coder também falharam.
 
 ## Comparação com modelos na nuvem (via opencode, 05/12/2026)
@@ -43,7 +43,7 @@ A mesma bateria rodou nos equivalentes de nuvem dos modelos já testados, pelo `
 | Qwen3-Coder 30B-A3B Q4_K_M (llama.cpp b12359) | local, RTX 3060 | 10/10 | 7 e 7 | 0/2 (uma válida, mas com 255 movimentos, como se fossem 3 torres; a outra estoura a recursão) | 11,5 tok/s (bateria), ~18 (textos longos) | — |
 | Qwen3-Coder 30B-A3B | OpenRouter | 9/10 (respondeu a capital numa frase em vez de uma palavra) | 7 e 6 | 0/2 | — | US$ 0,032 |
 | Qwen4-35B-A3B UD-IQ4_XS (Unsloth, llama.cpp b13023 + MTP) | local, RTX 3060 | 9/10 (10/10 na prática: o SQL certo usa o alias `v.valor`, que o corretor não reconhece) | 9 e 10 | 0/2 (1ª: código dentro de bloco ```python; 2ª: disco maior sobre menor) | 20,0 tok/s (bateria), 20–27 (textos longos) | — |
-| Qwen4-35B-A3B UD-IQ4_XS + MTP novo de 07/12 (bateria de 08/12) | local, RTX 3060 | 9/10 (mesmo falso negativo do `v.valor`) | 9 e 10 | **1/2** (2ª tentativa: 23 movimentos, parciais 7 e 17; 1ª: disco maior sobre menor) | 28,2 tok/s (bateria) | — |
+| Qwen4-35B-A3B UD-IQ4_XS + MTP novo de 07/12 (bateria de 08/12) | local, RTX 3060 | 9/10 (mesmo falso negativo do `v.valor`) | 9 e 10 | **1/2** (2ª tentativa: ótimo; 1ª: disco maior sobre menor) | 28,2 tok/s (bateria) | — |
 | Qwen4-35B-A3B UD-IQ3_XXS (Unsloth, llama.cpp b13023 + MTP) | local, RTX 3060 | 10/10 | 9 e 10 | 0/2 (pensou até o limite de 12.000 tokens e o código ficou sem a função `hanoi`) | 12,9 tok/s (bateria), 11–13 (textos longos) | — |
 | Qwen4-35B-A3B Balanced (Strata) | local | não sobe | — | — | — | — |
 | Qwen2.5-Coder 32B | OpenRouter | — | — | — | — | — |
@@ -88,7 +88,7 @@ O conteúdo (raciocínio, trade-offs, dados não inventados e métricas) ficou c
     O arquivo novo ficou no lugar do antigo, com o mesmo nome, e o antigo foi guardado como `mtp-Qwen4-35B-A3B-Q8_0-antigo-1205.gguf`.
     No A/B com as mesmas condições (3 perguntas, temperatura 0), o novo foi de 1% a 20% mais rápido com `--spec-draft-n-max 2`. Com 3 ficou mais lento (parte do modelo roda na CPU), então o perfil continua com 2.
     Na bateria (`bateria/local-unsloth-iq4xs-mtp1207/`): 28,2 tok/s contra 20,0, aceite de 69% contra 64%. Parte do ganho veio de memória mais livre (outro programa pesado foi fechado).
-    **A Hanói 5×8 teve a primeira solução local** (2ª tentativa, 23 movimentos). O MTP não muda as respostas: o acerto veio da amostragem a temperatura 1,0, então ainda é 1 em 2.
+    **A Hanói 5×8 teve a primeira solução local** (2ª tentativa). O MTP não muda as respostas: o acerto veio da amostragem a temperatura 1,0, então ainda é 1 em 2.
     Sobe em ~24 s, com ~5,6 GB de VRAM. Com ele carregado, o decisor (lev, CPU) não sobe, porque o launcher vê só ~2,2 GB de RAM livre.
 - **IQ4_XS (bartowski, RX 6600):** os testes foram outros, então a linha dele serve só de referência. Pelo card do bartowski, ele concorda com o modelo original em 89,8% dos tokens, contra 89% do Compact.
 

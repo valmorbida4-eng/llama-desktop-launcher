@@ -44,5 +44,5 @@ Clock sob carga: clock em carga: medio 2879, maior 2895, limite da placa 3090 MH
 - **Cópia dos experts na RAM atrapalha com 64 GB:** sem `STRATA_POLY_MIRROR=0`, o PolyStrata caiu de 70,5 para 18 a 23 tok/s em duas perguntas curtas. Por ficar abaixo da metade do melhor, a medida longa foi pulada.
 - **RAM livre no PolyStrata sem cópia:** aparece perto de 57 GB porque o arquivo do modelo fica no cache do sistema, que conta como memória livre. Ele ainda precisa dessa RAM: com menos memória, os experts passam a ser lidos do disco e a velocidade cai.
 - O llama.cpp rendeu bem mais com o cache de experts (`--moe-cache-fit`): 39,9 tok/s, contra 20 a 24 do ajuste simples com 8K de contexto.
-- **Falha da v1 (`formato-json`):** o modelo devolveu o JSON certo, com a capital escrita "Camberra", grafia aceita em português. O corretor só aceita "Canberra". A nota 15/16 foi mantida, para continuar comparável com as outras placas.
+- **Falha da v1 (`formato-json`):** o modelo devolveu o JSON certo, com grafia aceita em português que o corretor recusa. A nota 15/16 foi mantida, para continuar comparável com as outras placas.
 - Velocidade e contexto foram medidos dentro da própria máquina. A v1 e a v2 curta rodaram por túnel SSH.

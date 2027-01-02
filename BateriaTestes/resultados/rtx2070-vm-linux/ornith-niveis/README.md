@@ -10,9 +10,9 @@ Uma rodada das baterias (nota do corretor) e duas dos 5 testes novos (900 s e 30
 | Ornith 1.5 35B I-Compact | ligado (padrão) | 16/16 | 12/12 | 22/24 | **50/52** | **6/10** | 0 | 4 | 45,0 | 294 |
 
 - **Manter o raciocínio ligado (padrão):** desligado, perde 11 pontos nas baterias e todos os acertos nos testes novos.
-- **Nota revisada:** 40/52 desligado, porque o corretor recusou a resposta certa (5 minutos) da `logica-pegadinha` por causa de "100 minutos" na explicação; o ligado não muda. O JSON traz a nota automática.
+- **Nota revisada:** 40/52 desligado, porque o corretor recusou a resposta certa da `logica-pegadinha` por causa da explicação; o ligado não muda. O JSON traz a nota automática.
 - **`l-mcdc` e `l-agenda`** erraram nas duas rodadas do ligado, com 22.656 a 23.058 tokens: parte da perda pode vir do teto de raciocínio.
-- As baterias do ligado são as já publicadas nesta máquina, em [v1](../v1/), [v2-curta](../v2-curta/) e [v2-longa](../v2-longa/); aqui só entram as do desligado.
+- As baterias do ligado são as já publicadas nesta máquina, em v1, v2-curta e v2-longa; aqui só entram as do desligado.
 - "No teto de raciocínio" conta as respostas com 22.450 a 23.100 tokens, onde o PolyStrata encerra o raciocínio.
 - Poucas rodadas por nível: diferença de 1 ou 2 acertos pode ser acaso.
 

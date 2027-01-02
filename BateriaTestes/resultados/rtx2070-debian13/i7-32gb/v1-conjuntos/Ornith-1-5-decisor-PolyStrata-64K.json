@@ -161,7 +161,7 @@
    "id": "codigo-cpf",
    "area": "Programação",
    "verdict": false,
-   "detail": "    assert is_valid_cpf(\"529.982.247-25\") |            ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^ | AssertionError",
+   "detail": "AssertionError",
    "secs": 16.8,
    "tokens": 691,
    "promptTokens": 70,

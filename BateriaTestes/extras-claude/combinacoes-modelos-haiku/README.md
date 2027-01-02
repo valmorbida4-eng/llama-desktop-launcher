@@ -2,7 +2,7 @@
 
 Testes de 02 a 04/12/2026 dos três papéis do launcher trabalhando juntos: **chat** (GPU), **decisor** (`/v1/systemone`, CPU)
 e **revisor** (CPU). O objetivo foi achar a melhor combinação para uso real e comparar com o Claude Haiku (esforço medium)
-em cada papel. O relatório completo está em [`relatorio.html`](relatorio.html).
+em cada papel. O relatório completo está em `relatorio.html`.
 
 ## Máquina do teste
 
@@ -23,7 +23,7 @@ em cada papel. O relatório completo está em [`relatorio.html`](relatorio.html)
 |---|---|
 | Melhor combinação local | **Jan-Nano (chat) + d3-nano (decisor) + regra fixa de prioridade + testes executáveis para código**: tipo 14/14, prioridade 6/6 com a regra, código 4/4, ~7 s por pedido, 21 s para 3 ao mesmo tempo. |
 | Melhor decisor | **Haiku**: 6/6 nas prioridades sem a regra e 14/14 nos tipos, ~4,5 s. Entre os locais, d3-nano (rápido) e lev (mais preciso sozinho, mas ~13 s com o chat carregado). |
-| Código complexo | Só o **Haiku** resolveu a Torre de Hanói com 5 torres e 8 discos no ótimo (23 movimentos) e fez a página de busca de preços com os 7 requisitos, nas duas tentativas. Jan-Nano: Hanói inválida, página 6/7. Coder: Hanói com erro, página 1/7 e 4/7. |
+| Código complexo | Só o **Haiku** resolveu a Torre de Hanói com 5 torres e 8 discos no ótimo e fez a página de busca de preços com os 7 requisitos, nas duas tentativas. Jan-Nano: Hanói inválida, página 6/7. Coder: Hanói com erro, página 1/7 e 4/7. |
 | Revisor | Nenhum serve de barreira sozinho. Em Hanói, Coder e Haiku acertaram 6/6; o Jan-Nano reprova tudo. Em erros sutis, o Coder deixa passar e o Haiku acha o erro no motivo mas às vezes escreve o veredito oposto. |
 | Prioridade de segurança | Sem a regra fixa, todo decisor local errou algum alerta de vida (faísca, cloro, operador preso). Com a regra, 6/6 em todas as combinações. |
 

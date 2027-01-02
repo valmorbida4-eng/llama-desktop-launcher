@@ -21,9 +21,9 @@ ER l-codigo-expr               -s     - tok  | Error: sem resposta em 300s
 OK l-codigo-bug             92.8s  1440 tok stop 
 OK l-codigo-sql            125.6s  2016 tok stop 
 OK l-contexto-8k            71.6s   458 tok stop 
--- l-escrita               260.6s  4251 tok stop | 168 palavras (pedido 150–200); fatos citados: 6/6
--- l-traducao               86.2s  1389 tok stop | 79 palavras (original: 68)
--- l-resumo                156.4s  2530 tok stop | 4 tópicos (pedido 4); cita 310 mil: sim; 1,2 milhão: sim; reforma aprovada: sim
+-- l-escrita               260.6s  4251 tok stop | avaliação manual
+-- l-traducao               86.2s  1389 tok stop | avaliação manual
+-- l-resumo                156.4s  2530 tok stop | avaliação manual
 OK x-contexto-16k          172.1s   565 tok stop 
 ER x-contexto-24k          195.2s     0 tok  | {"code":500,"message":"decode() failed: vk::Queue::submit: ErrorDeviceLost","type":"server_error"}
 

@@ -12,7 +12,7 @@ Uma rodada das baterias (nota do corretor) e duas dos 5 testes novos (900 s e 30
 
 - **Manter o `xhigh` (padrão):** medido antes nesta placa, fez 50/52 e 7/10 em 33 min.
 - **`low` e `medium` não economizaram tempo** nos testes novos: geraram 153 mil e 142 mil tokens, contra 132 mil do `xhigh`, e 3 respostas de cada foram cortadas em 30.000 tokens.
-- **Nota revisada:** 51/52 no `low` (`mat-juros` certo, escrito em LaTeX) e 46/52 no desligado (o corretor recusou "Camberra"). O JSON traz a nota automática.
+- **Nota revisada:** 51/52 no `low` (`mat-juros` certo, escrito em LaTeX) e 46/52 no desligado (o corretor recusou uma grafia em português). O JSON traz a nota automática.
 - Poucas rodadas por nível: diferença de 1 ou 2 acertos pode ser acaso.
 
 ## Testes novos

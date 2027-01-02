@@ -10,7 +10,7 @@ Uma rodada das baterias (nota do corretor) e duas dos 5 testes novos (900 s e 30
 | Qwen3.6 35B UD-Q4_K_M | ligado (padrão) | 14/16 | 12/12 | 22/24 | **48/52** | **6/10** | 0 | 3 | 56,9 | 328 |
 
 - **Manter o raciocínio ligado (padrão):** desligado, perde 8 pontos nas baterias e 2 acertos nos testes novos, em troca de bem menos tempo.
-- **Nota revisada:** 49/52 ligado e 41/52 desligado, porque o corretor recusou "Camberra" no `formato-json`. O JSON traz a nota automática.
+- **Nota revisada:** 49/52 ligado e 41/52 desligado, porque o corretor recusou uma grafia em português no `formato-json`. O JSON traz a nota automática.
 - **`l-mcdc` e `l-agenda`** erraram nas duas rodadas, com e sem raciocínio.
 - "No teto de raciocínio" conta as respostas com 22.450 a 23.100 tokens, onde o PolyStrata encerra o raciocínio.
 - Poucas rodadas por nível: diferença de 1 ou 2 acertos pode ser acaso.

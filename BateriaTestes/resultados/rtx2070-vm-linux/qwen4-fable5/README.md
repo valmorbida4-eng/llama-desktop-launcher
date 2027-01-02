@@ -12,7 +12,7 @@
 
 - **Não superou o original.** Nesta máquina a diferença nos testes novos é de 1 em 10 e não prova nada sozinha. Somando notebook, RX 6600 e VM, o Fable-5 fez 11 de 30 e o original, 20.
 - **Em programação, ficou atrás:** 3 de 8 contra 7. Nas três máquinas, 8 de 24 contra 17. No `c-estoque-lotes`, o Fable-5 errou nas duas rodadas e o original acertou nas duas.
-- **Erros reais nas baterias:** `codigo-cpf` e `l-codigo-expr`. No `formato-json`, a grafia "Camberra" está certa, e o corretor recusou.
+- **Erros reais nas baterias:** `codigo-cpf` e `l-codigo-expr`. No `formato-json`, a grafia usada está certa, e o corretor recusou.
 - **Teto de raciocínio:** o PolyStrata encerra em 22.500 tokens; as quatro respostas de `l-mcdc` e `l-agenda` chegaram lá, como no original.
 - **VRAM:** 7.528 MiB.
 

@@ -21,9 +21,9 @@ OK l-codigo-expr           114.4s  3745 tok stop
 OK l-codigo-bug              6.4s   155 tok stop 
 OK l-codigo-sql             15.8s   480 tok stop 
 OK l-contexto-8k            18.9s   158 tok stop 
--- l-escrita                45.4s  1683 tok stop | 165 palavras (pedido 150–200); fatos citados: 6/6
--- l-traducao               17.1s   506 tok stop | 80 palavras (original: 68)
--- l-resumo                 18.5s   526 tok stop | 4 tópicos (pedido 4); cita 310 mil: sim; 1,2 milhão: sim; reforma aprovada: sim
+-- l-escrita                45.4s  1683 tok stop | avaliação manual
+-- l-traducao               17.1s   506 tok stop | avaliação manual
+-- l-resumo                 18.5s   526 tok stop | avaliação manual
 OK x-contexto-16k             31s   173 tok stop 
 OK x-contexto-24k           40.8s   167 tok stop 
 

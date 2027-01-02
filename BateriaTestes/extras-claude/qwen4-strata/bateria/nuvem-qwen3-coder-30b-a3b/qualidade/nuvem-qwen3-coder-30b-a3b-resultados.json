@@ -26,7 +26,7 @@
    "toks": 4063,
    "pensamento_chars": 0,
    "fim": "stop",
-   "erro": "NameError(\"name 'hanoi_base' is not defined\")",
+   "erro": "NameError",
    "ok": false
   },
   {
@@ -35,7 +35,7 @@
    "toks": 5592,
    "pensamento_chars": 0,
    "fim": "stop",
-   "erro": "TypeError(\"unsupported operand type(s) for +: 'range' and 'list'\")",
+   "erro": "TypeError",
    "ok": false
   }
  ]

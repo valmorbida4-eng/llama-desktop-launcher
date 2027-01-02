@@ -85,7 +85,7 @@ Com o conjunto no ar pelo launcher, use `bateria-conjunto.js` e `v2/bateria-v2-c
 ## 4. Conferir antes de registrar
 
 - Leia cada `XX`, `CT` e `ER`. Separe erro do modelo de erro do teste (Python ausente, tempo, resposta cortada).
-- Falsos erros conhecidos da v1: "Camberra", "23" na conta e "100 minutos" na explicação. Não altere o JSON: anote no `RESUMO.md`.
+- Falsos erros conhecidos da v1: grafia em português, outro número na conta e erro comum citado na explicação. Não altere o JSON: anote no `RESUMO.md`.
 - Os itens `--` são de leitura humana.
 
 ## 5. Registrar

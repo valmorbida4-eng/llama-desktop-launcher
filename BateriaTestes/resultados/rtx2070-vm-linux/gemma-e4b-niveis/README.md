@@ -10,7 +10,7 @@ Uma rodada das baterias (nota do corretor) e duas dos 5 testes novos (900 s e 30
 
 - **Com raciocínio (padrão), medido antes nesta placa:** 46/52 e 1/10; notas em [RESUMO](../RESUMO.md). Nos testes novos, aquele limite era de 300 s por resposta, e nenhuma esgotou.
 - **Desligar o raciocínio** encurta o tempo e perde de 2 a 3 pontos nas baterias; nos testes novos, 1/10 dos dois jeitos.
-- **Nota revisada:** 44/52, porque o corretor recusou "Camberra" no `formato-json`. O JSON traz a nota automática.
+- **Nota revisada:** 44/52, porque o corretor recusou uma grafia em português no `formato-json`. O JSON traz a nota automática.
 - Poucas rodadas por nível: diferença de 1 ou 2 acertos pode ser acaso.
 
 ## Testes novos
