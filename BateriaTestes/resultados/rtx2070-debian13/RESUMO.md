@@ -16,9 +16,9 @@ Executor: `../rodar-linux.js`. Ele usa os ajustes das combinações salvas e as 
 ## Revisão dos erros
 
 Erros da bateria que, revisados, são acertos:
-- **formato-json (Qwen4, LoRA e Coder-7B):** a resposta traz "Camberra", grafia correta em português. A correção automática só aceita "Canberra".
-- **mat-problema (LoRA):** a resposta é "7" e a conta está certa. A correção reprova porque o número 23 aparece no meio da conta.
-- **logica-pegadinha (LoRA):** a resposta é "5 minutos". A correção reprova porque o texto também cita "100 minutos" ao explicar.
+- **formato-json (Qwen4, LoRA e Coder-7B):** a resposta traz uma grafia correta em português. A correção automática não a aceita.
+- **mat-problema (LoRA):** a resposta e a conta estão certas. A correção reprova porque outro número aparece no meio da conta.
+- **logica-pegadinha (LoRA):** a resposta está certa; o texto só cita o erro comum ao explicar.
 
 Erros reais:
 - **Qwen3-4B:** mat-juros, codigo-cpf e codigo-bug foram cortadas em 3000 tokens (finish=length) sem resposta final. O modelo raciocina demais para o limite da bateria.

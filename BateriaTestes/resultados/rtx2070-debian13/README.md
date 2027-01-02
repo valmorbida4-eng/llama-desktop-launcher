@@ -9,4 +9,4 @@ Parciais, salvos para revisão antes de subir para a `main`. Launcher 0.31.3, mo
 - `ajustes/`: medições do ajuste de cada modelo sozinho (velocidade de geração e leitura, carga em ~80% do contexto, VRAM).
 - `RESUMO.md`: tabela e revisão dos erros da primeira rodada.
 
-Os erros "Camberra", "23" na conta e "100 minutos" na explicação são falsos erros do corretor da v1; a v2 corrige isso.
+Os erros de grafia em português, outro número na conta e erro comum citado na explicação são falsos erros do corretor da v1; a v2 corrige isso.
